@@ -4,8 +4,7 @@
 {%- if bundle and payloads -%}
 <div id="container-escape-sigma" class="coverage-panel" role="group" aria-labelledby="container-escape-sigma-title">
   <h4 id="container-escape-sigma-title">Sigma research candidates</h4>
-  <p>Start with the observation your collector can support. These rules flag individual records. A completed operation, unauthorized effect and workload attribution require separate evidence.</p>
-  <p class="coverage-note">{{ bundle.backend_note | escape }}</p>
+  <p>These Research rules flag individual observations, not confirmed container escapes.</p>
   {% for rule in bundle.rules %}
   {% assign raw = payloads[rule.id] %}
   <details class="det-rule-item" id="sigma-{{ rule.id }}" data-ce-sigma
@@ -18,19 +17,11 @@
     <div class="det-rule-body">
       <p class="coverage-note" data-ce-sigma-status aria-live="polite">Check the collection and fields below.</p>
       <p>{{ rule.rationale | escape }}</p>
-      <p><strong>Threat evidence</strong> {{ rule.basis | escape }}. <code>{{ rule.fragment | escape }}</code></p>
-      <ul>{% for ref in rule.sources %}
-        <li><a href="{{ ref.url | escape }}">{{ ref.title | escape }}</a> · {{ ref.locator | escape }}</li>
-      {% endfor %}</ul>
-      <p><strong>Starting point</strong> {{ rule.origin | escape }}</p>
-      <p><strong>Matched fields</strong></p>
-      <ul>{% for match in rule.matches %}<li><code>{{ match | escape }}</code></li>{% endfor %}</ul>
       <p><strong>Required telemetry</strong></p>
       <ul>{% for item in rule.fields %}<li>{{ item | escape }}</li>{% endfor %}</ul>
       <p><strong>Stronger evidence</strong> {{ rule.next_evidence | escape }}</p>
       <p><strong>Administrative equivalents</strong> {{ rule.administrative | join: ' ' | escape }}</p>
       <p><strong>Blind spots</strong> {{ rule.blind_spots | escape }}</p>
-      <p><strong>Validation</strong> {{ rule.validation | escape }}</p>
       {% assign mapping = intel.rule_evidence[rule.id] %}
       {% if mapping %}
       <details>
@@ -42,22 +33,16 @@
             {% assign variation = matches | first %}
             <li><a href="#intel-{{ variation.id | escape }}">{{ variation.title | escape }} source evidence</a></li>
           {% endfor %}
-          {% for id in mapping.validation %}
-            {% assign validation = intel.validations[id] %}
-            <li><a href="{{ validation.url | relative_url }}">{{ validation.title | escape }}</a> · {{ validation.provenance | escape }}</li>
-          {% endfor %}
         </ul>
-        <p>{{ mapping.limit | escape }}</p>
+        <p><a href="{{ '/research/container-escape/intelligence-traceability/' | relative_url }}#validation-{{ rule.id | escape }}">Rule evidence and validation</a></p>
       </details>
       {% endif %}
-      <details><summary>Backend mapping and maturity</summary>
+      <details><summary>Backend mapping</summary>
         <p><strong>Backend mapping</strong> {{ rule.backend_mapping | escape }}</p>
-        <p><strong>For Hunt review</strong> {{ rule.hunt_gate | escape }}</p>
-        <p><strong>For Analyst review</strong> {{ rule.analyst_gate | escape }}</p>
-        <p>Compare the relevant observation in the <a href="#tv-relevance">telemetry matrix</a> and check the <a href="#coverage-title">collection recommendation</a>. Demonstrate better discrimination against authorized controls before revisiting maturity.</p>
+        <p>{{ bundle.backend_note | escape }}</p>
       </details>
       <p><a download href="{{ '/assets/sigma/container-escape-variations/' | append: rule.id | append: '.yml' | relative_url }}">Download YAML<span class="coverage-sr"> for {{ rule.title | escape }}</span></a></p>
-      <details><summary>Read Sigma YAML</summary>
+      <details open><summary>Read Sigma YAML</summary>
         <pre class="sigma-code rounded-lg p-4 overflow-x-auto text-[.8rem]" tabindex="0" aria-label="Sigma YAML for {{ rule.title | escape }}"><code class="language-yaml">{{ raw | escape }}</code></pre>
       </details>
     </div>
