@@ -1,5 +1,6 @@
 {%- assign intel = site.data.container_escape_intelligence -%}
 {%- assign rules = site.data.container_escape_sigma.rules -%}
+{%- assign procedure_data = site.data.container_escape_procedures -%}
 <div id="intelligence-crosswalk" class="variations-list">
   <h3>Tradecraft procedures <span class="section-sub">{{ intel.variations | size }} documented behaviors</span></h3>
   {% for variation in intel.variations %}
@@ -23,6 +24,25 @@
         <p><a class="variant-source-link" href="{{ ref.url | escape }}">{{ ref.title | escape }}</a><br>
            {{ ref.published | escape }} · {{ ref.provenance | escape }} · {{ item.locator | escape }}</p>
       {% endfor %}
+      {% assign procedure = procedure_data.procedures[variation.id] %}
+      {% if procedure %}
+      <div class="variant-section-label variant-section-label-command">Command / artifacts</div>
+      <div data-procedure-artifacts="{{ variation.id | escape }}">
+        <p>{{ procedure.basis | escape }}</p>
+        {% if procedure.commands.size > 0 %}
+        <p>Command-line fragments (not complete invocations):</p>
+        <ul>{% for fragment in procedure.commands %}<li><code>{{ fragment | escape }}</code></li>{% endfor %}</ul>
+        {% else %}
+        <p>No verified standalone command line is listed.</p>
+        {% endif %}
+        <ul>{% for artifact in procedure.artifacts %}<li>{{ artifact | escape }}</li>{% endfor %}</ul>
+        <p>{{ procedure.note | escape }}</p>
+        {% for item in procedure.sources %}
+          {% assign ref = procedure_data.references[item.ref] %}
+          <p><a href="{{ ref.url | escape }}">{{ ref.title | escape }}</a> · {{ item.locator | escape }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
       <p><strong>Objective:</strong> {{ variation.objective | escape }}</p>
       <div class="variant-chokepoint-map">
         <strong>Modeled behavioral path:</strong> {{ variation.boundary | escape }}
@@ -66,5 +86,22 @@
     </div>
   </details>
   {% endfor %}
+  <details class="research-field-notes" id="additional-procedure-candidates">
+    <summary>Additional source-backed research candidates</summary>
+    <p>These mechanisms are not additional validated routes or Sigma mappings.</p>
+    {% for candidate in procedure_data.candidates %}
+      {% assign ref = procedure_data.references[candidate.ref] %}
+      <details class="variant-item" id="candidate-{{ candidate.id | escape }}">
+        <summary class="variant-header"><span class="variant-name">{{ candidate.title | escape }}</span><span class="variant-chevron" aria-hidden="true">&#9654;</span></summary>
+        <div class="variant-body">
+          <p>{{ candidate.description | escape }}</p>
+          <div class="variant-section-label variant-section-label-command">Detection artifacts</div>
+          <ul>{% for artifact in candidate.artifacts %}<li>{{ artifact | escape }}</li>{% endfor %}</ul>
+          <div class="variant-chokepoint-map">{{ candidate.mapping | escape }}</div>
+          <p><a href="{{ ref.url | escape }}">{{ ref.title | escape }}</a> · {{ candidate.locator | escape }}</p>
+        </div>
+      </details>
+    {% endfor %}
+  </details>
   <p><a href="{{ '/research/container-escape/intelligence-traceability/' | relative_url }}">Source provenance, KubeHound mapping and research gaps</a></p>
 </div>
