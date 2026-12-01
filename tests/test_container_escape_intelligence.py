@@ -116,3 +116,29 @@ class ContainerEscapeIntelligenceTests(unittest.TestCase):
         for rule, block in zip(self.rules, blocks):
             raw = (ROOT / "sigma-rules/container-escape-variations" / (rule["id"] + ".yml")).read_bytes()
             self.assertEqual(html.unescape(block).encode("utf-8"), raw)
+
+    def test_procedure_artifacts_preserve_crosswalk_scope(self):
+        data = load("_data/container_escape_procedures.json", json.loads)
+        ids = {item["id"] for item in self.data["variations"]}
+        self.assertEqual(set(data["procedures"]), ids)
+        self.assertEqual(data["format"], "container-escape-procedure-artifacts/v1")
+        for variation_id, item in data["procedures"].items():
+            with self.subTest(variation=variation_id):
+                self.assertTrue(item["basis"] and item["artifacts"] and item["note"])
+                self.assertIsInstance(item["commands"], list)
+                for ref in item.get("sources", []):
+                    self.assertIn(ref["ref"], data["references"])
+                    self.assertTrue(ref["locator"])
+        for candidate in data["candidates"]:
+            self.assertNotIn(candidate["id"], ids)
+            self.assertIn(candidate["ref"], data["references"])
+            self.assertTrue(candidate["locator"] and candidate["artifacts"] and candidate["mapping"])
+
+    def test_built_procedure_artifact_cards(self):
+        built = ROOT / "_site/chokepoints/container-escape-variations/index.html"
+        if not built.exists():
+            self.skipTest("Requires a Jekyll build")
+        page = built.read_text(encoding="utf-8")
+        for variation in self.data["variations"]:
+            self.assertEqual(page.count(f'data-procedure-artifacts="{variation["id"]}"'), 1)
+        self.assertIn('id="additional-procedure-candidates"', page)
