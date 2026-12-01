@@ -78,85 +78,12 @@ Downstream effects include credential access, execution, persistent trust, integ
   <h2 class="cp-section-heading" id="variations-title">Tradecraft Variations</h2>
 </div>
 
-Variations describe ways attackers pursue an objective. They are grouped by behavior, not by exploit or campaign. One attack can involve several variations.
+Variations describe how attackers pursue an objective. One attack can use several variations.
 
-### Different routes, same objective
-
-Two ways to acquire protected host data:
-
-<div class="table-wrapper" role="region" aria-label="Comparing two routes to protected host data" tabindex="0" markdown="1">
-
-| Source example | What varies | What to look for |
-| --- | --- | --- |
-| [Sysdig incident]({{ '/chokepoints/container-escape-variations/' | relative_url }}#intel-sysdig-docker-delegation) (in the wild) | A Docker-managed job accesses host data. | Bind the requester and completed job to the delivered host data. |
-| [Containerd CRI advisory]({{ '/chokepoints/container-escape-variations/' | relative_url }}#intel-containerd-cri-copy) (vulnerability disclosure) | Provisioning makes a host copy readable inside a workload. | Bind the original data version to the copy and recipient. |
-
-</div>
-
-Both raise the same question: **Did the recipient acquire protected host data?** The evidence differs by route. Other objectives include host execution and SSH persistence. Some control-plane routes never cross host isolation.
-
-[Compare attack paths in Lens Explorer]({{ '/lens-explorer/container-escape/' | relative_url }}?objective=data) or [see what your telemetry can establish](#detection-strategy).
+Different routes can reach the same objective but leave different evidence. [Compare paths in Lens Explorer]({{ '/lens-explorer/container-escape/' | relative_url }}?objective=data).
 
 {% include container-escape-intelligence.html %}
 
-<details class="research-field-notes" markdown="1">
-<summary>Mechanism notes</summary>
-
-<details class="chokepoint-item">
-<summary class="chokepoint-header"><span class="cp-title">Namespace abuse</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
-<div class="chokepoint-body" markdown="1">
-
-Sysdig reports an `nsenter` fallback. Reassociation requires a usable target context and sufficient authority. Check the namespace type, identity and operation result. For PID namespace changes, follow the later child. Approved debugging and runtime housekeeping can look similar. The report does not confirm an effect for every transition. [Sysdig, Phase 1](https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape) · [Linux setns, PID namespaces](https://man7.org/linux/man-pages/man2/setns.2.html#DESCRIPTION) · [Kubernetes node debugging](https://kubernetes.io/docs/tasks/debug/debug-cluster/kubectl-node-debug/)
-
-</div>
-</details>
-
-<details class="chokepoint-item">
-<summary class="chokepoint-header"><span class="cp-title">Host filesystem exposure</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
-<div class="chokepoint-body" markdown="1">
-
-Host mappings can expose resources before compromise. Aqua reported host filesystem access, cron changes and execution, but provides limited operation-level lineage. Check the resolved object, completed operation and policy. Backup and node agents can produce similar activity. [Aqua, “Using rootkits in the wild,” steps 1–4](https://www.aquasec.com/blog/advanced-persistent-threat-techniques-container-attacks/) · [Kubernetes hostPath](https://kubernetes.io/docs/concepts/storage/volumes/#hostpath)
-
-</div>
-</details>
-
-<details class="chokepoint-item">
-<summary class="chokepoint-header"><span class="cp-title">Runtime management abuse</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
-<div class="chokepoint-body" markdown="1">
-
-A runtime daemon can perform host-enabled jobs for a workload or provision privileged workloads for external callers. CVE-2020-15257 exposed an abstract containerd shim endpoint under specific network-namespace and UID conditions, so a mounted socket is only one route. Identify the authenticated caller, request result, completed job and target. [Sysdig, Phase 1](https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape) · [Datadog, “Malicious payload deployment”](https://securitylabs.datadoghq.com/articles/analysis-of-teamtnt-doppelganger/) · [containerd shim advisory, Impact](https://github.com/containerd/containerd/security/advisories/GHSA-36xw-fx78-c5r4#impact)
-
-</div>
-</details>
-
-<details class="chokepoint-item">
-<summary class="chokepoint-header"><span class="cp-title">Kernel and runtime vulnerabilities</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
-<div class="chokepoint-body" markdown="1">
-
-Cgroup v1 research separates a host control change from later host execution. Shared-kernel research demonstrates a memory corruption route. Runtime disclosures describe leaked host references, binary replacement and redirected privileged writes. Check the affected component and prerequisites. Tie later execution to the affected generation or earlier action. [Unit 42, CVE-2022-0492, Figures 7–9](https://unit42.paloaltonetworks.com/cve-2022-0492-cgroups/) · [CVE-2022-0185, kCTF full-chain discussion](https://www.willsroot.io/2022/01/cve-2022-0185.html) · [runc reference advisory](https://github.com/opencontainers/runc/security/advisories/GHSA-xr7r-f8xq-vfvv#impact) · [runc original lifecycle disclosure](https://www.openwall.com/lists/oss-security/2019/02/11/2) · [runc write-redirection advisory](https://github.com/opencontainers/runc/security/advisories/GHSA-cgrx-mc8f-2prm#impact)
-
-</div>
-</details>
-
-<details class="chokepoint-item">
-<summary class="chokepoint-header"><span class="cp-title">Runtime-mediated disclosure</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
-<div class="chokepoint-body" markdown="1">
-
-The containerd CRI advisory describes read-only host copies exposed during provisioning. Later reads can stay inside the workload. Bind the original data version to the copy and recipient. Matching contents may be stale or unrelated. [containerd CRI advisory, Impact](https://github.com/containerd/containerd/security/advisories/GHSA-crp2-qrr5-8pq7#impact)
-
-</div>
-</details>
-
-<details class="chokepoint-item">
-<summary class="chokepoint-header"><span class="cp-title">Composed boundary interactions</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
-<div class="chokepoint-body" markdown="1">
-
-Wiz demonstrated a read-only host mapping that exposed a Unix socket and a separate daemon job that created a privileged workload. Mapping and job authorization are distinct controls. The demonstration establishes reach and broader access; protected-data delivery or host execution needs separate evidence. [Wiz, “Privilege escalation & RCE”](https://www.wiz.io/blog/nvidia-ai-vulnerability-deep-dive-cve-2024-0132)
-
-</div>
-</details>
-
-</details>
 
 </section>
 
@@ -170,7 +97,7 @@ Wiz demonstrated a read-only host mapping that exposed a Unix socket and a separ
 
 <!-- defensive-coverage -->
 
-{% include container-runtime-binding.html class="research-field-notes" %}
+<p id="runtime-binding-profile">For runtime task starts, correlate the requester, task identity, process lifetime and authorization policy. <a href="{{ '/research/container-escape/#runtime-requester-binding' | relative_url }}">Research findings</a>.</p>
 
 <details class="research-field-notes" id="detection-notes" markdown="1">
 <summary>Field and correlation notes</summary>
@@ -186,7 +113,7 @@ For a copied resource, bind the original version to the recipient. For runtime i
 ### Research limits
 {: #research-limits }
 
-Gate B and Gate C.3 are synthetic. Gates C and C.2 measured inert fixtures with scoped attribution. A separate [requester-binding study]({{ '/research/container-escape/#runtime-requester-binding' | relative_url }}) tested five inert task starts in verified single-writer windows. Field performance and false positive rates remain unmeasured. Workload attribution across concurrent requests, completed host actions and late terminal records remain open. [Published Research Studies]({{ '/research/#lab-results-and-synthetic-replays' | relative_url }})
+These rules are research candidates. Production performance and false positive rates are unknown. [Research findings and limitations]({{ '/research/container-escape/' | relative_url }}).
 
 </div>
 
