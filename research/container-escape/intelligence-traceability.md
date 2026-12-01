@@ -54,4 +54,117 @@ Relationships use the pinned KubeHound revision `2a0de2661bd3db5e1dc6117efec47fe
 
 `edges` records KubeHound relationships and their scope at the pinned revision. `rule_evidence` connects an existing rule ID to one or more variation IDs. Its relationship describes how the source informs the selector. `validations` identifies separately collected or modeled evidence, with links and scope kept on the relevant relationships. The contract can support a future interactive view. Canonical graph data, telemetry matrices, studies and evaluation logic keep their existing meanings.
 
+
+## Mechanism notes
+
+<details class="research-field-notes" markdown="1">
+<summary>Mechanism notes</summary>
+
+<details class="chokepoint-item">
+<summary class="chokepoint-header"><span class="cp-title">Namespace abuse</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
+<div class="chokepoint-body" markdown="1">
+
+Sysdig reports an `nsenter` fallback. Reassociation requires a usable target context and sufficient authority. Check the namespace type, identity and operation result. For PID namespace changes, follow the later child. Approved debugging and runtime housekeeping can look similar. The report does not confirm an effect for every transition. [Sysdig, Phase 1](https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape) · [Linux setns, PID namespaces](https://man7.org/linux/man-pages/man2/setns.2.html#DESCRIPTION) · [Kubernetes node debugging](https://kubernetes.io/docs/tasks/debug/debug-cluster/kubectl-node-debug/)
+
+</div>
+</details>
+
+<details class="chokepoint-item">
+<summary class="chokepoint-header"><span class="cp-title">Host filesystem exposure</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
+<div class="chokepoint-body" markdown="1">
+
+Host mappings can expose resources before compromise. Aqua reported host filesystem access, cron changes and execution, but provides limited operation-level lineage. Check the resolved object, completed operation and policy. Backup and node agents can produce similar activity. [Aqua, “Using rootkits in the wild,” steps 1–4](https://www.aquasec.com/blog/advanced-persistent-threat-techniques-container-attacks/) · [Kubernetes hostPath](https://kubernetes.io/docs/concepts/storage/volumes/#hostpath)
+
+</div>
+</details>
+
+<details class="chokepoint-item">
+<summary class="chokepoint-header"><span class="cp-title">Runtime management abuse</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
+<div class="chokepoint-body" markdown="1">
+
+A runtime daemon can perform host-enabled jobs for a workload or provision privileged workloads for external callers. CVE-2020-15257 exposed an abstract containerd shim endpoint under specific network-namespace and UID conditions, so a mounted socket is only one route. Identify the authenticated caller, request result, completed job and target. [Sysdig, Phase 1](https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape) · [Datadog, “Malicious payload deployment”](https://securitylabs.datadoghq.com/articles/analysis-of-teamtnt-doppelganger/) · [containerd shim advisory, Impact](https://github.com/containerd/containerd/security/advisories/GHSA-36xw-fx78-c5r4#impact)
+
+</div>
+</details>
+
+<details class="chokepoint-item">
+<summary class="chokepoint-header"><span class="cp-title">Kernel and runtime vulnerabilities</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
+<div class="chokepoint-body" markdown="1">
+
+Cgroup v1 research separates a host control change from later host execution. Shared-kernel research demonstrates a memory corruption route. Runtime disclosures describe leaked host references, binary replacement and redirected privileged writes. Check the affected component and prerequisites. Tie later execution to the affected generation or earlier action. [Unit 42, CVE-2022-0492, Figures 7–9](https://unit42.paloaltonetworks.com/cve-2022-0492-cgroups/) · [CVE-2022-0185, kCTF full-chain discussion](https://www.willsroot.io/2022/01/cve-2022-0185.html) · [runc reference advisory](https://github.com/opencontainers/runc/security/advisories/GHSA-xr7r-f8xq-vfvv#impact) · [runc original lifecycle disclosure](https://www.openwall.com/lists/oss-security/2019/02/11/2) · [runc write-redirection advisory](https://github.com/opencontainers/runc/security/advisories/GHSA-cgrx-mc8f-2prm#impact)
+
+</div>
+</details>
+
+<details class="chokepoint-item">
+<summary class="chokepoint-header"><span class="cp-title">Runtime-mediated disclosure</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
+<div class="chokepoint-body" markdown="1">
+
+The containerd CRI advisory describes read-only host copies exposed during provisioning. Later reads can stay inside the workload. Bind the original data version to the copy and recipient. Matching contents may be stale or unrelated. [containerd CRI advisory, Impact](https://github.com/containerd/containerd/security/advisories/GHSA-crp2-qrr5-8pq7#impact)
+
+</div>
+</details>
+
+<details class="chokepoint-item">
+<summary class="chokepoint-header"><span class="cp-title">Composed boundary interactions</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
+<div class="chokepoint-body" markdown="1">
+
+Wiz demonstrated a read-only host mapping that exposed a Unix socket and a separate daemon job that created a privileged workload. Mapping and job authorization are distinct controls. The demonstration establishes reach and broader access; protected-data delivery or host execution needs separate evidence. [Wiz, “Privilege escalation & RCE”](https://www.wiz.io/blog/nvidia-ai-vulnerability-deep-dive-cve-2024-0132)
+
+</div>
+</details>
+
+</details>
+
+## Source and validation details by variation
+
+{% assign intel = site.data.container_escape_intelligence %}
+{% assign procedures = site.data.container_escape_procedures %}
+{% assign bundle = site.data.container_escape_sigma %}
+{% for variation in intel.variations %}
+<h3 id="research-{{ variation.id | escape }}">{{ variation.title | escape }}</h3>
+<p><a href="{{ '/chokepoints/container-escape-variations/' | relative_url }}#intel-{{ variation.id | escape }}">View tradecraft card</a></p>
+{% for item in variation.evidence %}
+  {% assign ref = intel.references[item.ref] %}
+  <p>{{ ref.provenance | escape }}. {{ ref.campaign | escape }} <a href="{{ ref.url | escape }}">{{ ref.title | escape }}</a> · {{ item.locator | escape }}</p>
+{% endfor %}
+{% assign procedure = procedures.procedures[variation.id] %}
+{% if procedure %}
+<p>{{ procedure.basis | escape }} {{ procedure.note | escape }}</p>
+{% for item in procedure.sources %}
+  {% assign ref = procedures.references[item.ref] %}
+  <p><a href="{{ ref.url | escape }}">{{ ref.title | escape }}</a> · {{ item.locator | escape }}</p>
+{% endfor %}
+{% endif %}
+{% for check in variation.validation %}
+  {% assign validation = intel.validations[check.ref] %}
+  <p>{{ validation.provenance | escape }}. {{ check.scope | escape }} <a href="{{ validation.url | relative_url }}">{{ validation.title | escape }}</a></p>
+{% endfor %}
+<p><strong>Evidence limit:</strong> {{ variation.limit | escape }}</p>
+{% endfor %}
+
+## Sigma rule evidence and maturity review
+
+{% for rule in bundle.rules %}
+<h3 id="validation-{{ rule.id | escape }}">{{ rule.title | escape }}</h3>
+<p><a href="{{ '/chokepoints/container-escape-variations/' | relative_url }}#sigma-{{ rule.id | escape }}">View Sigma rule</a></p>
+<p>{{ rule.basis | escape }}. {{ rule.fragment | escape }}</p>
+<ul>{% for ref in rule.sources %}<li><a href="{{ ref.url | escape }}">{{ ref.title | escape }}</a> · {{ ref.locator | escape }}</li>{% endfor %}</ul>
+<p>{{ rule.origin | escape }}</p>
+<p><strong>Matched fields</strong></p>
+<ul>{% for match in rule.matches %}<li><code>{{ match | escape }}</code></li>{% endfor %}</ul>
+<p><strong>Validation:</strong> {{ rule.validation | escape }}</p>
+{% assign mapping = intel.rule_evidence[rule.id] %}
+{% if mapping %}
+<p>{{ mapping.relationship | escape }}. {{ mapping.basis | escape }}</p>
+{% for id in mapping.validation %}
+  {% assign validation = intel.validations[id] %}
+  <p><a href="{{ validation.url | relative_url }}">{{ validation.title | escape }}</a> · {{ validation.provenance | escape }}</p>
+{% endfor %}
+<p>{{ mapping.limit | escape }}</p>
+{% endif %}
+<p><strong>Hunt review:</strong> {{ rule.hunt_gate | escape }}</p>
+<p><strong>Analyst review:</strong> {{ rule.analyst_gate | escape }}</p>
+{% endfor %}
+
 </section>

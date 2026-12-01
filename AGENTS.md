@@ -10,3 +10,5 @@ data transformer, or related documentation.
 ## Editorial review
 
 For public-facing prose edits, use `.agents/skills/humanizer/SKILL.md` (Humanizer 4.0.0, MIT, pinned from [blader/humanizer](https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072)). Keep the author's direct practitioner voice, avoid em dashes, and remove repeated explanations. Preserve technical claims, caveats, provenance, citations, identifiers, code and data. Keep edits within the requested scope. Do not change research conclusions to make copy shorter.
+
+For catalog pages, lead with the procedure, observable artifacts, chokepoint and relevant detections. Put experiment setup, replay counts, detailed validation and maturity assessments in linked research pages. Keep limitations that change how a reader interprets an alert. Avoid repeating the same explanation in multiple sections.
