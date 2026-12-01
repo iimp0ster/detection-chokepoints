@@ -158,6 +158,6 @@ class ContainerEscapeIntelligenceTests(unittest.TestCase):
             anchor = "validation-" + rule["id"]
             self.assertIn("intelligence-traceability/#" + anchor, page)
             self.assertIn(f'id="{anchor}"', research)
-            self.assertIn(html.escape(rule["validation"], quote=False), research)
+            self.assertIn(rule["validation"], html.unescape(research))
         self.assertNotIn(">Validation</strong>", page)
         self.assertNotIn("Smallest tested sets for all five dispositions", page)
