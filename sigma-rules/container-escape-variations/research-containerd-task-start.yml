@@ -2,7 +2,7 @@ title: containerd Task Start Topic
 id: 4dc4d4aa-4d5b-4861-84a4-77be52430839
 status: experimental
 description: Matches the exact task-start topic from a containerd event stream. Use it as a lifecycle lead when
-  investigating runtime management activity.
+  investigating runtime management activity. Requester and authorization findings require separate evidence.
 references:
 - https://iimp0ster.github.io/detection-chokepoints/research/#lab-results-and-synthetic-replays
 - https://github.com/containerd/containerd/blob/0e1fb1bf00c3e690e13e2447cd034db9ed4f96fb/core/runtime/events.go

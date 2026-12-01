@@ -151,7 +151,9 @@ export function mountValue(root, {profile, study, appendix}) {
     if (!field("samples").childElementCount) {
       const examples=appendix.evidenceExamples.map(x=>'<details><summary>'+h(x.title+' · '+({"native-projection":"Native, sanitized", supplemental:"Supplemental instrumentation", synthetic:"Synthetic"})[x.provenance])+
         '</summary>'+table(x.title,["Field","Value"],x.fields.map(f=>[h(f.field),h(f.value)]))+
-        p(h(x.establishes)) + p(h(x.limits)) + p(h(x.strengthen)) + p(h(x.administrative)) + '</details>');
+        p(h(x.establishes)) + p(h(x.limits)) + p(h(x.strengthen)) + p(h(x.administrative)) +
+        (x.id === "containerd-start" ? p('In the separate native task-start study, the join used audited requester arguments, the runtime namespace and task ID, and a running-state witness for the task PID. The study used verified single-writer windows.'+
+          ' <a href="#runtime-binding-profile">Compare synthetic and native evidence requirements</a>.') : '') + '</details>');
       const findings=appendix.findings.filter(f=>f.id!=="delegated-effect-v-cause").map(f=>'<details><summary>'+h(f.study+" · "+f.title)+'</summary>'+
         p(h(f.interpretation)) + list(f.comparisons.map(row=>h(row.label)+" · "+row.metrics.map(metric=>metric.confirmed+"/"+metric.denominator+" "+h(metric.label)).join(" · ")))+
         p(h(f.limitations))+'</details>');

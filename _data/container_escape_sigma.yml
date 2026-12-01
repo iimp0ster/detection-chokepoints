@@ -47,7 +47,7 @@ rules:
   basis: Measured native projection
   fragment: topic = /tasks/start
   rationale: Matches the exact task-start topic from a containerd event stream. Use it as a lifecycle lead
-    when investigating runtime management activity.
+    when investigating runtime management activity. Requester and authorization findings require separate evidence.
   sources:
   - title: Gate C.2 sanitized evidence
     url: https://iimp0ster.github.io/detection-chokepoints/research/#lab-results-and-synthetic-replays
@@ -63,17 +63,23 @@ rules:
   fields:
   - Exact topic field from the containerd event envelope or mapped projection.
   - Keep runtime namespace, task or container ID, process lifetime and occurrence time.
-  next_evidence: Add an authenticated request and a bound terminal record. Link them to the task and an
-    independent target or destination witness. The measured helper binding is supplemental.
+  next_evidence: For task-start attribution, join the Linux Audit login UID and exact client launch
+    to the runtime namespace and task ID. Confirm the running generation by task PID and process
+    lifetime under verified single-writer conditions. Check independently supplied policy for the
+    actor, action, object and time. Use a bound terminal record and an independent destination
+    witness for a completed host action.
   blind_spots: A task start does not report job completion or caller identity. Docker-only logs and unrelated
     runtime APIs need separate mapping. The report's incident artifact was not a containerd task-start
     record.
-  validation: One sanitized Gate C.2 native projection matches this equality. No malicious task start,
-    confirmed boundary crossing or backend deployment was tested.
+  validation: One Gate C.2 native projection matched. In the separate native task-start pilot,
+    the atomic selector matched 5/5 scored cases, including both approved starts. The experimental
+    correlation retained 1/1 unexpected start, escalated 0/2 approved starts, excluded 1/1 unrelated
+    start and left 1/1 conflicting-policy case unresolved. Backend and production validation remain open.
   administrative:
   - Normal rollout, restart and scheduled workload activity. Task starts are routine.
-  origin: The retained topic comes from an enrolled workload in the Gate C.2 inert fixture. The related
-    Sysdig incident starts in an existing compromised workload and uses Docker.
+  origin: Gate C.2 retained the topic from an enrolled workload in an inert fixture. The separate
+    task-start pilot used audited local clients in a controlled lab. The related Sysdig incident
+    starts in an existing compromised workload and uses Docker.
   matches:
   - 'topic|cased: /tasks/start'
   backend_mapping: Use the containerd event envelope or a verified projection with a scalar topic. Bind
