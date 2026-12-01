@@ -1,4 +1,6 @@
+import html
 import json
+import re
 from datetime import date
 from pathlib import Path
 import unittest
@@ -74,9 +76,21 @@ class ContainerEscapeIntelligenceTests(unittest.TestCase):
         if not built.exists():
             self.skipTest("Requires a Jekyll build")
         page = built.read_text(encoding="utf-8")
+        self.assertIn('id="intelligence-crosswalk" class="variations-list"', page)
+        self.assertEqual(
+            page.count('class="variant-section-label variant-section-label-command">Procedure</div>'),
+            len(self.data["variations"]),
+        )
+        mapped = {variation_id for row in self.data["rule_evidence"].values()
+                  for variation_id in row["variations"]}
+        self.assertEqual(
+            page.count("Open rule gap for this mechanism. No mapped Sigma selector."),
+            len(self.data["variations"]) - len(mapped),
+        )
         pinned_edges = self.data["kubehound"]["pinned"].replace("/tree/", "/blob/")
         for item in self.data["variations"]:
             self.assertEqual(page.count(f'id="intel-{item["id"]}"'), 1)
+            self.assertIn(f'class="variant-item" id="intel-{item["id"]}"', page)
             for edge in item["edges"]:
                 if "id" in edge:
                     self.assertIn(f'href="{pinned_edges}/{edge["id"]}.md"', page)
@@ -84,3 +98,21 @@ class ContainerEscapeIntelligenceTests(unittest.TestCase):
             self.assertIn(f'href="#sigma-{rule_id}"', page)
             for variation_id in row["variations"]:
                 self.assertIn(f'href="#intel-{variation_id}"', page)
+
+    def test_built_sigma_yaml_highlighting(self):
+        built = ROOT / "_site/chokepoints/container-escape-variations/index.html"
+        if not built.exists():
+            self.skipTest("Requires a Jekyll build")
+        page = built.read_text(encoding="utf-8")
+        for asset in ("styles/atom-one-dark.min.css", "highlight.min.js", "languages/yaml.min.js"):
+            self.assertEqual(page.count("cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/" + asset), 1)
+        self.assertIn("#container-escape-sigma pre.sigma-code code.language-yaml", page)
+        self.assertIn("window.hljs.highlightElement(code)", page)
+        blocks = re.findall(
+            r'<pre class="sigma-code[^"]*"[^>]*aria-label="Sigma YAML for [^"]*"><code class="language-yaml">(.*?)</code></pre>',
+            page, flags=re.DOTALL,
+        )
+        self.assertEqual(len(blocks), len(self.rules))
+        for rule, block in zip(self.rules, blocks):
+            raw = (ROOT / "sigma-rules/container-escape-variations" / (rule["id"] + ".yml")).read_bytes()
+            self.assertEqual(html.unescape(block).encode("utf-8"), raw)

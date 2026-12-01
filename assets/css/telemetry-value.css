@@ -78,3 +78,21 @@
 #container-escape-sigma {scroll-margin-top:calc(var(--nav-h,56px) + 1rem)}
 #container-escape-sigma .det-rule-title {margin-inline-start:.55rem}
 #container-escape-sigma .det-rule-header {min-height:2.25rem}
+
+/* Match the existing Atom One Dark Sigma palette in either site theme. */
+#container-escape-sigma pre.sigma-code {
+  background:#010409!important;
+  color:#abb2bf;
+  max-width:100%;
+  overflow-x:auto;
+  white-space:pre;
+}
+#container-escape-sigma pre.sigma-code code.language-yaml {
+  display:block;
+  background:transparent!important;
+  color:#abb2bf!important;
+  padding:0;
+  white-space:inherit;
+  overflow-wrap:normal;
+  word-break:normal;
+}

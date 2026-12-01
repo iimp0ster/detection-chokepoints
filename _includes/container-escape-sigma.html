@@ -58,7 +58,7 @@
       </details>
       <p><a download href="{{ '/assets/sigma/container-escape-variations/' | append: rule.id | append: '.yml' | relative_url }}">Download YAML<span class="coverage-sr"> for {{ rule.title | escape }}</span></a></p>
       <details><summary>Read Sigma YAML</summary>
-        <pre tabindex="0" aria-label="Sigma YAML for {{ rule.title | escape }}"><code>{{ raw | escape }}</code></pre>
+        <pre class="sigma-code rounded-lg p-4 overflow-x-auto text-[.8rem]" tabindex="0" aria-label="Sigma YAML for {{ rule.title | escape }}"><code class="language-yaml">{{ raw | escape }}</code></pre>
       </details>
     </div>
   </details>

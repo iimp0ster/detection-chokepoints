@@ -99,6 +99,9 @@ Both raise the same question: **Did the recipient acquire protected host data?**
 
 {% include container-escape-intelligence.html %}
 
+<details class="research-field-notes" markdown="1">
+<summary>Mechanism notes</summary>
+
 <details class="chokepoint-item">
 <summary class="chokepoint-header"><span class="cp-title">Namespace abuse</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
 <div class="chokepoint-body" markdown="1">
@@ -151,6 +154,8 @@ The containerd CRI advisory describes read-only host copies exposed during provi
 Wiz demonstrated a read-only host mapping that exposed a Unix socket and a separate daemon job that created a privileged workload. Mapping and job authorization are distinct controls. The demonstration establishes reach and broader access; protected-data delivery or host execution needs separate evidence. [Wiz, “Privilege escalation & RCE”](https://www.wiz.io/blog/nvidia-ai-vulnerability-deep-dive-cve-2024-0132)
 
 </div>
+</details>
+
 </details>
 
 </section>
