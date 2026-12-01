@@ -1,0 +1,10 @@
+<details class="{{ include.class }}" id="runtime-binding-profile">
+  <summary>Containerd task starts · synthetic and native evidence</summary>
+  <p><strong>Smallest tested sets for all five dispositions</strong></p>
+  <ul>
+    <li><strong>Synthetic · RDA</strong> The modeled requester record supplied the exact requester-to-task link.</li>
+    <li><strong>Native · RDAH</strong> Running-state readback corroborated the task generation. RDH supported requester binding in all four in-scope cases under the verified single-writer conditions.</li>
+  </ul>
+  <p>In the native study, R is the containerd start, D is the requester launch observed by Linux Audit, A is the sealed policy, and H is the independent running-state and PID lifetime witness. The sealed policy supplied the authorization decision where exactly one applicable record existed.</p>
+  <p><a href="{{ '/research/container-escape/#runtime-requester-binding' | relative_url }}">See case outcomes, all 16 profiles, and research limits</a></p>
+</details>

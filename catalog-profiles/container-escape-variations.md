@@ -146,6 +146,8 @@ In Wiz's NVIDIA Container Toolkit research, an unintended read-only host mapping
 
 <!-- defensive-coverage -->
 
+{% include container-runtime-binding.html class="research-field-notes" %}
+
 <details class="research-field-notes" id="detection-notes" markdown="1">
 <summary>Field and correlation notes</summary>
 
@@ -160,7 +162,7 @@ For a copied resource, bind the original version to the recipient. For runtime i
 ### Research limits
 {: #research-limits }
 
-Gate B and Gate C.3 are synthetic. Gates C and C.2 measured inert fixtures with scoped attribution. The source reports and modeled routes carry separate evidence. Field performance and false positives remain unmeasured. The open question is whether ordinary runtime records can resolve workload lifetime, completed actions, late terminals and competing causes. [Published Research Studies]({{ '/research/#lab-results-and-synthetic-replays' | relative_url }})
+Gate B and Gate C.3 are synthetic. Gates C and C.2 measured inert fixtures with scoped attribution. A separate [requester-binding study]({{ '/research/container-escape/#runtime-requester-binding' | relative_url }}) tested five inert task starts in verified single-writer windows. Field performance and false positive rates remain unmeasured. Workload attribution across concurrent requests, completed host actions and late terminal records remain open. [Published Research Studies]({{ '/research/#lab-results-and-synthetic-replays' | relative_url }})
 
 </div>
 

@@ -26,7 +26,11 @@
 <div id="mode-buttons" class="options" role="group" aria-label="Analysis mode"><button id="mode-detect" type="button" data-mode="detect">Place detectors</button><button id="mode-evidence" type="button" data-mode="evidence">Check evidence</button><button id="mode-prevent" type="button" data-mode="prevent">Simulate prevention</button></div>
 <div id="analysis" class="stack"></div>
 </div></section></div>
-<section class="panel"><div class="panel-head"><h2>What the studies checked</h2><p class="quiet">These findings come from the original canary studies.</p></div><div class="panel-body" id="studies"></div></section>
+<section class="panel"><div class="panel-head"><h2>What the studies checked</h2><p class="quiet">The original canary studies and the separate task-start study tested different claims.</p></div>
+<div class="panel-body">
+  <div id="studies"></div>
+  {% include container-runtime-binding.html class="step compact" %}
+</div></section>
 </div>
     </div>
   </div>
