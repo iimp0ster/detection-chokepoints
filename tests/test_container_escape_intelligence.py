@@ -74,9 +74,21 @@ class ContainerEscapeIntelligenceTests(unittest.TestCase):
         if not built.exists():
             self.skipTest("Requires a Jekyll build")
         page = built.read_text(encoding="utf-8")
+        self.assertIn('id="intelligence-crosswalk" class="variations-list"', page)
+        self.assertEqual(
+            page.count('class="variant-section-label variant-section-label-command">Procedure</div>'),
+            len(self.data["variations"]),
+        )
+        mapped = {variation_id for row in self.data["rule_evidence"].values()
+                  for variation_id in row["variations"]}
+        self.assertEqual(
+            page.count("Open rule gap for this mechanism. No mapped Sigma selector."),
+            len(self.data["variations"]) - len(mapped),
+        )
         pinned_edges = self.data["kubehound"]["pinned"].replace("/tree/", "/blob/")
         for item in self.data["variations"]:
             self.assertEqual(page.count(f'id="intel-{item["id"]}"'), 1)
+            self.assertIn(f'class="variant-item" id="intel-{item["id"]}"', page)
             for edge in item["edges"]:
                 if "id" in edge:
                     self.assertIn(f'href="{pinned_edges}/{edge["id"]}.md"', page)
