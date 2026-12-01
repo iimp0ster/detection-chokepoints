@@ -95,6 +95,7 @@ In offline replay, the pinned Research Sigma topic selector matched the exact `/
 | Approved administrative equivalent | 1 | Authorized |
 | Unrelated start | 1 | Out of scope |
 | Conflicting policy | 1 | Unresolved |
+{: .data-table }
 
 </div>
 
@@ -135,6 +136,7 @@ Each row covers the same five completed scored windows. Bindings and running wit
 | RAH | 5 | 0 | 4 | 0 | 0 | 1 | 4 |
 | DAH | 0 | 0 | 0 | 0 | 0 | 0 | 5 |
 | RDAH | 5 | 4 | 4 | 2 | 1 | 1 | 1 |
+{: .data-table }
 
 </div>
 
@@ -151,6 +153,7 @@ These are final-window comparisons. The native capture lacked comparable first-a
 The native work used 10 cumulative dispatches and 25 minutes 17.73 seconds of native execution, including qualification and diagnostic work. All 6 final-phase restorations verified. The disposable guest finished powered off, isolated and restored. Independent review reproduced 96/96 archived replay rows.
 
 ## Research backlog
+{: #what-remains-open }
 
 - Distinguish simultaneous requesters and task generations under concurrency, retries, restarts, and delayed or missing events.
 - Validate the authorization-aware correlation in a supported backend against representative administrative controls. Measure evidence availability and timing before revisiting maturity.
