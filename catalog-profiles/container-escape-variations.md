@@ -40,11 +40,11 @@ related_entries:
 ### Isolation boundaries
 {: #isolation-boundaries }
 
-For an escape claim, identify the starting workload, the intended isolation and the host-scoped resource or authority it reached. T1611 applies to the crossing from the workload. T1610 describes deployment activity. An external manager, a newly provisioned workload and a host-native actor are different possible origins. A Kubernetes Secret response or cloud action can meet an objective without crossing node isolation. [ATT&CK T1610, Deploy Container](https://attack.mitre.org/techniques/T1610/)
+To establish an escape, identify the originating workload, its isolation boundary and the host resource or authority it reached. T1611 covers workload escape; T1610 covers deployment. Distinguish external managers, new workloads and host-native actors. Kubernetes Secret access or cloud actions can meet an objective without escaping the node. [ATT&CK T1610, Deploy Container](https://attack.mitre.org/techniques/T1610/)
 
-**Prerequisites.** Establish the starting identity, node, expected policy and available bridge. Configuration, effective permissions, version and lifecycle determine which routes are possible. A mount, shared namespace or management grant can predate compromise.
+**Prerequisites.** Identify the actor, node, expected policy and available access. Configuration, permissions, version and lifecycle determine possible routes. Mounts, shared namespaces and management grants may predate compromise.
 
-**What changes by route.** A process can use a mapping, enter a namespace or rely on a controller. A runtime can materialize a copy before the workload reads it. A new process, namespace transition, host write or distinct grant depends on the route.
+**What varies.** A workload may access a mapping, change namespaces, delegate to a controller or read a runtime-created copy. Process starts, namespace transitions, host writes and new grants depend on the route.
 
 </div>
 
@@ -64,7 +64,7 @@ For an escape claim, identify the starting workload, the intended isolation and 
 
 </div>
 
-Later effects can include credential access, execution, persistent trust, integrity change or service disruption. Compare routes and prevention cuts in the Lens Explorer for [protected host data]({{ '/lens-explorer/container-escape/' | relative_url }}?objective=data), [host execution]({{ '/lens-explorer/container-escape/' | relative_url }}?objective=execution), or [persistent SSH trust]({{ '/lens-explorer/container-escape/' | relative_url }}?objective=trust).
+Downstream effects include credential access, execution, persistent trust, integrity changes and service disruption. Compare modeled routes and prevention cuts for [protected host data]({{ '/lens-explorer/container-escape/' | relative_url }}?objective=data), [host execution]({{ '/lens-explorer/container-escape/' | relative_url }}?objective=execution), or [persistent SSH trust]({{ '/lens-explorer/container-escape/' | relative_url }}?objective=trust).
 
 </div>
 </section>
@@ -78,11 +78,11 @@ Later effects can include credential access, execution, persistent trust, integr
   <h2 class="cp-section-heading" id="variations-title">Tradecraft Variations</h2>
 </div>
 
-A variation is a way an adversary can pursue an objective, not a complete attack or a version of one exploit. One incident can involve several variations; different incidents can use the same mechanism. We group the tradecraft by the interaction it requires so defenders can look for shared detection opportunities.
+Variations describe ways attackers pursue an objective. They are grouped by behavior, not by exploit or campaign. One attack can involve several variations.
 
 ### Different routes, same objective
 
-Consider acquiring protected host data. A workload might obtain it through a runtime job, or read a copy already made available during provisioning. The objective is the same, but the evidence needed to establish it is different.
+Two ways to acquire protected host data:
 
 <div class="table-wrapper" role="region" aria-label="Comparing two routes to protected host data" tabindex="0" markdown="1">
 
@@ -93,9 +93,9 @@ Consider acquiring protected host data. A workload might obtain it through a run
 
 </div>
 
-Both routes inform a shared defensive question: **did the intended recipient acquire the protected host data?** They do not necessarily share a single observable event or detector. Other variations pursue different objectives, such as host execution or persistent SSH access. Some control-plane routes do not cross host isolation at all.
+Both raise the same question: **Did the recipient acquire protected host data?** The evidence differs by route. Other objectives include host execution and SSH persistence. Some control-plane routes never cross host isolation.
 
-Use the [Lens Explorer]({{ '/lens-explorer/container-escape/' | relative_url }}?objective=data) to compare the paths, then [Detection Strategy](#detection-strategy) to see what your telemetry can establish. Expand the source crosswalk or the mechanism summaries below for the supporting intelligence and limitations.
+[Compare attack paths in Lens Explorer]({{ '/lens-explorer/container-escape/' | relative_url }}?objective=data) or [see what your telemetry can establish](#detection-strategy).
 
 {% include container-escape-intelligence.html %}
 
@@ -103,7 +103,7 @@ Use the [Lens Explorer]({{ '/lens-explorer/container-escape/' | relative_url }}?
 <summary class="chokepoint-header"><span class="cp-title">Namespace abuse</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
 <div class="chokepoint-body" markdown="1">
 
-Sysdig describes an `nsenter` fallback. Reassociation requires usable target context and applicable authority. Resolve the namespace type, identity and operation result, then follow the relevant process. With PID reassociation, inspect the later child. Approved node debugging and runtime housekeeping can use the same facilities. The report does not tie every transition to its own confirmed effect. [Sysdig, Phase 1](https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape) · [Linux setns, PID namespaces](https://man7.org/linux/man-pages/man2/setns.2.html#DESCRIPTION) · [Kubernetes node debugging](https://kubernetes.io/docs/tasks/debug/debug-cluster/kubectl-node-debug/)
+Sysdig reports an `nsenter` fallback. Reassociation requires a usable target context and sufficient authority. Check the namespace type, identity and operation result. For PID namespace changes, follow the later child. Approved debugging and runtime housekeeping can look similar. The report does not confirm an effect for every transition. [Sysdig, Phase 1](https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape) · [Linux setns, PID namespaces](https://man7.org/linux/man-pages/man2/setns.2.html#DESCRIPTION) · [Kubernetes node debugging](https://kubernetes.io/docs/tasks/debug/debug-cluster/kubectl-node-debug/)
 
 </div>
 </details>
@@ -112,7 +112,7 @@ Sysdig describes an `nsenter` fallback. Reassociation requires usable target con
 <summary class="chokepoint-header"><span class="cp-title">Host filesystem exposure</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
 <div class="chokepoint-body" markdown="1">
 
-A usable host mapping can expose a host object before a workload is compromised. Aqua reported a host filesystem path followed by cron changes and execution, with limited per-operation lineage in the public report. Check the resolved object, completed operation and applicable policy. Backup and node agents are administrative equivalents. [Aqua, “Using rootkits in the wild,” steps 1–4](https://www.aquasec.com/blog/advanced-persistent-threat-techniques-container-attacks/) · [Kubernetes hostPath](https://kubernetes.io/docs/concepts/storage/volumes/#hostpath)
+Host mappings can expose resources before compromise. Aqua reported host filesystem access, cron changes and execution, but provides limited operation-level lineage. Check the resolved object, completed operation and policy. Backup and node agents can produce similar activity. [Aqua, “Using rootkits in the wild,” steps 1–4](https://www.aquasec.com/blog/advanced-persistent-threat-techniques-container-attacks/) · [Kubernetes hostPath](https://kubernetes.io/docs/concepts/storage/volumes/#hostpath)
 
 </div>
 </details>
@@ -121,7 +121,7 @@ A usable host mapping can expose a host object before a workload is compromised.
 <summary class="chokepoint-header"><span class="cp-title">Runtime management abuse</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
 <div class="chokepoint-body" markdown="1">
 
-A reachable daemon can perform a host-enabled job for a workload. An external caller can also direct the daemon to provision a privileged workload. The affected containerd shim in CVE-2020-15257 exposed an abstract endpoint under specific network-namespace and UID conditions. A mounted socket is only one way to reach a controller. Distinguish the authenticated caller, request disposition, completed job, and actual target. [Sysdig, Phase 1](https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape) · [Datadog, “Malicious payload deployment”](https://securitylabs.datadoghq.com/articles/analysis-of-teamtnt-doppelganger/) · [containerd shim advisory, Impact](https://github.com/containerd/containerd/security/advisories/GHSA-36xw-fx78-c5r4#impact)
+A runtime daemon can perform host-enabled jobs for a workload or provision privileged workloads for external callers. CVE-2020-15257 exposed an abstract containerd shim endpoint under specific network-namespace and UID conditions, so a mounted socket is only one route. Identify the authenticated caller, request result, completed job and target. [Sysdig, Phase 1](https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape) · [Datadog, “Malicious payload deployment”](https://securitylabs.datadoghq.com/articles/analysis-of-teamtnt-doppelganger/) · [containerd shim advisory, Impact](https://github.com/containerd/containerd/security/advisories/GHSA-36xw-fx78-c5r4#impact)
 
 </div>
 </details>
@@ -130,7 +130,7 @@ A reachable daemon can perform a host-enabled job for a workload. An external ca
 <summary class="chokepoint-header"><span class="cp-title">Kernel and runtime vulnerabilities</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
 <div class="chokepoint-body" markdown="1">
 
-The cgroup v1 research distinguishes a host control-setting change and a later host action. The shared-kernel study demonstrates a separate memory corruption route. Runtime disclosures describe leaked host references, host binary replacement, and redirected privileged writes during setup. Compare the affected component and starting conditions. Prove later execution by linking it to the affected generation or exact earlier action. [Unit 42, CVE-2022-0492, Figures 7–9](https://unit42.paloaltonetworks.com/cve-2022-0492-cgroups/) · [CVE-2022-0185, kCTF full-chain discussion](https://www.willsroot.io/2022/01/cve-2022-0185.html) · [runc reference advisory](https://github.com/opencontainers/runc/security/advisories/GHSA-xr7r-f8xq-vfvv#impact) · [runc original lifecycle disclosure](https://www.openwall.com/lists/oss-security/2019/02/11/2) · [runc write-redirection advisory](https://github.com/opencontainers/runc/security/advisories/GHSA-cgrx-mc8f-2prm#impact)
+Cgroup v1 research separates a host control change from later host execution. Shared-kernel research demonstrates a memory corruption route. Runtime disclosures describe leaked host references, binary replacement and redirected privileged writes. Check the affected component and prerequisites. Tie later execution to the affected generation or earlier action. [Unit 42, CVE-2022-0492, Figures 7–9](https://unit42.paloaltonetworks.com/cve-2022-0492-cgroups/) · [CVE-2022-0185, kCTF full-chain discussion](https://www.willsroot.io/2022/01/cve-2022-0185.html) · [runc reference advisory](https://github.com/opencontainers/runc/security/advisories/GHSA-xr7r-f8xq-vfvv#impact) · [runc original lifecycle disclosure](https://www.openwall.com/lists/oss-security/2019/02/11/2) · [runc write-redirection advisory](https://github.com/opencontainers/runc/security/advisories/GHSA-cgrx-mc8f-2prm#impact)
 
 </div>
 </details>
@@ -139,7 +139,7 @@ The cgroup v1 research distinguishes a host control-setting change and a later h
 <summary class="chokepoint-header"><span class="cp-title">Runtime-mediated disclosure</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
 <div class="chokepoint-body" markdown="1">
 
-The containerd CRI advisory describes read-only copies of host data made available at provisioning. A later read can stay inside the workload. Link the original source version to the copied object and the recipient. A same-value copy can be stale or unrelated. [containerd CRI advisory, Impact](https://github.com/containerd/containerd/security/advisories/GHSA-crp2-qrr5-8pq7#impact)
+The containerd CRI advisory describes read-only host copies exposed during provisioning. Later reads can stay inside the workload. Bind the original data version to the copy and recipient. Matching contents may be stale or unrelated. [containerd CRI advisory, Impact](https://github.com/containerd/containerd/security/advisories/GHSA-crp2-qrr5-8pq7#impact)
 
 </div>
 </details>
@@ -148,7 +148,7 @@ The containerd CRI advisory describes read-only copies of host data made availab
 <summary class="chokepoint-header"><span class="cp-title">Composed boundary interactions</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
 <div class="chokepoint-body" markdown="1">
 
-In Wiz's NVIDIA Container Toolkit research, an unintended read-only host mapping still exposed a Unix socket. A separate daemon job then created a privileged workload. The mapping and the job authorization are different controls. The documented composition establishes reach and broader access in the demonstration. Exact protected-data delivery or qualifying host execution needs separate evidence. [Wiz, “Privilege escalation & RCE”](https://www.wiz.io/blog/nvidia-ai-vulnerability-deep-dive-cve-2024-0132)
+Wiz demonstrated a read-only host mapping that exposed a Unix socket and a separate daemon job that created a privileged workload. Mapping and job authorization are distinct controls. The demonstration establishes reach and broader access; protected-data delivery or host execution needs separate evidence. [Wiz, “Privilege escalation & RCE”](https://www.wiz.io/blog/nvidia-ai-vulnerability-deep-dive-cve-2024-0132)
 
 </div>
 </details>
