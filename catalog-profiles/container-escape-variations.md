@@ -75,14 +75,31 @@ Later effects can include credential access, execution, persistent trust, integr
   <div class="cp-section-icon" aria-hidden="true">
     <img class="cp-section-pixel" src="{{ '/assets/img/pixel/sec-variations.png' | relative_url }}" alt="" width="22" height="22" />
   </div>
-  <h2 class="cp-section-heading" id="variations-title">Variations</h2>
+  <h2 class="cp-section-heading" id="variations-title">Tradecraft Variations</h2>
 </div>
 
-Compare what grants access, who can use it, and which records show that the operation completed.
+A variation is a way an adversary can pursue an objective, not a complete attack or a version of one exploit. One incident can involve several variations; different incidents can use the same mechanism. We group the tradecraft by the interaction it requires so defenders can look for shared detection opportunities.
+
+### Different routes, same objective
+
+Consider acquiring protected host data. A workload might obtain it through a runtime job, or read a copy already made available during provisioning. The objective is the same, but the evidence needed to establish it is different.
+
+<div class="table-wrapper" role="region" aria-label="Comparing two routes to protected host data" tabindex="0" markdown="1">
+
+| Source example | What varies | What to look for |
+| --- | --- | --- |
+| [Sysdig incident]({{ '/chokepoints/container-escape-variations/' | relative_url }}#intel-sysdig-docker-delegation) (in the wild) | A Docker-managed job accesses host data. | Bind the requester and completed job to the delivered host data. |
+| [Containerd CRI advisory]({{ '/chokepoints/container-escape-variations/' | relative_url }}#intel-containerd-cri-copy) (vulnerability disclosure) | Provisioning makes a host copy readable inside a workload. | Bind the original data version to the copy and recipient. |
+
+</div>
+
+Both routes inform a shared defensive question: **did the intended recipient acquire the protected host data?** They do not necessarily share a single observable event or detector. Other variations pursue different objectives, such as host execution or persistent SSH access. Some control-plane routes do not cross host isolation at all.
+
+Use the [Lens Explorer]({{ '/lens-explorer/container-escape/' | relative_url }}?objective=data) to compare the paths, then [Detection Strategy](#detection-strategy) to see what your telemetry can establish. Expand the source crosswalk or the mechanism summaries below for the supporting intelligence and limitations.
 
 {% include container-escape-intelligence.html %}
 
-<details class="chokepoint-item" open>
+<details class="chokepoint-item">
 <summary class="chokepoint-header"><span class="cp-title">Namespace abuse</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
 <div class="chokepoint-body" markdown="1">
 
