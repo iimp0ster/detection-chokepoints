@@ -142,3 +142,22 @@ class ContainerEscapeIntelligenceTests(unittest.TestCase):
         for variation in self.data["variations"]:
             self.assertEqual(page.count(f'data-procedure-artifacts="{variation["id"]}"'), 1)
         self.assertIn('id="additional-procedure-candidates"', page)
+
+    def test_catalog_separates_validation_from_tradecraft(self):
+        built = ROOT / "_site/chokepoints/container-escape-variations/index.html"
+        appendix = ROOT / "_site/research/container-escape/intelligence-traceability/index.html"
+        if not built.exists() or not appendix.exists():
+            self.skipTest("Requires a Jekyll build")
+        page = built.read_text(encoding="utf-8")
+        research = appendix.read_text(encoding="utf-8")
+        for variation in self.data["variations"]:
+            anchor = "research-" + variation["id"]
+            self.assertIn("intelligence-traceability/#" + anchor, page)
+            self.assertIn(f'id="{anchor}"', research)
+        for rule in self.rules:
+            anchor = "validation-" + rule["id"]
+            self.assertIn("intelligence-traceability/#" + anchor, page)
+            self.assertIn(f'id="{anchor}"', research)
+            self.assertIn(html.escape(rule["validation"], quote=False), research)
+        self.assertNotIn(">Validation</strong>", page)
+        self.assertNotIn("Smallest tested sets for all five dispositions", page)
