@@ -1,0 +1,53 @@
+{%- assign intel = site.data.container_escape_intelligence -%}
+{%- assign rules = site.data.container_escape_sigma.rules -%}
+<details class="research-field-notes" id="intelligence-crosswalk">
+  <summary>Threat intelligence to detection evidence</summary>
+  <p>Follow each reported behavior to a modeled interaction, a collection requirement and any relevant validation. KubeHound relationships describe reachability under its inventory assumptions.</p>
+  <p><a href="{{ '/research/container-escape/intelligence-traceability/' | relative_url }}">Read the provenance audit, mapping contract and research backlog</a></p>
+  {% for variation in intel.variations %}
+  <details class="chokepoint-item" id="intel-{{ variation.id | escape }}">
+    {% assign first = variation.evidence | first %}
+    {% assign source = intel.references[first.ref] %}
+    <summary class="chokepoint-header"><span class="cp-title">{{ variation.title | escape }}{% if variation.evidence.size == 1 %} · {{ source.provenance | escape }}{% endif %}</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
+    <div class="chokepoint-body">
+      {% for item in variation.evidence %}
+        {% assign ref = intel.references[item.ref] %}
+        <p>{{ item.behavior | escape }} {% if ref.campaign %}{{ ref.campaign | escape }}.{% endif %}
+           <a href="{{ ref.url | escape }}">{{ ref.title | escape }}</a> · {{ ref.published | escape }} · {{ ref.provenance | escape }} · {{ item.locator | escape }}</p>
+      {% endfor %}
+      <p><strong>Objective and boundary</strong> {{ variation.objective | escape }} {{ variation.boundary | escape }}</p>
+      {% if variation.paths.size > 0 %}
+      <ul aria-label="Modeled interactions">
+        {% for path in variation.paths %}
+          <li><a href="{{ '/lens-explorer/container-escape/' | relative_url }}?objective={{ path.objective | url_encode }}&amp;route={{ path.route | url_encode }}">{{ path.objective | escape }} / {{ path.route | escape }}</a> · stage {{ path.stage }} · {{ path.placement | escape }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        <p>Outside the modeled host routes.</p>
+      {% endif %}
+      <p><strong>Candidate chokepoint</strong> {{ variation.chokepoint | escape }}
+        <strong>ATT&amp;CK</strong> {% for technique in variation.attack %}<a href="https://attack.mitre.org/techniques/{{ technique | replace: '.', '/' | escape }}/">{{ technique | escape }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+      <ul aria-label="KubeHound relationships">
+        {% for edge in variation.edges %}
+          <li>{% if edge.id %}<a href="{{ intel.kubehound.pinned | replace: '/tree/', '/blob/' }}/{{ edge.id | escape }}.md"><code>{{ edge.id | escape }}</code></a> · {% endif %}<strong>{{ edge.relationship | escape }}</strong>. {{ edge.scope | escape }}</li>
+        {% endfor %}
+      </ul>
+      <p><a href="#tv-relevance">Telemetry capabilities</a> · {{ variation.telemetry | join: ', ' | escape }}</p>
+      {% assign has_rule = false %}
+      {% for rule in rules %}
+        {% assign mapping = intel.rule_evidence[rule.id] %}
+        {% if mapping.variations contains variation.id %}
+          {% assign has_rule = true %}
+          <p><a href="#sigma-{{ rule.id | escape }}">{{ rule.title | escape }}</a> · {{ mapping.relationship | escape }}</p>
+        {% endif %}
+      {% endfor %}
+      {% unless has_rule %}<p>Open rule gap for this mechanism.</p>{% endunless %}
+      {% for check in variation.validation %}
+        {% assign validation = intel.validations[check.ref] %}
+        <p>{{ validation.provenance | escape }}. {{ check.scope | escape }} <a href="{{ validation.url | relative_url }}">{{ validation.title | escape }}</a></p>
+      {% endfor %}
+      <p><strong>Evidence limit</strong> {{ variation.limit | escape }}</p>
+    </div>
+  </details>
+  {% endfor %}
+</details>

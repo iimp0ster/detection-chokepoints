@@ -80,6 +80,8 @@ Later effects can include credential access, execution, persistent trust, integr
 
 Compare what grants access, who can use it, and which records show that the operation completed.
 
+{% include container-escape-intelligence.html %}
+
 <details class="chokepoint-item" open>
 <summary class="chokepoint-header"><span class="cp-title">Namespace abuse</span><span aria-hidden="true" class="cp-chevron">▸</span></summary>
 <div class="chokepoint-body" markdown="1">

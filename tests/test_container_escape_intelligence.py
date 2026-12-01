@@ -1,0 +1,86 @@
+import json
+from datetime import date
+from pathlib import Path
+import unittest
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(path, parser):
+    return parser((ROOT / path).read_text(encoding="utf-8"))
+
+
+class ContainerEscapeIntelligenceTests(unittest.TestCase):
+    def setUp(self):
+        self.data = load("_data/container_escape_intelligence.yml", yaml.safe_load)
+        self.rules = load("_data/container_escape_sigma.yml", yaml.safe_load)["rules"]
+
+    def test_crosswalk_resolves_existing_ids(self):
+        graph = load("assets/data/container-escape-research.v1.json", json.loads)
+        coverage = load("assets/data/defensive-coverage/container-escape-variations.v1.json", json.loads)
+        value = load("assets/data/telemetry-value/container-escape-variations.v1.json", json.loads)
+        routes = {(obj["id"], route["id"]): route for obj in graph["objectives"] for route in obj["routes"]}
+        capabilities = {item["id"] for item in value["capabilities"]}
+        coverage_ids = ({item["id"] for item in coverage["variations"]}
+                        & {item["id"] for item in value["variations"]})
+        ids = {item["id"] for item in self.data["variations"]}
+        self.assertEqual(self.data["format"], "container-escape-intelligence/v1")
+        self.assertEqual(len(ids), len(self.data["variations"]))
+        self.assertFalse(ids & {"diagnostic", "synthetic-direct"})
+
+        for item in self.data["variations"]:
+            with self.subTest(variation=item["id"]):
+                self.assertTrue(item["evidence"])
+                self.assertTrue(item["telemetry"])
+                self.assertTrue(set(item["telemetry"]) <= capabilities)
+                if "coverage" in item:
+                    self.assertIn(item["coverage"], coverage_ids)
+                for path in item["paths"]:
+                    route = routes[path["objective"], path["route"]]
+                    self.assertIn(path["stage"], range(1, len(route["requiredBehavioralStages"]) + 1))
+                    self.assertIn(path["placement"], route["possibleDetectionPlacements"])
+                for evidence in item["evidence"]:
+                    ref = self.data["references"][evidence["ref"]]
+                    date.fromisoformat(ref["published"])
+                    self.assertTrue(evidence["locator"])
+                    self.assertTrue(evidence["behavior"])
+                for validation in item.get("validation", []):
+                    self.assertEqual(set(validation), {"ref", "scope"})
+                    self.assertIn(validation["ref"], self.data["validations"])
+                for edge in item["edges"]:
+                    self.assertEqual(set(edge) - {"id"}, {"relationship", "scope"})
+                    if edge.get("id") == "EXPLOIT_CONTAINERD_SOCK":
+                        self.assertEqual(edge["relationship"], "Unimplemented upstream capability")
+
+    def test_rule_provenance_and_validation_stay_separate(self):
+        matrix = self.data["rule_evidence"]
+        ids = {item["id"] for item in self.data["variations"]}
+        self.assertEqual(set(matrix), {rule["id"] for rule in self.rules})
+        for rule_id, row in matrix.items():
+            with self.subTest(rule=rule_id):
+                self.assertTrue(row["variations"])
+                self.assertTrue(set(row["variations"]) <= ids)
+                self.assertIn("selector-fixtures", row["validation"])
+                self.assertTrue(set(row["validation"]) <= self.data["validations"].keys())
+                self.assertEqual("start-pilot" in row["validation"], rule_id == "research-containerd-task-start")
+        task_start = matrix["research-containerd-task-start"]
+        self.assertEqual(task_start["relationship"], "Related behavioral observation")
+
+    def test_built_catalog_links_both_directions(self):
+        built = ROOT / "_site/chokepoints/container-escape-variations/index.html"
+        if not built.exists():
+            self.skipTest("Requires a Jekyll build")
+        page = built.read_text(encoding="utf-8")
+        pinned_edges = self.data["kubehound"]["pinned"].replace("/tree/", "/blob/")
+        for item in self.data["variations"]:
+            self.assertEqual(page.count(f'id="intel-{item["id"]}"'), 1)
+            for edge in item["edges"]:
+                if "id" in edge:
+                    self.assertIn(f'href="{pinned_edges}/{edge["id"]}.md"', page)
+        for rule_id, row in self.data["rule_evidence"].items():
+            self.assertIn(f'href="#sigma-{rule_id}"', page)
+            for variation_id in row["variations"]:
+                self.assertIn(f'href="#intel-{variation_id}"', page)
