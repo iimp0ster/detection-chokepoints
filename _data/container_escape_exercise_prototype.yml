@@ -1,0 +1,217 @@
+format: chokepoint-exercise-prototype/v1
+procedures:
+  sysdig-docker-delegation:
+    focus: host-read
+    nodes:
+      - id: workload
+        name: Compromised workload
+        short: Workload
+        kind: Workload
+        meaning: The application container that initiated the reported Docker activity.
+        evidence: Identify the originating workload and its caller process. The workload ID alone leaves the subsequent runtime actions unattributed.
+        lead: [process]
+        corroborate: [runtime]
+      - id: docker-daemon
+        name: Docker daemon
+        short: Docker daemon
+        kind: Service
+        meaning: The runtime management service reached from the workload through its socket.
+        artifact: Socket
+        evidence: A socket mount or connection provides a lead. Bind the caller to a specific, accepted request to identify what the service did.
+        lead: [runtime]
+        corroborate: [process]
+      - id: host-enabled-job
+        name: Host-enabled job
+        short: Runtime job
+        kind: Runtime activity
+        meaning: The resulting container job had host resources mapped into it.
+        artifact: Runtime operation
+        evidence: Match the accepted request to the job’s container ID and mount configuration. A task start can be ordinary runtime activity.
+        lead: [runtime]
+        logs: [docker-start]
+      - id: returned-host-data
+        name: Returned host data
+        short: Host data
+        kind: Reported outcome
+        meaning: Sysdig reported host credential-file contents in the returned output.
+        artifact: Host file
+        evidence: Match the file read and returned output to the same job. A watched file open cannot establish that data reached the caller.
+        lead: [file]
+        corroborate: [outcome]
+        outcome: true
+    edges:
+      - id: socket-contact
+        name: Contact Docker
+        why: Management access gave the workload a way to request runtime operations.
+        artifact: Socket
+        lead: [runtime]
+        corroborate: [process]
+        evidence: Match the request to the originating workload process or authenticated caller. Socket visibility alone leaves the request and its result unknown.
+      - id: job-start
+        name: Start a host-enabled job
+        why: The resulting job could reach host resources that the original workload could not access directly.
+        artifact: Runtime operation
+        lead: [runtime]
+        corroborate: [process]
+        evidence: Tie the requester, accepted operation, resulting container ID, and job configuration together. A generic start event leaves that relationship open.
+        logs: [docker-start]
+      - id: host-read
+        name: Read a host file
+        why: The reported job accessed host credential data through a mounted host resource.
+        artifact: Host file
+        lead: [file]
+        corroborate: [runtime, outcome]
+        evidence: Resolve the opened object through the job’s mount configuration. Match returned data to the same job before attributing disclosure.
+        limit: The audit rule flags successful opens carrying the configured watch key. Approved access can also match.
+        outcome: true
+        rules: [research-protected-host-audit]
+        logs: [watched-open, approved-watch]
+  sysdig-namespace-fallback:
+    focus: target-namespace
+    nodes:
+      - id: workload
+        name: Compromised workload
+        short: Workload
+        kind: Workload
+        meaning: The workload associated with the reported fallback invocation.
+        evidence: Attribute the invocation to its workload and process lifetime before correlating it with a kernel event.
+        lead: [process]
+      - id: namespace-tool
+        name: Namespace utility
+        short: Namespace utility
+        kind: Process
+        meaning: The report records a utility launch that requested host namespaces.
+        artifact: Process
+        evidence: A process event identifies the invocation and its arguments. Approved debugging and unsuccessful attempts can produce the same lead.
+        lead: [process]
+        rules: [research-nsenter-process]
+        logs: [namespace-tool, approved-diagnostics]
+      - id: host-context
+        name: Target host namespace
+        short: Host namespace
+        kind: Target context
+        meaning: The invocation targeted host context. The report leaves a resulting host operation unverified.
+        evidence: Capture the target namespace, operation result, and relevant process lifetime. Investigate later child context when the PID namespace is involved.
+        lead: [kernel]
+        corroborate: [process, outcome]
+        outcome: true
+    edges:
+      - id: launch-utility
+        name: Launch utility
+        why: The utility exposed a way to request a different namespace context.
+        artifact: Process
+        lead: [process]
+        corroborate: [kernel]
+        evidence: Match a kernel operation and its result to the exact process lifetime. An invocation only establishes that the utility ran.
+        rules: [research-nsenter-process]
+        logs: [namespace-tool, approved-diagnostics]
+      - id: target-namespace
+        name: Request host namespace entry
+        why: The reported fallback targeted a context where a process could reach host resources.
+        artifact: Process
+        lead: [process]
+        corroborate: [kernel, outcome]
+        evidence: Kernel telemetry can show the actual target and operation result. A linked host-side record can establish a subsequent effect if one occurs.
+        limit: The existing Research rule flags utility launch only. The report leaves a separate host effect unverified.
+        outcome: true
+        rules: [research-nsenter-process]
+        logs: [namespace-tool, approved-diagnostics]
+  aqua-host-mount-scheduler:
+    focus: host-write
+    nodes:
+      - id: workload
+        name: Container workload
+        short: Workload
+        kind: Workload
+        meaning: The container from which Aqua reported access to the host filesystem.
+        evidence: Attribute host-file activity to this workload using the resolved mount and producing process.
+        lead: [file]
+        corroborate: [process]
+      - id: scheduler-input
+        name: Host scheduler input
+        short: Scheduler input
+        kind: Host file
+        meaning: The host cron input changed through the mounted filesystem.
+        artifact: Host mount
+        evidence: Confirm the resolved host object and write result. The name of a file inside the container leaves the mount and host object open.
+        lead: [file]
+        logs: [scheduler-input]
+      - id: host-cron
+        name: Host scheduler process
+        short: Host scheduler
+        kind: Reported outcome
+        meaning: Aqua reported host-side cron execution after the input changed.
+        artifact: Scheduler artifact
+        evidence: Identify which host job ran and link it to the exact version of the modified scheduler input.
+        lead: [process]
+        corroborate: [file, outcome]
+        outcome: true
+        logs: [scheduler-child]
+    edges:
+      - id: host-write
+        name: Write a host input
+        why: Changing a scheduler input gave the workload a way to influence a host job.
+        artifact: Host mount
+        lead: [file]
+        corroborate: [process]
+        evidence: Link the workload process, mount source, and successful write to the exact host object. A later host record is needed to establish consumption.
+        limit: A file write can be legitimate maintenance.
+        logs: [scheduler-input]
+      - id: consume-input
+        name: Consume the cron input
+        why: Host-side execution depended on the host scheduler using the modified input.
+        artifact: Scheduler artifact
+        lead: [process]
+        corroborate: [file, outcome]
+        evidence: Match the changed object to the exact input and the host process that consumed it. A nearby cron child could belong to a different job.
+        outcome: true
+        logs: [scheduler-input, scheduler-child]
+  configured-cgroup-helper:
+    focus: attempt-control-change
+    nodes:
+      - id: workload
+        name: Recovered campaign script
+        short: Campaign script
+        kind: Reported artifact
+        meaning: The recovered script describes the campaign’s intended host-side helper behavior.
+        artifact: Campaign script
+        evidence: A script describes intended actions. Correlate runtime records before crediting their execution.
+        lead: [process]
+        corroborate: [kernel]
+      - id: release-control
+        name: Cgroup v1 control file
+        short: Control file
+        kind: Kernel resource
+        meaning: Aqua’s Tracee observation identified the targeted release-helper control file.
+        artifact: Kernel control file
+        evidence: Capture the resolved file, attempted operation, and return value. An open by itself leaves the configuration change uncertain.
+        lead: [kernel]
+        corroborate: [file]
+        logs: [cgroup-open-denied]
+      - id: host-helper
+        name: Intended host helper
+        short: Host helper
+        kind: Intended outcome
+        meaning: The recovered script targeted competing host miners. Aqua placed the campaign’s own miner inside the container.
+        evidence: Seek a host-side execution record and tie the helper to the changed control file before attributing an effect.
+        lead: [process]
+        corroborate: [outcome]
+        outcome: true
+    edges:
+      - id: attempt-control-change
+        name: Attempt a control-file change
+        why: The method depends on configuring a helper that the host can invoke.
+        artifact: Tracee hook
+        lead: [kernel]
+        corroborate: [file]
+        evidence: Link the kernel event to the resolved cgroup control file and check its return value. A probe can capture an attempt without a successful change.
+        limit: The published report supports the attempt.
+        logs: [cgroup-open-denied]
+      - id: intended-helper
+        name: Target competing miners
+        why: The recovered script points to competing miners as the intended host-side target.
+        artifact: Campaign script
+        lead: [process]
+        corroborate: [kernel, outcome]
+        evidence: Link any helper execution to the exact cgroup change, then corroborate the effect on the host. The script and open event leave that chain unverified.
+        outcome: true

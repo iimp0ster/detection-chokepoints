@@ -1,0 +1,104 @@
+{% assign preview = site.data.container_escape_exercise_prototype %}
+{% assign guide = site.data.container_escape_tradecraft %}
+<link rel="stylesheet" href="{{ '/assets/css/chokepoint-exercise-prototype.css' | relative_url }}" />
+
+<section class="cp-section-card cep" id="interactive-chokepoint-exercise" aria-labelledby="cep-heading"
+  data-cep data-model="{{ preview | jsonify | escape }}" data-guide="{{ guide | jsonify | escape }}">
+  <div class="cep-heading-row">
+    <div class="cp-section-heading-row">
+      <div class="cp-section-icon" aria-hidden="true">
+        <img class="cp-section-pixel" src="{{ '/assets/img/pixel/chokepoint.png' | relative_url }}" alt="" width="22" height="22" />
+      </div>
+      <h2 class="cp-section-heading" id="cep-heading">Interactive Chokepoint Exercise</h2>
+    </div>
+    <div class="cep-layout-switch" role="group" aria-label="Prototype layout" data-layout-switch hidden>
+      <span>Preview</span>
+      <button type="button" data-layout="path" aria-pressed="true">Path</button>
+      <button type="button" data-layout="trace" aria-pressed="false">Trace</button>
+    </div>
+  </div>
+  <p class="cep-intro">Follow a reported path. Select a node or interaction, then add telemetry to see what you could investigate.</p>
+
+  <div data-cep-ui hidden>
+    <fieldset class="cep-procedures">
+      <legend>Procedure</legend>
+      <ul class="cep-procedure-list">
+        {% for variation in guide.variations %}
+        <li>
+          <button type="button" class="cep-procedure" data-procedure="{{ variation.id | escape }}" aria-pressed="false">
+            <span>{{ variation.title | escape }}</span>
+            <small class="cep-shared-label" hidden>◇ Shared interaction</small>
+          </button>
+        </li>
+        {% endfor %}
+      </ul>
+    </fieldset>
+
+    <fieldset class="cep-lenses">
+      <legend>Available telemetry</legend>
+      <div class="cep-lens-list">
+        {% for entry in guide.telemetry %}
+        <label class="cep-lens">
+          <input type="checkbox" value="{{ entry[0] | escape }}" data-lens />
+          <span>{{ entry[1].label | escape }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="cep-workspace">
+      <div class="cep-graph" aria-labelledby="cep-path-title">
+        <div class="cep-graph-head">
+          <div>
+            <h3 id="cep-path-title" class="cep-subheading">Procedure path</h3>
+            <a class="cep-source" data-source></a>
+          </div>
+          <span class="cep-source-status" data-source-status></span>
+        </div>
+        <ol class="cep-graph-list" data-graph aria-label="Nodes and interactions in procedure order"></ol>
+        <p class="cep-legend"><span aria-hidden="true">◇</span> Candidate chokepoint <span aria-hidden="true">·</span> Select an arrow to inspect an interaction.</p>
+      </div>
+      <aside class="cep-inspector" aria-labelledby="cep-inspector-title">
+        <h3 class="cep-subheading" id="cep-inspector-title">Evidence inspector</h3>
+        <div data-inspector></div>
+      </aside>
+    </div>
+    <p class="cep-sr" data-announcement role="status"></p>
+  </div>
+
+  <div data-cep-fallback>
+    <p>The reported paths and evidence links are available below.</p>
+    {% for variation in guide.variations %}
+      {% assign source = guide.sources[variation.source] %}
+      <details>
+        <summary>{{ variation.title | escape }}</summary>
+        <p>{{ variation.procedure | escape }}</p>
+        <ol>
+          {% for step in variation.steps %}
+            <li>{{ step.detail | escape }}{% if step.chokepoint %} <a href="#chokepoint-{{ step.chokepoint }}">{{ guide.chokepoints[step.chokepoint].title | escape }}</a>{% endif %}</li>
+          {% endfor %}
+        </ol>
+        <p><a href="{{ source.url | escape }}">{{ source.name | escape }}, {{ source.published }}</a> · <a href="#intel-{{ variation.id }}">Tradecraft and artifacts</a></p>
+        <p>
+          {% for rule in site.data.container_escape_sigma.rules %}
+            {% if variation.rules contains rule.id %}<a href="#sigma-{{ rule.id }}">{{ rule.title | escape }} (Research)</a><br>{% endif %}
+          {% endfor %}
+          {% for log in site.data.container_escape_exercises.RawLogs %}
+            {% if log.Variation == variation.id %}<a href="#log-{{ log.Id }}">{{ log.Description | escape }} (synthetic)</a><br>{% endif %}
+          {% endfor %}
+          <a href="#emulation">Offline telemetry replay</a>
+        </p>
+      </details>
+    {% endfor %}
+  </div>
+
+  <template data-cep-references>
+    {% for rule in site.data.container_escape_sigma.rules %}
+      <a href="#sigma-{{ rule.id }}" data-rule="{{ rule.id }}">{{ rule.title | escape }} (Research)</a>
+    {% endfor %}
+    {% for log in site.data.container_escape_exercises.RawLogs %}
+      <a href="#log-{{ log.Id }}" data-log="{{ log.Id }}">{{ log.Description | escape }} (synthetic)</a>
+    {% endfor %}
+  </template>
+</section>
+<script type="module" src="{{ '/assets/js/chokepoint-exercise-prototype.mjs' | relative_url }}"></script>

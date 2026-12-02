@@ -85,6 +85,10 @@ An escape starts in a workload and reaches host data or authority. Identify the 
 
 </section>
 
+{% if jekyll.environment == "development" %}
+{% include chokepoint-exercise-prototype.html %}
+{% endif %}
+
 <section class="cp-section-card" id="detection-strategy" aria-labelledby="detection" markdown="1">
 <div class="cp-section-heading-row">
   <div class="cp-section-icon" aria-hidden="true">
