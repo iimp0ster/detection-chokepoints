@@ -82,6 +82,13 @@ class ChokepointExerciseTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "is not direct evidence for runtime-job"):
                     exercises.validate_graph(profile)
 
+    def test_rejects_a_node_bound_to_a_nonadjacent_source_step(self):
+        profile = copy.deepcopy(self.profile)
+        workload = profile["procedures"][0]["nodes"][0]
+        workload["sourceStep"] = "host-read"
+        with self.assertRaisesRegex(ValueError, "workload: node needs a connected source step"):
+            exercises.validate_graph(profile)
+
     def test_rejects_incompatible_sample_checkpoint(self):
         profile = copy.deepcopy(self.profile)
         profile["logs"]["watched-open"]["scope"]["checkpoint"] = "runtime-request"
