@@ -51,6 +51,7 @@ chokepoints:
     blind_spot: A mounted socket or a task start alone leaves the caller, request scope and host result open.
   host-access:
     title: Access to a host object
+    comparison: Both procedures reach a host-owned object. The read and the write leave different records and call for different detection logic.
     interaction: The workload reaches the designated host file through its mount. The attacker must read or change the resolved object to obtain the reported effect.
     observe: Join the mount, process and file operation. Check the returned data for disclosure or the changed host input for a write.
     blind_spot: A container path can resolve to a different object. Legitimate backups and node agents also touch host files.
@@ -94,17 +95,14 @@ variations:
       - id: socket-contact
         title: Workload reaches Docker management
         detail: The compromised application probes the socket and enumerates the daemon.
-        telemetry: [process, runtime]
       - id: runtime-job
         title: Docker runs a host-enabled job
         detail: The report records follow-on privileged containers with host resources mapped into them.
         chokepoint: runtime-request
-        telemetry: [runtime]
       - id: host-read
         title: Host data comes back in the logs
         detail: Sysdig shows returned credential-file contents.
         chokepoint: host-access
-        telemetry: [file, outcome]
     rules: [research-protected-host-audit]
 
   - id: sysdig-namespace-fallback
@@ -122,12 +120,10 @@ variations:
       - id: utility-invocation
         title: Attacker launches a namespace utility
         detail: Sysdig recorded the invocation during the fallback.
-        telemetry: [process]
       - id: namespace-request
         title: Invocation targets host context
         detail: The command targets PID 1. A resulting host operation is unverified for this attempt.
         chokepoint: namespace-change
-        telemetry: [kernel]
     rules: [research-nsenter-process]
 
   - id: aqua-host-mount-scheduler
@@ -149,12 +145,10 @@ variations:
         title: Workload reaches the mounted host filesystem
         detail: Aqua reports a host mount and a write to a host scheduler input.
         chokepoint: host-access
-        telemetry: [file]
       - id: scheduler-consumption
         title: Host cron runs the payload
         detail: Aqua reports the host-side scheduler execution that followed the input change.
         chokepoint: host-consumer
-        telemetry: [process, outcome]
     rules: []
 
   - id: configured-cgroup-helper
@@ -181,11 +175,9 @@ variations:
         title: Script targets the cgroup release helper
         detail: The Tracee event supports the attempted modification in an attacked honeypot.
         chokepoint: cgroup-control
-        telemetry: [kernel, file]
       - id: intended-helper
         title: Campaign script targets host miner processes
         detail: Aqua reports host-side competitor termination behavior. Its main mining workload stayed in the container.
-        telemetry: [process, outcome]
     rules: []
 
 related:

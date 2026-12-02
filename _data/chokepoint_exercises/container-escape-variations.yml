@@ -9,6 +9,7 @@ procedures:
       reportedNote: The returned data described in the report is separate from the visibility you model with these lenses.
     nodes:
     - id: workload
+      step: socket-contact
       name: Compromised workload
       kind: workload
       meaning: The application container that initiated the reported Docker activity.
@@ -17,9 +18,8 @@ procedures:
       evidenceNeeds:
         lead:
           process: Identify the caller process and the workload it came from.
-        relationship:
-          runtime: Find the accepted request, resulting job ID, and host mount configuration.
     - id: docker-daemon
+      step: socket-contact
       name: Docker daemon
       kind: service
       meaning: The runtime management service reached from the workload through its socket.
@@ -28,10 +28,11 @@ procedures:
         what the service did.
       evidenceNeeds:
         lead:
-          runtime: Find the accepted request, resulting job ID, and host mount configuration.
+          runtime: Find the daemon contact record and its authenticated caller if available.
         relationship:
-          process: Identify the caller process and the workload it came from.
+          process: Tie that contact to the calling process and its workload.
     - id: host-enabled-job
+      step: runtime-job
       name: Host-enabled job
       kind: activity
       meaning: The resulting container job had host resources mapped into it.
@@ -39,11 +40,13 @@ procedures:
       evidence: Match the accepted request to the job’s container ID and mount configuration. A task start can be ordinary
         runtime activity.
       logs:
-      - docker-start
+      - id: docker-start
+        role: direct
       evidenceNeeds:
         lead:
           runtime: Find the accepted request, resulting job ID, and host mount configuration.
     - id: returned-host-data
+      step: host-read
       name: Returned host data
       kind: outcome
       meaning: Sysdig reported host credential-file contents in the returned output.
@@ -67,9 +70,11 @@ procedures:
         leaves the request and its result unknown.
       evidenceNeeds:
         lead:
-          runtime: Find the accepted request, resulting job ID, and host mount configuration.
+          runtime: Find a runtime API contact record and its caller or authenticated identity.
         relationship:
-          process: Identify the caller process and the workload it came from.
+          process: Tie the runtime contact to the calling process and its originating workload.
+      directTelemetry:
+      - runtime
     - id: job-start
       step: runtime-job
       from: docker-daemon
@@ -80,12 +85,15 @@ procedures:
       evidence: Tie the requester, accepted operation, resulting container ID, and job configuration together. A generic
         start event leaves that relationship open.
       logs:
-      - docker-start
+      - id: docker-start
+        role: direct
       evidenceNeeds:
         lead:
-          runtime: Find the accepted request, resulting job ID, and host mount configuration.
+          runtime: Find the accepted runtime request and the resulting job ID.
         relationship:
           process: Identify the caller process and the workload it came from.
+      directTelemetry:
+      - runtime
     - id: host-read
       step: host-read
       from: host-enabled-job
@@ -97,17 +105,22 @@ procedures:
         attributing disclosure.
       limit: The audit rule flags successful opens carrying the configured watch key. Approved access can also match.
       rules:
-      - research-protected-host-audit
+      - id: research-protected-host-audit
+        role: direct
       logs:
-      - watched-open
-      - approved-watch
+      - id: watched-open
+        role: direct
+      - id: approved-watch
+        role: direct
       evidenceNeeds:
         lead:
-          file: Check the opened host object and the operation result.
+          file: Look for a successful watched host-file operation on the resolved object.
         relationship:
-          runtime: Tie the file open to the accepted job and its host mount mapping.
+          runtime: Bind the read to the runtime job identity and its host mount mapping.
         outcome:
-          outcome: Match returned data to the job that read the host object.
+          outcome: Link the returned data to the same runtime job.
+      directTelemetry:
+      - file
   sysdig-namespace-fallback:
     guide:
       targetEdge: target-namespace
@@ -117,6 +130,7 @@ procedures:
       reportedNote: The report documents the invocation and leaves a separate host effect unverified.
     nodes:
     - id: workload
+      step: utility-invocation
       name: Compromised workload
       kind: workload
       meaning: The workload associated with the reported fallback invocation.
@@ -125,6 +139,7 @@ procedures:
         lead:
           process: Identify the utility invocation, its arguments, and the exact process lifetime.
     - id: namespace-tool
+      step: utility-invocation
       name: Namespace utility
       kind: process
       meaning: The report records a utility launch that requested host namespaces.
@@ -132,14 +147,18 @@ procedures:
       evidence: A process event identifies the invocation and its arguments. Approved debugging and unsuccessful attempts
         can produce the same lead.
       rules:
-      - research-nsenter-process
+      - id: research-nsenter-process
+        role: direct
       logs:
-      - namespace-tool
-      - approved-diagnostics
+      - id: namespace-tool
+        role: direct
+      - id: approved-diagnostics
+        role: direct
       evidenceNeeds:
         lead:
           process: Identify the utility invocation, its arguments, and the exact process lifetime.
     - id: host-context
+      step: namespace-request
       name: Target host namespace
       kind: target
       meaning: The invocation targeted host context. The report leaves a resulting host operation unverified.
@@ -160,18 +179,21 @@ procedures:
       name: Launch utility
       why: The utility exposed a way to request a different namespace context.
       artifact: namespace-utility
-      evidence: Match a kernel operation and its result to the exact process lifetime. An invocation only establishes
-        that the utility ran.
+      evidence: Use the process record to identify the utility invocation and bind it to its workload. The invocation
+        does not establish namespace entry.
       rules:
-      - research-nsenter-process
+      - id: research-nsenter-process
+        role: direct
       logs:
-      - namespace-tool
-      - approved-diagnostics
+      - id: namespace-tool
+        role: direct
+      - id: approved-diagnostics
+        role: direct
       evidenceNeeds:
         lead:
           process: Identify the utility invocation, its arguments, and the exact process lifetime.
-        relationship:
-          kernel: Check the actual namespace target and the operation's return value.
+      directTelemetry:
+      - process
     - id: target-namespace
       step: namespace-request
       from: namespace-tool
@@ -179,14 +201,20 @@ procedures:
       name: Request host namespace entry
       why: The reported fallback targeted a context where a process could reach host resources.
       artifact: namespace-utility
-      evidence: Kernel telemetry can show the actual target and operation result. A linked host-side record can establish
-        a subsequent effect if one occurs.
+      evidence: Match the kernel namespace target and return value to the same invocation's process lifetime. Look for
+        a linked host-side record before attributing a downstream effect.
       limit: The existing Research rule flags utility launch only. The report leaves a separate host effect unverified.
       rules:
-      - research-nsenter-process
+      - id: research-nsenter-process
+        role: upstream
+        via: launch-utility
       logs:
-      - namespace-tool
-      - approved-diagnostics
+      - id: namespace-tool
+        role: upstream
+        via: launch-utility
+      - id: approved-diagnostics
+        role: upstream
+        via: launch-utility
       evidenceNeeds:
         lead:
           process: Identify the utility invocation, its arguments, and the exact process lifetime.
@@ -194,6 +222,8 @@ procedures:
           kernel: Check the actual namespace target and the operation's return value.
         outcome:
           outcome: Look for a host-side effect tied to the same process or a linked child.
+      directTelemetry:
+      - kernel
   aqua-host-mount-scheduler:
     guide:
       targetEdge: host-write
@@ -203,16 +233,16 @@ procedures:
         input the scheduler actually consumed.
     nodes:
     - id: workload
+      step: host-write
       name: Container workload
       kind: workload
       meaning: The container from which Aqua reported access to the host filesystem.
       evidence: Attribute host-file activity to this workload using the resolved mount and producing process.
       evidenceNeeds:
         lead:
-          file: Resolve the host mount and identify the exact written scheduler input.
-        relationship:
-          process: Identify the process that wrote or consumed the host input.
+          process: Identify the workload process and its lifetime before joining file records.
     - id: scheduler-input
+      step: host-write
       name: Host scheduler input
       kind: file
       meaning: The host cron input changed through the mounted filesystem.
@@ -220,18 +250,21 @@ procedures:
       evidence: Confirm the resolved host object and write result. The name of a file inside the container leaves the
         mount and host object open.
       logs:
-      - scheduler-input
+      - id: scheduler-input
+        role: direct
       evidenceNeeds:
         lead:
           file: Resolve the host mount and identify the exact written scheduler input.
     - id: host-cron
+      step: scheduler-consumption
       name: Host scheduler process
       kind: outcome
       meaning: Aqua reported host-side cron execution after the input changed.
       artifact: scheduler-input
       evidence: Identify which host job ran and link it to the exact version of the modified scheduler input.
       logs:
-      - scheduler-child
+      - id: scheduler-child
+        role: direct
       evidenceNeeds:
         lead:
           process: Identify the process that wrote or consumed the host input.
@@ -251,12 +284,20 @@ procedures:
         is needed to establish consumption.
       limit: A file write can be legitimate maintenance.
       logs:
-      - scheduler-input
+      - id: scheduler-input
+        role: direct
+      - id: scheduler-child
+        role: downstream
+        via: consume-input
       evidenceNeeds:
         lead:
-          file: Resolve the host mount and identify the exact written scheduler input.
+          file: Look for a host-file write and resolve the modified scheduler input through the mount.
         relationship:
-          process: Tie the successful host-file write to the originating workload process.
+          process: Tie the resolved scheduler input and write to the originating workload process.
+        outcome:
+          outcome: Check whether a later host scheduler process consumed the exact modified input.
+      directTelemetry:
+      - file
     - id: consume-input
       step: scheduler-consumption
       from: scheduler-input
@@ -267,15 +308,20 @@ procedures:
       evidence: Match the changed object to the exact input and the host process that consumed it. A nearby cron child
         could belong to a different job.
       logs:
-      - scheduler-input
-      - scheduler-child
+      - id: scheduler-input
+        role: upstream
+        via: host-write
+      - id: scheduler-child
+        role: direct
       evidenceNeeds:
         lead:
-          process: Identify the process that wrote or consumed the host input.
+          process: Find a host scheduler child in the relevant process lifetime.
         relationship:
           file: Identify the exact changed input the scheduler could have consumed.
         outcome:
           outcome: Match the resulting host process to the version of the input it consumed.
+      directTelemetry:
+      - process
   configured-cgroup-helper:
     guide:
       targetEdge: attempt-control-change
@@ -285,6 +331,7 @@ procedures:
       reportedNote: The report documents the control-file attempt. The recovered script describes intended host behavior.
     nodes:
     - id: workload
+      step: control-file-attempt
       name: Recovered campaign script
       kind: artifact
       meaning: The recovered script describes the campaign’s intended host-side helper behavior.
@@ -292,10 +339,9 @@ procedures:
       evidence: A script describes intended actions. Correlate runtime records before crediting their execution.
       evidenceNeeds:
         lead:
-          process: Identify the script process or a linked host-side helper invocation.
-        relationship:
-          kernel: Identify the cgroup control operation, target, and return value.
+          process: Find a process record for the recovered script.
     - id: release-control
+      step: control-file-attempt
       name: Cgroup v1 control file
       kind: kernel
       meaning: Aqua’s Tracee observation identified the targeted release-helper control file.
@@ -303,13 +349,15 @@ procedures:
       evidence: Capture the resolved file, attempted operation, and return value. An open by itself leaves the configuration
         change uncertain.
       logs:
-      - cgroup-open-denied
+      - id: cgroup-open-denied
+        role: direct
       evidenceNeeds:
         lead:
           kernel: Identify the cgroup control operation, target, and return value.
         relationship:
           file: Resolve the cgroup control file and verify the specific file operation.
     - id: host-helper
+      step: intended-helper
       name: Intended host helper
       kind: outcome
       meaning: The recovered script targeted competing host miners. Aqua placed the campaign’s own miner inside the container.
@@ -317,7 +365,7 @@ procedures:
         effect.
       evidenceNeeds:
         lead:
-          process: Identify the script process or a linked host-side helper invocation.
+          process: Look for a host-side helper invocation.
         outcome:
           outcome: Find host evidence that links the helper to the intended effect.
     edges:
@@ -332,12 +380,16 @@ procedures:
         an attempt without a successful change.
       limit: The published report supports the attempt.
       logs:
-      - cgroup-open-denied
+      - id: cgroup-open-denied
+        role: direct
       evidenceNeeds:
         lead:
           kernel: Identify the cgroup control operation, target, and return value.
         relationship:
           file: Resolve the cgroup control file and verify the specific file operation.
+      directTelemetry:
+      - kernel
+      - file
     - id: intended-helper
       step: intended-helper
       from: release-control
@@ -349,8 +401,10 @@ procedures:
         and open event leave that chain unverified.
       evidenceNeeds:
         lead:
-          process: Identify the script process or a linked host-side helper invocation.
+          process: Look for a host-side helper invocation.
         relationship:
-          kernel: Identify the cgroup control operation, target, and return value.
+          kernel: Tie the helper to a preceding operation on the same cgroup release control.
         outcome:
           outcome: Find host evidence that links the helper to the intended effect.
+      directTelemetry:
+      - process

@@ -1,6 +1,7 @@
 format: container-escape-sigma/v1
 rules:
 - id: research-nsenter-process
+  evidence_step: utility-invocation
   title: Linux nsenter Utility Execution
   requires:
   - process
@@ -31,6 +32,7 @@ rules:
   backend_mapping: Route Linux process creation records to the query. Map the resolved executable path
     to Image. Retain case and the final path segment.
 - id: research-protected-host-audit
+  evidence_step: host-read
   title: Successful Operation Under Protected Host Read Watch
   requires:
   - file

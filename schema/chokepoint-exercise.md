@@ -4,11 +4,19 @@
 
 The Jekyll build runs [the exercise projector](../scripts/chokepoint_exercises.py) through the existing aggregation script. It creates an ignored data file for Liquid. The [v1 schema](chokepoint-exercise.v1.schema.json) defines the resulting public model. Validate the schema and references with `python scripts/chokepoint_exercises.py`.
 
-Container Escape uses a small [authoring overlay](../_data/chokepoint_exercises/container-escape-variations.yml). It adds graph labels, relationships, teaching prompts and fields to look for. The projector joins the existing tradecraft, Sigma index and exercise samples by ID. Procedure IDs come from the catalog. Node and edge IDs are scoped to their procedure. Each edge names its source step, its start node and its end node. The documented step assigns the shared checkpoint ID. A mismatched step order, broken path or cross-procedure rule or log reference fails validation.
+Container Escape uses an [authoring overlay](../_data/chokepoint_exercises/container-escape-variations.yml) for graph labels, relationships, prompts and evidence contributions. The projector joins the tradecraft, Sigma index and sample metadata by ID. Every graph item names a documented source step. An edge declares its endpoints and the telemetry that could observe that step directly. A node must touch the edge for its source step.
 
-The [Jekyll include](../_includes/chokepoint-exercise.html) renders the static trace and reference links. It passes the same model to the [browser component](../assets/js/chokepoint-exercise.mjs). The component manages Learn and Explore, selected lenses, the active graph item and guided progress per procedure. It draws the relationship connectors and entity icons in SVG and uses native buttons and checkboxes for interaction. The renderer contains no Container Escape behavior or route definitions.
+Rules and samples carry a published evidence scope with a procedure and step ID. A checkpoint, when present, must agree with that trace. Namespace launch samples name the later namespace request as their checkpoint context and keep the utility launch as their evidence step. Graph item links have an explicit role.
 
-Each evidence entry explains what the selected source could contribute. Lead sources support a starting point. Relationship sources help tie the exact caller, action and target together. Outcome sources help corroborate the resulting effect. The state labels indicate which sources the reader selected. The source report carries its own outcome and provenance. The exercise reports no detector performance or measured minimum.
+| Role | Validation |
+| --- | --- |
+| Direct | The published evidence step matches the selected item’s source step. |
+| Upstream | The link names an earlier edge in the same trace and the evidence scope matches that edge’s step. |
+| Downstream | The link names a later edge in the same trace and the item maps an outcome evidence source. Sigma selectors are scoped to direct or upstream detection leads. |
+
+The [Jekyll include](../_includes/chokepoint-exercise.html) and the [Detection Strategy matrix](../_includes/container-escape-practitioner-coverage.html) render from the same projection the [browser component](../assets/js/chokepoint-exercise.mjs) uses. The matrix shows direct step visibility, relationship corroboration and later outcome corroboration. Learn uses the stage list for progress, navigation, completion and announcements. The component keeps selections and progress when a reader switches modes.
+
+Lead sources support a starting point. Relationship sources help tie the exact caller, action and target together. Outcome sources help investigate a later effect. The source report keeps its own outcome and provenance. Lens selections describe potential visibility and leave actual observations and outcomes unverified.
 
 ## Existing links
 

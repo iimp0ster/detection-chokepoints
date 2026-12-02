@@ -39,6 +39,7 @@
         <p class="ce-guide-feedback" data-guide-feedback hidden></p>
       </div>
       <div class="ce-guide-actions">
+        <button type="button" data-guide-follow hidden></button>
         <button type="button" data-guide-back>Back</button>
         <button type="button" data-guide-next>Next</button>
       </div>
@@ -89,8 +90,8 @@
     {% assign logs = '' | split: ',' %}
     {% assign items = procedure.nodes | concat: procedure.edges %}
     {% for item in items %}
-      {% if item.rules %}{% assign rules = rules | concat: item.rules %}{% endif %}
-      {% if item.logs %}{% assign logs = logs | concat: item.logs %}{% endif %}
+      {% if item.rules %}{% assign rule_ids = item.rules | map: "id" %}{% assign rules = rules | concat: rule_ids %}{% endif %}
+      {% if item.logs %}{% assign log_ids = item.logs | map: "id" %}{% assign logs = logs | concat: log_ids %}{% endif %}
     {% endfor %}
     {% assign rules = rules | uniq %}
     {% assign logs = logs | uniq %}

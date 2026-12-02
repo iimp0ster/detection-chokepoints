@@ -33,6 +33,88 @@ export function evidenceState(needs, selected) {
   return {groups, visibility, outcomeUnverified: Boolean(needs.outcome)};
 }
 
+export function guideNavigation(stages, index) {
+  const total = stages.length;
+  const position = index + 1;
+  return {stage: stages[index], progress: "Step " + position + " of " + total,
+    previous: index > 0 ? index - 1 : null, next: position < total ? position : null};
+}
+
+function roleUpdate(role, group, needs, telemetry) {
+  const missing = Object.keys(needs[role]).filter(id => !group.available.includes(id));
+  const names = ids => ids.map(id => telemetry[id].label).join(", ");
+  const selected = group.available.length ? names(group.available) + " could help check the " + role + "." : "";
+  const gaps = missing.length ? "Look for " + names(missing) + " to help check the " + role + "." : "";
+  return [selected, gaps].filter(Boolean).join(" ");
+}
+
+export function corroborationStage({selection, sequence, selectedLenses, telemetry}) {
+  const needs = selection.evidenceNeeds;
+  const state = evidenceState(needs, selectedLenses);
+  const relationship = state.groups.relationship;
+  const outcome = state.groups.outcome;
+  if (!relationship && !outcome) {
+    const index = sequence.findIndex(item => item.key === selection.key);
+    const follow = sequence.slice(index + 1).find(item =>
+      item.type === "edge" && (item.evidenceNeeds.relationship || item.evidenceNeeds.outcome));
+    const lead = Object.entries(needs.lead).map(([lens, contribution]) => telemetry[lens].label + ". " + contribution);
+    return {
+      title: "Follow the detection lead",
+      copy: lead.join(" "),
+      feedback: state.groups.lead.complete
+        ? follow
+          ? "The selected source could give you a lead. Follow it to the next relationship to see what else you could collect."
+          : "The selected source could give you a lead. Compare it with another documented interaction on the trace."
+        : "Choose a mapped lead source to see what it could contribute.",
+      follow
+    };
+  }
+
+  const feedback = [
+    relationship && roleUpdate("relationship", relationship, needs, telemetry),
+    outcome && roleUpdate("outcome", outcome, needs, telemetry),
+    outcome && "The outcome in this exercise stays unverified."
+  ].filter(Boolean).join(" ");
+  return {
+    title: relationship ? "Add evidence to test the relationship" : "Look for evidence of the outcome",
+    copy: relationship && outcome
+      ? "Relationship records help tie the action to the target. Outcome records help check what happened afterward."
+      : relationship
+        ? "Add a source that could link the actor, action or target. Check which fields would connect those records."
+        : "Add a source that could show the later effect. Look for an exact link back to the reported action.",
+    feedback
+  };
+}
+
+export const guideStages = [
+  {
+    present: ({procedure}) => ({title: "Follow the reported path", copy: procedure.summary,
+      feedback: procedure.guide.reportedNote})
+  },
+  {
+    requiresEdge: true,
+    present: ({procedure}) => ({title: "Find a detection opportunity", copy: procedure.guide.question})
+  },
+  {
+    present: ({selection, selectedLenses}) => ({
+      title: "Start with a detection lead",
+      copy: "Try the smallest set of sources that could start an investigation. Check the Detection lead in the inspector.",
+      feedback: evidenceState(selection.evidenceNeeds, selectedLenses).groups.lead.complete
+        ? "You selected the sources for this lead. Check the operation and its context before drawing a conclusion."
+        : "Look for the missing lead sources in the inspector."
+    })
+  },
+  {present: corroborationStage}
+];
+
+const referenceRoles = {
+  direct: "Direct evidence", upstream: "Upstream lead", downstream: "Later corroboration"
+};
+const comparisonRoles = {
+  lead: "Lead", relationship: "Relationship", outcome: "Later outcome"
+};
+
+
 export function requestedExercise(url, procedureIds) {
   const fromFragment = url.hash.startsWith("#exercise-") ? url.hash.slice("#exercise-".length) : null;
   const requested = [url.searchParams.get("variation"), fromFragment].find(id => procedureIds.has(id));
@@ -61,6 +143,7 @@ function mountExercise(root, model) {
   const procedureButtons = [...root.querySelectorAll("[data-procedure]")];
   const modeButtons = [...root.querySelectorAll("[data-mode]")];
   const previous = get("[data-guide-back]");
+  const follow = get("[data-guide-follow]");
   const next = get("[data-guide-next]");
   const lensFeedback = get("[data-lens-feedback]");
   const announcement = get("[data-announcement]");
@@ -88,6 +171,7 @@ function mountExercise(root, model) {
   let exercise;
   let selection;
   let graphControls;
+  let nextInteraction;
 
   function announce(text) {
     announcement.textContent = text;
@@ -140,16 +224,22 @@ function mountExercise(root, model) {
       button.append(arrow(Boolean(item.checkpoint)), copy);
       mark.classList.add("ce-graph-status");
     }
-    button.addEventListener("click", () => {
-      selection = item;
-      exercise.selected = item.key;
-      if (mode === "learn" && exercise.step === 1) exercise.choice = item.key;
-      lensFeedback.hidden = true;
-      renderSelection();
-      const feedback = answerFeedback();
-      announce(selectionMessage() + (feedback ? " " + feedback : ""));
-    });
+    button.addEventListener("click", () => selectItem(item));
     return {row, button, item, mark, inlineFeedback};
+  }
+
+  function currentGuide() {
+    return guideNavigation(guideStages, exercise.step);
+  }
+
+  function selectItem(item) {
+    selection = item;
+    exercise.selected = item.key;
+    if (mode === "learn" && currentGuide().stage.requiresEdge) exercise.choice = item.key;
+    lensFeedback.hidden = true;
+    renderSelection();
+    const feedback = answerFeedback();
+    announce(selectionMessage() + (feedback ? " " + feedback : ""));
   }
 
   function sharedEntries() {
@@ -158,7 +248,7 @@ function mountExercise(root, model) {
   }
 
   function answerFeedback() {
-    if (mode !== "learn" || exercise.step !== 1 || exercise.choice !== selection.key) return "";
+    if (mode !== "learn" || !currentGuide().stage.requiresEdge || exercise.choice !== selection.key) return "";
     if (selection.type !== "edge") return "Pick an arrow to examine the relationship.";
     if (selection.id === procedure.guide.targetEdge) return procedure.guide.feedback;
     const target = procedure.items.get("edge:" + procedure.guide.targetEdge);
@@ -231,7 +321,7 @@ function mountExercise(root, model) {
       element("p", "", item.evidence)
     ];
     if (item.limit) children.push(element("p", "", item.limit));
-    if (item.rules?.length) children.push(linkList(item.rules.map(id => ruleLink(model.rules[id]))));
+    if (item.rules?.length) children.push(linkList(item.rules.map(ref => evidenceLink(ref, "rules"))));
     else children.push(element("p", "", "No published Sigma rule maps to this selection."));
     if (shared.length) children.push(renderComparison(checkpoint, shared));
     children.push(renderSources(item));
@@ -264,22 +354,30 @@ function mountExercise(root, model) {
     const comparison = element("div", "ce-compare");
     const list = element("ul", "ce-compare-list");
     list.setAttribute("role", "list");
-    comparison.append(element("h5", "", "Compare this interaction"), element("p", "", checkpoint.interaction));
+    comparison.append(element("h5", "", "Compare this interaction"),
+      element("p", "", checkpoint.comparison ?? checkpoint.interaction));
     for (const {procedure: other, item} of shared) {
       const row = element("li");
       const button = element("button", "ce-compare-choice");
       button.type = "button";
       if (other.id === procedure.id && item.key === selection.key) button.setAttribute("aria-current", "true");
-      const sourceNames = sources => Object.keys(sources ?? {}).map(id => model.telemetry[id].label).join(", ");
-      const lead = sourceNames(item.evidenceNeeds.lead);
-      const corroboration = [sourceNames(item.evidenceNeeds.relationship), sourceNames(item.evidenceNeeds.outcome)].filter(Boolean).join(", ");
-      const detector = item.rules?.length
-        ? item.rules.map(id => model.rules[id].label + " (" + model.rules[id].maturity + ")").join(", ")
+      button.append(element("strong", "", other.title), element("span", "ce-compare-interaction", item.name));
+      for (const [role, label] of Object.entries(comparisonRoles)) {
+        const sources = item.evidenceNeeds[role];
+        if (!sources) continue;
+        const group = element("span", "ce-compare-role");
+        group.append(element("strong", "", label));
+        for (const [id, contribution] of Object.entries(sources)) {
+          group.append(element("span", "", model.telemetry[id].label + ". " + contribution));
+        }
+        button.append(group);
+      }
+      const detectors = item.rules?.length
+        ? item.rules.map(ref => evidenceName(ref, "rules")).join(", ")
         : "No mapped Sigma rule";
-      button.append(element("strong", "", other.title),
-        element("span", "", item.name + " · Lead from " + lead.toLowerCase()));
-      if (corroboration) button.append(element("span", "", "Corroborate with " + corroboration.toLowerCase()));
-      button.append(element("span", "", detector));
+      const detector = element("span", "ce-compare-role");
+      detector.append(element("strong", "", "Detector"), element("span", "", detectors));
+      button.append(detector);
       button.addEventListener("click", () => {
         switchProcedure(other.id, item.checkpoint);
         graphControls.find(control => control.item.key === selection.key)?.button.focus();
@@ -304,13 +402,22 @@ function mountExercise(root, model) {
       artifact.append(document.createTextNode(item.artifact.context));
       details.append(artifact);
     }
-    const logs = (item.logs ?? []).map(id => {
-      const log = model.logs[id];
-      return link(log.href, log.label + " (" + log.basis.toLowerCase() + ")");
-    });
+    const logs = (item.logs ?? []).map(ref => evidenceLink(ref, "logs"));
     details.append(linkList([...logs, link(procedure.href, "Tradecraft and artifacts"),
       link(model.replay.href, model.replay.label)]));
     return details;
+  }
+
+  function evidenceName(ref, kind) {
+    const evidence = model[kind][ref.id];
+    const context = kind === "rules" ? evidence.maturity : evidence.basis.toLowerCase();
+    return evidence.label + " (" + context + ")";
+  }
+
+  function evidenceLink(ref, kind) {
+    const edge = ref.via && procedure.items.get("edge:" + ref.via);
+    const scope = referenceRoles[ref.role] + (edge ? " from " + edge.name : "");
+    return link(model[kind][ref.id].href, evidenceName(ref, kind) + " · " + scope);
   }
 
   function renderGuide() {
@@ -319,27 +426,21 @@ function mountExercise(root, model) {
       button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
     }
     if (mode !== "learn") return;
+    const navigation = currentGuide();
+    const presentation = navigation.stage.present({procedure, selection, sequence: procedure.sequence,
+      selectedLenses, telemetry: model.telemetry});
     const choice = procedure.items.get(exercise.choice);
-    const state = evidenceState(selection.evidenceNeeds, selectedLenses);
-    const stages = [
-      ["Follow the reported path", procedure.summary, procedure.guide.reportedNote],
-      ["Find a detection opportunity", procedure.guide.question, ""],
-      ["Start with a detection lead", "Try the smallest set of sources that could start an investigation. Check the Detection lead in the inspector.",
-        state.groups.lead.complete ? "You selected the sources for this lead. Check the operation and its context before drawing a conclusion."
-          : "Look for the missing lead sources in the inspector."],
-      ["Add evidence to test the relationship", "Add a corroborating source and read what it contributes. Look for an exact link between the records.",
-        state.outcomeUnverified ? "An outcome needs linked evidence from the host or recipient. The outcome in this exercise stays unverified."
-          : "Matching fields and scope help establish the relationship. Lens choices show potential visibility."]
-    ];
-    const [title, copy, feedback] = stages[exercise.step];
-    get("[data-guide-progress]").textContent = "Step " + (exercise.step + 1) + " of " + stages.length;
-    get("[data-guide-heading]").textContent = title;
-    get("[data-guide-copy]").textContent = copy;
-    get("[data-guide-feedback]").textContent = feedback;
-    get("[data-guide-feedback]").hidden = !feedback;
-    previous.hidden = exercise.step === 0;
-    next.disabled = exercise.step === 1 && choice?.type !== "edge";
-    next.textContent = exercise.step === stages.length - 1 ? "Explore further" : "Next";
+    get("[data-guide-progress]").textContent = navigation.progress;
+    get("[data-guide-heading]").textContent = presentation.title;
+    get("[data-guide-copy]").textContent = presentation.copy;
+    get("[data-guide-feedback]").textContent = presentation.feedback ?? "";
+    get("[data-guide-feedback]").hidden = !presentation.feedback;
+    previous.hidden = navigation.previous === null;
+    next.disabled = Boolean(navigation.stage.requiresEdge && choice?.type !== "edge");
+    next.textContent = navigation.next === null ? "Explore further" : "Next";
+    nextInteraction = presentation.follow;
+    follow.hidden = !nextInteraction;
+    follow.textContent = nextInteraction ? "Follow " + nextInteraction.name : "";
   }
 
   function updateUrl() {
@@ -363,7 +464,7 @@ function mountExercise(root, model) {
     renderGraphFeedback();
     renderGuide();
     updateUrl();
-    announce(nextMode === "learn" ? "Learn mode. Step " + (exercise.step + 1) + " of 4." : "Explore mode.");
+    announce(nextMode === "learn" ? "Learn mode. " + currentGuide().progress + "." : "Explore mode.");
   }
 
   for (const button of procedureButtons) {
@@ -394,22 +495,28 @@ function mountExercise(root, model) {
       announce(name + ". " + explanation + " " + selectionMessage());
     });
   }
-  previous.addEventListener("click", () => {
-    exercise.step -= 1;
+  function moveGuide(index) {
+    exercise.step = index;
     renderGraphFeedback();
     renderGuide();
     get("[data-guide-heading]").focus();
-  });
+    announce(currentGuide().progress + ".");
+  }
+
+  previous.addEventListener("click", () => moveGuide(currentGuide().previous));
   next.addEventListener("click", () => {
-    if (exercise.step === 3) {
+    const index = currentGuide().next;
+    if (index === null) {
       setMode("explore");
       modeButtons.find(button => button.dataset.mode === "explore").focus();
-      return;
+    } else {
+      moveGuide(index);
     }
-    exercise.step += 1;
-    renderGraphFeedback();
-    renderGuide();
-    get("[data-guide-heading]").focus();
+  });
+  follow.addEventListener("click", () => {
+    if (!nextInteraction) return;
+    selectItem(nextInteraction);
+    graphControls.find(control => control.item.key === selection.key)?.button.focus();
   });
   jump.addEventListener("click", () => {
     inspectorHeading.scrollIntoView({block: "start"});
@@ -461,10 +568,6 @@ function linkList(links) {
     list.append(row);
   }
   return list;
-}
-
-function ruleLink(rule) {
-  return link(rule.href, rule.label + " (" + rule.maturity + ")");
 }
 
 function drawSvg(paths) {

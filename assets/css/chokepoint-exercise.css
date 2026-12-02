@@ -349,6 +349,9 @@
 .ce .ce-compare-choice { height: auto; }
 .ce .ce-compare-choice[aria-current="true"] { border-color: var(--ce-accent); background: var(--ce-active); }
 .ce .ce-compare-choice > span { color: var(--text-muted); font-size: .71rem; line-height: 1.4; }
+.ce .ce-compare-choice .ce-compare-interaction { color: var(--text); font-weight: 700; }
+.ce .ce-compare-role { display: grid; gap: .08rem; }
+.ce .ce-compare-role > strong { color: var(--text); }
 
 .ce .ce-sr {
   position: absolute;
@@ -372,3 +375,10 @@
 @media (prefers-reduced-motion: reduce) {
   .ce *, .ce *::before, .ce *::after { transition: none !important; animation: none !important; }
 }
+
+.catalog-research-profile #tv-relevance .telemetry-roles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.catalog-research-profile #tv-relevance .telemetry-roles > li { margin: 0 0 .3rem; }
