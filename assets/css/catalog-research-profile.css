@@ -32,3 +32,7 @@
 .catalog-research-profile :is(#container-escape-sigma,#emulation) .sigma-code > code.hljs{overflow:visible}
 .catalog-research-profile :is(#container-escape-sigma,#emulation) .sigma-code .hljs-comment{color:#a7b0be}
 .catalog-research-profile :is(#raw-logs .section-sub,#emulation .sigma-label){color:var(--text)}
+
+[data-theme=light] .catalog-research-profile :is(#raw-logs,#emulation) pre{background:#1c2128!important}
+[data-theme=light] .catalog-research-profile .chokepoint-content :is(#raw-logs,#emulation) pre code{background:transparent!important;color:#e6edf3!important}
+[data-theme=light] .catalog-research-profile :is(#raw-logs .log-eid,#raw-logs .rule-badge,#emulation .emu-warning){color:var(--text)}
