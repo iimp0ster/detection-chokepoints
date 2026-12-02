@@ -5,7 +5,7 @@
       <div class="cp-section-icon" aria-hidden="true">
         <img class="cp-section-pixel" src="{{ '/assets/img/pixel/sec-emulation.png' | relative_url }}" alt="" width="22" height="22" />
       </div>
-      <h2 class="cp-section-heading">Emulation</h2>
+      <h2 class="cp-section-heading">{{ include.title | default: "Emulation" | escape }}</h2>
     </div>
     <details class="emulation-wrapper">
       <summary class="emulation-header">

@@ -1,94 +1,24 @@
 ---
 layout: default
 title: Container Escape Lens Explorer
-description: "Follow a documented container escape procedure and check what your telemetry can see."
+description: Open an exercise for a documented container escape procedure.
 ---
 
-<link rel="stylesheet" href="{{ '/assets/css/detection-lens-explorer.css' | relative_url }}" />
-<link rel="stylesheet" href="{{ '/assets/css/container-escape-explorer.css' | relative_url }}" />
-{% assign guide = site.data.container_escape_tradecraft %}
 {% assign catalog = '/chokepoints/container-escape-variations/' | relative_url %}
-<div class="lens-explorer container-explorer" data-observed-explorer>
-  <header class="hero lens-hero py-16 px-6 text-center">
-    <div class="lens-hero-inner max-w-2xl mx-auto">
-      <h1 class="hero-title">Container Escape Lens Explorer</h1>
-      <p class="hero-sub">Follow a reported procedure. Select the telemetry you have to see which steps need more evidence.</p>
-      <nav class="lens-hero-actions" aria-label="Container escape resources">
-        <a href="{{ catalog }}">Container Escape Variations</a>
-        <a href="{{ '/lens-explorer/' | relative_url }}">Main Lens Explorer</a>
-      </nav>
-    </div>
-  </header>
-  <div class="lens-shell">
-    <p class="step" data-retired-route hidden>That modeled route moved offline. <a href="{{ '/lens-explorer/container-escape/' | relative_url }}">Open the reported procedures</a>.</p>
-    <div class="workspace" data-observed-workspace>
-      <section class="panel" aria-labelledby="observed-choose">
-        <div class="panel-head"><h2 id="observed-choose">Compare procedures</h2></div>
-        <div class="panel-body">
-          <div hidden data-observed-controls>
-            <p><label for="observed-variation">Variation</label>
-            <select id="observed-variation">
-              {% for variation in guide.variations %}<option value="{{ variation.id }}">{{ variation.title | escape }}</option>{% endfor %}
-            </select></p>
-            <fieldset>
-              <legend>Telemetry on your host</legend>
-              <div class="checks">
-                {% for source in guide.telemetry %}
-                <label><input type="checkbox" data-telemetry="{{ source[0] }}" data-label="{{ source[1].label | escape }}"> {{ source[1].label | escape }}</label>
-                {% endfor %}
-              </div>
-            </fieldset>
-          </div>
-          <noscript><p>JavaScript enables telemetry comparison. The reported paths are listed below.</p></noscript>
-          <p>Each path comes from one report. Telemetry choices show which records to check.</p>
-        </div>
-      </section>
-      <div class="stack">
-        {% for variation in guide.variations %}
-        {% assign source = guide.sources[variation.source] %}
-        <article class="panel" data-observed-path="{{ variation.id }}" aria-labelledby="path-{{ variation.id }}">
-          <div class="panel-head">
-            <h2 id="path-{{ variation.id }}">{{ variation.title | escape }}</h2>
-            <p class="quiet">{{ variation.status | escape }} · <a href="{{ source.url | escape }}">{{ source.name | escape }}, {{ source.published }}</a><br>{{ variation.locator | escape }}</p>
-          </div>
-          <div class="panel-body">
-            <ol class="stack">
-              {% for step in variation.steps %}
-              <li class="step" data-evidence="{{ step.telemetry | join: ' ' }}">
-                <h3>{{ step.title | escape }}</h3>
-                <p>{{ step.detail | escape }}</p>
-                {% if step.chokepoint %}
-                <a href="{{ catalog }}#chokepoint-{{ step.chokepoint }}">{{ guide.chokepoints[step.chokepoint].title | escape }}</a>
-                {% endif %}
-                <p class="quiet" data-observation-status aria-live="polite" hidden></p>
-              </li>
-              {% endfor %}
-            </ol>
-            {% assign overlaps = "" | split: "," %}
-            {% assign placements = variation.steps | map: "chokepoint" | compact | uniq %}
-            {% for id in placements %}
-              {% for other in guide.variations %}
-                {% if other.id == variation.id %}{% continue %}{% endif %}
-                {% assign other_placements = other.steps | map: "chokepoint" %}
-                {% if other_placements contains id %}
-                  {% capture overlap %}<li><a href="?variation={{ other.id }}">{{ other.title | escape }}</a> · {{ guide.chokepoints[id].title | escape }}</li>{% endcapture %}
-                  {% assign overlaps = overlaps | push: overlap %}
-                {% endif %}
-              {% endfor %}
-            {% endfor %}
-            {% if overlaps.size > 0 %}<h3>Shared checkpoints</h3><ul>{{ overlaps | join: "" }}</ul>{% endif %}
-            <p><a href="{{ catalog }}#intel-{{ variation.id }}">Source artifacts and detection guidance</a></p>
-            {% if variation.rules.size > 0 %}
-            <ul>{% for id in variation.rules %}
-              {% assign rule = site.data.container_escape_sigma.rules | where: "id", id | first %}
-              <li><a href="{{ catalog }}#sigma-{{ id }}">{{ rule.title | escape }}</a></li>
-            {% endfor %}</ul>
-            {% endif %}
-          </div>
-        </article>
-        {% endfor %}
-      </div>
-    </div>
-  </div>
-</div>
+{% assign guide = site.data.container_escape_tradecraft %}
+<section class="max-w-[1100px] mx-auto px-6 py-8 ac-prose"
+  data-legacy-exercise data-target="{{ catalog }}">
+  <h1>Container Escape Lens Explorer</h1>
+  <p>The exercise is on the Container Escape Variations page.</p>
+  <p data-retired-route hidden>That modeled route moved offline. Open a documented procedure below.</p>
+  <p data-unknown-variation hidden>That procedure could not be found. Choose a documented procedure below.</p>
+  <p><a href="{{ catalog }}?mode=explore#interactive-chokepoint-exercise">Open the exercise</a></p>
+  <ul>
+    {% for variation in guide.variations %}
+    <li><a id="path-{{ variation.id | escape }}" data-legacy-variation="{{ variation.id | escape }}"
+      href="{{ catalog }}?variation={{ variation.id | escape }}&amp;mode=explore#exercise-{{ variation.id | escape }}">{{ variation.title | escape }}</a></li>
+    {% endfor %}
+  </ul>
+  <p><a href="{{ '/lens-explorer/' | relative_url }}">Main Lens Explorer</a></p>
+</section>
 <script type="module" src="{{ '/assets/js/container-escape-observed.mjs' | relative_url }}"></script>

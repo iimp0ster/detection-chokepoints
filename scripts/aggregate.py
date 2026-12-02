@@ -8,6 +8,7 @@ files from sigma-rules/<dir>/{research,hunt,analyst}.yml, and generates:
   - _data/chokepoints.yml        (Jekyll data layer for Liquid templates)
   - assets/js/search-index.json  (Fuse.js client-side search index)
   - _chokepoints/<slug>.md       (Jekyll collection stubs, one per chokepoint)
+  - _data/chokepoint_exercises_generated.json (public graph and evidence references)
 
 Run before `jekyll build`. The GitHub Actions workflow does this automatically.
 """
@@ -274,4 +275,7 @@ if __name__ == "__main__":
     write_search_index(entries)
     write_collection_stubs(entries)
     write_container_escape_sigma()
+    from chokepoint_exercises import write_profiles
+
+    write_profiles()
     print("Done.")

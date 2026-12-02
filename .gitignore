@@ -68,4 +68,5 @@ scripts/bulletproof_asns.yml
 
 # Generated research Sigma previews and downloads
 /_data/container_escape_sigma_generated.json
+/_data/chokepoint_exercises_generated.json
 /assets/sigma/container-escape-variations/

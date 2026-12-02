@@ -6,7 +6,7 @@ permalink: /chokepoints/container-escape-variations/
 catalog_kind: research-profile
 profile_maturity: Research
 mitre_ids: [T1611]
-explorer_url: /lens-explorer/container-escape/
+exercise_profile: container-escape-variations
 threat_summary: "Sysdig tracked a compromised workload that used Docker to read host files. Aqua reported a host mount followed by a cron job, and a separate campaign that targeted a cgroup release helper."
 threat_source: "https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape"
 threat_source_label: "Sysdig incident, Phase 1"
@@ -67,7 +67,7 @@ An escape starts in a workload and reaches host data or authority. Identify the 
 </details>
 {% endfor %}
 
-<p>Sysdig and Aqua both report access to a host object. A credential-file read and a scheduler-input write call for different records. <a href="{{ '/lens-explorer/container-escape/' | relative_url }}">Compare the procedures</a>.</p>
+<p>Sysdig and Aqua both report access to a host object. A credential-file read and a scheduler-input write call for different records. <a href="#interactive-chokepoint-exercise">Compare the procedures</a>.</p>
 </div>
 </section>
 
@@ -85,9 +85,7 @@ An escape starts in a workload and reaches host data or authority. Identify the 
 
 </section>
 
-{% if jekyll.environment == "development" %}
-{% include chokepoint-exercise-prototype.html %}
-{% endif %}
+{% include chokepoint-exercise.html profile=page.exercise_profile %}
 
 <section class="cp-section-card" id="detection-strategy" aria-labelledby="detection" markdown="1">
 <div class="cp-section-heading-row">

@@ -29,7 +29,12 @@ on:
       - "_includes/container-escape-sigma.html"
       - "scripts/validate_container_escape_sigma.py"
       - "assets/css/catalog-research-profile.css"
-      - "assets/css/container-escape-explorer.css"
+      - "scripts/chokepoint_exercises.py"
+      - "_includes/chokepoint-exercise.html"
+      - "assets/js/chokepoint-exercise.mjs"
+      - "assets/css/chokepoint-exercise.css"
+      - "schema/chokepoint-exercise.v1.schema.json"
+      - "_data/chokepoint_exercises/**"
       - "assets/css/defensive-coverage.css"
       - "assets/js/defensive-coverage.mjs"
       - "assets/data/defensive-coverage/**"
@@ -66,4 +71,5 @@ jobs:
       - name: Validate defensive coverage profiles
         run: |
           python scripts/validate_defensive_coverage.py
+          python scripts/chokepoint_exercises.py
           python scripts/validate_container_escape_sigma.py
