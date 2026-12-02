@@ -2,8 +2,8 @@ name: Link Check (Built Site)
 
 on:
   pull_request:
-    # A PR description update can refresh the required check on the current revision.
-    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: ["prototype/**"]
   workflow_dispatch:
 
 permissions:
