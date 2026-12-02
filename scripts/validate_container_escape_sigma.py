@@ -3,7 +3,9 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
+import shlex
 from uuid import UUID
+from xml.etree import ElementTree
 
 from jsonschema import Draft202012Validator
 from sigma.collection import SigmaCollection
@@ -34,6 +36,53 @@ def fixture_match(selection, fields):
         else:
             raise ValueError(f"Unexpected fixture expression {expression}")
     return True
+
+
+def sample_records(sample):
+    """Read selector fields from the displayed collector excerpts."""
+    raw = sample["Sample"]
+    if sample["Type"] == "Sysmon for Linux":
+        event = ElementTree.fromstring(raw)
+        assert event.findtext("System/EventID") == "1"
+        assert event.find("System/Provider").get("Name") == "Linux-Sysmon"
+        return [{field.attrib["Name"]: field.text for field in event.findall("EventData/Data")}]
+    if sample["Type"] == "Linux Audit":
+        syscall, path = [dict(token.split("=", 1) for token in shlex.split(line)) for line in raw.splitlines()]
+        assert syscall["type"] == "SYSCALL" and path["type"] == "PATH"
+        assert syscall["msg"] == path["msg"] and syscall["items"] == "1"
+        assert path["name"].startswith("/tmp/catalog-fixture/")
+        return [syscall, path]
+    if sample["Type"] == "Docker Engine events":
+        event = json.loads(raw)
+        assert event["Type"] == "container" and event["Action"] == "start"
+        assert len(event["Actor"]["ID"]) == 64
+        return [event]
+    raise ValueError(f"Unknown collector for {sample['Id']}")
+
+
+def validate_public_samples(guide, selectors):
+    samples = yaml.safe_load((ROOT / "_data/container_escape_exercises.yml").read_text(encoding="utf-8"))["RawLogs"]
+    variations = {variation["id"]: variation for variation in guide["variations"]}
+    assert len(samples) == len({sample["Id"] for sample in samples})
+    assert {sample["Variation"] for sample in samples} == variations.keys()
+    assert {sample["Chokepoint"] for sample in samples} == guide["chokepoints"].keys()
+    for sample in samples:
+        variation = variations[sample["Variation"]]
+        assert sample["Chokepoint"] in {step.get("chokepoint") for step in variation["steps"]}
+        assert sample["EvidenceBasis"].startswith("Synthetic") and public_reference(sample["SourceURL"])
+        rule_id = sample.get("Rule")
+        records = sample_records(sample)
+        hits = [(name, index) for name, selection in selectors.items()
+                for index, fields in enumerate(records) if fixture_match(selection, fields)]
+        if rule_id:
+            assert rule_id in variation["rules"]
+            assert sample["MatchedRules"] == ["Research"]
+            assert hits == [(rule_id, 0)], (sample["Id"], hits)
+        else:
+            assert sample["CoverageGap"] and not sample.get("MatchedRules")
+            assert not hits, (sample["Id"], hits)
+        print(f"public sample {sample['Id']}  {rule_id or 'no selector match'}")
+    print(f"{len(samples)} public sample expectations passed")
 
 
 def validate(schema_path=None, check_site=False):
@@ -98,6 +147,7 @@ def validate(schema_path=None, check_site=False):
         results[(sample["rule"], result)] += 1
         print(f"{sample['rule']}  {sample['id']}  {sample['basis']}  {result}")
     assert all(results[(name, outcome)] for name in cards for outcome in ("match", "no match"))
+    validate_public_samples(guide, parsed)
     if check_site:
         published = ROOT / "_site/assets/sigma" / SLUG
         assert {path.name for path in published.iterdir()} == {name + ".yml" for name in cards}

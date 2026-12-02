@@ -1,0 +1,153 @@
+RawLogsIntro: These synthetic excerpts use collector field names and inert objects. Open a card to see what the event can establish and which selector it exercises.
+RawLogs:
+  - Id: docker-start
+    Type: Docker Engine events
+    Language: json
+    Description: Container start
+    EvidenceBasis: Synthetic Docker event for an ordinary container start.
+    SourceURL: https://docs.docker.com/reference/cli/docker/system/events/#format-as-json
+    SourceLabel: Docker event format
+    Variation: sysdig-docker-delegation
+    Chokepoint: runtime-request
+    CoverageGap: The lifecycle record gives the container ID. The requester and host mounts need separate request or configuration evidence. Neither public selector covers this checkpoint.
+    Sample: |
+      {"Type":"container","Action":"start","Actor":{"ID":"0000000000000000000000000000000000000000000000000000000000000700","Attributes":{"image":"example.invalid/fixture:1","name":"catalog-fixture"}},"scope":"local","time":1735689600,"timeNano":1735689600000000000}
+  - Id: watched-open
+    Type: Linux Audit
+    Language: bash
+    Description: Successful open under the protected read watch
+    EvidenceBasis: Synthetic audit excerpt with an inert stand-in for the reported host file.
+    SourceURL: https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/auditing-the-system_security-hardening#understanding-audit-log-files_auditing-the-system
+    SourceLabel: Linux Audit record format
+    Variation: sysdig-docker-delegation
+    Chokepoint: host-access
+    Rule: research-protected-host-audit
+    MatchedRules: [Research]
+    Interpretation: The SYSCALL record matches. Join the PATH record on the audit event ID to identify the file. An open returning a file descriptor leaves the number of bytes read and any disclosure unverified.
+    Sample: |
+      type=SYSCALL msg=audit(1735689601.001:701): arch=c000003e syscall=257 success=yes exit=3 a2=0 items=1 ppid=410 pid=421 auid=4294967295 uid=1000 comm="cat" exe="/usr/bin/cat" key="ce_protected_host_read"
+      type=PATH msg=audit(1735689601.001:701): item=0 name="/tmp/catalog-fixture/public-data.txt" inode=70001 dev=00:25 mode=0100644 ouid=1000 ogid=1000 nametype=NORMAL
+  - Id: approved-watch
+    Type: Linux Audit
+    Language: bash
+    Description: Approved backup opens the watched file
+    EvidenceBasis: Synthetic benign control with the same watch key and success fields.
+    SourceURL: https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/auditing-the-system_security-hardening#understanding-audit-log-files_auditing-the-system
+    SourceLabel: Linux Audit record format
+    Variation: sysdig-docker-delegation
+    Chokepoint: host-access
+    Rule: research-protected-host-audit
+    MatchedRules: [Research]
+    Interpretation: The backup also matches. Check the approved job and its scope before treating the event as suspicious.
+    Sample: |
+      type=SYSCALL msg=audit(1735689611.012:702): arch=c000003e syscall=257 success=yes exit=4 a2=0 items=1 ppid=520 pid=529 auid=1000 uid=1000 comm="tar" exe="/usr/bin/tar" key="ce_protected_host_read"
+      type=PATH msg=audit(1735689611.012:702): item=0 name="/tmp/catalog-fixture/public-data.txt" inode=70001 dev=00:25 mode=0100644 ouid=1000 ogid=1000 nametype=NORMAL
+  - Id: namespace-tool
+    Type: Sysmon for Linux
+    Language: xml
+    EventId: 1
+    Description: Namespace utility process creation
+    EvidenceBasis: Synthetic XML excerpt illustrating the reported utility launch. Only the utility name comes from the report.
+    SourceURL: https://github.com/microsoft/Sysmon-Linux/blob/c144430a32cd7a51fa27b918ed159f3766a668ee/test/integrationtests/linux/test_events.py#L2239-L2342
+    SourceLabel: Sysmon process-create fields
+    Variation: sysdig-namespace-fallback
+    Chokepoint: namespace-change
+    Rule: research-nsenter-process
+    MatchedRules: [Research]
+    Interpretation: The image path matches. Establish namespace entry with the target, syscall result and process identity.
+    Sample: |
+      <Event>
+        <System><Provider Name="Linux-Sysmon"/><EventID>1</EventID></System>
+        <EventData>
+          <Data Name="UtcTime">2025-01-01 00:00:21.010</Data>
+          <Data Name="ProcessId">611</Data>
+          <Data Name="Image">/usr/bin/nsenter</Data>
+          <Data Name="ParentProcessId">610</Data>
+          <Data Name="ParentImage">/usr/bin/dash</Data>
+        </EventData>
+      </Event>
+  - Id: approved-diagnostics
+    Type: Sysmon for Linux
+    Language: xml
+    EventId: 1
+    Description: Administrator checks the namespace utility version
+    EvidenceBasis: Synthetic benign process-create excerpt for a version check.
+    SourceURL: https://github.com/microsoft/Sysmon-Linux/blob/c144430a32cd7a51fa27b918ed159f3766a668ee/test/integrationtests/linux/test_events.py#L2239-L2342
+    SourceLabel: Sysmon process-create fields
+    Variation: sysdig-namespace-fallback
+    Chokepoint: namespace-change
+    Rule: research-nsenter-process
+    MatchedRules: [Research]
+    Interpretation: A version check also matches because the selector uses Image. The arguments explain the benign purpose.
+    Sample: |
+      <Event>
+        <System><Provider Name="Linux-Sysmon"/><EventID>1</EventID></System>
+        <EventData>
+          <Data Name="UtcTime">2025-01-01 00:00:31.020</Data>
+          <Data Name="ProcessId">721</Data>
+          <Data Name="Image">/usr/bin/nsenter</Data>
+          <Data Name="CommandLine">nsenter --version</Data>
+          <Data Name="ParentProcessId">720</Data>
+          <Data Name="ParentImage">/usr/bin/bash</Data>
+        </EventData>
+      </Event>
+  - Id: scheduler-input
+    Type: Linux Audit
+    Language: bash
+    Description: Open for writing against a scheduler input stand-in
+    EvidenceBasis: Synthetic audit excerpt for an inert text file standing in for the reported cron input.
+    SourceURL: https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/auditing-the-system_security-hardening#understanding-audit-log-files_auditing-the-system
+    SourceLabel: Linux Audit record format
+    Variation: aqua-host-mount-scheduler
+    Chokepoint: host-access
+    CoverageGap: The public read-watch selector does not cover this write-intent watch. An open for writing still needs evidence of a change to the resolved host input.
+    Sample: |
+      type=SYSCALL msg=audit(1735689641.030:703): arch=c000003e syscall=257 success=yes exit=3 a2=1 items=1 ppid=820 pid=821 auid=4294967295 uid=1000 comm="sh" exe="/usr/bin/dash" key="catalog_scheduler_input"
+      type=PATH msg=audit(1735689641.030:703): item=0 name="/tmp/catalog-fixture/scheduler-input.txt" inode=70002 dev=00:25 mode=0100644 ouid=1000 ogid=1000 nametype=NORMAL
+  - Id: scheduler-child
+    Type: Sysmon for Linux
+    Language: xml
+    EventId: 1
+    Description: Shell started by cron
+    EvidenceBasis: Synthetic process-create excerpt with an inert log message in place of the reported payload.
+    SourceURL: https://github.com/microsoft/Sysmon-Linux/blob/c144430a32cd7a51fa27b918ed159f3766a668ee/test/integrationtests/linux/test_events.py#L2239-L2342
+    SourceLabel: Sysmon process-create fields
+    Variation: aqua-host-mount-scheduler
+    Chokepoint: host-consumer
+    CoverageGap: Neither public selector covers scheduler consumption. The parent alone leaves the exact job input unverified.
+    Sample: |
+      <Event>
+        <System><Provider Name="Linux-Sysmon"/><EventID>1</EventID></System>
+        <EventData>
+          <Data Name="UtcTime">2025-01-01 00:01:00.020</Data>
+          <Data Name="ProcessId">931</Data>
+          <Data Name="Image">/usr/bin/dash</Data>
+          <Data Name="CommandLine">/bin/sh -c "logger catalog-fixture"</Data>
+          <Data Name="ParentProcessId">930</Data>
+          <Data Name="ParentImage">/usr/sbin/cron</Data>
+        </EventData>
+      </Event>
+  - Id: cgroup-open-denied
+    Type: Linux Audit
+    Language: bash
+    Description: Denied open for writing against a control-file stand-in
+    EvidenceBasis: Synthetic audit excerpt for an ordinary file named release_agent. Aqua reported a Tracee observation of the attempt.
+    SourceURL: https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/auditing-the-system_security-hardening#understanding-audit-log-files_auditing-the-system
+    SourceLabel: Linux Audit record format
+    Variation: configured-cgroup-helper
+    Chokepoint: cgroup-control
+    CoverageGap: Neither public selector covers the helper change. The example shows a denied open. To confirm a change, check the resolved control file and write result. Verify helper execution separately.
+    Sample: |
+      type=SYSCALL msg=audit(1735689671.040:704): arch=c000003e syscall=257 success=no exit=-13 a2=1 items=1 ppid=968 pid=971 auid=1000 uid=1000 comm="sh" exe="/usr/bin/dash" key="catalog_control_probe"
+      type=PATH msg=audit(1735689671.040:704): item=0 name="/tmp/catalog-fixture/release_agent" inode=70003 dev=00:25 mode=0100444 ouid=0 ogid=0 nametype=NORMAL
+EmulationScript:
+  File: emulation/container-escape-variations/replay.py
+  Language: Python
+  LocalDownload: true
+  Description: Replay the log samples offline
+  SafetyNotes: The script prints bundled text to stdout. It needs only Python 3 and runs as a regular user.
+  Instructions: List the sample names, then print the one you want to test.
+  RunExample: |
+    python3 replay.py --list
+    python3 replay.py watched-open
+  Expected: Compare the output against the linked selector using a test index or a local parser. For Audit, join the SYSCALL and PATH lines on their audit event ID. Try the two benign matches before tuning.

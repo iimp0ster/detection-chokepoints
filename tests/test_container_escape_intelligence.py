@@ -1,5 +1,7 @@
 import html
 import re
+import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -87,7 +89,8 @@ class ContainerEscapeTradecraftTests(unittest.TestCase):
         nav = re.search(r'<nav [^>]*id="chokepoint-nav"[^>]*>(.*?)</nav>', catalog, re.S)
         self.assertIsNotNone(nav)
         self.assertEqual(re.findall(r'<a href="#([^"]+)"', nav[1]),
-                         ["overview", "attack-chokepoints", "variations", "detection-strategy", "prevention", "related"])
+                         ["overview", "attack-chokepoints", "variations", "detection-strategy",
+                          "prevention", "raw-logs", "emulation", "related"])
         blocks = re.findall(r'<pre class="sigma-code[^"]*"[^>]*><code class="language-yaml">(.*?)</code></pre>',
                             catalog, flags=re.DOTALL)
         self.assertEqual(len(blocks), len(self.rules))
@@ -98,6 +101,32 @@ class ContainerEscapeTradecraftTests(unittest.TestCase):
             source = (ROOT / RULE_DIR / filename).read_bytes()
             self.assertEqual(html.unescape(block).encode("utf-8"), source)
             self.assertEqual((downloads / filename).read_bytes(), source)
+
+    def test_site_replays_exactly_the_displayed_excerpts(self):
+        if not self.build.exists():
+            self.skipTest("Requires a Jekyll build")
+        exercises = yaml.safe_load((ROOT / "_data/container_escape_exercises.yml").read_text(encoding="utf-8"))
+        catalog = (self.build / "chokepoints/container-escape-variations/index.html").read_text(encoding="utf-8")
+        replay = exercises["EmulationScript"]["File"]
+        self.assertIn(f'href="/detection-chokepoints/{replay}" download', catalog)
+        command = [sys.executable, str(self.build / replay)]
+        listed = subprocess.check_output([*command, "--list"], text=True).splitlines()
+        self.assertEqual(listed, [sample["Id"] for sample in exercises["RawLogs"]])
+        for sample in exercises["RawLogs"]:
+            with self.subTest(sample=sample["Id"]):
+                start = catalog.index(f'id="log-{sample["Id"]}"')
+                card = catalog[start:catalog.index("</details>", start)]
+                anchors = [f'intel-{sample["Variation"]}', f'chokepoint-{sample["Chokepoint"]}']
+                if sample.get("Rule"):
+                    anchors.append(f'sigma-{sample["Rule"]}')
+                for anchor in anchors:
+                    self.assertIn(f'href="#{anchor}"', card)
+                block = re.search(r'<code class="language-[a-z]+">(.*?)</code>', card, flags=re.S)
+                self.assertEqual(html.unescape(block[1]), sample["Sample"])
+                self.assertEqual(subprocess.check_output([*command, sample["Id"]], text=True), sample["Sample"])
+        invalid = subprocess.run([*command, "unknown"], capture_output=True, check=False)
+        self.assertEqual(invalid.returncode, 2)
+        self.assertEqual(invalid.stdout, b"")
 
     def test_site_omits_archived_material_and_marks_retired_urls(self):
         if not self.build.exists():

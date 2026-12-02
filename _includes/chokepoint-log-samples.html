@@ -1,0 +1,51 @@
+  {% if include.entry.RawLogs %}
+  <section class="cp-section-card" id="raw-logs">
+    <div class="cp-section-heading-row">
+      <div class="cp-section-icon" aria-hidden="true">
+        <img class="cp-section-pixel" src="{{ '/assets/img/pixel/sec-logs.png' | relative_url }}" alt="" width="22" height="22" />
+      </div>
+      <h2 class="cp-section-heading">
+        Raw Log Samples
+        <span class="section-sub">{{ include.entry.RawLogs.size }} sample{% if include.entry.RawLogs.size != 1 %}s{% endif %}</span>
+      </h2>
+    </div>
+    <p class="section-intro mb-4">{{ include.entry.RawLogsIntro | default: 'Detection-relevant event examples. Each card identifies its evidence basis and the Sigma tiers it exercises.' | escape }}</p>
+    <div class="log-samples">
+      {% for log in include.entry.RawLogs %}
+      <details class="log-item"{% if log.Id %} id="log-{{ log.Id | escape }}"{% endif %}>
+        <summary class="log-header">
+          {% if log.EventId %}<span class="log-eid">EID {{ log.EventId | escape }}</span>{% endif %}
+          <span class="log-source">{{ log.Type | escape }}</span>
+          <span class="log-desc">{{ log.Description | escape }}</span>
+          {% if log.MatchedRules %}
+          <span class="rule-badges">
+            {% for rule in log.MatchedRules %}<span class="rule-badge rb-{{ rule | downcase | escape }}">{{ rule | escape }}</span>{% endfor %}
+          </span>
+          {% endif %}
+          {% if log.CoverageGap %}<span class="rule-badge rb-gap">Coverage gap</span>{% endif %}
+          <span class="log-chevron">&#9654;</span>
+        </summary>
+        {% if log.EvidenceBasis or log.SourceURL %}
+        <div class="log-provenance">
+          {% if log.EvidenceBasis %}<span><strong>Evidence:</strong> {{ log.EvidenceBasis | escape }}</span>{% endif %}
+          {% if log.SourceURL %}<a href="{{ log.SourceURL | escape }}" target="_blank" rel="noopener">{{ log.SourceLabel | default: "Open source report" | escape }} &#8599;</a>{% endif %}
+        </div>
+        {% endif %}
+        {% if log.CoverageGap %}<div class="log-provenance"><span><strong>Detection gap:</strong> {{ log.CoverageGap | escape }}</span></div>{% endif %}
+        {% if include.guide and log.Variation %}
+          {% assign variation = include.guide.variations | where: "id", log.Variation | first %}
+          {% assign checkpoint = include.guide.chokepoints[log.Chokepoint] %}
+          {% assign rule = include.rules | where: "id", log.Rule | first %}
+          <div class="log-provenance">
+            <a href="#intel-{{ variation.id | escape }}">{{ variation.title | escape }}</a>
+            <a href="#chokepoint-{{ log.Chokepoint | escape }}">{{ checkpoint.title | escape }}</a>
+            {% if log.Rule %}<a href="#sigma-{{ rule.id | escape }}">{{ rule.title | escape }}</a>{% endif %}
+          </div>
+        {% endif %}
+        {% if log.Interpretation %}<div class="log-provenance">{{ log.Interpretation | escape }}</div>{% endif %}
+        <pre class="log-body"{% if log.Id %} tabindex="0"{% endif %} aria-label="Syntax-highlighted raw log sample"><code class="language-{{ log.Language | default: 'yaml' | escape }}">{{ log.Sample | xml_escape }}</code></pre>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}

@@ -23,11 +23,12 @@
 [data-theme=light] .catalog-research-profile .mitre-badge{color:color-mix(in srgb,var(--low),var(--text) 56%)!important}
 [data-theme=light] .catalog-research-profile .table-wrapper:focus-visible{outline-color:var(--accent-dark)}
 
-.catalog-research-profile :is(#overview,#attack-chokepoints,#variations,#detection-strategy,#prevention,#related,
+.catalog-research-profile :is(#overview,#attack-chokepoints,#variations,#detection-strategy,#prevention,#raw-logs,#emulation,#related,
   #boundaries,#isolation-boundaries,#candidates,#candidates-by-objective,#detection,#controls,
   #prevention-and-deception,#limits,#research-limits){scroll-margin-top:calc(var(--nav-h,56px) + .75rem)}
 .catalog-research-profile .research-field-notes{border-top:1px solid var(--border);margin-top:1rem;padding-top:.75rem}
 .catalog-research-profile .research-field-notes summary{cursor:pointer;font-weight:700}
 .catalog-research-profile .research-field-notes summary:focus-visible{outline:2px solid var(--border-focus);outline-offset:.25rem}
-#container-escape-sigma .sigma-code > code.hljs{overflow:visible}
-#container-escape-sigma .sigma-code .hljs-comment{color:#a7b0be}
+.catalog-research-profile :is(#container-escape-sigma,#emulation) .sigma-code > code.hljs{overflow:visible}
+.catalog-research-profile :is(#container-escape-sigma,#emulation) .sigma-code .hljs-comment{color:#a7b0be}
+.catalog-research-profile :is(#raw-logs .section-sub,#emulation .sigma-label){color:var(--text)}

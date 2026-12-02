@@ -1832,94 +1832,9 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
   </section>
   {% endif %}
 
-  {% if cp.RawLogs %}
-  <section class="cp-section-card" id="raw-logs">
-    <div class="cp-section-heading-row">
-      <div class="cp-section-icon" aria-hidden="true">
-        <img class="cp-section-pixel" src="{{ '/assets/img/pixel/sec-logs.png' | relative_url }}" alt="" width="22" height="22" />
-      </div>
-      <h2 class="cp-section-heading">
-        Raw Log Samples
-        <span class="section-sub">{{ cp.RawLogs.size }} sample{% if cp.RawLogs.size != 1 %}s{% endif %}</span>
-      </h2>
-    </div>
-    <p class="section-intro mb-4">Detection-relevant event examples. Each card identifies its evidence basis and the Sigma tiers it exercises.</p>
-    <div class="log-samples">
-      {% for log in cp.RawLogs %}
-      <details class="log-item">
-        <summary class="log-header">
-          {% if log.EventId %}<span class="log-eid">EID {{ log.EventId | escape }}</span>{% endif %}
-          <span class="log-source">{{ log.Type | escape }}</span>
-          <span class="log-desc">{{ log.Description | escape }}</span>
-          {% if log.MatchedRules %}
-          <span class="rule-badges">
-            {% for rule in log.MatchedRules %}<span class="rule-badge rb-{{ rule | downcase | escape }}">{{ rule | escape }}</span>{% endfor %}
-          </span>
-          {% endif %}
-          {% if log.CoverageGap %}<span class="rule-badge rb-gap">Coverage gap</span>{% endif %}
-          <span class="log-chevron">&#9654;</span>
-        </summary>
-        {% if log.EvidenceBasis or log.SourceURL %}
-        <div class="log-provenance">
-          {% if log.EvidenceBasis %}<span><strong>Evidence:</strong> {{ log.EvidenceBasis | escape }}</span>{% endif %}
-          {% if log.SourceURL %}<a href="{{ log.SourceURL | escape }}" target="_blank" rel="noopener">Open source report &#8599;</a>{% endif %}
-        </div>
-        {% endif %}
-        {% if log.CoverageGap %}<div class="log-provenance"><span><strong>Detection gap:</strong> {{ log.CoverageGap | escape }}</span></div>{% endif %}
-        <pre class="log-body" aria-label="Syntax-highlighted raw log sample"><code class="language-yaml">{{ log.Sample | xml_escape }}</code></pre>
-      </details>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
+  {% include chokepoint-log-samples.html entry=cp %}
 
-  <!-- ── 6. Emulation ──────────────────────────────────────────── -->
-  {% if cp.EmulationScript %}
-  <section class="cp-section-card" id="emulation">
-    {% assign emu = cp.EmulationScript %}
-    <div class="cp-section-heading-row">
-      <div class="cp-section-icon" aria-hidden="true">
-        <img class="cp-section-pixel" src="{{ '/assets/img/pixel/sec-emulation.png' | relative_url }}" alt="" width="22" height="22" />
-      </div>
-      <h2 class="cp-section-heading">Emulation</h2>
-    </div>
-    <details class="emulation-wrapper">
-      <summary class="emulation-header">
-        {% if emu.AtomicRef %}<span class="emulation-attck">ATT&amp;CK: {{ emu.AtomicRef }}</span>{% endif %}
-        <span class="emulation-desc">{{ emu.Description }}</span>
-        <span class="emulation-lang">{{ emu.Language }}</span>
-        <span class="emulation-chevron">&#9654;</span>
-      </summary>
-      <div class="emu-body">
-        {% if emu.SafetyNotes %}
-        <div class="emu-warning">
-          <span>&#9888;</span>
-          <span><strong>Lab use only.</strong> {{ emu.SafetyNotes }}</span>
-        </div>
-        {% endif %}
-        {% if cp._emulation_content %}<div class="sigma-block">
-          <div class="sigma-header">
-            <span class="sigma-label">{{ emu.Language | upcase | default: "Script" }}</span>
-            <div class="sigma-actions">
-              {% if emu.File %}
-              <a class="sigma-btn"
-                 href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ emu.File }}"
-                 target="_blank" rel="noopener">GitHub &#8594;</a>
-              <a class="sigma-btn"
-                 href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/raw/main/{{ emu.File }}"
-                 download>Download</a>
-              {% endif %}
-              <button class="sigma-btn" onclick="copyCode(this)">Copy</button>
-            </div>
-          </div>
-          {% assign emu_lang_raw = emu.Language | downcase | default: "plaintext" %}
-          {% assign emu_lang = "language-" | append: emu_lang_raw %}
-          <pre class="sigma-code rounded-lg p-4 overflow-x-auto text-[.8rem]"><code class="{{ emu_lang }}">{{ cp._emulation_content | xml_escape }}</code></pre>
-        </div>{% endif %}
-      </div>
-    </details>
-  </section>
-  {% endif %}
+  {% include chokepoint-emulation.html entry=cp script=cp._emulation_content %}
 
   <!-- ── 7. OSINT Pivots ────────────────────────────────────────── -->
   {% if cp.OsintSources %}
@@ -1995,6 +1910,12 @@ function switchTab(btn, panelId) {
   document.getElementById(panelId).classList.add('active');
 }
 
+{% include chokepoint-scroll-spy.html %}
+</script>
+
+{% endif %}{% endif %}
+
+<script>
 function copyCode(btn) {
   const code = btn.closest('.sigma-block').querySelector('.sigma-code');
   navigator.clipboard.writeText(code.innerText || code.textContent).then(() => {
@@ -2003,8 +1924,4 @@ function copyCode(btn) {
     setTimeout(() => btn.textContent = orig, 1800);
   });
 }
-
-{% include chokepoint-scroll-spy.html %}
 </script>
-
-{% endif %}{% endif %}

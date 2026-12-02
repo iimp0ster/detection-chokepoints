@@ -24,8 +24,11 @@
     </div>
   </header>
 
+  {% if page.permalink == '/chokepoints/container-escape-variations/' %}
+  {% assign exercises = site.data.container_escape_exercises %}
+  {% endif %}
   <div class="chokepoint-layout max-w-[1100px] mx-auto px-6 pt-8 pb-20">
-{% include chokepoint-sidebar.html research=true %}
+{% include chokepoint-sidebar.html research=true entry=exercises %}
     <article class="chokepoint-content ac-prose">
       {%- assign content_sections = content | split: '<!-- defensive-coverage -->' -%}
       {%- if content_sections.size == 2 -%}
@@ -36,6 +39,12 @@
       {%- else -%}
       {{ content }}
       {%- endif -%}
+      {% if exercises %}
+      {% include chokepoint-log-samples.html entry=exercises guide=site.data.container_escape_tradecraft rules=site.data.container_escape_sigma.rules %}
+      {% capture replay_script %}{% include container-escape-replay.py %}{% endcapture %}
+      {% assign replay_script = replay_script | strip %}
+      {% include chokepoint-emulation.html entry=exercises script=replay_script %}
+      {% endif %}
       <section class="cp-section-card" id="related">
         <div class="cp-section-heading-row">
           <div class="cp-section-icon" aria-hidden="true">
@@ -72,7 +81,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   if (!window.hljs || !window.hljs.getLanguage('yaml')) return;
-  document.querySelectorAll('#container-escape-sigma pre.sigma-code code.language-yaml').forEach(function(code) {
+  document.querySelectorAll('#container-escape-sigma pre.sigma-code code.language-yaml, #raw-logs pre code, #emulation pre code').forEach(function(code) {
     window.hljs.highlightElement(code);
   });
 });
