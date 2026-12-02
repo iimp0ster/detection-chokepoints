@@ -1,0 +1,63 @@
+{% assign guide = site.data.container_escape_tradecraft %}
+<div id="intelligence-crosswalk" class="variations-list">
+  {% for variation in guide.variations %}
+  {% assign source = guide.sources[variation.source] %}
+  <details class="variant-item" id="intel-{{ variation.id }}">
+    <summary class="variant-header">
+      <span class="variant-name">{{ variation.title | escape }} <span class="variant-date">{{ source.name | escape }}</span></span>
+      <span class="variant-chevron" aria-hidden="true">&#9654;</span>
+    </summary>
+    <div class="variant-body">
+      {% if variation.id == "configured-cgroup-helper" %}<span id="candidate-configured-cgroup-helper"></span>{% endif %}
+      <p>{{ variation.procedure | escape }}</p>
+      <p><strong>{{ variation.status | escape }}</strong> · <a class="variant-source-link" href="{{ source.url | escape }}">{{ source.title | escape }}</a> · <time datetime="{{ source.published }}">{{ source.published }}</time><br>{{ variation.locator | escape }}</p>
+      <div class="variant-section-label variant-section-label-command">Observable artifacts</div>
+      <ul>{% for artifact in variation.artifacts %}
+        <li><strong>{{ artifact.label | escape }}</strong>{% if artifact.value %} <code>{{ artifact.value | escape }}</code>{% endif %}. {{ artifact.context | escape }}</li>
+      {% endfor %}</ul>
+      <div class="variant-chokepoint-map">
+        <strong>Chokepoints</strong>
+        {% assign placements = variation.steps | map: "chokepoint" | compact | uniq %}
+        {% for id in placements %}<a href="#chokepoint-{{ id }}">{{ guide.chokepoints[id].title | escape }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}
+      </div>
+      <div class="variant-section-label variant-section-label-command">Detection rules</div>
+      <p>{% for id in variation.rules %}
+        {% assign rule = site.data.container_escape_sigma.rules | where: "id", id | first %}
+        <a href="#sigma-{{ id }}">{{ rule.title | escape }}</a>{% unless forloop.last %} · {% endunless %}
+      {% else %}No Sigma rule in this catalog covers this procedure.{% endfor %}</p>
+      <p><a href="{{ '/lens-explorer/container-escape/' | relative_url }}?variation={{ variation.id }}">Follow this procedure in Lens Explorer</a></p>
+    </div>
+  </details>
+  {% endfor %}
+</div>
+
+<details class="research-field-notes" id="related-escape-activity">
+  <summary>Related activity</summary>
+  {% for item in guide.related %}
+    {% assign source = guide.sources[item.source] %}
+    <div id="intel-{{ item.id }}">
+      <h3>{{ item.title | escape }}</h3>
+      <p>{{ item.description | escape }} <a href="{{ source.url | escape }}">{{ source.name | escape }}, {{ source.published }}</a> · {{ item.locator | escape }}</p>
+    </div>
+  {% endfor %}
+</details>
+
+{% assign archive = '/research/container-escape/archive/' | relative_url %}
+<details class="research-field-notes" id="additional-procedure-candidates">
+  <summary>Research archive</summary>
+  <p><a href="{{ archive }}">Open the original crosswalk, telemetry studies and research rules</a>.</p>
+  {% assign related_ids = guide.related | map: "id" %}
+  {% assign retained = guide.variations | map: "id" | concat: related_ids %}
+  <ul>
+    {% for variation in site.data.container_escape_intelligence.variations %}
+      {% unless retained contains variation.id %}
+      <li id="intel-{{ variation.id }}"><a href="{{ archive }}#intel-{{ variation.id }}">{{ variation.title | escape }}</a></li>
+      {% endunless %}
+    {% endfor %}
+    {% for candidate in site.data.container_escape_procedures.candidates %}
+      {% unless retained contains candidate.id %}
+      <li id="candidate-{{ candidate.id }}"><a href="{{ archive }}#candidate-{{ candidate.id }}">{{ candidate.title | escape }}</a></li>
+      {% endunless %}
+    {% endfor %}
+  </ul>
+</details>

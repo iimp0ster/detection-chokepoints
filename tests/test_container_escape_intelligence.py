@@ -19,6 +19,54 @@ class ContainerEscapeIntelligenceTests(unittest.TestCase):
     def setUp(self):
         self.data = load("_data/container_escape_intelligence.yml", yaml.safe_load)
         self.rules = load("_data/container_escape_sigma.yml", yaml.safe_load)["rules"]
+        self.guide = load("_data/container_escape_tradecraft.yml", yaml.safe_load)
+
+    def test_field_guide_resolves_sources_checkpoints_and_rule_scope(self):
+        guide = self.guide
+        self.assertEqual(guide["format"], "container-escape-observed/v1")
+        ids = [item["id"] for item in guide["variations"] + guide["related"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(
+            {rule for item in guide["variations"] for rule in item["rules"]},
+            {"research-nsenter-process", "research-protected-host-audit"},
+        )
+        placements = set()
+        for item in guide["variations"]:
+            with self.subTest(variation=item["id"]):
+                self.assertIn(item["source"], guide["sources"])
+                self.assertTrue(item["locator"] and item["status"] and item["artifacts"] and item["steps"])
+                for step in item["steps"]:
+                    self.assertTrue(step["telemetry"] and set(step["telemetry"]) <= guide["telemetry"].keys())
+                    if "chokepoint" in step:
+                        placements.add(step["chokepoint"])
+        self.assertEqual(placements, guide["chokepoints"].keys())
+
+    def test_built_default_lens_and_catalog_use_only_observed_paths(self):
+        origin = ROOT / "_site/chokepoints/container-escape-variations/index.html"
+        lens = ROOT / "_site/lens-explorer/container-escape/index.html"
+        research = ROOT / "_site/research/container-escape/explorer/index.html"
+        if not all(path.exists() for path in (origin, lens, research)):
+            self.skipTest("Requires a Jekyll build")
+        page, explorer, archived = [path.read_text(encoding="utf-8") for path in (origin, lens, research)]
+        variants = self.guide["variations"]
+        self.assertEqual(
+            re.findall(r'data-observed-path="([^"]+)"', explorer), [item["id"] for item in variants],
+        )
+        self.assertNotIn("container-escape-research.v1.json", explorer)
+        self.assertIn("container-escape-research.v1.json", archived)
+        self.assertIn('data-research-explorer="/detection-chokepoints/research/container-escape/explorer/"', explorer)
+        self.assertNotIn("Unimplemented upstream capability", page)
+        self.assertNotIn("in final replay", page)
+        for item in variants:
+            self.assertIn(f'?variation={item["id"]}', page)
+            self.assertIn(f'#intel-{item["id"]}', explorer)
+            for rule in item["rules"]:
+                self.assertIn(f'href="#sigma-{rule}"', page)
+                self.assertIn(f'#sigma-{rule}', explorer)
+        for item in self.data["variations"]:
+            self.assertEqual(page.count(f'id="intel-{item["id"]}"'), 1)
+        for rule in self.rules:
+            self.assertEqual(page.count(f'id="sigma-{rule["id"]}"'), 1)
 
     def test_crosswalk_resolves_existing_ids(self):
         graph = load("assets/data/container-escape-research.v1.json", json.loads)
@@ -71,8 +119,8 @@ class ContainerEscapeIntelligenceTests(unittest.TestCase):
         task_start = matrix["research-containerd-task-start"]
         self.assertEqual(task_start["relationship"], "Related behavioral observation")
 
-    def test_built_catalog_links_both_directions(self):
-        built = ROOT / "_site/chokepoints/container-escape-variations/index.html"
+    def test_built_archive_links_both_directions(self):
+        built = ROOT / "_site/research/container-escape/archive/index.html"
         if not built.exists():
             self.skipTest("Requires a Jekyll build")
         page = built.read_text(encoding="utf-8")
@@ -101,21 +149,27 @@ class ContainerEscapeIntelligenceTests(unittest.TestCase):
 
     def test_built_sigma_yaml_highlighting(self):
         built = ROOT / "_site/chokepoints/container-escape-variations/index.html"
-        if not built.exists():
+        archive = ROOT / "_site/research/container-escape/archive/index.html"
+        if not built.exists() or not archive.exists():
             self.skipTest("Requires a Jekyll build")
         page = built.read_text(encoding="utf-8")
         for asset in ("styles/atom-one-dark.min.css", "highlight.min.js", "languages/yaml.min.js"):
             self.assertEqual(page.count("cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/" + asset), 1)
         self.assertIn("#container-escape-sigma pre.sigma-code code.language-yaml", page)
         self.assertIn("window.hljs.highlightElement(code)", page)
-        blocks = re.findall(
-            r'<pre class="sigma-code[^"]*"[^>]*aria-label="Sigma YAML for [^"]*"><code class="language-yaml">(.*?)</code></pre>',
-            page, flags=re.DOTALL,
-        )
-        self.assertEqual(len(blocks), len(self.rules))
-        for rule, block in zip(self.rules, blocks):
-            raw = (ROOT / "sigma-rules/container-escape-variations" / (rule["id"] + ".yml")).read_bytes()
-            self.assertEqual(html.unescape(block).encode("utf-8"), raw)
+        selected = {rule for item in self.guide["variations"] for rule in item["rules"]}
+        for source, expected in (
+            (page, [rule for rule in self.rules if rule["id"] in selected]),
+            (archive.read_text(encoding="utf-8"), self.rules),
+        ):
+            blocks = re.findall(
+                r'<pre class="sigma-code[^"]*"[^>]*aria-label="Sigma YAML for [^"]*"><code class="language-yaml">(.*?)</code></pre>',
+                source, flags=re.DOTALL,
+            )
+            self.assertEqual(len(blocks), len(expected))
+            for rule, block in zip(expected, blocks):
+                raw = (ROOT / "sigma-rules/container-escape-variations" / (rule["id"] + ".yml")).read_bytes()
+                self.assertEqual(html.unescape(block).encode("utf-8"), raw)
 
     def test_procedure_artifacts_preserve_crosswalk_scope(self):
         data = load("_data/container_escape_procedures.json", json.loads)
@@ -134,8 +188,8 @@ class ContainerEscapeIntelligenceTests(unittest.TestCase):
             self.assertIn(candidate["ref"], data["references"])
             self.assertTrue(candidate["locator"] and candidate["artifacts"] and candidate["mapping"])
 
-    def test_built_procedure_artifact_cards(self):
-        built = ROOT / "_site/chokepoints/container-escape-variations/index.html"
+    def test_built_research_procedure_artifact_cards(self):
+        built = ROOT / "_site/research/container-escape/archive/index.html"
         if not built.exists():
             self.skipTest("Requires a Jekyll build")
         page = built.read_text(encoding="utf-8")
@@ -144,9 +198,10 @@ class ContainerEscapeIntelligenceTests(unittest.TestCase):
         self.assertIn('id="additional-procedure-candidates"', page)
 
     def test_catalog_separates_validation_from_tradecraft(self):
-        built = ROOT / "_site/chokepoints/container-escape-variations/index.html"
+        built = ROOT / "_site/research/container-escape/archive/index.html"
         appendix = ROOT / "_site/research/container-escape/intelligence-traceability/index.html"
-        if not built.exists() or not appendix.exists():
+        catalog = ROOT / "_site/chokepoints/container-escape-variations/index.html"
+        if not built.exists() or not appendix.exists() or not catalog.exists():
             self.skipTest("Requires a Jekyll build")
         page = built.read_text(encoding="utf-8")
         research = appendix.read_text(encoding="utf-8")
@@ -159,5 +214,7 @@ class ContainerEscapeIntelligenceTests(unittest.TestCase):
             self.assertIn("intelligence-traceability/#" + anchor, page)
             self.assertIn(f'id="{anchor}"', research)
             self.assertIn(rule["validation"], html.unescape(research))
-        self.assertNotIn(">Validation</strong>", page)
-        self.assertNotIn("Smallest tested sets for all five dispositions", page)
+        primary = catalog.read_text(encoding="utf-8")
+        self.assertNotIn(">Validation</strong>", primary)
+        self.assertNotIn("Smallest tested sets for all five dispositions", primary)
+        self.assertIn("Smallest tested sets for all five dispositions", page)

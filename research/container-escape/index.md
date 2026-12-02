@@ -19,7 +19,7 @@ A workload sends a request to a container runtime. The runtime starts another co
 
 Start with the result you need to explain. Use the host or destination evidence to establish what happened, then work back to the workload, management principal, or host actor that caused it.
 
-[Follow the three paths in the Lens Explorer]({{ '/lens-explorer/container-escape/' | relative_url }}) · [Container Escape Variations in the catalog]({{ '/chokepoints/container-escape-variations/' | relative_url }})
+[Explore the original research graph]({{ '/research/container-escape/explorer/' | relative_url }}) · [Container Escape Variations in the catalog]({{ '/chokepoints/container-escape-variations/' | relative_url }})
 
 ## Did the workload obtain host data?
 
@@ -84,7 +84,7 @@ Can a defender distinguish an unexpected containerd task start from approved adm
 
 ### Atomic matches and correlated findings
 
-In offline replay, the pinned Research Sigma topic selector matched the exact `/tasks/start` topic in native event projections from 5/5 scored cases, including 2/2 approved starts. The separate experimental correlation retained 1/1 unexpected start, escalated 0/2 approved starts, excluded 1/1 unrelated start, and left 1/1 conflicting-policy case unresolved. The full native profile reproduced 5/5 final synthetic dispositions. [Task-start Sigma rule]({{ '/chokepoints/container-escape-variations/#sigma-research-containerd-task-start' | relative_url }})
+In offline replay, the pinned Research Sigma topic selector matched the exact `/tasks/start` topic in native event projections from 5/5 scored cases, including 2/2 approved starts. The separate experimental correlation retained 1/1 unexpected start, escalated 0/2 approved starts, excluded 1/1 unrelated start, and left 1/1 conflicting-policy case unresolved. The full native profile reproduced 5/5 final synthetic dispositions. [Task-start Sigma rule]({{ '/research/container-escape/archive/#sigma-research-containerd-task-start' | relative_url }})
 
 <div class="table-wrapper overflow-x-auto" role="region" aria-label="Scored task-start cases" tabindex="0" markdown="1">
 

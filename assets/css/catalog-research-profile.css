@@ -29,3 +29,5 @@
 .catalog-research-profile .research-field-notes{border-top:1px solid var(--border);margin-top:1rem;padding-top:.75rem}
 .catalog-research-profile .research-field-notes summary{cursor:pointer;font-weight:700}
 .catalog-research-profile .research-field-notes summary:focus-visible{outline:2px solid var(--border-focus);outline-offset:.25rem}
+#container-escape-sigma .sigma-code > code.hljs{overflow:visible}
+#container-escape-sigma .sigma-code .hljs-comment{color:#a7b0be}

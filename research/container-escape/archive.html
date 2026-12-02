@@ -1,0 +1,20 @@
+---
+layout: default
+title: Container Escape Research Archive
+description: Original crosswalk, telemetry comparisons and Research Sigma rules.
+permalink: /research/container-escape/archive/
+---
+
+<link rel="stylesheet" href="{{ '/assets/css/catalog-research-profile.css' | relative_url }}" />
+<article class="catalog-research-profile max-w-[1100px] mx-auto px-6 py-8 ac-prose">
+  <h1>Container Escape Research Archive</h1>
+  <p><a href="{{ '/chokepoints/container-escape-variations/' | relative_url }}">Tradecraft catalog</a> ·
+     <a href="{{ '/research/container-escape/source-audit/' | relative_url }}">Source audit</a> ·
+     <a href="{{ '/research/container-escape/explorer/' | relative_url }}">Modeled research routes</a> ·
+     <a href="{{ '/research/container-escape/#runtime-requester-binding' | relative_url }}">Native and synthetic task-start evidence</a></p>
+  <h2>Research crosswalk</h2>
+  {% include container-escape-intelligence.html %}
+  <h2>Telemetry comparisons and rules</h2>
+  {% include defensive-coverage.html slug="container-escape-variations" %}
+  {% include container-runtime-binding.html class="research-field-notes" %}
+</article>

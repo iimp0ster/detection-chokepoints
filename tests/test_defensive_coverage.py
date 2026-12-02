@@ -92,8 +92,11 @@ class DefensiveCoverageTests(unittest.TestCase):
         self.assertIsNotNone(detection)
         self.assertIn('id="defensive-coverage"', detection[0])
         self.assertIn('id="tv-relevance"', detection[0])
-        self.assertIn('id="tv-goal"', detection[0])
-        self.assertIn('defensive-coverage-value.mjs', detection[0])
+        self.assertNotIn('id="tv-goal"', detection[0])
+        self.assertNotIn('defensive-coverage-value.mjs', rendered)
+        archive = (build / "research/container-escape/archive/index.html").read_text(encoding="utf-8")
+        self.assertIn('id="tv-goal"', archive)
+        self.assertIn('defensive-coverage-value.mjs', archive)
         navigation = re.search(r'<nav [^>]*id="chokepoint-nav"[^>]*>(.*?)</nav>', rendered, re.S)
         self.assertIsNotNone(navigation)
         self.assertEqual(re.findall(r'<a href="#([^"]+)"[^>]*>([^<]+)</a>', navigation[1]), [

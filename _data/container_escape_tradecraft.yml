@@ -1,0 +1,193 @@
+format: container-escape-observed/v1
+sources:
+  sysdig:
+    name: Sysdig
+    title: Agentic threat actor hits the orchestration plane
+    published: '2026-06-04'
+    url: https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape
+  aqua-teamtnt:
+    name: Aqua Nautilus
+    title: Advanced Persistent Threat Techniques Used in Container Attacks
+    published: '2021-08-26'
+    url: https://www.aquasec.com/blog/advanced-persistent-threat-techniques-container-attacks/
+  aqua-cgroup:
+    name: Aqua Nautilus
+    title: Threat Actors Using release_agent Container Escape
+    published: '2021-11-03'
+    url: https://www.aquasec.com/blog/threat-alert-container-escape/
+  aqua-8220:
+    name: Aqua Nautilus
+    title: 8220 Gang Deploys a New Campaign with Upgraded Techniques
+    published: '2022-07-07'
+    url: https://www.aquasec.com/blog/8220-gang-confluence-vulnerability-cve-2022-26134/
+  datadog:
+    name: Datadog Security Labs
+    title: An analysis of a TeamTNT doppelgänger
+    published: '2024-02-01'
+    url: https://securitylabs.datadoghq.com/articles/analysis-of-teamtnt-doppelganger/
+
+telemetry:
+  runtime:
+    label: Runtime API and task events
+    fields: Caller process or authenticated principal, API endpoint, result, container ID and mount configuration.
+  process:
+    label: Process execution
+    fields: Executable, parent, process lifetime, command-line tokens and originating workload.
+  file:
+    label: File and mount activity
+    fields: Resolved host object, mount source, read or write result and producing process.
+  kernel:
+    label: Kernel operations
+    fields: Namespace or cgroup identity, operation, target and return value.
+  outcome:
+    label: Host or recipient evidence
+    fields: Data returned to the caller or a host process linked to the exact input it consumed.
+
+chokepoints:
+  runtime-request:
+    title: Host-enabled runtime job
+    interaction: A workload uses Docker management to create and start a job with access to a host resource.
+    observe: Link the requester to the accepted operation and resulting container ID. Check the job's mount or namespace configuration.
+    blind_spot: A mounted socket or a task start alone leaves the caller, request scope and host result open.
+  host-access:
+    title: Access to a host object
+    interaction: The workload reaches the designated host file through its mount. The attacker must read or change the resolved object to obtain the reported effect.
+    observe: Join the mount, process and file operation. Check the returned data for disclosure or the changed host input for a write.
+    blind_spot: A container path can resolve to a different object. Legitimate backups and node agents also touch host files.
+  namespace-change:
+    title: Host namespace entry
+    interaction: The namespace route requires a successful change into the relevant host context.
+    observe: Capture the target namespace, kernel result and process lifetime. Check later child context when the PID namespace is involved.
+    blind_spot: A utility launch can be a failed attempt or approved node debugging. It leaves host authority and effects open.
+  host-consumer:
+    title: Host scheduler consumes a changed input
+    interaction: The host scheduler has to use the modified input for the reported host execution.
+    observe: Join the written host object to the exact job input and subsequent host process.
+    blind_spot: A cron file change can be routine, and a nearby process start may consume a different input.
+  cgroup-control:
+    title: Cgroup v1 release helper change
+    interaction: The reported method relies on configuring a host-invoked release helper.
+    observe: Capture the write against the resolved cgroup control file. Confirm host-side helper execution before crediting the effect.
+    blind_spot: A write attempt does not prove a helper ran. A Tracee alert or kernel hook needs the operation result and process context.
+
+variations:
+  - id: sysdig-docker-delegation
+    title: Docker socket abuse
+    source: sysdig
+    locator: Phase 1, Docker-socket breakout. Docker API excerpt and returned credential-file output.
+    status: Host data returned
+    procedure: A compromised workload used the Docker socket to start privileged containers with host mounts. Sysdig recorded host credential files coming back in their output.
+    artifacts:
+      - label: Socket
+        value: /var/run/docker.sock
+        context: Access from the already compromised workload.
+      - label: Runtime operation
+        value: /containers/create
+        context: Docker API request with privileged configuration and host binds. The report documents a follow-on start and log read.
+      - label: Host file
+        value: /etc/shadow
+        context: Sysdig reported the file contents in returned container output.
+    steps:
+      - title: Workload reaches Docker management
+        detail: The compromised application probes the socket and enumerates the daemon.
+        telemetry: [process, runtime]
+      - title: Docker runs a host-enabled job
+        detail: The report records follow-on privileged containers with host resources mapped into them.
+        chokepoint: runtime-request
+        telemetry: [runtime]
+      - title: Host data comes back in the logs
+        detail: Sysdig shows returned credential-file contents.
+        chokepoint: host-access
+        telemetry: [file, outcome]
+    rules: [research-protected-host-audit]
+
+  - id: sysdig-namespace-fallback
+    title: Host namespace entry
+    source: sysdig
+    locator: Phase 1, namespace fallback command immediately after the account-file output.
+    status: Invocation reported
+    procedure: Sysdig recorded an nsenter fallback in the same incident. The report does not assign a separate host effect to this invocation.
+    artifacts:
+      - label: Process
+        value: nsenter
+        context: The command targeted PID 1 and requested several namespaces.
+    steps:
+      - title: Attacker launches a namespace utility
+        detail: Sysdig recorded the invocation during the fallback.
+        telemetry: [process]
+      - title: Invocation targets host context
+        detail: Check the namespace target and return value. A resulting host operation is unverified for this attempt.
+        chokepoint: namespace-change
+        telemetry: [kernel]
+    rules: [research-nsenter-process]
+
+  - id: aqua-host-mount-scheduler
+    title: Host filesystem mount abuse
+    source: aqua-teamtnt
+    locator: Using rootkits in the wild, steps 1 through 4. Daily attack-volume chart gives campaign context.
+    status: Host execution reported
+    procedure: Aqua reported TeamTNT accessing a host filesystem from a container and changing a host cron input. The scheduled job ran the payload.
+    artifacts:
+      - label: Host mount
+        context: The report identifies the host filesystem and a scheduler change, with limited per-operation detail.
+      - label: Scheduler artifact
+        value: cronb.sh
+        context: Payload named in Aqua's reported cron execution.
+    steps:
+      - title: Workload reaches the mounted host filesystem
+        detail: Aqua reports a host mount and a write to a host scheduler input.
+        chokepoint: host-access
+        telemetry: [file]
+      - title: Host cron runs the payload
+        detail: Aqua reports the host-side scheduler execution that followed the input change.
+        chokepoint: host-consumer
+        telemetry: [process, outcome]
+    rules: []
+
+  - id: configured-cgroup-helper
+    title: Cgroup release helper abuse
+    source: aqua-cgroup
+    locator: Recovered calm.sh snippet and the highlighted Tracee event under Detection.
+    status: Control-file attempt captured
+    procedure: Aqua recovered a mining campaign script from its attacked honeypot. The script used the cgroup v1 release helper to target competing host miners. Aqua places the campaign's miner inside the container.
+    artifacts:
+      - label: Kernel control file
+        value: release_agent
+        context: Aqua highlights this pathname in the Tracee capture.
+      - label: Tracee hook
+        value: security_file_open
+        context: The figure also identifies openat. Use the path and operation result to investigate the attempted change.
+      - label: Campaign script
+        value: calm.sh
+        context: Recovered artifact used to identify the attempted control change and host helper behavior.
+    steps:
+      - title: Script targets the cgroup release helper
+        detail: The Tracee event supports the attempted modification in an attacked honeypot.
+        chokepoint: cgroup-control
+        telemetry: [kernel, file]
+      - title: Campaign script targets host miner processes
+        detail: Aqua reports host-side competitor termination behavior. Its main mining workload stayed in the container.
+        telemetry: [process, outcome]
+    rules: []
+
+related:
+  - id: sysdig-service-account-replay
+    title: Kubernetes Secret access
+    source: sysdig
+    locator: Phase 2, Kubernetes service-account replay and returned Secret output.
+    description: A compromised workload used a mounted service-account token to list Secrets in its namespace. Kubernetes API audit is the relevant source for the principal, verb, resource and response. The API activity is a separate control-plane path.
+  - id: datadog-external-docker
+    title: External Docker API compromise
+    source: datadog
+    locator: Analysis of the attack and Malicious payload deployment. Campaign flow diagram.
+    description: Datadog traced an external actor to exposed Docker APIs and follow-on deployments. The starting principal was outside the workload.
+  - id: datadog-ssh-trust-input
+    title: SSH persistence after Docker compromise
+    source: datadog
+    locator: Persistence section on SSH backdoors and the campaign script excerpts.
+    description: Recovered scripts targeted authorized keys and SSH configuration. A key-file change needs an account and effective trust check before crediting persistence.
+  - id: aqua-8220-external-docker
+    title: 8220 Gang Docker deployment
+    source: aqua-8220
+    locator: Figures 1, 2 and 5. Campaign flow, initial container and persistence script.
+    description: Aqua reports deployment through a misconfigured Docker daemon. The cron artifacts describe the campaign payload and persistence intent. The honeypot report does not establish a separate workload-to-host escape.
