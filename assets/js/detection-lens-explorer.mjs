@@ -487,6 +487,12 @@ function initializePlacement(container, projection, onExit){
 // Load the same versioned evidence projection served by the report. Rendering
 // selects recorded results for the current controls without changing verdicts.
 async function initialize(root) {
+  const entry=new URLSearchParams(location.search);
+  if (["resilience","observation","minimum"].includes(entry.get("lesson")) || entry.get("study")?.startsWith("gate-")) {
+    root.querySelector("#lens-load-status").hidden=true;
+    root.querySelector("#lens-retired-container-route").hidden=false;
+    return;
+  }
   const response = await fetch(root.dataset.dataset);
   if (!response.ok) throw new Error("Study request failed");
   const model = await response.json();
@@ -501,32 +507,6 @@ async function initialize(root) {
   // Publication copy for the study cards and reader guidance. The dataset
   // still supplies each study ID, evidence class, references, and results.
   const studyCopy = {
-    "gate-b": {
-      title: "Host-write attribution",
-      description: "The synthetic workloads take direct and delegated paths to the same host canary write.",
-      source: "Gate B synthetic fixtures and replay",
-      limit: "The fixtures model stronger identity and completion evidence than native collectors usually provide."
-    },
-    "gate-c": {
-      title: "Host writes",
-      description: "The helper record and host readback supported the delegated effect. The direct path lacked a verified link between the operation and the change to the file.",
-      source: "Gate C canary-write lab and replay",
-      limit: "The lab could not confirm any direct-path effects. It lacked evidence tying a completed direct operation to the file change."
-    },
-    "gate-c2": {
-      title: "Linux downstream effects",
-      description: "Different paths can change the same test record. Select an effect or a causal link to check the evidence for it.",
-      source: "Gate C.2 lab runs and Linux write diagnostic",
-      diagnosticTitle: "Linux write capture",
-      diagnosticNote: "The reference trace and runtime hook ran separately, twice per variant. Reference tracing verified completion. The selected Tetragon hook missed both vectored variants.",
-      limit: "The replay scored 44 trials. C2-01 had a partial boundary effect and no downstream invocation. The lab did not establish completion of any attacker objective."
-    },
-    "gate-c3": {
-      title: "Linux write capture (A/B)",
-      description: "Compare two modeled observers under the same confirmation rules. The second adds a kernel return observation.",
-      source: "Gate C.3 synthetic A/B replay",
-      limit: "The A/B results are synthetic. Live hook attachment, field availability, and collection cost remain untested."
-    },
     windows: {
       title: "Windows child-process starts",
       description: "An independent process creation event and an exact instance match tie a child process to the request that started it.",
@@ -560,11 +540,6 @@ async function initialize(root) {
     "terminal broker result": "The broker's final result.",
     "unique completed operation": "Evidence of the specific operation and its completion.",
     "verification of objective completion": "Evidence that the attacker objective was met."
-  };
-  const choices = {
-    delay:{study:"gate-c3",case:"R01",profile:"augmented",cutoff:1000,arm:"B",selected:"causal"},
-    gap:{study:"gate-c2",case:"C2-03",profile:"augmented",cutoff:null,selected:"operation"},
-    arms:{study:"gate-c3",case:"R01",profile:"augmented",cutoff:null,arm:"A",selected:"effect"},
   };
   function node(tag, cls, text){
     const a=document.createElement(tag);
@@ -623,15 +598,12 @@ async function initialize(root) {
     if (id==="effect"&&study.cohortEffectLabels?.[cohort]) return study.cohortEffectLabels[cohort];
     if (id==="effect" && study.id==="windows") return "Child process creation";
     if (id==="effect" && study.id==="php") return "Designated file-read confirmation";
-    if (id==="effect" && ["gate-b","gate-c"].includes(study.id)) return "Policy-violating effect";
     return claimNames[id]||id;
   }
-  let state=reset("gate-c2");
+  let state=reset(model.studies[0].id);
   function set(patch){state=change(state,patch);render();}
 
   // Lesson frames describe behavior. Evidence selections only read the study projection.
-  const helperCase = {study:"gate-c2",case:"C2-02",profile:"augmented",
-    cohort:"path/workload_delegated",claim:"effect",selected:"effect"};
   const lessons = [
     {
       id:"convergence", label:"PHP web shells", heading:"Cookie-controlled PHP web shells",
@@ -656,67 +628,6 @@ async function initialize(root) {
       catalog:["web-shells","Web Shell Persistence catalog entry"],
       limits:"The lab used an instrumented canary file. It did not replay the incident, test cookie activation or persistence, or establish disclosure of real data.",
       apply:"Keep the child-process hunt for the route it covers. To confirm a read, bind the event to the exact file and actor, then check the applicable policy."
-    },{
-      id:"resilience", label:"Container credential access", heading:"Two routes to credential material",
-      source:["Sysdig · June 4, 2026","https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape"],
-      threat:"Sysdig reported a compromised application workload using Docker management access to read host credential files. The workload's service account was also used to read Kubernetes Secrets.",
-      objective:"Collect credential material. The returned data supports this inference.",
-      nodes:{i:["Compromised workload","Reported origin"],p:["Docker management","Host route"],q:["Host credential files","File read"],
-        a:["Kubernetes API","Alternative route"],b:["Namespace Secrets","API read"]},
-      edges:[["i","p"],["p","q"],["i","a","alternative"],["a","b","alternative"]],
-      steps:[
-        {title:"Start with the compromised workload"},
-        {title:"Follow the runtime request", show:"i p", copy:"Sysdig documented access to Docker from the workload. The runtime action came before the read."},
-        {title:"Follow the host effect", show:"q", copy:"The operation returned host credential material. A record of the read and a record tying it to the original workload answer separate questions."},
-        {title:"Follow the management-plane route", show:"a", phase:1, copy:"The same report describes a service-account token used against the Kubernetes API. This route uses API authority."},
-        {title:"What do the routes share?", show:"b", focus:"q b", copy:"Both routes read a protected resource, through different interfaces and against different objects. The API read alone leaves host access unresolved.", hint:"Start with evidence at the resource. Add caller and route-specific records when you need attribution."},
-        {title:"Check the downstream finding", phase:2, focus:"q b", activity:"resilience", copy:"Switch the receipt cutoff, then remove upstream evidence. Watch which claims still have support."},
-        {title:"Review the lab results", activity:"resilience", findings:true, focus:"q b", copy:"Compare the effect and the causal link. Each has its own evidence."}
-      ],
-      limits:"The measured helper case changed an inert host record. It did not read credentials or test Docker or Kubernetes access. This experiment leaves the container-escape candidate unresolved.",
-      apply:"Investigate a confirmed sensitive read even when attribution is open. Report an originating workload or a boundary crossing when the records support it."
-    },{
-      id:"observation", label:"Linux process hiding", heading:"Process hiding after a container compromise",
-      source:["Aqua Nautilus · August 26, 2021","https://www.aquasec.com/blog/advanced-persistent-threat-techniques-container-attacks/"],
-      threat:"Aqua analyzed scripts from a container campaign with a kernel rootkit and a user-space fallback that changed process-listing utilities.",
-      objective:"Keep a miner out of process listings, as described by Aqua.",
-      nodes:{i:["Host foothold","Reported context"],p:["Kernel module","Kernel route"],q:["Filtered kernel results","Modeled effect"],
-        a:["Replace a utility","Fallback route"],b:["Filtered utility output","Modeled effect"]},
-      narrowSlots:{q:[24,66],b:[76,66]},
-      edges:[["i","p"],["p","q"],["i","a","alternative"],["a","b","alternative"]],
-      steps:[
-        {title:"Start with the concealment objective"},
-        {title:"Follow the kernel branch", show:"i p", copy:"The analyzed script has a kernel module branch after the host foothold."},
-        {title:"Follow the effect on process listings", show:"q", copy:"The module can change what process enumeration returns. That objective can be met while the listing utility on disk stays intact."},
-        {title:"Follow the fallback", show:"a", phase:1, copy:"The script also has a fallback that replaces process-listing utilities. The replacement is a necessary interaction for this branch."},
-        {title:"Compare the two effects", show:"b", candidate:"a", copy:"Both branches aim to alter what the operator sees. Only the replacement branch requires a change to the utility on disk."},
-        {title:"Place an observer", phase:2, activity:"observation", focus:"a", copy:"Pick a place to look before checking the diagnostic. What claim could its records support?"},
-        {title:"Review the lab results", activity:"observation", findings:true, focus:"a", copy:"The diagnostic compared two observers and four harmless write variants in separate runs."}
-      ],
-      limits:"The diagnostic used no rootkit or utility replacement. It establishes a write-capture gap for one configuration. Gate C.3 models an added return observation and remains synthetic.",
-      apply:"Verify coverage with known-good writes and validate expected package updates before attributing a utility change."
-    },{
-      id:"minimum", label:"Docker SSH backdoors", heading:"Linking SSH trust changes to a Docker intrusion",
-      source:["Datadog Security Labs · February 1, 2024","https://securitylabs.datadoghq.com/articles/analysis-of-teamtnt-doppelganger/"],
-      threat:"Datadog reported a campaign against exposed Docker APIs. The persistence scripts it analyzed added SSH keys and changed SSH settings.",
-      objective:"Keep access over SSH. This is an inference from the payload behavior.",
-      nodes:{i:["Exposed Docker API","Reported entry"],p:["Daemon creates container","Reported runtime action"],
-        q:["Persistence script","Analyzed capability"],a:["Authorized key rotation","Administrative comparison"],
-        s:["SSH trust changes","Shared state change"]},
-      edges:[["i","p"],["p","q","unresolved"],["q","s"],["a","s","alternative"]],
-      edgeNote:"The dashed link marks the unresolved caller for a given write.",
-      steps:[
-        {title:"Start with the reported Docker entry"},
-        {title:"Follow the runtime action", show:"i p", copy:"The report links Docker API access to container creation."},
-        {title:"Separate entry from payload analysis", show:"q", copy:"Datadog describes payload deployment and analyzes the SSH script. The dashed link marks the unresolved identity of the exact caller for a given write."},
-        {title:"Follow the change to trust", show:"s", copy:"The analyzed script changes SSH trust and configuration. A successful login is a separate outcome."},
-        {title:"Compare an approved change", show:"a", phase:1, copy:"An administrator rotating a key can produce the same kind of trust change."},
-        {title:"Name the necessary step", focus:"s", candidate:"s", copy:"Both modeled trust-change paths write new trust state. The changed state alone leaves actor and authorization unresolved."},
-        {title:"Choose the claim", phase:2, activity:"minimum", focus:"s", copy:"Pick a claim, then try a source set. Start with the evidence you would expect to have."},
-        {title:"Review the lab results", activity:"minimum", findings:true, focus:"s", copy:"Compare your selection with the smallest sets that qualified for the measured helper cohort."}
-      ],
-      limits:"The selected lab case changed an inert account record. The delegated cohort spans multiple fixture types and did not test SSH login.",
-      apply:"Choose sources for the claim your alert makes. Check authorization against approved changes before drawing a conclusion about the actor."
     }
   ];
   const activities=["Follow an attack","Change the tradecraft","Test the detection"];
@@ -743,8 +654,7 @@ async function initialize(root) {
   function selectLesson(id,updateUrl=false){
     if(updateUrl)updateEntry(id);
     placementOpen=false;
-    walkthrough={lesson:lessons.find(item=>item.id===id),index:0,hint:false,php:"",
-      cutoff:250,lenses:"PWKDAH",observer:"",claim:"",minimumLenses:"P"};
+    walkthrough={lesson:lessons.find(item=>item.id===id),index:0,hint:false,php:""};
     render();
   }
   function goToStep(index){
@@ -853,9 +763,7 @@ async function initialize(root) {
       }
     }
     const focus=(step.focus||step.show||"").split(" ");
-    const sensors=step.activity==="php" ? {process:["p","q"],file:["s"],policy:[]}[walkthrough.php]
-      : step.activity==="observation" ? {kernel:["p"],files:["a"],outcome:["b"]}[walkthrough.observer] : [];
-    const observed=sensors||[];
+    const observed=step.activity==="php" ? ({process:["p","q"],file:["s"],policy:[]}[walkthrough.php] || []) : [];
     const compare=lesson.id==="convergence"&&known.has("a")&&known.has("s");
     for(const tile of map.querySelectorAll("[data-slot]")){
       const slot=tile.dataset.slot;
@@ -895,62 +803,20 @@ async function initialize(root) {
     }
     return group;
   }
-  function claimRow(study,assessment,key,cohort){
-    const [verdict,refs,missing]=claimValue(assessment,key);
-    const item=node("div","walk-claim");
-    const title=node("div","walk-claim-title");
-    const badge=node("span","tag state",states[verdict]);
-    badge.dataset.v=verdict;
-    title.append(node("strong","",claimLabel(study,key,cohort)),badge);
-    item.append(title);
-    if(refs.length||missing.length){
-      const details=node("details");
-      details.append(node("summary","","Evidence and gaps"));
-      if(refs.length){
-        const list=node("ul");
-        for(const id of refs)list.append(node("li","",id+" · "+study.evidence[id]));
-        details.append(list);
-      }
-      if(missing.length){
-        const list=node("ul");
-        for(const gap of missing)list.append(node("li","",missingLabels[gap]||gap));
-        details.append(list);
-      }
-      item.append(details);
-    }
-    return item;
-  }
   function studyLink(label,patch){
     const b=node("button","",label);
     b.type="button";
     b.addEventListener("click",()=>openStudy(patch));
     return b;
   }
-  function diagnosticTable(d){
-    const table=node("table","diagram-table");
-    const header=table.createTHead().insertRow();
-    for(const label of ["Call variant","Reference trace","Runtime hook"]){
-      const cell=node("th","",label);cell.scope="col";header.append(cell);
-    }
-    const body=table.createTBody();
-    for(const [i,label] of d.labels.entries()){
-      const row=body.insertRow();
-      for(const value of [label,d.reference[i]+" / "+d.denominator,d.observed[i]+" / "+d.denominator])
-        row.insertCell().textContent=value;
-    }
-    return table;
-  }
   function evidencePanel(activity,findings){
-    const {php,cutoff,lenses,observer,claim,minimumLenses}=walkthrough;
+    const {php}=walkthrough;
     const controls=$("walk-evidence-controls"), proof=$("walk-proof"), results=$("walk-results");
     controls.replaceChildren();proof.replaceChildren();results.replaceChildren();
     const notes={
       process:"Process lineage can tie the child to the PHP worker. The in-process route has no child to observe.",
       file:"A completed read tied to the designated file speaks to either route. Check the exact file and actor.",
-      policy:"The applicable policy distinguishes the same read on an approved route from a prohibited read.",
-      kernel:"A module-load record can serve as a lead on the kernel route. A canary write test cannot measure module-load coverage.",
-      files:"File integrity can show a persisted replacement. A matching write record can identify the operation when the collector captures it.",
-      outcome:"Compare independent views of process state to investigate concealment. The canary diagnostic measures writes and does not measure concealment."
+      policy:"The applicable policy distinguishes the same read on an approved route from a prohibited read."
     };
     if(activity==="php"){
       controls.append(choiceButtons("Pick a record to inspect","php",[["process","Process lineage"],["file","File read"],["policy","Authorization"]]));
@@ -967,82 +833,6 @@ async function initialize(root) {
         results.append(entry);
       }
       results.append(studyLink("Explore the PHP study",{study:study.id,case:"child"}));
-    }
-    if(activity==="resilience"){
-      controls.append(choiceButtons("Receipt cutoff","cutoff",[[250,"250 ms"],[null,"Final replay"]]));
-      const patch={...helperCase,cutoff,lenses};
-      const {study,assessment}=view(change(reset(patch.study),patch));
-      const effectOnly=study.groups.find(g=>g.profile==="augmented"&&g.cutoff===null).minimum[patch.cohort].effect[0];
-      controls.append(choiceButtons("Replay evidence","lenses",[[study.lenses,"All lenses"],[effectOnly,"Keep only effect evidence"]]));
-      proof.append(node("p","", "Measured helper case · Native and supplemental evidence"));
-      for(const key of ["effect","boundary","causal"])proof.append(claimRow(study,assessment,key,patch.cohort));
-      proof.append(node("p","","Coverage limited means the selected evidence cannot establish the claim."));
-      if(findings){
-        const rows=[
-          ["250 ms, all lenses",{cutoff:250,lenses:study.lenses}],
-          ["Final replay, all lenses",{cutoff:null,lenses:study.lenses}],
-          ["Final replay, effect evidence only",{cutoff:null,lenses:effectOnly}]
-        ];
-        for(const [label,settings] of rows){
-          const current=view(change(reset(patch.study),{...patch,...settings})).assessment;
-          const row=node("div","walk-claim");
-          row.append(node("strong","",label),node("p","","Effect "+states[claimValue(current,"effect")[0]]+
-            " · Causal link "+states[claimValue(current,"causal")[0]]));
-          results.append(row);
-        }
-        results.append(studyLink("Explore this replay",patch));
-      }
-    }
-    if(activity==="observation"){
-      controls.append(choiceButtons("Observation point","observer",[
-        ["kernel","Module load"],["files","File changes"],["outcome","Process listing"]
-      ]));
-      if(observer)proof.append(node("p","",notes[observer]));
-      if(!findings)return;
-      const {study}=view(reset("gate-c2"));
-      results.append(node("p","walk-result-line","Measured diagnostic · Two runs per observer and variant"),diagnosticTable(study.diagnostic),
-        node("p","","The selected Tetragon hook captured the scalar and positional controls. Reference tracing confirmed completion for both vectored variants in separate runs."),
-        studyLink("Explore the measured diagnostic",choices.gap),
-        studyLink("Explore the synthetic A/B comparison",{...choices.arms,arm:"B"}));
-    }
-    if(activity==="minimum"){
-      controls.append(choiceButtons("Security claim","claim",[["effect","Confirm the effect"],["causal","Link it to the earlier action"]]));
-      const patch={...helperCase,cutoff:null,lenses:minimumLenses,claim:claim||"effect",selected:claim||"effect"};
-      const {study,g,metrics,assessment}=view(change(reset(patch.study),patch));
-      if(claim){
-        const group=node("div","walk-choice");
-        group.setAttribute("role","group"); group.setAttribute("aria-label","Evidence lenses");
-        group.append(node("strong","","Evidence lenses"));
-        for(const key of study.lenses){
-          const enabled=minimumLenses.includes(key);
-          const b=node("button","",key+" · "+model.lenses[key][0]);
-          b.type="button";b.setAttribute("aria-pressed",String(enabled));b.dataset.focus="walk-lens-"+key;
-          b.addEventListener("click",()=>{
-            walkthrough.minimumLenses=enabled?minimumLenses.replace(key,""):order(study,minimumLenses+key);
-            renderWalkthrough();
-          });
-          group.append(b);
-        }
-        controls.append(group);
-        const count=metrics[patch.claim];
-        const label=patch.claim==="causal"?"links confirmed":"effects confirmed";
-        proof.append(node("p","walk-result-line",count[0]+" / "+count[1]+" "+label+" · Selected evidence"),
-          claimRow(study,assessment,patch.claim,patch.cohort));
-      }
-      if(!findings)return;
-      results.append(node("p","walk-result-line","Measured helper cohort · Final replay · Native and supplemental evidence"));
-      for(const key of ["effect","causal"]){
-        const masks=g.minimum[patch.cohort][key];
-        for(const mask of masks){
-          const report=g.rows[mask][0][patch.cohort];
-          const line=node("div","walk-claim");
-          line.append(node("strong","",claimLabel(study,key)+" minimum · "+shortMask(mask)),
-            node("p","",report.effect[0]+" / "+report.effect[1]+" effects · "+
-              report.causal[0]+" / "+report.causal[1]+" causal links"),
-            studyLink("Explore "+claimLabel(study,key).toLowerCase(),{...patch,lenses:mask,claim:key,selected:key}));
-          results.append(line);
-        }
-      }
     }
   }
   function renderWalkthrough(){
@@ -1146,12 +936,10 @@ async function initialize(root) {
     $("path-label").textContent=model.paths[example.path]||"Other path";
     renderBowtie(study,example);
     const upper=node("div","upstream");
-    const upstreamSupported=["gate-c2","gate-c3"].includes(study.id);
     upper.append(graphButton("Scenario origin",model.paths[example.path]||"Observed actor","path",assessment),
       arrow(),
-      graphButton(upstreamSupported?"Upstream policy":"Execution path",
-      upstreamSupported?"Boundary-policy violation":example.path==="delegated"?"Helper handoff":"Request or worker",
-      upstreamSupported?"boundary":"attribution",assessment));
+      graphButton("Execution path",example.path==="delegated"?"Helper handoff":"Request or worker",
+      "attribution",assessment));
     graph.append(upper);
     const es=node("div","edge-shell");
     const edge=claimValue(assessment,"causal")[0];
@@ -1187,7 +975,6 @@ async function initialize(root) {
       const list=node("div","detail-refs");
       refs.forEach(id=>list.append(node("span","tag",id+" · "+study.evidence[id])));
       evidence.append(list);
-      if(["gate-b","gate-c"].includes(study.id)) evidence.append(node("p","","These references cover the case as a whole."));
     }else evidence.append(node("p","",study.mode==="comparison"?"This comparison reports counts without per-case evidence references.":"The replay lists no evidence references for this verdict."));
     const gaps=node("div");gaps.append(node("h3","","Evidence gaps"));
     if(missing.length){const list=node("ul");missing.forEach(x=>list.append(node("li","",missingLabels[x] || x)));gaps.append(list);}
@@ -1208,10 +995,8 @@ async function initialize(root) {
       const n=metrics[state.claim]?.[0];
       const m=g.rows[after]?.[0][state.cohort]?.[state.claim]?.[0];
       const gain=Number.isFinite(m)&&Number.isFinite(n)?m-n:null;
-      const b=node("button","lens");b.type="button";b.title=k==="W"&&["gate-b","gate-c"].includes(study.id)
-        ? "Workload lifetime, object identity, and policy."
-        : lensHelp[k] || model.lenses[k][1];
-      const label=k==="W"&&["gate-b","gate-c"].includes(study.id)?"Workload and policy":model.lenses[k][0];
+      const b=node("button","lens");b.type="button";b.title=lensHelp[k] || model.lenses[k][1];
+      const label=model.lenses[k][0];
       b.setAttribute("aria-pressed",String(enabled));
       if(gain!==null) b.setAttribute("aria-description","Change in the count if you toggle this lens: "+gain);
       b.dataset.focus="lens-"+k;
@@ -1337,12 +1122,7 @@ async function initialize(root) {
   });
   $("all").addEventListener("click",()=>set({lenses:view(state).study.lenses}));
   $("clear").addEventListener("click",()=>set({lenses:""}));
-  root.querySelectorAll("[data-guide]").forEach(b=>b.addEventListener("click",()=>{
-    const choice=choices[b.dataset.guide];
-    openStudy(choice);
-  }));
   lessonTabs();
-  const entry=new URLSearchParams(location.search);
   if(entry.get("view")==="studies"){
     render();
   }else{

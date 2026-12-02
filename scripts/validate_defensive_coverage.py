@@ -1,5 +1,4 @@
 """Validate public defensive coverage profiles and the research-page index."""
-from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -10,8 +9,6 @@ from jsonschema import Draft202012Validator, ValidationError
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-PILOT = "container-escape-variations"
-PILOT_GRAPH_SHA256 = "6e2fa1f327f33bafb6e387aba261d3c15e30e36821505b2d59119ecd846ffc96"
 
 SITE_PATH = re.compile(r"^/(?:[a-z0-9-]+/)*[a-z0-9-]+/$")
 DATA_PATH = re.compile(r"^/assets/data/(?:[a-z0-9-]+/)*[a-z0-9-]+(?:\.[a-z0-9-]+)*\.json$")
@@ -43,42 +40,6 @@ def compatible(ids, inventory, label):
     unknown = set(ids) - inventory.keys()
     if unknown:
         raise ValueError(f"Unknown {label}: {', '.join(sorted(unknown))}")
-
-
-def exact_pilot_counts(profile):
-    findings = named(profile.get("findings", []), "finding")
-
-    def receipt(finding_id):
-        return [[(m["label"], m["confirmed"], m["denominator"]) for m in row["metrics"]]
-                for row in findings[finding_id]["comparisons"]]
-
-    if receipt("delegated-effect-v-cause") != [
-        [("Downstream effects", 9, 9), ("Causal edges", 0, 7)],
-        [("Downstream effects", 9, 9), ("Causal edges", 7, 7)],
-    ]:
-        raise ValueError("Gate C.2 delegated comparison changed")
-    if receipt("hook-gap") != [
-        [("Reference", 2, 2), ("Tetragon", matched, 2)] for matched in (0, 0, 2, 2)
-    ]:
-        raise ValueError("Gate C.2 diagnostic comparison changed")
-    if receipt("direct-delegated-b") != [[("Primary effects", 4, 4)]]:
-        raise ValueError("Gate B synthetic comparison changed")
-    if receipt("direct-delegated-c") != [
-        [("Direct primary effects", 0, 8), ("Delegated primary effects", 8, 8)]
-    ]:
-        raise ValueError("Gate C primary comparison changed")
-    classes = {key: item["provenance"] for key, item in findings.items()}
-    if classes != {"delegated-effect-v-cause": "measured", "hook-gap": "measured",
-                   "direct-delegated-b": "synthetic", "direct-delegated-c": "measured"}:
-        raise ValueError("Pilot evidence labels changed")
-    minima = {item["id"]: item["minima"] for item in findings.values() if "minima" in item}
-    # Pin the approved lens sets, path and claim names, and cutoff qualifications.
-    if sha256(json.dumps(minima, sort_keys=True).encode()).hexdigest() != (
-        "4ae7ab1632b7bc97286b51da3784fda2062833eacbd4ffd8f2b5a8f01061594f"
-    ):
-        raise ValueError("Pilot study minima changed")
-    if "Gate C.3 remains synthetic" not in profile["scope"]:
-        raise ValueError("Gate C.3 synthetic scope missing")
 
 
 def validate_profile(profile, schema, graph=None):
@@ -132,8 +93,6 @@ def validate_profile(profile, schema, graph=None):
                 labels.add(metric["label"])
                 if metric["confirmed"] > metric["denominator"]:
                     raise ValueError("Confirmed count exceeds eligible denominator")
-    if profile["id"] == PILOT:
-        exact_pilot_counts(profile)
 
 
 def validate_catalog(root):
@@ -186,8 +145,6 @@ def validate_index(root):
             if not DATA_PATH.fullmatch(info["path"]) or entry.get("explorer") != info["explorer"]:
                 raise ValueError(f"Invalid graph or Explorer link for {slug}")
             graph_path = root / info["path"].lstrip("/")
-            if slug == PILOT and sha256(graph_path.read_bytes()).hexdigest() != PILOT_GRAPH_SHA256:
-                raise ValueError("Approved container graph bytes changed")
             graph = json_file(graph_path)
         if profile.get("id") != slug:
             raise ValueError(f"Profile ID does not match indexed slug {slug}")

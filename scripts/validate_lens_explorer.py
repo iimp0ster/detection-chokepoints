@@ -11,8 +11,7 @@ SCHEMA = ROOT / "schema/detection-lens-explorer.v1.schema.json"
 
 CLAIMS = ("capture", "operation", "effect", "attribution", "authorization", "boundary", "causal", "objective")
 STATUSES = {"C", "O", "L", "N", "T", "-"}
-STUDIES = {"gate-c2": ("Measured", 512), "gate-c3": ("Synthetic", 1024), "gate-c": ("Measured", 192),
-           "gate-b": ("Synthetic", 16), "windows": ("Measured", 1), "php": ("Measured", 1)}
+STUDIES = {"windows": ("Measured", 1), "php": ("Measured", 1)}
 
 
 def require(condition, detail):
@@ -34,9 +33,10 @@ def audit(path=DATA):
             "schema version and validator differ")
     data = json.loads(raw)
     require(data["schema"]=="detection-lens-explorer/v1" and data["claims"]==list(CLAIMS),"invalid schema or claim order")
-    require(data["pendingMeasuredStudies"]==["gate-c3"],"C.3 must remain synthetic")
+    require(data["pendingMeasuredStudies"]==[],"unexpected pending study")
     require({study["id"] for study in data["studies"]}==set(STUDIES),"unexpected study inventory")
     require(len(data["studies"])==len(STUDIES),"duplicated study")
+    require(data["sourceDigests"].keys()=={"windowsReport","phpReport"},"unexpected source digests")
     require(all(re.fullmatch(r"[0-9a-f]{64}", item) for item in data["sourceDigests"].values()),
             "invalid structural source digest")
     for pattern in (rb"https?://", rb"(?i)[a-z]:[/\\]{1,2}users[/\\]", rb"\b(?:\d{1,3}\.){3}\d{1,3}\b",
@@ -92,7 +92,7 @@ def audit(path=DATA):
                 references+=len(evidence)
             if states["causal"]=="C":
                 require(states["effect"]==states["boundary"]=="C","causal confirmation lacks a confirmed endpoint")
-    require(rows==1746,"unexpected total replay rows")
+    require(rows==sum(expected for _,expected in STUDIES.values()),"unexpected total study rows")
     return len(STUDIES), rows, references
 
 

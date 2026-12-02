@@ -17,9 +17,9 @@
       <p class="cp-hero-desc">{{ page.threat_summary | escape }}
         <a href="{{ page.threat_source | escape }}">{{ page.threat_source_label | escape }}</a>
       </p>
-      <nav class="research-profile-actions" aria-label="Explore container escape research">
+      <nav class="research-profile-actions" aria-label="Explore this entry">
         <a class="cp-back-pill" href="{{ page.explorer_url | relative_url }}">Open the Lens Explorer</a>
-        <a class="cp-back-pill" href="{{ page.research_url | relative_url }}">Read the research study</a>
+        {% if page.research_url %}<a class="cp-back-pill" href="{{ page.research_url | relative_url }}">Read the research study</a>{% endif %}
       </nav>
     </div>
   </header>
@@ -65,6 +65,7 @@
 </script>
 
 {% if page.permalink == '/chokepoints/container-escape-variations/' %}
+<script type="module" src="{{ '/assets/js/container-escape-observed.mjs' | relative_url }}"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/atom-one-dark.min.css" integrity="sha384-oaMLBGEzBOJx3UHwac0cVndtX5fxGQIfnAeFZ35RTgqPcYlbprH9o9PUV/F8Le07" crossorigin="anonymous" referrerpolicy="no-referrer" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/languages/yaml.min.js" integrity="sha384-A/iMReLA0Bo3tLydBIoOQXQzYnrwL90jkHYUubrtERUGCbIuU7U0EHge0Xd2s5sr" crossorigin="anonymous" referrerpolicy="no-referrer"></script>

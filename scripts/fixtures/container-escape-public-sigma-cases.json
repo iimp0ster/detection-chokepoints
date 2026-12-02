@@ -1,0 +1,90 @@
+[
+  {
+    "rule": "research-nsenter-process",
+    "id": "source-shaped-image",
+    "basis": "source-derived",
+    "fields": {
+      "Image": "/usr/bin/nsenter"
+    },
+    "match": true
+  },
+  {
+    "rule": "research-nsenter-process",
+    "id": "authorized-node-diagnostics",
+    "basis": "benign-illustrative",
+    "fields": {
+      "Image": "/usr/bin/nsenter"
+    },
+    "match": true
+  },
+  {
+    "rule": "research-nsenter-process",
+    "id": "unshare-execution",
+    "basis": "benign-illustrative",
+    "fields": {
+      "Image": "/usr/bin/unshare"
+    },
+    "match": false
+  },
+  {
+    "rule": "research-nsenter-process",
+    "id": "image-missing",
+    "basis": "mapping-negative",
+    "fields": {},
+    "match": false
+  },
+  {
+    "rule": "research-protected-host-audit",
+    "id": "configured-watch",
+    "basis": "illustrative",
+    "fields": {
+      "type": "SYSCALL",
+      "success": "yes",
+      "key": "ce_protected_host_read"
+    },
+    "match": true
+  },
+  {
+    "rule": "research-protected-host-audit",
+    "id": "approved-watch-read",
+    "basis": "benign-illustrative",
+    "fields": {
+      "type": "SYSCALL",
+      "success": "yes",
+      "key": "ce_protected_host_read"
+    },
+    "match": true
+  },
+  {
+    "rule": "research-protected-host-audit",
+    "id": "denied-operation",
+    "basis": "benign-illustrative",
+    "fields": {
+      "type": "SYSCALL",
+      "success": "no",
+      "key": "ce_protected_host_read"
+    },
+    "match": false
+  },
+  {
+    "rule": "research-protected-host-audit",
+    "id": "PATH-only",
+    "basis": "mapping-negative",
+    "fields": {
+      "type": "PATH",
+      "key": "ce_protected_host_read"
+    },
+    "match": false
+  },
+  {
+    "rule": "research-protected-host-audit",
+    "id": "other-watch",
+    "basis": "benign-illustrative",
+    "fields": {
+      "type": "SYSCALL",
+      "success": "yes",
+      "key": "ordinary_watch"
+    },
+    "match": false
+  }
+]

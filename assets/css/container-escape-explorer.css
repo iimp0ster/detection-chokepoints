@@ -12,6 +12,9 @@
 .container-explorer .tabs { margin-bottom: .75rem; }
 .container-explorer .nav, .container-explorer .route-head { justify-content: space-between; }
 .container-explorer .workspace { margin-block: .8rem; }
+@media(min-width:801px) {
+  .container-explorer[data-observed-explorer] .workspace { grid-template-columns: minmax(0,1fr) minmax(0,2fr); }
+}
 .container-explorer :is(.panel-body, .stack, .checks) { display: grid; gap: .65rem; }
 .container-explorer .panel-body { padding: .75rem 1rem; }
 .container-explorer .panel p { margin-block: .2rem .45rem; }

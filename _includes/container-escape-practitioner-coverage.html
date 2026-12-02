@@ -1,0 +1,39 @@
+{% assign guide = site.data.container_escape_tradecraft %}
+<link rel="stylesheet" href="{{ '/assets/css/defensive-coverage.css' | relative_url }}" />
+<div id="defensive-coverage">
+  <h3 id="coverage-title">Collect evidence for the behavior</h3>
+  <p>Start with the reported signal. Confirm the host object, operation result or resulting process before attributing an escape.</p>
+  <div id="tv-relevance">
+    <h4>Telemetry by variation</h4>
+    <p>Use marks a source that can help check a step. Verify the fields listed below.</p>
+    <div class="table-wrapper" role="region" aria-label="Telemetry requirements by variation" tabindex="0">
+      <table class="data-table">
+        <thead>
+          <tr><th scope="col">Variation</th>{% for source in guide.telemetry %}<th scope="col">{{ source[1].label | escape }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for variation in guide.variations %}
+          {% assign needed = "" | split: "," %}
+          {% for step in variation.steps %}{% assign needed = needed | concat: step.telemetry %}{% endfor %}
+          <tr>
+            <th scope="row"><a href="#intel-{{ variation.id }}">{{ variation.title | escape }}</a></th>
+            {% for source in guide.telemetry %}
+            <td>{% if needed contains source[0] %}Use{% else %}<span aria-label="No direct requirement">-</span>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <details class="research-field-notes" id="tv-relevance-inspector">
+      <summary>Fields to collect</summary>
+      <dl id="tv-relevance-info">
+        {% for source in guide.telemetry %}
+        <dt><strong>{{ source[1].label | escape }}</strong></dt>
+        <dd>{{ source[1].fields | escape }}</dd>
+        {% endfor %}
+      </dl>
+    </details>
+  </div>
+  {% include container-escape-sigma.html %}
+</div>
