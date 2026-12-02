@@ -18,6 +18,10 @@ The [Jekyll include](../_includes/chokepoint-exercise.html) and the [Detection S
 
 Lead sources support a starting point. Relationship sources help tie the exact caller, action and target together. Outcome sources help investigate a later effect. The source report keeps its own outcome and provenance. Lens selections describe potential visibility and leave actual observations and outcomes unverified.
 
+## Verification
+
+Use the Jekyll build to check that the static trace, telemetry matrix and evidence anchors agree with the projected data. Run the Python regression suite after building. The Node tests exercise all 32 lens combinations and verify that Learn navigation follows the stage list after adding or removing a stage.
+
 ## Existing links
 
 | Incoming link | Destination |
