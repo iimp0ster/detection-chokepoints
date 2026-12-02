@@ -1,5 +1,6 @@
 {% assign model = site.data.chokepoint_exercises_generated[include.profile] %}
 {% if model %}
+{% assign first_procedure = model.procedures | first %}
 <link rel="stylesheet" href="{{ '/assets/css/chokepoint-exercise.css' | relative_url }}" />
 <section class="cp-section-card ce" id="interactive-chokepoint-exercise" aria-labelledby="ce-title"
   data-chokepoint-exercise data-model="{{ model | jsonify | escape }}">
@@ -62,7 +63,7 @@
         <div class="ce-graph-head">
           <div>
             <h3 id="ce-path-title" class="ce-subheading">Procedure trace</h3>
-            <a class="ce-source" data-source></a>
+            <a class="ce-source" data-source href="{{ first_procedure.source.url | escape }}">{{ first_procedure.source.name | escape }} · {{ first_procedure.source.published | escape }}</a>
           </div>
           <div class="ce-report">
             <span class="ce-kicker">Source report</span>
