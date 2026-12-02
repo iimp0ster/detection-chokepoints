@@ -237,7 +237,7 @@ def write_collection_stubs(entries):
 
 
 def write_container_escape_sigma():
-    """Expose only the indexed research bundle as inspectable and downloadable YAML."""
+    """Publish only the rule cards in the public bundle."""
     metadata = os.path.join(DATA_DIR, "container_escape_sigma.yml")
     if not os.path.isfile(metadata):
         return
@@ -254,9 +254,13 @@ def write_container_escape_sigma():
         filename = rule_id + ".yml"
         with open(os.path.join(SIGMA_RULES_DIR, slug, filename), "rb") as handle:
             raw = handle.read()
-        with open(os.path.join(output, filename), "wb") as handle:
-            handle.write(raw)
         rendered[rule_id] = raw.decode("utf-8")
+    for filename in os.listdir(output):
+        if re.fullmatch(r"research-[a-z0-9-]+\.yml", filename) and filename[:-4] not in rendered:
+            os.unlink(os.path.join(output, filename))
+    for rule_id, raw in rendered.items():
+        with open(os.path.join(output, rule_id + ".yml"), "wb") as handle:
+            handle.write(raw.encode("utf-8"))
     with open(os.path.join(DATA_DIR, "container_escape_sigma_generated.json"), "w", encoding="utf-8") as handle:
         json.dump(rendered, handle)
     print(f"  Prepared {len(rendered)} downloadable Research rules")

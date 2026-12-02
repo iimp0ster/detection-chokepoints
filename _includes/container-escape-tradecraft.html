@@ -10,7 +10,7 @@
     <div class="variant-body">
       {% if variation.id == "configured-cgroup-helper" %}<span id="candidate-configured-cgroup-helper"></span>{% endif %}
       <p>{{ variation.procedure | escape }}</p>
-      <p><strong>{{ variation.status | escape }}</strong> · <a class="variant-source-link" href="{{ source.url | escape }}">{{ source.title | escape }}</a> · <time datetime="{{ source.published }}">{{ source.published }}</time><br>{{ variation.locator | escape }}</p>
+      <p><strong>{{ variation.status | escape }}</strong></p>
       <div class="variant-section-label variant-section-label-command">Observable artifacts</div>
       <ul>{% for artifact in variation.artifacts %}
         <li><strong>{{ artifact.label | escape }}</strong>{% if artifact.value %} <code>{{ artifact.value | escape }}</code>{% endif %}. {{ artifact.context | escape }}</li>
@@ -25,6 +25,7 @@
         {% assign rule = site.data.container_escape_sigma.rules | where: "id", id | first %}
         <a href="#sigma-{{ id }}">{{ rule.title | escape }}</a>{% unless forloop.last %} · {% endunless %}
       {% else %}No Sigma rule in this catalog covers this procedure.{% endfor %}</p>
+      <p><a class="variant-source-link" href="{{ source.url | escape }}">{{ source.title | escape }}</a> · <time datetime="{{ source.published }}">{{ source.published }}</time><br>{{ variation.locator | escape }}</p>
       <p><a href="{{ '/lens-explorer/container-escape/' | relative_url }}?variation={{ variation.id }}">Follow this procedure in Lens Explorer</a></p>
     </div>
   </details>
@@ -40,24 +41,4 @@
       <p>{{ item.description | escape }} <a href="{{ source.url | escape }}">{{ source.name | escape }}, {{ source.published }}</a> · {{ item.locator | escape }}</p>
     </div>
   {% endfor %}
-</details>
-
-{% assign archive = '/research/container-escape/archive/' | relative_url %}
-<details class="research-field-notes" id="additional-procedure-candidates">
-  <summary>Research archive</summary>
-  <p><a href="{{ archive }}">Open the original crosswalk, telemetry studies and research rules</a>.</p>
-  {% assign related_ids = guide.related | map: "id" %}
-  {% assign retained = guide.variations | map: "id" | concat: related_ids %}
-  <ul>
-    {% for variation in site.data.container_escape_intelligence.variations %}
-      {% unless retained contains variation.id %}
-      <li id="intel-{{ variation.id }}"><a href="{{ archive }}#intel-{{ variation.id }}">{{ variation.title | escape }}</a></li>
-      {% endunless %}
-    {% endfor %}
-    {% for candidate in site.data.container_escape_procedures.candidates %}
-      {% unless retained contains candidate.id %}
-      <li id="candidate-{{ candidate.id }}"><a href="{{ archive }}#candidate-{{ candidate.id }}">{{ candidate.title | escape }}</a></li>
-      {% endunless %}
-    {% endfor %}
-  </ul>
 </details>

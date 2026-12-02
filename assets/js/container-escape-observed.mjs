@@ -1,12 +1,26 @@
 const explorer = document.querySelector("[data-observed-explorer]");
 const params = new URLSearchParams(window.location.search);
 
-if (!params.has("variation") && (params.has("objective") || params.has("route"))) {
-  const research = new URL(explorer.dataset.researchExplorer, window.location.href);
-  research.search = window.location.search;
-  research.hash = window.location.hash;
-  window.location.replace(research);
-} else {
+const notice = document.querySelector("[data-retired-catalog-link]");
+if (notice) {
+  function showRetiredAnchor() {
+    const hash = window.location.hash.slice(1);
+    const retired = /^(intel-|candidate-|sigma-research-|tv-|runtime-binding-profile$|additional-procedure-candidates$)/.test(hash)
+      && !document.getElementById(hash);
+    notice.hidden = !retired;
+    if (retired) {
+      notice.scrollIntoView();
+      notice.focus({preventScroll:true});
+    }
+  }
+  window.addEventListener("hashchange", showRetiredAnchor);
+  showRetiredAnchor();
+}
+
+if (explorer && !params.has("variation") && (params.has("objective") || params.has("route"))) {
+  explorer.querySelector("[data-observed-workspace]").hidden = true;
+  explorer.querySelector("[data-retired-route]").hidden = false;
+} else if (explorer) {
   const variation = explorer.querySelector("#observed-variation");
   const sources = [...explorer.querySelectorAll("[data-telemetry]")];
   const paths = [...explorer.querySelectorAll("[data-observed-path]")];

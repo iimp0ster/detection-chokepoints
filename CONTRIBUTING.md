@@ -22,7 +22,7 @@ If yes, it's a chokepoint. If no, it may be a useful IOC, but it's not a chokepo
 
 Use original threat intelligence to select variations. Mark attempted, blocked and completed activity separately. Model the documented procedure before naming candidate chokepoints. Use detection research to show what the available telemetry can establish.
 
-Use ClickFix as the presentation reference. Link each variation to source evidence, observable artifacts and relevant rules. Carry those same relationships into the Lens Explorer and future catalog interfaces. Keep simulations and detailed validation in linked research pages.
+Use ClickFix as the presentation reference. Link each variation to source evidence, observable artifacts and relevant rules. Carry those same relationships into the Lens Explorer and future catalog interfaces. Keep experiments and detailed validation in offline or private research storage unless approved for publication.
 
 ---
 

@@ -116,7 +116,7 @@ variations:
         detail: Sysdig recorded the invocation during the fallback.
         telemetry: [process]
       - title: Invocation targets host context
-        detail: Check the namespace target and return value. A resulting host operation is unverified for this attempt.
+        detail: The command targets PID 1. A resulting host operation is unverified for this attempt.
         chokepoint: namespace-change
         telemetry: [kernel]
     rules: [research-nsenter-process]

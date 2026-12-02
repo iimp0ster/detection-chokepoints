@@ -1,4 +1,4 @@
-"""Verify the five pilot atomics with scoped field examples and the Sigma parser."""
+"""Verify both published container escape rules and their selector fixtures."""
 import argparse
 from collections import Counter
 import json
@@ -37,18 +37,18 @@ def fixture_match(selection, fields):
 
 
 def validate(schema_path=None, check_site=False):
-    index = yaml.safe_load((ROOT / "_data/defensive_coverage_profiles.yml").read_text(encoding="utf-8"))
-    assert {slug: entry["sigma_bundle"] for slug, entry in index.items() if "sigma_bundle" in entry} == {SLUG: SLUG}
     bundle = yaml.safe_load((ROOT / "_data/container_escape_sigma.yml").read_text(encoding="utf-8"))
     assert bundle["format"] == "container-escape-sigma/v1" and bundle["backend_note"]
     cards = {item["id"]: item for item in bundle["rules"]}
-    assert len(cards) == len(bundle["rules"]) == 5
+    assert len(cards) == len(bundle["rules"]) == 2
     assert {p.stem for p in BUNDLE.glob("*.yml")} == cards.keys()
-    profile = read_json(ROOT / index[SLUG]["telemetry_value"].lstrip("/"))
-    variants = {v["id"]: v for v in profile["variations"]}
-    cells = {(c["variation"], c["row"]): c for c in profile["relevanceMatrix"]["cells"]}
-    prior = read_json(ROOT / index[SLUG]["profile"].lstrip("/"))
-    examples = {x["id"]: x for x in prior["evidenceExamples"]}
+    guide = yaml.safe_load((ROOT / "_data/container_escape_tradecraft.yml").read_text(encoding="utf-8"))
+    mapped = {}
+    for variation in guide["variations"]:
+        telemetry = {source for step in variation["steps"] for source in step["telemetry"]}
+        for rule_id in variation["rules"]:
+            mapped.setdefault(rule_id, []).append(telemetry)
+    assert set(mapped) == cards.keys()
     schema = Draft202012Validator(read_json(schema_path)) if schema_path else None
     parsed = {}
     ids = set()
@@ -70,41 +70,37 @@ def validate(schema_path=None, check_site=False):
         assert rule["status"] == "experimental" and "detection.maturity.research" in rule["tags"]
         assert rule["level"] == "low" and rule["falsepositives"] == card["administrative"]
         assert any(tag.startswith("attack.t") for tag in rule["tags"])
-        # The accepted pilot intentionally baselines unsuppressed Research atomics.
-        # Introduce a real exclusion only with evidence from authorized controls.
         assert set(rule["detection"]) == {"selection", "condition"} and rule["detection"]["condition"] == "selection"
         assert set(rule["references"]) == {ref["url"] for ref in card["sources"]}
         for ref in card["sources"]:
             assert public_reference(ref["url"]) and ref["locator"]
-        assert all(card[key] for key in ("fields", "fragment", "origin", "next_evidence", "blind_spots", "validation"))
-        assert (card["variation"], card["row"]) in cells
-        assert card["requires"] and set(card["requires"]) <= set(variants[card["variation"]]["capabilities"])
+        assert all(card[key] for key in ("fields", "fragment", "origin", "next_evidence", "blind_spots", "basis"))
+        assert card["requires"] and all(set(card["requires"]) <= telemetry for telemetry in mapped[name])
         parsed[name] = rule["detection"]["selection"]
         assert card["matches"] == [f"{key}: {value}" for key, value in parsed[name].items()]
-        assert all(card[key] for key in ("backend_mapping", "hunt_gate", "analyst_gate"))
+        assert card["backend_mapping"]
         if check_site:
             asset = ROOT / "_site/assets/sigma" / SLUG / source.name
             assert asset.read_bytes() == source.read_bytes(), f"rule asset drift {name}"
 
-    cases = read_json(ROOT / "scripts/fixtures/container-escape-sigma-cases.json")
-    assert len(cases) == len({(item["rule"], item["id"]) for item in cases}) == 22
-    assert sum(item["basis"] == "benign-illustrative" and item["match"] for item in cases) == 5
-    assert sum(item["basis"] == "measured-native" and item["match"] for item in cases) == 1
+    cases = read_json(ROOT / "scripts/fixtures/container-escape-public-sigma-cases.json")
+    assert len(cases) == len({(item["rule"], item["id"]) for item in cases}) == 9
+    assert {item["rule"] for item in cases} == cards.keys()
+    assert all(item["basis"] in {"source-derived", "benign-illustrative", "illustrative", "mapping-negative"}
+               for item in cases)
+    assert sum(item["basis"] == "benign-illustrative" and item["match"] for item in cases) == 2
     results = Counter()
     for sample in cases:
         fields = sample["fields"]
-        if retained := sample.get("approved_evidence"):
-            example = examples[retained]
-            assert example["provenance"] == "native-projection"
-            assert sample["basis"] == "measured-native" and fields is None
-            fields = {value["field"]: value["value"] for value in example["fields"] if value["field"] == "topic"}
-            assert fields == {"topic": "/tasks/start"}
-        assert (fields is not None and fixture_match(parsed[sample["rule"]], fields)) is sample["match"], sample["id"]
+        assert isinstance(fields, dict) and "approved_evidence" not in sample
+        assert fixture_match(parsed[sample["rule"]], fields) is sample["match"], sample["id"]
         result = "match" if sample["match"] else "no match"
         results[(sample["rule"], result)] += 1
         print(f"{sample['rule']}  {sample['id']}  {sample['basis']}  {result}")
     assert all(results[(name, outcome)] for name in cards for outcome in ("match", "no match"))
     if check_site:
+        published = ROOT / "_site/assets/sigma" / SLUG
+        assert {path.name for path in published.iterdir()} == {name + ".yml" for name in cards}
         catalog = ROOT / "_site/chokepoints"
         for page in catalog.glob("*/index.html"):
             mounted = 'id="container-escape-sigma"' in page.read_text(encoding="utf-8")

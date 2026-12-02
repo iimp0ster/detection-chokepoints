@@ -45,6 +45,15 @@ jobs:
         if: github.event_name == 'pull_request'
         run: python scripts/check_sigma.py --rules-dir sigma-rules --changed-from "${{ github.event.pull_request.base.sha }}"
 
+      - name: Validate the remaining rules when the container escape bundle changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ -n "$(git diff --name-only "$BASE_SHA" HEAD -- sigma-rules/container-escape-variations)" ]]; then
+            python scripts/check_sigma.py --rules-dir sigma-rules/container-escape-variations
+          fi
+
       - name: Audit the complete Sigma corpus
         if: github.event_name == 'workflow_dispatch'
         run: python scripts/check_sigma.py --rules-dir sigma-rules

@@ -8,21 +8,20 @@ description: "Follow a documented container escape procedure and check what your
 <link rel="stylesheet" href="{{ '/assets/css/container-escape-explorer.css' | relative_url }}" />
 {% assign guide = site.data.container_escape_tradecraft %}
 {% assign catalog = '/chokepoints/container-escape-variations/' | relative_url %}
-<div class="lens-explorer container-explorer" data-observed-explorer
-     data-research-explorer="{{ '/research/container-escape/explorer/' | relative_url }}">
+<div class="lens-explorer container-explorer" data-observed-explorer>
   <header class="hero lens-hero py-16 px-6 text-center">
     <div class="lens-hero-inner max-w-2xl mx-auto">
       <h1 class="hero-title">Container Escape Lens Explorer</h1>
       <p class="hero-sub">Follow a reported procedure. Select the telemetry you have to see which steps need more evidence.</p>
       <nav class="lens-hero-actions" aria-label="Container escape resources">
         <a href="{{ catalog }}">Container Escape Variations</a>
-        <a href="{{ '/research/container-escape/explorer/' | relative_url }}">Research graph and experiments</a>
         <a href="{{ '/lens-explorer/' | relative_url }}">Main Lens Explorer</a>
       </nav>
     </div>
   </header>
   <div class="lens-shell">
-    <div class="workspace">
+    <p class="step" data-retired-route hidden>That modeled route moved offline. <a href="{{ '/lens-explorer/container-escape/' | relative_url }}">Open the reported procedures</a>.</p>
+    <div class="workspace" data-observed-workspace>
       <section class="panel" aria-labelledby="observed-choose">
         <div class="panel-head"><h2 id="observed-choose">Compare procedures</h2></div>
         <div class="panel-body">
@@ -41,7 +40,7 @@ description: "Follow a documented container escape procedure and check what your
             </fieldset>
           </div>
           <noscript><p>JavaScript enables telemetry comparison. The reported paths are listed below.</p></noscript>
-          <p>Each path comes from one report. Shared checkpoints compare behaviors across cases.</p>
+          <p>Each path comes from one report. Telemetry choices show which records to check.</p>
         </div>
       </section>
       <div class="stack">

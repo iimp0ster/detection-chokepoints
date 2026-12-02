@@ -6,7 +6,6 @@ permalink: /chokepoints/container-escape-variations/
 catalog_kind: research-profile
 profile_maturity: Research
 mitre_ids: [T1611]
-research_url: /research/container-escape/
 explorer_url: /lens-explorer/container-escape/
 threat_summary: "Sysdig tracked a compromised workload that used Docker to read host files. Aqua reported a host mount followed by a cron job, and a separate campaign that targeted a cgroup release helper."
 threat_source: "https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape"
@@ -34,6 +33,10 @@ related_entries:
   </div>
   <h2 class="cp-section-heading">Attack Chokepoints</h2>
 </div>
+
+<p class="research-field-notes" id="retired-container-escape-content" data-retired-catalog-link tabindex="-1" hidden>
+  That research material moved offline. <a href="#variations">Open the documented variations</a>.
+</p>
 
 <div id="boundaries" markdown="1">
 
@@ -64,7 +67,7 @@ An escape starts in a workload and reaches host data or authority. Identify the 
 </details>
 {% endfor %}
 
-<p>Sysdig and Aqua both report access to a resolved host object. The documented paths leave different evidence before and after that access. <a href="{{ '/lens-explorer/container-escape/' | relative_url }}">Compare the procedures</a>.</p>
+<p>Sysdig and Aqua both report access to a host object. A credential-file read and a scheduler-input write call for different records. <a href="{{ '/lens-explorer/container-escape/' | relative_url }}">Compare the procedures</a>.</p>
 </div>
 </section>
 
@@ -101,10 +104,10 @@ Tie the requester and operation result to the exact host object or process. Chec
 
 <div class="catalog-research-note" id="limits" markdown="1">
 
-### Research limits
+### Rule limits
 {: #research-limits }
 
-The rules remain at Research maturity. Production performance is unmeasured. [Research findings and limitations]({{ '/research/container-escape/' | relative_url }}).
+Production detection performance and false-positive rates are unmeasured.
 
 </div>
 

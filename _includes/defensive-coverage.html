@@ -1,7 +1,5 @@
 {%- assign coverage_entry = site.data.defensive_coverage_profiles[include.slug] -%}
-{%- if coverage_entry.telemetry_value -%}
-{%- include defensive-coverage-value.html entry=coverage_entry -%}
-{%- elsif coverage_entry -%}
+{%- if coverage_entry -%}
 <link rel="stylesheet" href="{{ '/assets/css/defensive-coverage.css' | relative_url }}" />
 <div id="defensive-coverage"
          data-profile="{{ coverage_entry.profile | relative_url | escape }}" data-baseurl="{{ site.baseurl | escape }}">

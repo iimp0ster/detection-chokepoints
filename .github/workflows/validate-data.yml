@@ -19,26 +19,19 @@ on:
       - "schema/detection-lens-explorer.v1.schema.json"
       - "scripts/validate_lens_explorer.py"
       - "catalog-profiles/**"
+      - "_data/container_escape_tradecraft.yml"
+      - "_includes/container-escape-tradecraft.html"
+      - "_includes/container-escape-practitioner-coverage.html"
+      - "assets/js/container-escape-observed.mjs"
+      - "scripts/fixtures/container-escape-public-sigma-cases.json"
       - "_includes/catalog-research-profile*.html"
-      - "_includes/container-escape-explorer.html"
       - "_includes/defensive-coverage.html"
-      - "_includes/defensive-coverage-value.html"
       - "_includes/container-escape-sigma.html"
       - "scripts/validate_container_escape_sigma.py"
-      - "scripts/fixtures/container-escape-sigma-cases.json"
-      - "assets/css/telemetry-value.css"
-      - "assets/js/defensive-coverage-value.mjs"
-      - "assets/js/telemetry-value-*.mjs"
-      - "assets/data/telemetry-value/**"
-      - "schema/telemetry-value.v1.schema.json"
-      - "scripts/validate_telemetry_value.py"
-      - "tests/test_telemetry_value.mjs"
       - "assets/css/catalog-research-profile.css"
       - "assets/css/container-escape-explorer.css"
       - "assets/css/defensive-coverage.css"
-      - "assets/js/container-escape-explorer.mjs"
       - "assets/js/defensive-coverage.mjs"
-      - "assets/data/container-escape-research.v1.json"
       - "assets/data/defensive-coverage/**"
       - "_data/defensive_coverage_profiles.yml"
       - "schema/catalog-research-profile.v1.schema.json"
@@ -73,5 +66,4 @@ jobs:
       - name: Validate defensive coverage profiles
         run: |
           python scripts/validate_defensive_coverage.py
-          python scripts/validate_telemetry_value.py
           python scripts/validate_container_escape_sigma.py

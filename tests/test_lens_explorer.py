@@ -15,12 +15,12 @@ SPEC.loader.exec_module(validator)
 
 class LensExplorerTest(unittest.TestCase):
     def test_reviewed_projection(self):
-        self.assertEqual(validator.audit(), (6, 1746, 5371))
+        self.assertEqual(validator.audit(), (2, 2, 0))
 
-    def test_frozen_explorer_dataset(self):
+    def test_reviewed_public_explorer_dataset(self):
         self.assertEqual(
             sha256(validator.DATA.read_bytes()).hexdigest(),
-            "7cb327d92f11213863515aea0340cb69616a49aeea0df8ce73dd00ad58699323",
+            "a223984c7e052fc8284dd298e591ff6e8b075f664ed4c8abf24ca4ae1a8b08ca",
         )
 
     def test_projection_rejects_private_reference(self):

@@ -35,18 +35,5 @@
       </dl>
     </details>
   </div>
-  {% include container-escape-sigma.html practitioner=true %}
-  {% assign active_rules = "" | split: "," %}
-  {% for variation in guide.variations %}{% assign active_rules = active_rules | concat: variation.rules %}{% endfor %}
-  <details class="research-field-notes">
-    <summary>Other Research rules and study results</summary>
-    <ul>
-    {% for rule in site.data.container_escape_sigma.rules %}
-      {% unless active_rules contains rule.id %}
-      <li id="sigma-{{ rule.id }}"><a href="{{ '/research/container-escape/archive/' | relative_url }}#sigma-{{ rule.id }}">{{ rule.title | escape }}</a></li>
-      {% endunless %}
-    {% endfor %}
-    </ul>
-    <p id="runtime-binding-profile"><a href="{{ '/research/container-escape/#runtime-requester-binding' | relative_url }}">Native and synthetic task-start study</a></p>
-  </details>
+  {% include container-escape-sigma.html %}
 </div>
