@@ -26,7 +26,7 @@
         <a href="#sigma-{{ id }}">{{ rule.title | escape }}</a>{% unless forloop.last %} · {% endunless %}
       {% else %}No Sigma rule in this catalog covers this procedure.{% endfor %}</p>
       <p><a class="variant-source-link" href="{{ source.url | escape }}">{{ source.title | escape }}</a> · <time datetime="{{ source.published }}">{{ source.published }}</time><br>{{ variation.locator | escape }}</p>
-      <p><a href="{{ '/lens-explorer/container-escape/' | relative_url }}?variation={{ variation.id }}">Follow this procedure in Lens Explorer</a></p>
+      <p><a href="?variation={{ variation.id }}&amp;mode=explore#exercise-{{ variation.id }}">Explore this procedure</a></p>
     </div>
   </details>
   {% endfor %}

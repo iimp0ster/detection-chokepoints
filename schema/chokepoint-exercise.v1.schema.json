@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chokepoint Exercise v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "procedures", "telemetry", "checkpoints", "rules", "logs", "replay"],
+  "properties": {
+    "format": { "const": "chokepoint-exercise/v1" },
+    "procedures": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/procedure" } },
+    "telemetry": { "$ref": "#/$defs/telemetry" },
+    "checkpoints": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "interaction", "observe", "blind_spot"],
+        "properties": {
+          "title": { "$ref": "#/$defs/text" },
+          "interaction": { "$ref": "#/$defs/text" },
+          "observe": { "$ref": "#/$defs/text" },
+          "blind_spot": { "$ref": "#/$defs/text" },
+          "comparison": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "$ref": "#/$defs/link",
+        "required": ["maturity", "requires", "scope"],
+        "properties": {
+          "maturity": { "enum": ["Research", "Hunt", "Analyst"] },
+          "requires": { "$ref": "#/$defs/idList", "minItems": 1 },
+          "scope": { "$ref": "#/$defs/evidenceScope" }
+        },
+        "unevaluatedProperties": false
+      }
+    },
+    "logs": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "$ref": "#/$defs/link",
+        "required": ["basis", "scope"],
+        "properties": {
+          "basis": { "$ref": "#/$defs/text" },
+          "scope": { "$ref": "#/$defs/evidenceScope" }
+        },
+        "unevaluatedProperties": false
+      }
+    },
+    "replay": { "$ref": "#/$defs/link", "unevaluatedProperties": false }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "anchor": { "type": "string", "pattern": "^#[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "idList": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "evidenceScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["procedure", "step"],
+      "dependentRequired": { "checkpointStep": ["checkpoint"] },
+      "properties": {
+        "procedure": { "$ref": "#/$defs/id" },
+        "step": { "$ref": "#/$defs/id" },
+        "checkpoint": { "$ref": "#/$defs/id" },
+        "checkpointStep": { "$ref": "#/$defs/id" }
+      }
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "role"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "role": { "enum": ["direct", "upstream", "downstream"] },
+          "via": { "$ref": "#/$defs/id" }
+        },
+        "if": { "properties": { "role": { "const": "direct" } } },
+        "then": { "not": { "required": ["via"] } },
+        "else": { "required": ["via"] }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": ["label", "href"],
+      "properties": { "label": { "$ref": "#/$defs/text" }, "href": { "$ref": "#/$defs/anchor" } }
+    },
+    "telemetry": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "fields"],
+        "properties": { "label": { "$ref": "#/$defs/text" }, "fields": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "evidenceGroup": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/text" }
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "name", "sourceStep", "evidence", "evidenceNeeds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "sourceStep": { "$ref": "#/$defs/id" },
+        "checkpoint": { "$ref": "#/$defs/id" },
+        "evidence": { "$ref": "#/$defs/text" },
+        "limit": { "$ref": "#/$defs/text" },
+        "rules": { "$ref": "#/$defs/evidenceRefs" },
+        "logs": { "$ref": "#/$defs/evidenceRefs" },
+        "artifact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "context"],
+          "properties": {
+            "label": { "$ref": "#/$defs/text" },
+            "value": { "$ref": "#/$defs/text" },
+            "context": { "$ref": "#/$defs/text" }
+          }
+        },
+        "evidenceNeeds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lead"],
+          "properties": {
+            "lead": { "$ref": "#/$defs/evidenceGroup" },
+            "relationship": { "$ref": "#/$defs/evidenceGroup" },
+            "outcome": { "$ref": "#/$defs/evidenceGroup" }
+          }
+        }
+      }
+    },
+    "node": {
+      "$ref": "#/$defs/item",
+      "unevaluatedProperties": false,
+      "required": ["kind", "meaning"],
+      "properties": {
+        "kind": { "enum": ["workload", "service", "process", "activity", "file", "kernel", "artifact", "target", "outcome"] },
+        "meaning": { "$ref": "#/$defs/text" }
+      }
+    },
+    "edge": {
+      "$ref": "#/$defs/item",
+      "unevaluatedProperties": false,
+      "required": ["from", "to", "why", "sourceDetail", "directTelemetry"],
+      "properties": {
+        "from": { "$ref": "#/$defs/id" },
+        "to": { "$ref": "#/$defs/id" },
+        "why": { "$ref": "#/$defs/text" },
+        "sourceDetail": { "$ref": "#/$defs/text" },
+        "directTelemetry": { "$ref": "#/$defs/idList", "minItems": 1 }
+      }
+    },
+    "procedure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "summary", "reportedStatus", "source", "href", "guide", "nodes", "edges"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/text" },
+        "summary": { "$ref": "#/$defs/text" },
+        "reportedStatus": { "$ref": "#/$defs/text" },
+        "href": { "$ref": "#/$defs/anchor" },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "name", "url", "published", "locator"],
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "name": { "$ref": "#/$defs/text" },
+            "url": { "type": "string", "pattern": "^https://[^\\s]+$" },
+            "published": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+            "locator": { "$ref": "#/$defs/text" }
+          }
+        },
+        "guide": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["targetEdge", "question", "feedback", "reportedNote"],
+          "properties": {
+            "targetEdge": { "$ref": "#/$defs/id" },
+            "question": { "$ref": "#/$defs/text" },
+            "feedback": { "$ref": "#/$defs/text" },
+            "reportedNote": { "$ref": "#/$defs/text" }
+          }
+        },
+        "nodes": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/node" } },
+        "edges": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/edge" } }
+      }
+    }
+  }
+}

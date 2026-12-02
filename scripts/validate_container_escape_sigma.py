@@ -11,6 +11,7 @@ from jsonschema import Draft202012Validator
 from sigma.collection import SigmaCollection
 import yaml
 
+from chokepoint_exercises import load_profiles
 from validate_defensive_coverage import public_reference
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,12 +93,7 @@ def validate(schema_path=None, check_site=False):
     assert len(cards) == len(bundle["rules"]) == 2
     assert {p.stem for p in BUNDLE.glob("*.yml")} == cards.keys()
     guide = yaml.safe_load((ROOT / "_data/container_escape_tradecraft.yml").read_text(encoding="utf-8"))
-    mapped = {}
-    for variation in guide["variations"]:
-        telemetry = {source for step in variation["steps"] for source in step["telemetry"]}
-        for rule_id in variation["rules"]:
-            mapped.setdefault(rule_id, []).append(telemetry)
-    assert set(mapped) == cards.keys()
+    assert load_profiles()[SLUG]["rules"].keys() == cards.keys()
     schema = Draft202012Validator(read_json(schema_path)) if schema_path else None
     parsed = {}
     ids = set()
@@ -124,7 +120,6 @@ def validate(schema_path=None, check_site=False):
         for ref in card["sources"]:
             assert public_reference(ref["url"]) and ref["locator"]
         assert all(card[key] for key in ("fields", "fragment", "origin", "next_evidence", "blind_spots", "basis"))
-        assert card["requires"] and all(set(card["requires"]) <= telemetry for telemetry in mapped[name])
         parsed[name] = rule["detection"]["selection"]
         assert card["matches"] == [f"{key}: {value}" for key, value in parsed[name].items()]
         assert card["backend_mapping"]

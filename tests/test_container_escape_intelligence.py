@@ -41,8 +41,7 @@ class ContainerEscapeTradecraftTests(unittest.TestCase):
             self.assertTrue(variation["locator"] and variation["artifacts"] and variation["steps"])
             mapped.update(variation["rules"])
             for step in variation["steps"]:
-                self.assertTrue(step["telemetry"])
-                self.assertTrue(set(step["telemetry"]) <= self.guide["telemetry"].keys())
+                self.assertTrue(step["id"])
                 if "chokepoint" in step:
                     placements.add(step["chokepoint"])
         self.assertEqual(mapped, PUBLIC_RULES)
@@ -73,7 +72,7 @@ class ContainerEscapeTradecraftTests(unittest.TestCase):
         catalog = (self.build / "chokepoints/container-escape-variations/index.html").read_text(encoding="utf-8")
         explorer = (self.build / "lens-explorer/container-escape/index.html").read_text(encoding="utf-8")
         variants = self.guide["variations"]
-        self.assertEqual(re.findall(r'data-observed-path="([^"]+)"', explorer), [item["id"] for item in variants])
+        self.assertEqual(re.findall(r'data-legacy-variation="([^"]+)"', explorer), [item["id"] for item in variants])
         self.assertIn('data-retired-route hidden', explorer)
         self.assertIn('id="tv-relevance"', catalog)
         self.assertIn('data-retired-catalog-link', catalog)
@@ -82,14 +81,13 @@ class ContainerEscapeTradecraftTests(unittest.TestCase):
         for item in variants:
             self.assertEqual(catalog.count(f'id="intel-{item["id"]}"'), 1)
             self.assertIn(f'?variation={item["id"]}', catalog)
-            self.assertIn(f'#intel-{item["id"]}', explorer)
+            self.assertIn(f'#exercise-{item["id"]}', explorer)
             for rule in item["rules"]:
                 self.assertIn(f'href="#sigma-{rule}"', catalog)
-                self.assertIn(f'{SUBJECT}#sigma-{rule}', explorer)
         nav = re.search(r'<nav [^>]*id="chokepoint-nav"[^>]*>(.*?)</nav>', catalog, re.S)
         self.assertIsNotNone(nav)
         self.assertEqual(re.findall(r'<a href="#([^"]+)"', nav[1]),
-                         ["overview", "attack-chokepoints", "variations", "detection-strategy",
+                         ["overview", "attack-chokepoints", "variations", "interactive-chokepoint-exercise", "detection-strategy",
                           "prevention", "raw-logs", "emulation", "related"])
         blocks = re.findall(r'<pre class="sigma-code[^"]*"[^>]*><code class="language-yaml">(.*?)</code></pre>',
                             catalog, flags=re.DOTALL)

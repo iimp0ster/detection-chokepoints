@@ -51,6 +51,7 @@ chokepoints:
     blind_spot: A mounted socket or a task start alone leaves the caller, request scope and host result open.
   host-access:
     title: Access to a host object
+    comparison: Both procedures reach a host-owned object. The read and the write leave different records and call for different detection logic.
     interaction: The workload reaches the designated host file through its mount. The attacker must read or change the resolved object to obtain the reported effect.
     observe: Join the mount, process and file operation. Check the returned data for disclosure or the changed host input for a write.
     blind_spot: A container path can resolve to a different object. Legitimate backups and node agents also touch host files.
@@ -78,27 +79,30 @@ variations:
     status: Host data returned
     procedure: A compromised workload used the Docker socket to start privileged containers with host mounts. Sysdig recorded host credential files coming back in their output.
     artifacts:
-      - label: Socket
+      - id: docker-socket
+        label: Socket
         value: /var/run/docker.sock
         context: Access from the already compromised workload.
-      - label: Runtime operation
+      - id: runtime-operation
+        label: Runtime operation
         value: /containers/create
         context: Docker API request with privileged configuration and host binds. The report documents a follow-on start and log read.
-      - label: Host file
+      - id: host-file
+        label: Host file
         value: /etc/shadow
         context: Sysdig reported the file contents in returned container output.
     steps:
-      - title: Workload reaches Docker management
+      - id: socket-contact
+        title: Workload reaches Docker management
         detail: The compromised application probes the socket and enumerates the daemon.
-        telemetry: [process, runtime]
-      - title: Docker runs a host-enabled job
+      - id: runtime-job
+        title: Docker runs a host-enabled job
         detail: The report records follow-on privileged containers with host resources mapped into them.
         chokepoint: runtime-request
-        telemetry: [runtime]
-      - title: Host data comes back in the logs
+      - id: host-read
+        title: Host data comes back in the logs
         detail: Sysdig shows returned credential-file contents.
         chokepoint: host-access
-        telemetry: [file, outcome]
     rules: [research-protected-host-audit]
 
   - id: sysdig-namespace-fallback
@@ -108,17 +112,18 @@ variations:
     status: Invocation reported
     procedure: Sysdig recorded an nsenter fallback in the same incident. The report does not assign a separate host effect to this invocation.
     artifacts:
-      - label: Process
+      - id: namespace-utility
+        label: Process
         value: nsenter
         context: The command targeted PID 1 and requested several namespaces.
     steps:
-      - title: Attacker launches a namespace utility
+      - id: utility-invocation
+        title: Attacker launches a namespace utility
         detail: Sysdig recorded the invocation during the fallback.
-        telemetry: [process]
-      - title: Invocation targets host context
+      - id: namespace-request
+        title: Invocation targets host context
         detail: The command targets PID 1. A resulting host operation is unverified for this attempt.
         chokepoint: namespace-change
-        telemetry: [kernel]
     rules: [research-nsenter-process]
 
   - id: aqua-host-mount-scheduler
@@ -128,20 +133,22 @@ variations:
     status: Host execution reported
     procedure: Aqua reported TeamTNT accessing a host filesystem from a container and changing a host cron input. The scheduled job ran the payload.
     artifacts:
-      - label: Host mount
+      - id: host-mount
+        label: Host mount
         context: The report identifies the host filesystem and a scheduler change, with limited per-operation detail.
-      - label: Scheduler artifact
+      - id: scheduler-input
+        label: Scheduler artifact
         value: cronb.sh
         context: Payload named in Aqua's reported cron execution.
     steps:
-      - title: Workload reaches the mounted host filesystem
+      - id: host-write
+        title: Workload reaches the mounted host filesystem
         detail: Aqua reports a host mount and a write to a host scheduler input.
         chokepoint: host-access
-        telemetry: [file]
-      - title: Host cron runs the payload
+      - id: scheduler-consumption
+        title: Host cron runs the payload
         detail: Aqua reports the host-side scheduler execution that followed the input change.
         chokepoint: host-consumer
-        telemetry: [process, outcome]
     rules: []
 
   - id: configured-cgroup-helper
@@ -151,23 +158,26 @@ variations:
     status: Control-file attempt captured
     procedure: Aqua recovered a mining campaign script from its attacked honeypot. The script used the cgroup v1 release helper to target competing host miners. Aqua places the campaign's miner inside the container.
     artifacts:
-      - label: Kernel control file
+      - id: cgroup-control-file
+        label: Kernel control file
         value: release_agent
         context: Aqua highlights this pathname in the Tracee capture.
-      - label: Tracee hook
+      - id: tracee-hook
+        label: Tracee hook
         value: security_file_open
         context: The figure also identifies openat. Use the path and operation result to investigate the attempted change.
-      - label: Campaign script
+      - id: campaign-script
+        label: Campaign script
         value: calm.sh
         context: Recovered artifact used to identify the attempted control change and host helper behavior.
     steps:
-      - title: Script targets the cgroup release helper
+      - id: control-file-attempt
+        title: Script targets the cgroup release helper
         detail: The Tracee event supports the attempted modification in an attacked honeypot.
         chokepoint: cgroup-control
-        telemetry: [kernel, file]
-      - title: Campaign script targets host miner processes
+      - id: intended-helper
+        title: Campaign script targets host miner processes
         detail: Aqua reports host-side competitor termination behavior. Its main mining workload stayed in the container.
-        telemetry: [process, outcome]
     rules: []
 
 related:

@@ -6,6 +6,9 @@
     {% if include.entry.Variations or include.research %}
     <a href="#variations" class="sidebar-link">Variations</a>
     {% endif %}
+    {% if include.exercise_anchor %}
+    <a href="#{{ include.exercise_anchor | escape }}" class="sidebar-link">Interactive Exercise</a>
+    {% endif %}
     <a href="#detection-strategy" class="sidebar-link">Detection</a>
     {% if include.entry.PreventionSummary or include.entry.PreventionOpportunities or include.research %}
     <a href="#prevention" class="sidebar-link">Prevention</a>
@@ -14,7 +17,7 @@
     <a href="#raw-logs" class="sidebar-link">Logs</a>
     {% endif %}
     {% if include.entry.EmulationScript %}
-    <a href="#emulation" class="sidebar-link">Emulation</a>
+    <a href="#emulation" class="sidebar-link">{{ include.replay_title | default: "Emulation" | escape }}</a>
     {% endif %}
     {% if include.entry.OsintSources %}
     <a href="#osint-pivots" class="sidebar-link">OSINT</a>

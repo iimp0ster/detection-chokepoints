@@ -2,6 +2,8 @@ name: Link Check (Built Site)
 
 on:
   pull_request:
+  push:
+    branches: ["prototype/**"]
   workflow_dispatch:
 
 permissions:

@@ -1,6 +1,7 @@
 RawLogsIntro: These synthetic excerpts use collector field names and inert objects. Open a card to see what the event can establish and which selector it exercises.
 RawLogs:
   - Id: docker-start
+    EvidenceStep: runtime-job
     Type: Docker Engine events
     Language: json
     Description: Container start
@@ -13,6 +14,7 @@ RawLogs:
     Sample: |
       {"Type":"container","Action":"start","Actor":{"ID":"0000000000000000000000000000000000000000000000000000000000000700","Attributes":{"image":"example.invalid/fixture:1","name":"catalog-fixture"}},"scope":"local","time":1735689600,"timeNano":1735689600000000000}
   - Id: watched-open
+    EvidenceStep: host-read
     Type: Linux Audit
     Language: bash
     Description: Successful open under the protected read watch
@@ -28,6 +30,7 @@ RawLogs:
       type=SYSCALL msg=audit(1735689601.001:701): arch=c000003e syscall=257 success=yes exit=3 a2=0 items=1 ppid=410 pid=421 auid=4294967295 uid=1000 comm="cat" exe="/usr/bin/cat" key="ce_protected_host_read"
       type=PATH msg=audit(1735689601.001:701): item=0 name="/tmp/catalog-fixture/public-data.txt" inode=70001 dev=00:25 mode=0100644 ouid=1000 ogid=1000 nametype=NORMAL
   - Id: approved-watch
+    EvidenceStep: host-read
     Type: Linux Audit
     Language: bash
     Description: Approved backup opens the watched file
@@ -43,6 +46,8 @@ RawLogs:
       type=SYSCALL msg=audit(1735689611.012:702): arch=c000003e syscall=257 success=yes exit=4 a2=0 items=1 ppid=520 pid=529 auid=1000 uid=1000 comm="tar" exe="/usr/bin/tar" key="ce_protected_host_read"
       type=PATH msg=audit(1735689611.012:702): item=0 name="/tmp/catalog-fixture/public-data.txt" inode=70001 dev=00:25 mode=0100644 ouid=1000 ogid=1000 nametype=NORMAL
   - Id: namespace-tool
+    EvidenceStep: utility-invocation
+    EvidenceCheckpointStep: namespace-request
     Type: Sysmon for Linux
     Language: xml
     EventId: 1
@@ -67,6 +72,8 @@ RawLogs:
         </EventData>
       </Event>
   - Id: approved-diagnostics
+    EvidenceStep: utility-invocation
+    EvidenceCheckpointStep: namespace-request
     Type: Sysmon for Linux
     Language: xml
     EventId: 1
@@ -92,6 +99,7 @@ RawLogs:
         </EventData>
       </Event>
   - Id: scheduler-input
+    EvidenceStep: host-write
     Type: Linux Audit
     Language: bash
     Description: Open for writing against a scheduler input stand-in
@@ -105,6 +113,7 @@ RawLogs:
       type=SYSCALL msg=audit(1735689641.030:703): arch=c000003e syscall=257 success=yes exit=3 a2=1 items=1 ppid=820 pid=821 auid=4294967295 uid=1000 comm="sh" exe="/usr/bin/dash" key="catalog_scheduler_input"
       type=PATH msg=audit(1735689641.030:703): item=0 name="/tmp/catalog-fixture/scheduler-input.txt" inode=70002 dev=00:25 mode=0100644 ouid=1000 ogid=1000 nametype=NORMAL
   - Id: scheduler-child
+    EvidenceStep: scheduler-consumption
     Type: Sysmon for Linux
     Language: xml
     EventId: 1
@@ -128,6 +137,7 @@ RawLogs:
         </EventData>
       </Event>
   - Id: cgroup-open-denied
+    EvidenceStep: control-file-attempt
     Type: Linux Audit
     Language: bash
     Description: Denied open for writing against a control-file stand-in

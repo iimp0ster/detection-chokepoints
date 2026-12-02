@@ -11,14 +11,21 @@
     "catalog_kind",
     "profile_maturity",
     "mitre_ids",
-    "explorer_url",
     "scope_note",
     "related_entries",
     "threat_summary",
     "threat_source",
     "threat_source_label"
   ],
+  "anyOf": [
+    { "required": ["explorer_url"] },
+    { "required": ["exercise_profile"] }
+  ],
   "properties": {
+    "exercise_profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
     "layout": {
       "const": "chokepoint"
     },

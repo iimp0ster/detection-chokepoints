@@ -1,24 +1,40 @@
-{% assign guide = site.data.container_escape_tradecraft %}
+{% assign model = site.data.chokepoint_exercises_generated["container-escape-variations"] %}
 <link rel="stylesheet" href="{{ '/assets/css/defensive-coverage.css' | relative_url }}" />
 <div id="defensive-coverage">
   <h3 id="coverage-title">Collect evidence for the behavior</h3>
   <p>Start with the reported signal. Confirm the host object, operation result or resulting process before attributing an escape.</p>
   <div id="tv-relevance">
     <h4>Telemetry by variation</h4>
-    <p>Use marks a source that can help check a step. Verify the fields listed below.</p>
-    <div class="table-wrapper" role="region" aria-label="Telemetry requirements by variation" tabindex="0">
+    <p>A source can show a step directly, help link records, or help investigate a later effect. The labels describe what to collect.</p>
+    <div class="table-wrapper" role="region" aria-label="Telemetry roles by variation" tabindex="0">
       <table class="data-table">
         <thead>
-          <tr><th scope="col">Variation</th>{% for source in guide.telemetry %}<th scope="col">{{ source[1].label | escape }}</th>{% endfor %}</tr>
+          <tr><th scope="col">Variation</th>{% for source in model.telemetry %}<th scope="col">{{ source[1].label | escape }}</th>{% endfor %}</tr>
         </thead>
         <tbody>
-          {% for variation in guide.variations %}
-          {% assign needed = "" | split: "," %}
-          {% for step in variation.steps %}{% assign needed = needed | concat: step.telemetry %}{% endfor %}
-          <tr>
-            <th scope="row"><a href="#intel-{{ variation.id }}">{{ variation.title | escape }}</a></th>
-            {% for source in guide.telemetry %}
-            <td>{% if needed contains source[0] %}Use{% else %}<span aria-label="No direct requirement">-</span>{% endif %}</td>
+          {% for procedure in model.procedures %}
+          {% assign items = procedure.nodes | concat: procedure.edges %}
+          <tr data-telemetry-procedure="{{ procedure.id }}">
+            <th scope="row"><a href="{{ procedure.href }}">{{ procedure.title | escape }}</a></th>
+            {% for source in model.telemetry %}
+            {% assign lens = source[0] %}
+            {% assign direct = false %}
+            {% assign relationship = false %}
+            {% assign outcome = false %}
+            {% for edge in procedure.edges %}{% if edge.directTelemetry contains lens %}{% assign direct = true %}{% endif %}{% endfor %}
+            {% for item in items %}
+            {% if item.evidenceNeeds.relationship[lens] %}{% assign relationship = true %}{% endif %}
+            {% if item.evidenceNeeds.outcome[lens] %}{% assign outcome = true %}{% endif %}
+            {% endfor %}
+            <td data-telemetry-source="{{ lens }}">
+              {% if direct or relationship or outcome %}
+              <ul class="telemetry-roles" role="list">
+                {% if direct %}<li>Direct step visibility</li>{% endif %}
+                {% if relationship %}<li>Relationship corroboration</li>{% endif %}
+                {% if outcome %}<li>Later outcome corroboration</li>{% endif %}
+              </ul>
+              {% else %}No mapped relevance{% endif %}
+            </td>
             {% endfor %}
           </tr>
           {% endfor %}
@@ -28,7 +44,7 @@
     <details class="research-field-notes" id="tv-relevance-inspector">
       <summary>Fields to collect</summary>
       <dl id="tv-relevance-info">
-        {% for source in guide.telemetry %}
+        {% for source in model.telemetry %}
         <dt><strong>{{ source[1].label | escape }}</strong></dt>
         <dd>{{ source[1].fields | escape }}</dd>
         {% endfor %}
