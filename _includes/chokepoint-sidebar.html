@@ -7,7 +7,7 @@
     <a href="#variations" class="sidebar-link">Variations</a>
     {% endif %}
     {% if include.exercise_anchor %}
-    <a href="#{{ include.exercise_anchor | escape }}" class="sidebar-link">Interactive Exercise</a>
+    <a href="#{{ include.exercise_anchor | escape }}" class="sidebar-link">{{ include.exercise_title | default: "Telemetry Lens Explorer" | escape }}</a>
     {% endif %}
     <a href="#detection-strategy" class="sidebar-link">Detection</a>
     {% if include.entry.PreventionSummary or include.entry.PreventionOpportunities or include.research %}

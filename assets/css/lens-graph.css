@@ -1,0 +1,136 @@
+.lens-graph-workbench { container-type:inline-size; --lens-text-accent:var(--accent); }
+[data-theme="light"] .lens-graph-workbench {
+  --lens-text-accent:color-mix(in srgb,var(--accent) 45%,var(--text));
+}
+[data-theme="light"] .lens-graph-workbench :is(.cp-section-heading,.ce-selection-kind,.lens-matrix th),
+[data-theme="light"] .lens-graph-workbench .behavior-connector-label:is([aria-pressed="true"],.behavior-boundary-active) strong {
+  color:var(--lens-text-accent) !important;
+}
+.lens-graph-workbench .behavior-layout { grid-template-columns:minmax(0, 1.85fr) minmax(0, 1fr); }
+.lens-graph-workbench[data-canvas-expanded] .behavior-layout { grid-template-columns:minmax(0,1fr); }
+.lens-graph-workbench .behavior-viewport { max-height:none; overscroll-behavior:auto; }
+.lens-graph-workbench[data-lens-zoomed] .behavior-viewport { max-height:min(44rem, 72vh); }
+.lens-graph-workbench[data-canvas-expanded] .behavior-viewport { max-height:none; }
+.lens-graph-workbench .behavior-connector-target {
+  fill:none;
+  stroke:transparent;
+  stroke-width:22;
+  pointer-events:stroke;
+  cursor:pointer;
+}
+.lens-graph-workbench .behavior-connector, .lens-graph-workbench .behavior-connector-copy {
+  transition:stroke 150ms ease, opacity 150ms ease, background-color 150ms ease;
+}
+/* The stroke pattern belongs to the evidence status. Lenses change emphasis. */
+.lens-graph-workbench .behavior-connector[data-lens-visibility="missing"],
+.lens-graph-workbench .behavior-ports[data-lens-visibility="missing"] { opacity:.58; }
+.lens-graph-workbench .behavior-connector[data-lens-visibility="partial"] {
+  stroke:var(--graph-boundary); stroke-width:2.3;
+}
+.lens-graph-workbench .behavior-connector[data-lens-visibility="relevant"] {
+  stroke:var(--graph-file); stroke-width:3;
+}
+.lens-graph-workbench .behavior-connector-label[data-visibility="relevant"] .behavior-connector-copy {
+  background:color-mix(in srgb,var(--graph-file) 10%,var(--graph-bg));
+}
+.lens-graph-workbench .behavior-connector-label[data-visibility="partial"] .behavior-connector-copy {
+  background:color-mix(in srgb,var(--graph-boundary) 10%,var(--graph-bg));
+}
+.lens-graph-workbench .behavior-boundary-anchor { opacity:.72; }
+.lens-graph-workbench .behavior-boundary-anchor[data-placement="candidate"] {
+  fill:color-mix(in srgb,var(--accent) 25%,var(--graph-bg)); stroke-dasharray:none;
+}
+.lens-graph-workbench .behavior-boundary-anchor[data-placement="boundary"] { stroke:var(--graph-outline); }
+.lens-graph-workbench .behavior-boundary-anchor[data-placement="gap"] {
+  stroke:var(--graph-unresolved); stroke-dasharray:1 2;
+}
+.lens-graph-workbench .behavior-boundary-anchor.lens-boundary-selected {
+  opacity:1;
+  stroke:var(--accent);
+  stroke-width:3;
+  filter:drop-shadow(0 0 2px var(--graph-bg));
+}
+.lens-graph-workbench .behavior-boundary-cue[data-placement="boundary"] {
+  background:color-mix(in srgb,var(--graph-outline) 16%,var(--graph-bg));
+}
+.lens-graph-workbench .behavior-boundary-cue[data-placement="gap"] {
+  background:color-mix(in srgb,var(--graph-unresolved) 14%,var(--graph-bg));
+}
+.lens-graph-workbench .behavior-connector-label[aria-pressed="true"] .behavior-boundary-cue {
+  outline:1px solid var(--lens-text-accent);
+}
+.lens-graph-workbench .behavior-navigation { justify-content:flex-start; margin-top:.55rem; }
+.lens-graph-workbench .behavior-navigation label { min-width:0; }
+.lens-graph-workbench .behavior-navigation select { max-width:min(17rem, 100%); }
+.lens-graph-workbench .ce-mode { justify-content:flex-start; }
+.lens-graph-workbench .ce-procedures, .lens-graph-workbench .ce-lenses { margin-block:.7rem; }
+.lens-graph-workbench .ce-heading { flex-wrap:wrap; }
+.lens-graph-workbench .ce-inspector { height:auto; min-width:0; }
+.lens-visibility-mark {
+  display:inline-block;
+  inline-size:1em;
+  text-align:center;
+  margin-inline-start:.25em;
+  font:700 .78rem/1 var(--font-mono);
+  color:var(--text);
+  transition:color 150ms ease;
+}
+.lens-graph-workbench [data-visibility="relevant"] .lens-visibility-mark { color:var(--graph-file); }
+.lens-graph-workbench [data-visibility="partial"] .lens-visibility-mark { color:var(--graph-boundary); }
+.lens-graph-workbench .lens-matrix { width:100%; border-collapse:collapse; font-size:.84rem; }
+.lens-graph-workbench .lens-matrix :is(td,th) { border-bottom:1px solid var(--border); padding:.4rem; text-align:left; }
+.lens-graph-workbench .lens-matrix caption { text-align:left; }
+.lens-graph-workbench .lens-matrix :is(td,th) {
+  overflow-wrap:normal;
+  word-break:normal;
+  font:inherit !important;
+}
+.lens-graph-workbench .lens-matrix th { width:46%; }
+.lens-graph-workbench .lens-matrix [scope="col"] { font-weight:650 !important; }
+.lens-inspector-section + .lens-inspector-section { border-top:1px solid var(--border); margin-top:.55rem; }
+.lens-graph-workbench .ce-inspector .lens-inspector-section h5 { margin:.45rem 0 .18rem; }
+.lens-graph-workbench .lens-disclosure > summary { cursor:pointer; min-height:2.75rem; align-content:center; }
+.lens-graph-workbench .lens-disclosure :is(ul, p) { margin-block:.45rem; }
+.lens-graph-workbench .lens-judgment { margin:0; padding:0; border:0; }
+.lens-judgment label { display:flex; align-items:flex-start; gap:.5rem; padding:.35rem 0; font-size:.8rem; }
+.lens-judgment input { margin-top:.2em; accent-color:var(--lens-text-accent); }
+.lens-shared-comparison { margin-top:.85rem; border-top:1px solid var(--border); }
+.lens-shared-comparison .ce-compare-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+.lens-compact-linear .behavior-node { display:grid; justify-items:center; text-align:center; gap:3px; }
+.lens-compact-linear .behavior-icon { width:20px; height:20px; }
+.lens-compact-linear .behavior-icon svg { width:14px; height:14px; }
+.lens-compact-linear .behavior-node-content { gap:2px; }
+.lens-compact-linear .behavior-node-content strong { font-size:.78rem; overflow-wrap:normal; }
+.lens-compact-linear .behavior-node-content small { font-size:.60rem; overflow-wrap:normal; }
+.lens-compact-linear .behavior-connector-copy { padding:2px 3px; gap:2px; }
+.lens-graph-workbench .ce-evidence-entry { min-width:0; }
+.lens-graph-workbench .behavior-node-content small { display:block; }
+.lens-graph-workbench .behavior-inspector-body { max-height:none; }
+.lens-graph-workbench .behavior-toolbar { align-items:center; }
+.lens-graph-workbench .ce-graph-head { margin-bottom:.6rem; }
+.lens-graph-workbench :is(.lens-feedback,.ce-lens-feedback) { overflow-wrap:anywhere; }
+@container (max-width: 700px) {
+  .lens-graph-workbench .behavior-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width: 520px) {
+  .lens-graph-workbench .behavior-navigation { display:grid; grid-template-columns:minmax(0,1fr); }
+  .lens-graph-workbench .behavior-navigation label { display:grid; grid-template-columns:minmax(0,1fr); }
+  .lens-graph-workbench .behavior-navigation select { max-width:100%; min-height:2.75rem; }
+  .lens-graph-workbench[data-lens-zoomed] .behavior-viewport { max-height:26rem; }
+  .lens-graph-workbench .ce-procedure-list { display:flex; flex-wrap:wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lens-graph-workbench *, .lens-graph-workbench *::before, .lens-graph-workbench *::after { transition:none !important; animation:none !important; }
+}
+
+.lens-trace-enter { animation:lens-trace-in 160ms ease-out; }
+@keyframes lens-trace-in {
+  from { opacity:.65; }
+  to { opacity:1; }
+}
+
+.lens-graph-workbench .behavior-connector-label {
+  grid-template-columns:minmax(0,1fr);
+  place-content:center stretch;
+}
+.lens-relationship-name { min-width:0; overflow-wrap:anywhere; }

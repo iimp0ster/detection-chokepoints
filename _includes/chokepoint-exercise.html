@@ -1,19 +1,22 @@
 {% assign model = site.data.chokepoint_exercises_generated[include.profile] %}
 {% if model %}
 {% assign first_procedure = model.procedures | first %}
+{% assign instance = include.instance | default: 'interactive-chokepoint-exercise' %}
 <link rel="stylesheet" href="{{ '/assets/css/chokepoint-exercise.css' | relative_url }}" />
-<section class="cp-section-card ce" id="interactive-chokepoint-exercise" aria-labelledby="ce-title"
+{% include lens-graph-styles.html %}
+<section class="cp-section-card ce behavior-workbench lens-graph-workbench" id="{{ instance }}" aria-labelledby="{{ instance }}-title"
   data-chokepoint-exercise data-model="{{ model | jsonify | escape }}">
   <div class="ce-heading">
     <div class="cp-section-heading-row">
       <div class="cp-section-icon" aria-hidden="true">
         <img class="cp-section-pixel" src="{{ '/assets/img/pixel/chokepoint.png' | relative_url }}" alt="" width="22" height="22" />
       </div>
-      <h2 class="cp-section-heading" id="ce-title">Interactive Chokepoint Exercise</h2>
+      <h2 class="cp-section-heading" id="{{ instance }}-title">Telemetry Lens Explorer</h2>
     </div>
     <div class="ce-mode" role="group" aria-label="Exercise mode" data-exercise-modes hidden>
       <button type="button" data-mode="learn" aria-pressed="true">Learn</button>
       <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
+      <button type="button" data-mode="strategy" aria-pressed="false">Detection Strategy</button>
     </div>
   </div>
   <div data-exercise-ui hidden>
@@ -55,15 +58,15 @@
         </label>
         {% endfor %}
       </div>
-      <p class="ce-lens-note">Lenses show which records could help you investigate.</p>
+      <p class="ce-lens-note">● Direct source · ◐ Supporting source · ○ Unavailable. These settings show potential visibility.</p>
       <p class="ce-lens-feedback" data-lens-feedback hidden></p>
     </fieldset>
 
-    <div class="ce-workspace">
-      <div class="ce-graph" role="region" aria-labelledby="ce-path-title">
+    <div class="behavior-layout">
+      <div class="ce-graph behavior-graph" role="region" aria-labelledby="{{ instance }}-path">
         <div class="ce-graph-head">
           <div>
-            <h3 id="ce-path-title" class="ce-subheading">Procedure trace</h3>
+            <h3 id="{{ instance }}-path" class="ce-subheading">Procedure trace</h3>
             <a class="ce-source" data-source href="{{ first_procedure.source.url | escape }}">{{ first_procedure.source.name | escape }} · {{ first_procedure.source.published | escape }}</a>
           </div>
           <div class="ce-report">
@@ -71,15 +74,14 @@
             <span data-reported-status></span>
           </div>
         </div>
-        <button class="ce-inspect-jump" type="button" data-inspector-jump aria-controls="ce-inspector">Inspect selection</button>
-        <ol class="ce-trace" data-trace aria-label="Nodes and relationships in procedure order"></ol>
-        <p class="ce-legend"><span aria-hidden="true">◇</span> Candidate chokepoint. Select a node or arrow to inspect it.</p>
+        {% include lens-graph-canvas.html %}
       </div>
-      <div class="ce-inspector" id="ce-inspector" role="region" aria-labelledby="ce-inspector-title">
-        <h3 id="ce-inspector-title" class="ce-subheading" tabindex="-1">Evidence inspector</h3>
+      <div class="ce-inspector behavior-inspector" id="{{ instance }}-inspector" role="region" aria-labelledby="{{ instance }}-inspector-title">
+        <h3 id="{{ instance }}-inspector-title" data-inspector-heading class="ce-subheading" tabindex="-1">Evidence inspector</h3>
         <div data-inspector></div>
       </div>
     </div>
+    <div class="lens-shared-comparison" data-shared-comparison hidden></div>
     <p class="ce-sr" data-announcement role="status" aria-atomic="true"></p>
   </div>
 
@@ -95,7 +97,7 @@
     {% endfor %}
     {% assign rules = rules | uniq %}
     {% assign logs = logs | uniq %}
-    <details class="research-field-notes" id="exercise-{{ procedure.id | escape }}">
+    <details class="research-field-notes" id="{% if include.instance %}{{ instance }}-{% endif %}exercise-{{ procedure.id | escape }}">
       <summary>{{ procedure.title | escape }}</summary>
       <p>{{ procedure.summary | escape }}</p>
       <p><strong>Source report.</strong> {{ procedure.reportedStatus | escape }}. {{ procedure.guide.reportedNote | escape }}</p>

@@ -70,3 +70,4 @@ scripts/bulletproof_asns.yml
 /_data/container_escape_sigma_generated.json
 /_data/chokepoint_exercises_generated.json
 /assets/sigma/container-escape-variations/
+/_data/catalog_lenses_generated.json

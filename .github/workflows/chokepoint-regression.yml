@@ -7,6 +7,20 @@ on:
       - "sigma-rules/**"
       - "_layouts/chokepoint.html"
       - "scripts/aggregate.py"
+      - "scripts/catalog_lenses.py"
+      - "scripts/verify_pages_release.py"
+      - "scripts/requirements-pages.txt"
+      - "schema/catalog-lens.v1.schema.json"
+      - "_data/catalog_lenses.yml"
+      - "_includes/catalog-lens.html"
+      - "_includes/lens-graph-*.html"
+      - "assets/js/behavior-graph.mjs"
+      - "assets/js/catalog-lens.mjs"
+      - "assets/js/lens-*.mjs"
+      - "assets/css/lens-graph.css"
+      - "assets/css/trend-behavior.css"
+      - ".github/workflows/pages.yml"
+      - ".github/workflows/link-check.yml"
       - "scripts/check_chokepoint_regression.py"
       - "tests/**"
       - "lens-explorer/**"
@@ -68,7 +82,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install Python test dependency
-        run: pip install pyyaml jsonschema
+        run: pip install --require-hashes --only-binary=:all: -r scripts/requirements-pages.txt
 
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -85,6 +99,13 @@ jobs:
         run: |
           python scripts/aggregate.py
           bundle exec jekyll build --baseurl "/detection-chokepoints"
+        env:
+          JEKYLL_ENV: production
+
+      - name: Inspect and hash the built site
+        run: |
+          echo 'Site SHA-256' >> "$GITHUB_STEP_SUMMARY"
+          python scripts/verify_pages_release.py digest _site >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run chokepoint regression tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
@@ -92,7 +113,7 @@ jobs:
       - name: Check defensive coverage
         run: |
           python scripts/validate_defensive_coverage.py
-          node --test tests/test_defensive_coverage.mjs tests/test_chokepoint_exercise.mjs
+          node --test tests/*.mjs
 
       - name: Print DLL chokepoint regression summary
         run: |
