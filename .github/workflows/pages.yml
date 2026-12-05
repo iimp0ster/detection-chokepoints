@@ -3,13 +3,16 @@ name: Build and Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  # Allow manual trigger from the Actions tab
+  # Pushes validate the build. Only the repository owner can request publication.
   workflow_dispatch:
+    inputs:
+      release_revision:
+        description: 'Exact current main commit SHA to publish'
+        required: true
+        type: string
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Allow only one concurrent deployment
 concurrency:
@@ -20,9 +23,23 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     outputs:
       site_sha256: ${{ steps.site_digest.outputs.sha256 }}
     steps:
+      - name: Validate owner release request
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REQUESTED_REVISION: ${{ inputs.release_revision }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_ACTOR" != "$OWNER" || "$GITHUB_TRIGGERING_ACTOR" != "$OWNER" || "$REQUESTED_REVISION" != "$GITHUB_SHA" ]]; then
+            echo 'Release must be requested by the repository owner for the exact main revision.' >&2
+            exit 1
+          fi
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -65,8 +82,14 @@ jobs:
           path: "_site"
 
   deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && inputs.release_revision == github.sha
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -80,12 +103,37 @@ jobs:
       - name: Install release verifier dependencies
         run: |
           pip install --require-hashes --only-binary=:all: -r scripts/requirements-pages.txt
-      - name: Verify detached Pages release approval
-        run: python scripts/verify_pages_release.py verify
+      - name: Verify uploaded Pages artifact
         env:
-          PAGES_RELEASE_APPROVAL: ${{ secrets.PAGES_RELEASE_APPROVAL }}
-          PAGES_RELEASE_REVIEW_PUBLIC_KEY: ${{ vars.PAGES_RELEASE_REVIEW_PUBLIC_KEY }}
-          PAGES_RELEASE_DIGEST: ${{ needs.build.outputs.site_sha256 }}
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SITE_DIGEST: ${{ needs.build.outputs.site_sha256 }}
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name github-pages --dir "$work"
+          python - "$work" <<'PY'
+          import pathlib
+          import sys
+          import tarfile
+
+          work = pathlib.Path(sys.argv[1])
+          target = work / "site"
+          target.mkdir()
+          with tarfile.open(work / "artifact.tar", "r:") as archive:
+              members = archive.getmembers()
+              for member in members:
+                  path = pathlib.PurePosixPath(member.name)
+                  if path.is_absolute() or ".." in path.parts or not (member.isfile() or member.isdir()):
+                      raise SystemExit("Unexpected Pages archive member")
+              archive.extractall(target, members=members, filter="data")
+          PY
+          actual="$(python scripts/verify_pages_release.py digest "$work/site")"
+          if [[ ! "$EXPECTED_SITE_DIGEST" =~ ^[0-9a-f]{64}$ || "$actual" != "$EXPECTED_SITE_DIGEST" ]]; then
+            echo 'Uploaded Pages artifact does not match the build digest.' >&2
+            exit 1
+          fi
+          printf 'Verified Pages revision: %s\n\nSite SHA-256: %s\n' "$GITHUB_SHA" "$actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
