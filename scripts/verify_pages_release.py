@@ -1,4 +1,4 @@
-"""Bind a Pages deployment to an independently approved commit and site digest."""
+"""Inspect Pages build bytes and verify release artifacts; retain the legacy signature verifier."""
 import argparse
 from datetime import datetime, timezone
 from hashlib import file_digest, sha256
@@ -6,6 +6,8 @@ import json
 import os
 from pathlib import Path
 import re
+import tarfile
+from tempfile import TemporaryDirectory
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -42,6 +44,31 @@ def site_manifest(root):
         elif not path.is_dir():
             raise ReleaseError("the built site contains a special file")
     return {"sha256": sha256(canonical(files)).hexdigest(), "files": files}
+
+
+def verify_artifact(archive_path, expected_digest):
+    """Compare the actual Pages tarball contents with the build's site digest."""
+    if not re.fullmatch(r"[0-9a-f]{64}", expected_digest):
+        raise ReleaseError("invalid expected site digest")
+    with TemporaryDirectory() as directory:
+        target = Path(directory)
+        seen = set()
+        with tarfile.open(archive_path, "r:") as archive:
+            members = archive.getmembers()
+            for member in members:
+                path = Path(member.name)
+                if (path.is_absolute() or ".." in path.parts
+                        or not (member.isfile() or member.isdir())):
+                    raise ReleaseError("unexpected Pages archive member")
+                normalized = path.as_posix()
+                if normalized in seen:
+                    raise ReleaseError("duplicate Pages archive member")
+                seen.add(normalized)
+            archive.extractall(target, members=members, filter="data")
+        actual = site_manifest(target)["sha256"]
+        if actual != expected_digest:
+            raise ReleaseError("uploaded Pages artifact does not match the build digest")
+        return actual
 
 
 def unique_fields(pairs):
@@ -90,6 +117,9 @@ def main():
     for name in ("digest", "manifest"):
         commands.add_parser(name).add_argument("site", type=Path)
     commands.add_parser("verify")
+    artifact = commands.add_parser("verify-artifact")
+    artifact.add_argument("archive", type=Path)
+    artifact.add_argument("expected_digest")
     args = parser.parse_args()
 
     try:
@@ -99,10 +129,12 @@ def main():
                             os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"],
                             os.environ["PAGES_RELEASE_DIGEST"], datetime.now(timezone.utc))
             print("Verified independent Pages approval for this commit and site digest.")
+        elif args.command == "verify-artifact":
+            print(verify_artifact(args.archive, args.expected_digest))
         else:
             manifest = site_manifest(args.site)
             print(manifest["sha256"] if args.command == "digest" else json.dumps(manifest, indent=2))
-    except (ReleaseError, OSError, KeyError) as error:
+    except (ReleaseError, OSError, KeyError, tarfile.TarError) as error:
         parser.exit(1, f"Pages release verification failed: {error}\n")
 
 
