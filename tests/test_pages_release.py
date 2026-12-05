@@ -1,12 +1,17 @@
 import json
+import io
+import subprocess
+import tarfile
+import yaml
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from scripts.verify_pages_release import ReleaseError, canonical, site_manifest, verify_approval
+from scripts.verify_pages_release import ReleaseError, canonical, site_manifest, verify_approval, verify_artifact, verify_current_main
 
 
 class PagesReleaseTests(unittest.TestCase):
@@ -71,6 +76,105 @@ class PagesReleaseTests(unittest.TestCase):
             projection.write_text("{}", encoding="utf-8")
             with self.assertRaisesRegex(ReleaseError, "forbidden path"):
                 site_manifest(root)
+
+
+class OwnerPagesWorkflowTests(unittest.TestCase):
+    def test_only_owner_requested_main_revision_can_deploy(self):
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/pages.yml"
+        workflow = yaml.load(path.read_text(encoding="utf8"), Loader=yaml.BaseLoader)
+        self.assertEqual(workflow["on"]["push"]["branches"], ["main"])
+        self.assertEqual(workflow["on"]["workflow_dispatch"]["inputs"]["release_revision"]["required"], "true")
+        build, deploy = workflow["jobs"]["build"], workflow["jobs"]["deploy"]
+        self.assertEqual(build["if"], "github.ref == 'refs/heads/main'")
+        self.assertEqual(deploy["if"], "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && inputs.release_revision == github.sha")
+        self.assertEqual(deploy["environment"]["name"], "github-pages")
+        self.assertEqual(deploy["needs"], "build")
+        self.assertNotIn("id-token", build["permissions"])
+        steps = deploy["steps"]
+        verify = next(i for i, s in enumerate(steps) if s["name"] == "Verify uploaded Pages artifact")
+        publish = next(i for i, s in enumerate(steps) if s["name"] == "Deploy to GitHub Pages")
+        self.assertLess(verify, publish)
+        self.assertEqual(steps[publish - 1]["name"], "Verify current main revision")
+        self.assertEqual(steps[publish - 1]["run"], "python scripts/verify_pages_release.py verify-current-main")
+        self.assertEqual(steps[publish - 1]["env"]["REQUESTED_REVISION"], "${{ inputs.release_revision }}")
+        self.assertNotIn("continue-on-error", steps[publish - 1])
+        self.assertIn("verify-artifact", steps[verify]["run"])
+        self.assertIn('gh run download "$GITHUB_RUN_ID"', steps[verify]["run"])
+        self.assertNotIn("continue-on-error", steps[verify])
+
+    @patch("scripts.verify_pages_release.subprocess.run")
+    def test_matching_dispatch_and_request_reject_superseded_main(self, run):
+        revision = "a" * 40
+        run.return_value = subprocess.CompletedProcess([], 0, stdout="b" * 40 + "\n")
+        with self.assertRaisesRegex(ReleaseError, "main has advanced"):
+            verify_current_main("example/site", revision, revision)
+        run.assert_called_once_with(
+            ["gh", "api", "--method", "GET", "repos/example/site/git/ref/heads/main", "--jq", ".object.sha"],
+            check=True, capture_output=True, text=True, timeout=30,
+        )
+
+    @patch("scripts.verify_pages_release.subprocess.run")
+    def test_current_main_accepts_exact_revision_and_rejects_lookup_failure(self, run):
+        revision = "a" * 40
+        run.return_value = subprocess.CompletedProcess([], 0, stdout=revision + "\n")
+        self.assertEqual(verify_current_main("example/site", revision, revision), revision)
+        for invalid in ("", "null", "bad sha"):
+            run.return_value = subprocess.CompletedProcess([], 0, stdout=invalid)
+            with self.assertRaisesRegex(ReleaseError, "could not resolve"):
+                verify_current_main("example/site", revision, revision)
+        for failure in (subprocess.CalledProcessError(1, ["gh"]), subprocess.TimeoutExpired(["gh"], 30), FileNotFoundError()):
+            run.side_effect = failure
+            with self.assertRaisesRegex(ReleaseError, "could not resolve"):
+                verify_current_main("example/site", revision, revision)
+        run.reset_mock()
+        with self.assertRaisesRegex(ReleaseError, "does not match"):
+            verify_current_main("example/site", "b" * 40, revision)
+        run.assert_not_called()
+
+    def test_actual_archive_matches_site_and_rejects_tampering(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            site = root / "site"
+            site.mkdir()
+            (site / "index.html").write_bytes(b"public page")
+            (site / "assets").mkdir()
+            (site / "assets" / "data.json").write_bytes(b"{}")
+            expected = site_manifest(site)["sha256"]
+            artifact = root / "artifact.tar"
+            with tarfile.open(artifact, "w") as archive:
+                archive.add(site, arcname=".")
+            self.assertEqual(verify_artifact(artifact, expected), expected)
+            with self.assertRaisesRegex(ReleaseError, "does not match"):
+                verify_artifact(artifact, "a" * 64)
+
+    def test_archive_rejects_unsafe_and_duplicate_members(self):
+        with TemporaryDirectory() as directory:
+            artifact = Path(directory) / "artifact.tar"
+            for name, kind in [("../outside", tarfile.REGTYPE), ("/absolute", tarfile.REGTYPE),
+                               ("C:/absolute", tarfile.REGTYPE), ("dir\\\\..\\\\outside", tarfile.REGTYPE),
+                               ("link", tarfile.SYMTYPE), ("link", tarfile.LNKTYPE),
+                               ("index.html", tarfile.REGTYPE)]:
+                with self.subTest(name=name, kind=kind):
+                    with tarfile.open(artifact, "w") as archive:
+                        first = tarfile.TarInfo("index.html")
+                        first.size = 4
+                        archive.addfile(first, io.BytesIO(b"page"))
+                        member = tarfile.TarInfo(name)
+                        member.type = kind
+                        archive.addfile(member, io.BytesIO(b""))
+                    with self.assertRaisesRegex(ReleaseError, "archive member"):
+                        verify_artifact(artifact, "a" * 64)
+
+    def test_archive_rejects_private_projection(self):
+        with TemporaryDirectory() as directory:
+            artifact = Path(directory) / "artifact.tar"
+            with tarfile.open(artifact, "w") as archive:
+                for name in ("index.html", "review/private.json"):
+                    member = tarfile.TarInfo(name)
+                    member.size = 4
+                    archive.addfile(member, io.BytesIO(b"page"))
+            with self.assertRaisesRegex(ReleaseError, "forbidden path"):
+                verify_artifact(artifact, "a" * 64)
 
 
 if __name__ == "__main__":
