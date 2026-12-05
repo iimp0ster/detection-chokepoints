@@ -1,0 +1,15 @@
+{% assign brief = include.brief %}
+{% assign keys = "findings,delivery,downstream,boundaries,telemetry,actions,unknowns" | split: "," %}
+{% assign labels = "What did we discover?|What is being delivered?|What happens downstream?|Where are the detection chokepoints?|What telemetry do defenders need?|What can defenders detect, investigate or prevent?|What remains unknown?" | split: "|" %}
+<section class="trend-section trend-brief cp-section-card" id="research-brief" aria-labelledby="research-brief-title">
+  <h2 class="cp-section-heading" id="research-brief-title">Research at a glance</h2>
+  <dl class="trend-brief-grid">
+    {% for key in keys %}
+    {% assign entry = brief[key] %}
+    <div class="trend-brief-item" data-research-question="{{ key }}">
+      <dt>{{ labels[forloop.index0] }}</dt>
+      <dd>{{ entry[0] | escape }} <a href="#{{ entry[1] | escape }}" aria-label="Read more. {{ labels[forloop.index0] }}">Read more</a></dd>
+    </div>
+    {% endfor %}
+  </dl>
+</section>

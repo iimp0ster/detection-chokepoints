@@ -17,6 +17,15 @@ export function projectTrace(nodes, edges, groupTitles = {}) {
   });
 }
 
+function revealAxis(rects, label, start, end, origin, size) {
+  const first = Math.min(...rects.map(rect => rect[start]));
+  const last = Math.max(...rects.map(rect => rect[end]));
+  if (last - first > size) {
+    return (label[start] + label[end]) / 2 - origin - size / 2;
+  }
+  return first < origin ? first - origin : Math.max(0, last - origin - size);
+}
+
 export function createLensGraph(root, {onSelect, onDraw, arrange}) {
   const find = selector => root.querySelector(selector);
   const canvas = find("[data-lens-canvas]");
@@ -24,6 +33,7 @@ export function createLensGraph(root, {onSelect, onDraw, arrange}) {
   const groups = find("[data-lens-group]");
   const relationship = find("[data-lens-relationship]");
   const expand = find("[data-lens-expand]");
+  const reveal = find("[data-lens-reveal]");
   const zoomButtons = [...root.querySelectorAll("[data-lens-zoom]")];
   const namespace = "lens-" + ++nextInstance;
   let edges = [];
@@ -31,13 +41,41 @@ export function createLensGraph(root, {onSelect, onDraw, arrange}) {
   let scale = 0;
   let animateTrace = false;
   let compactScroll = [0, 0];
+  let selectedEdge;
+  let viewportHeight;
+
+  function revealSelection(explicit = false) {
+    const control = graph?.relationships.get(selectedEdge);
+    if (!control) return;
+    const label = control.button.querySelector(".behavior-connector-copy").getBoundingClientRect();
+    const rects = [label, control.line.getBoundingClientRect(),
+      graph.nodes.get(selectedEdge.from).getBoundingClientRect(),
+      graph.nodes.get(selectedEdge.to).getBoundingClientRect()];
+    const frame = viewport.getBoundingClientRect();
+    viewport.scrollLeft += revealAxis(rects, label, "left", "right", frame.left + viewport.clientLeft, viewport.clientWidth);
+    viewport.scrollTop += revealAxis(rects, label, "top", "bottom", frame.top + viewport.clientTop, viewport.clientHeight);
+    if (explicit) {
+      // The user requested a reveal. An expanded canvas can put the relationship
+      // outside the document viewport even when it fits inside the graph.
+      control.button.scrollIntoView({block: "nearest", inline: "nearest"});
+      control.button.focus({preventScroll: true});
+    }
+  }
+
+  function selectRelationship(edge) {
+    onSelect(edge.key);
+    if (reveal) revealSelection();
+  }
 
   function draw() {
     if (!edges.length) return;
+    const active = document.activeElement;
+    const focusedItem = reveal && canvas.contains(active) ? active.dataset.item : null;
+    const focusedNode = focusedItem && active.classList.contains("behavior-node");
     const next = drawGraphCanvas(canvas, viewport, edges, {
       namespace, scale, terrainSpacing: Boolean(arrange), relationshipTargets: true, lensCompact: true,
       onNode: node => onSelect(node.key),
-      onEdge: edge => onSelect(edge.key)
+      onEdge: selectRelationship
     });
     if (!next) return;
     graph = next;
@@ -55,13 +93,25 @@ export function createLensGraph(root, {onSelect, onDraw, arrange}) {
     onDraw();
     const placeMarkers = () => {
       if (graph !== next) return;
-      if (arrange) return arrange(graph);
-      for (const [edge, control] of graph.relationships) {
-        if (edge.placement) positionBoundaryAnchor(control.line, control.anchor, control.button.parentElement, true);
+      if (arrange) arrange(graph);
+      else {
+        for (const [edge, control] of graph.relationships) {
+          if (edge.placement) positionBoundaryAnchor(control.line, control.anchor, control.button.parentElement, true);
+        }
       }
+      if (reveal) revealSelection();
     };
     placeMarkers();
     if (document.fonts.status !== "loaded") document.fonts.ready.then(placeMarkers);
+    if (focusedItem) {
+      const controls = focusedNode ? graph.nodes.values() : [...graph.relationships.values()].map(control => control.button);
+      for (const button of controls) {
+        if (button.dataset.item === focusedItem) {
+          button.focus({preventScroll: true});
+          break;
+        }
+      }
+    }
   }
 
   function option(value, name) {
@@ -74,6 +124,7 @@ export function createLensGraph(root, {onSelect, onDraw, arrange}) {
     const edge = edges.find(item => item.id === id);
     const control = graph?.relationships.get(edge);
     if (!control) return;
+    if (reveal) return selectRelationship(edge);
     if (group) scrollToGraphGroup(viewport, control.button.closest(".behavior-component"));
     else control.button.scrollIntoView({block: "nearest", inline: "nearest"});
     onSelect(edge.key);
@@ -81,6 +132,7 @@ export function createLensGraph(root, {onSelect, onDraw, arrange}) {
 
   relationship.addEventListener("change", () => navigate(relationship.value, false));
   groups.addEventListener("change", () => navigate(groups.value, true));
+  reveal?.addEventListener("click", () => revealSelection(true));
   for (const button of zoomButtons) {
     button.addEventListener("click", () => {
       const action = button.dataset.lensZoom;
@@ -96,21 +148,25 @@ export function createLensGraph(root, {onSelect, onDraw, arrange}) {
     expand.setAttribute("aria-expanded", String(expanded));
     expand.textContent = expanded ? "Collapse canvas" : "Expand canvas";
     draw();
-    if (!expanded) viewport.scrollTo(...compactScroll);
+    if (!expanded && !reveal) viewport.scrollTo(...compactScroll);
   });
   new ResizeObserver(() => {
+    const heightChanged = viewport.clientHeight !== viewportHeight;
+    viewportHeight = viewport.clientHeight;
     if (viewport.clientWidth && viewport.clientWidth !== graph?.width) draw();
+    else if (reveal && heightChanged) revealSelection();
   }).observe(viewport);
 
   return {
     replace(next, animate = false) {
       edges = next;
       animateTrace = animate;
-      viewport.scrollTo(0, 0);
+      if (!reveal) viewport.scrollTo(0, 0);
       draw();
     },
     update(selected, describe) {
       if (!graph) return;
+      selectedEdge = null;
       const related = new Set();
       for (const [edge, control] of graph.relationships) {
         const active = edge.key === selected;
@@ -139,12 +195,14 @@ export function createLensGraph(root, {onSelect, onDraw, arrange}) {
           }
         }
         if (active) {
+          selectedEdge = edge;
           relationship.value = edge.id;
           const component = graph.groups.find(group => group.edges.includes(edge));
           groups.value = component.edges[0].id;
         }
       }
-      if (!edges.some(edge => edge.key === selected)) relationship.value = "";
+      if (!selectedEdge) relationship.value = "";
+      if (reveal) reveal.disabled = !selectedEdge;
       for (const [node, button] of graph.nodes) {
         updateGraphControl(button, node, node.key === selected, describe, button.querySelector("small"));
         button.classList.toggle("behavior-node-on-path", node.key === selected || related.has(node.key));

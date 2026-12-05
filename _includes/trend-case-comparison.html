@@ -1,0 +1,37 @@
+{% assign comparison = site.data.trend_case_comparison %}
+{% assign phases = "delivery,execution,downstream" | split: "," %}
+<section class="trend-section trend-case-comparison" id="case-comparison" aria-labelledby="case-comparison-title">
+  <h2 class="cp-section-heading" id="case-comparison-title">ROMULUS and ErrTraffic</h2>
+  <p>Two separately documented ClickFix cases illustrate different paths after lure exposure. Each report describes its own evidence population. The comparison supports shared research questions about telemetry and outcomes.</p>
+  <div class="trend-comparison-grid">
+    {% for case in comparison.cases %}
+    <article class="cp-section-card trend-comparison-case" aria-labelledby="comparison-{{ case.id | escape }}">
+      <header>
+        <h3 id="comparison-{{ case.id | escape }}">{{ case.label | escape }}</h3>
+        <p class="trend-note">{{ case.window | escape }} · <a href="{{ case.source | escape }}">{{ case.publisher | escape }}</a></p>
+        {% if case.observation_limit %}<p class="trend-note">{{ case.observation_limit | escape }}</p>{% endif %}
+      </header>
+      <ol class="trend-comparison-path" aria-label="{{ case.label | escape }} documented sequence">
+        {% for phase in phases %}
+        <li><strong>{{ phase | capitalize }}</strong><span>{{ case[phase] | escape }}</span></li>
+        {% endfor %}
+      </ol>
+      <dl class="trend-comparison-evidence">
+        <div><dt>Telemetry to collect</dt><dd>{{ case.telemetry | escape }}</dd></div>
+        <div><dt>Evidence and coverage limits</dt><dd>{{ case.limit | escape }}</dd></div>
+      </dl>
+      <p><a href="#behavior-title-{{ case.id | escape }}">Explore the case relationships</a></p>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="cp-section-card trend-comparison-questions">
+    <h3>Shared defensive research questions</h3>
+    <ul>
+      {% for question in comparison.questions %}
+      <li>{{ question | escape }}</li>
+      {% endfor %}
+    </ul>
+    <p class="trend-note">The reports leave shared actors, campaign lineage and equivalent stages unestablished. Production detector efficacy remains unmeasured.</p>
+    <a href="#recommendations">ClickFix detection recommendations</a>
+  </div>
+</section>
