@@ -278,4 +278,7 @@ if __name__ == "__main__":
     from chokepoint_exercises import write_profiles
 
     write_profiles()
+    from catalog_lenses import write_catalog
+
+    write_catalog(entries)
     print("Done.")

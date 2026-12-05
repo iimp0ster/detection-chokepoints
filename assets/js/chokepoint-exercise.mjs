@@ -1,24 +1,23 @@
+import {createLensGraph, projectTrace} from "./lens-graph.mjs";
+import {guideNavigation, placementFor, traceVisibility} from "./lens-evidence.mjs";
+import {inspectorSection, lensDisclosure, replaceLensInspector} from "./lens-inspector.mjs";
+
+export {guideNavigation};
+
 const format = "chokepoint-exercise/v1";
 const roles = {
   lead: "Detection lead",
   relationship: "Corroborate the relationship",
   outcome: "Corroborate the outcome"
 };
-const visibilityLabels = {
-  missing: ["○", "Missing telemetry"],
-  partial: ["◐", "Partial visibility"],
-  relevant: ["●", "Relevant telemetry selected"]
-};
 const kinds = {
-  workload: ["Workload", "M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z M4 7.5l8 4.5 8-4.5 M12 12v9"],
-  service: ["Service", "M4 4h16v6H4z M4 14h16v6H4z M7 7h1 M7 17h1 M15 7h2 M15 17h2"],
-  process: ["Process", "M3 5h18v14H3z M7 9l3 3-3 3 M12 15h5"],
-  activity: ["Runtime activity", "M3 12h4l3-7 4 14 3-7h4"],
-  file: ["Host file", "M6 3h8l4 4v14H6z M14 3v5h4 M9 13h6 M9 17h6"],
-  kernel: ["Kernel resource", "M7 7h10v10H7z M10 10h4v4h-4z M9 3v4 M15 3v4 M9 17v4 M15 17v4 M3 9h4 M3 15h4 M17 9h4 M17 15h4"],
-  artifact: ["Reported artifact", "M5 4h10l4 4v12H5z M14 4v5h5 M8 13h8 M8 16h5"],
-  target: ["Target context", "M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16 M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6 M12 2v4 M12 18v4 M2 12h4 M18 12h4"],
-  outcome: ["Outcome", "M4 5h16v13H4z M8 10h8 M8 14h5 M9 18v3 M15 18v3"]
+  workload: ["Workload"], service: ["Service"], process: ["Process"],
+  activity: ["Runtime activity"], file: ["Host file"], kernel: ["Kernel resource"],
+  artifact: ["Reported artifact"], target: ["Target context"], outcome: ["Outcome"]
+};
+const graphEntityTypes = {
+  workload: "application", service: "task", process: "process", activity: "operation",
+  file: "file", kernel: "resource", artifact: "file", target: "resource", outcome: "outcome"
 };
 
 export function evidenceState(needs, selected) {
@@ -33,12 +32,6 @@ export function evidenceState(needs, selected) {
   return {groups, visibility, outcomeUnverified: Boolean(needs.outcome)};
 }
 
-export function guideNavigation(stages, index) {
-  const total = stages.length;
-  const position = index + 1;
-  return {stage: stages[index], progress: "Step " + position + " of " + total,
-    previous: index > 0 ? index - 1 : null, next: position < total ? position : null};
-}
 
 function roleUpdate(role, group, needs, telemetry) {
   const missing = Object.keys(needs[role]).filter(id => !group.available.includes(id));
@@ -119,7 +112,7 @@ export function requestedExercise(url, procedureIds) {
   const fromFragment = url.hash.startsWith("#exercise-") ? url.hash.slice("#exercise-".length) : null;
   const requested = [url.searchParams.get("variation"), fromFragment].find(id => procedureIds.has(id));
   const mode = url.searchParams.get("mode");
-  return {procedure: requested, mode: mode === "learn" || mode === "explore" ? mode : requested ? "explore" : "learn",
+  return {procedure: requested, mode: ["learn", "explore", "strategy"].includes(mode) ? mode : requested ? "explore" : "learn",
     scrollToExercise: procedureIds.has(fromFragment)};
 }
 
@@ -136,9 +129,9 @@ if (typeof document !== "undefined") {
 
 function mountExercise(root, model) {
   const get = selector => root.querySelector(selector);
-  const trace = get("[data-trace]");
   const inspector = get("[data-inspector]");
-  const inspectorHeading = get("#ce-inspector-title");
+  const comparisonPanel = get("[data-shared-comparison]");
+  const inspectorHeading = get("[data-inspector-heading]");
   const jump = get("[data-inspector-jump]");
   const procedureButtons = [...root.querySelectorAll("[data-procedure]")];
   const modeButtons = [...root.querySelectorAll("[data-mode]")];
@@ -155,7 +148,13 @@ function mountExercise(root, model) {
     const edges = procedure.edges.map(edge => ({...edge, type: "edge", key: "edge:" + edge.id,
       from: nodes.get(edge.from), to: nodes.get(edge.to)}));
     const sequence = [edges[0].from, ...edges.flatMap(edge => [edge, edge.to])];
-    procedures.set(procedure.id, {...procedure, sequence, items: new Map(sequence.map(item => [item.key, item]))});
+    const traceNodes = [...nodes.values()].map(node => ({...node,
+      typeLabel: kinds[node.kind][0], type: graphEntityTypes[node.kind]}));
+    const traceEdges = edges.map(edge => ({id: edge.id, key: edge.key, label: edge.name,
+      from: edge.from.id, to: edge.to.id, kind: edge.trace.kind,
+      state: edge.trace.state, placement: exercisePlacement(edge)}));
+    const trace = projectTrace(traceNodes, traceEdges);
+    procedures.set(procedure.id, {...procedure, sequence, trace, items: new Map(sequence.map(item => [item.key, item]))});
     for (const item of sequence) {
       if (!item.checkpoint) continue;
       if (!occurrences.has(item.checkpoint)) occurrences.set(item.checkpoint, []);
@@ -163,15 +162,19 @@ function mountExercise(root, model) {
     }
   }
 
-  const initial = requestedExercise(new URL(window.location.href), procedures);
+  const initial = root.id === "interactive-chokepoint-exercise"
+    ? requestedExercise(new URL(window.location.href), procedures) : {mode: "learn"};
   const selectedLenses = new Set();
   const progress = new Map();
   let mode = initial.mode;
   let procedure;
   let exercise;
   let selection;
-  let graphControls;
   let nextInteraction;
+  const graph = createLensGraph(root, {
+    onSelect: key => selectItem(procedure.items.get(key)),
+    onDraw: updateGraph
+  });
 
   function announce(text) {
     announcement.textContent = text;
@@ -191,41 +194,8 @@ function mountExercise(root, model) {
     source.href = procedure.source.url;
     source.textContent = procedure.source.name + " · " + procedure.source.published;
     get("[data-reported-status]").textContent = procedure.reportedStatus;
-    trace.toggleAttribute("data-entering", animate);
-    graphControls = procedure.sequence.map(graphControl);
-    trace.replaceChildren(...graphControls.map(({row}) => row));
+    graph.replace(procedure.trace, animate);
     renderSelection();
-  }
-
-  function graphControl(item) {
-    const row = element("li");
-    const inlineFeedback = element("p", "ce-inline-feedback");
-    inlineFeedback.hidden = true;
-    const button = element("button", "ce-graph-control ce-" + item.type);
-    button.type = "button";
-    button.dataset.item = item.id;
-    button.setAttribute("aria-controls", "ce-inspector");
-    if (item.checkpoint) button.dataset.checkpoint = item.checkpoint;
-    row.append(button, inlineFeedback);
-
-    const copy = element("span", "ce-graph-copy");
-    const caption = element("span", "ce-graph-status");
-    const mark = element("span", "ce-status");
-    mark.setAttribute("aria-hidden", "true");
-    if (item.type === "node") {
-      const [label, shape] = kinds[item.kind];
-      const icon = element("span", "ce-node-icon");
-      icon.append(drawSvg([[shape, ""]]));
-      caption.append(element("span", "ce-kind", label + " · "), mark);
-      copy.append(element("span", "ce-node-name", item.name), caption);
-      button.append(icon, copy);
-    } else {
-      copy.append(element("span", "ce-edge-name", item.name), mark);
-      button.append(arrow(Boolean(item.checkpoint)), copy);
-      mark.classList.add("ce-graph-status");
-    }
-    button.addEventListener("click", () => selectItem(item));
-    return {row, button, item, mark, inlineFeedback};
   }
 
   function currentGuide() {
@@ -255,18 +225,22 @@ function mountExercise(root, model) {
     return selection.why + " Compare that with “" + target.name + "”.";
   }
 
-  function renderGraphFeedback() {
-    const feedback = answerFeedback();
-    for (const {row, item, inlineFeedback} of graphControls) {
-      const active = item.key === selection.key;
-      inlineFeedback.textContent = active ? feedback : "";
-      inlineFeedback.hidden = !active || !feedback;
-      if (active && jump.parentElement !== row) row.append(jump);
-    }
+  function exercisePlacement(edge) {
+    return placementFor(edge.trace.state, edge.checkpoint, edge.rules?.some(ref => ref.role === "direct"));
+  }
+
+  function describeItem(item) {
+    const state = evidenceState(item.evidenceNeeds, selectedLenses);
+    const direct = (item.type === "edge" ? item.directTelemetry : []).some(id => selectedLenses.has(id));
+    const mapped = Object.values(state.groups).some(group => group.available.length);
+    return traceVisibility(direct, mapped);
+  }
+
+  function updateGraph() {
+    graph.update(selection.key, key => describeItem(procedure.items.get(key)));
   }
 
   function renderSelection() {
-    const related = selection.type === "edge" ? [selection.from.key, selection.to.key] : [];
     const shared = sharedEntries();
     for (const button of procedureButtons) {
       const active = button.dataset.procedure === procedure.id;
@@ -275,57 +249,54 @@ function mountExercise(root, model) {
       button.dataset.shared = String(match);
       button.querySelector("[data-shared-label]").hidden = !match;
     }
-    for (const {button, item, mark} of graphControls) {
-      const state = evidenceState(item.evidenceNeeds, selectedLenses);
-      const [symbol, label] = visibilityLabels[state.visibility];
-      const descriptor = item.type === "edge"
-        ? "Relationship. " + item.name + ". " + item.from.name + " to " + item.to.name
-        : "Node. " + item.name + ". " + kinds[item.kind][0];
-      const checkpoint = item.checkpoint ? ". Candidate chokepoint" : "";
-      const outcome = state.outcomeUnverified ? ". Outcome unverified in exercise" : "";
-      button.setAttribute("aria-label", descriptor + checkpoint + ". " + label + outcome);
-      button.setAttribute("aria-pressed", String(item.key === selection.key));
-      button.dataset.visibility = state.visibility;
-      button.dataset.related = String(related.includes(item.key));
-      mark.textContent = symbol + " " + label + (state.outcomeUnverified ? " · ? Outcome unverified" : "");
-    }
+    updateGraph();
     jump.textContent = "Inspect " + selection.name + " ↓";
-    renderGraphFeedback();
     renderInspector(shared);
     renderGuide();
   }
 
   function selectionMessage() {
     const state = evidenceState(selection.evidenceNeeds, selectedLenses);
-    return selection.name + ". " + visibilityLabels[state.visibility][1]
+    return selection.name + ". " + describeItem(selection).label
       + (state.outcomeUnverified ? ". Outcome unverified in exercise." : ".");
   }
 
   function renderInspector(shared) {
     const item = selection;
-    const state = evidenceState(item.evidenceNeeds, selectedLenses);
     const checkpoint = item.checkpoint && model.checkpoints[item.checkpoint];
+    const placement = item.type === "edge" && exercisePlacement(item);
+    const {visibility, mark, label} = describeItem(item);
     const status = element("p", "ce-selection-status");
-    const [symbol, label] = visibilityLabels[state.visibility];
-    status.dataset.visibility = state.visibility;
-    status.append(element("span", "ce-status", symbol + " " + label));
-    if (state.outcomeUnverified) status.append(element("span", "ce-outcome", "? Outcome unverified in exercise"));
+    status.dataset.visibility = visibility;
+    status.append(element("span", "ce-status", mark + " " + label));
+    if (item.evidenceNeeds.outcome) status.append(element("span", "ce-outcome", "? Outcome unverified in exercise"));
 
-    const children = [
-      element("span", "ce-selection-kind", checkpoint ? "◇ " + checkpoint.title
-        : item.type === "edge" ? "Relationship" : kinds[item.kind][0]),
-      element("h4", "", item.name),
-      status,
-      element("p", "", item.type === "edge" ? item.why : item.meaning),
-      renderEvidence(item.evidenceNeeds),
-      element("p", "", item.evidence)
-    ];
-    if (item.limit) children.push(element("p", "", item.limit));
-    if (item.rules?.length) children.push(linkList(item.rules.map(ref => evidenceLink(ref, "rules"))));
-    else children.push(element("p", "", "No published Sigma rule maps to this selection."));
-    if (shared.length) children.push(renderComparison(checkpoint, shared));
-    children.push(renderSources(item));
-    inspector.replaceChildren(...children);
+    const visible = inspectorSection("What can I see?", status,
+      element("p", "", item.type === "edge" ? item.why : item.meaning));
+    const conclusion = inspectorSection("What can I conclude?", element("p", "", item.evidence));
+    if (item.limit) conclusion.append(element("p", "", item.limit));
+    const feedback = answerFeedback();
+    if (feedback) conclusion.append(element("p", "ce-guide-feedback", feedback));
+    const detector = inspectorSection("Where should I place a detector?",
+      element("p", "ce-selection-kind", placement ? placement.mark + " " + placement.label : "No detector placement mapped"));
+    if (checkpoint) detector.append(element("p", "", checkpoint.title));
+    if (item.rules?.length) detector.append(linkList(item.rules.map(ref => evidenceLink(ref, "rules"))));
+    if (mode === "strategy") detector.append(link("#detection-strategy", "Open the validated telemetry matrix"));
+
+    const mapping = lensDisclosure("mapping", "Telemetry mappings", renderEvidence(item.evidenceNeeds));
+    if (item.type === "edge") {
+      mapping.append(element("p", "", "Source — " + item.from.name + " · Bridge — " + item.name + " · Sink — " + item.to.name));
+    }
+    const scope = procedure.id + "/" + item.key;
+    replaceLensInspector(inspector, scope, element("h4", "", item.name), visible, conclusion, detector,
+      mapping, renderSources(item));
+    comparisonPanel.hidden = !shared.length;
+    const comparisonKey = shared.length ? scope : "";
+    if (comparisonPanel.dataset.interaction !== comparisonKey) {
+      replaceLensInspector(comparisonPanel, comparisonKey, ...(shared.length
+        ? [lensDisclosure("compare", "Compare this interaction across " + shared.length + " procedures", renderComparison(checkpoint, shared))]
+        : []));
+    }
   }
 
   function renderEvidence(needs) {
@@ -354,8 +325,7 @@ function mountExercise(root, model) {
     const comparison = element("div", "ce-compare");
     const list = element("ul", "ce-compare-list");
     list.setAttribute("role", "list");
-    comparison.append(element("h5", "", "Compare this interaction"),
-      element("p", "", checkpoint.comparison ?? checkpoint.interaction));
+    comparison.append(element("p", "", checkpoint.comparison ?? checkpoint.interaction));
     for (const {procedure: other, item} of shared) {
       const row = element("li");
       const button = element("button", "ce-compare-choice");
@@ -380,7 +350,7 @@ function mountExercise(root, model) {
       button.append(detector);
       button.addEventListener("click", () => {
         switchProcedure(other.id, item.checkpoint);
-        graphControls.find(control => control.item.key === selection.key)?.button.focus();
+        graph.focus(selection.key);
       });
       row.append(button);
       list.append(row);
@@ -390,9 +360,8 @@ function mountExercise(root, model) {
   }
 
   function renderSources(item) {
-    const details = element("details", "ce-selection-details");
-    details.open = inspector.querySelector("details")?.open ?? false;
-    details.append(element("summary", "", item.logs?.length ? "Source, artifacts, synthetic logs and replay" : "Source, artifacts and replay"));
+    const details = lensDisclosure("source",
+      item.logs?.length ? "Source, artifacts, synthetic logs and replay" : "Source, artifacts and replay");
     if (item.sourceDetail) details.append(element("p", "", item.sourceDetail));
     details.append(element("p", "", procedure.guide.reportedNote),
       element("p", "", procedure.source.locator));
@@ -444,6 +413,7 @@ function mountExercise(root, model) {
   }
 
   function updateUrl() {
+    if (root.id !== "interactive-chokepoint-exercise") return;
     const url = new URL(window.location.href);
     url.searchParams.set("variation", procedure.id);
     url.searchParams.set("mode", mode);
@@ -461,10 +431,10 @@ function mountExercise(root, model) {
   function setMode(nextMode) {
     if (mode === nextMode) return;
     mode = nextMode;
-    renderGraphFeedback();
-    renderGuide();
+    renderSelection();
     updateUrl();
-    announce(nextMode === "learn" ? "Learn mode. " + currentGuide().progress + "." : "Explore mode.");
+    announce(nextMode === "learn" ? "Learn mode. " + currentGuide().progress + "."
+      : nextMode === "strategy" ? "Detection Strategy mode." : "Explore mode.");
   }
 
   for (const button of procedureButtons) {
@@ -487,9 +457,11 @@ function mountExercise(root, model) {
       const elsewhere = mapped ? "On “" + mapped.name + ",” this source can help. " + contributions(mapped).join(" ")
         : "This trace has no mapped use for this source.";
       const name = model.telemetry[id].label;
+      const openQuestion = selection.limit || (selection.evidenceNeeds.outcome ? "The outcome remains unverified." : selection.evidence);
       const explanation = input.checked
-        ? contribution.join(" ") || elsewhere
-        : "Marked unavailable for this exercise.";
+        ? contribution.length ? contribution[0] + " " + openQuestion : elsewhere
+        : contribution.length ? "Removed from “" + selection.name + "”. " + describeItem(selection).label + ". " + openQuestion
+          : "No mapped contribution to “" + selection.name + "”.";
       lensFeedback.replaceChildren(element("strong", "", name + ". "), document.createTextNode(explanation));
       lensFeedback.hidden = false;
       announce(name + ". " + explanation + " " + selectionMessage());
@@ -497,8 +469,7 @@ function mountExercise(root, model) {
   }
   function moveGuide(index) {
     exercise.step = index;
-    renderGraphFeedback();
-    renderGuide();
+    renderSelection();
     get("[data-guide-heading]").focus();
     announce(currentGuide().progress + ".");
   }
@@ -516,7 +487,7 @@ function mountExercise(root, model) {
   follow.addEventListener("click", () => {
     if (!nextInteraction) return;
     selectItem(nextInteraction);
-    graphControls.find(control => control.item.key === selection.key)?.button.focus();
+    graph.focus(selection.key);
   });
   jump.addEventListener("click", () => {
     inspectorHeading.scrollIntoView({block: "start"});
@@ -538,10 +509,10 @@ function mountExercise(root, model) {
     openProcedure(current.procedure);
     root.scrollIntoView();
   }
-  window.addEventListener("hashchange", followHash);
+  if (root.id === "interactive-chokepoint-exercise") window.addEventListener("hashchange", followHash);
 
-  openProcedure(initial.procedure ?? model.procedures[0].id);
   get("[data-exercise-ui]").hidden = false;
+  openProcedure(initial.procedure ?? model.procedures[0].id);
   get("[data-exercise-modes]").hidden = false;
   get("[data-exercise-fallback]").hidden = true;
   if (initial.scrollToExercise) root.scrollIntoView();
@@ -568,25 +539,4 @@ function linkList(links) {
     list.append(row);
   }
   return list;
-}
-
-function drawSvg(paths) {
-  const namespace = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(namespace, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("focusable", "false");
-  for (const [drawing, name] of paths) {
-    const path = document.createElementNS(namespace, "path");
-    if (name) path.setAttribute("class", name);
-    path.setAttribute("d", drawing);
-    svg.append(path);
-  }
-  return svg;
-}
-
-function arrow(checkpoint) {
-  const paths = [["M12 2v19", "ce-line"], ["M8 17l4 5 4-5", ""]];
-  if (checkpoint) paths.push(["M12 6l4 4-4 4-4-4 4-4z", "ce-diamond"]);
-  return drawSvg(paths);
 }

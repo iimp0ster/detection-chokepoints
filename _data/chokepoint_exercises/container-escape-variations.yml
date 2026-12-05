@@ -60,6 +60,7 @@ procedures:
           outcome: Match returned data to the job that read the host object.
     edges:
     - id: socket-contact
+      trace: {kind: api_request, state: contextual}
       step: socket-contact
       from: workload
       to: docker-daemon
@@ -76,6 +77,7 @@ procedures:
       directTelemetry:
       - runtime
     - id: job-start
+      trace: {kind: scheduled_launch, state: contextual}
       step: runtime-job
       from: docker-daemon
       to: host-enabled-job
@@ -95,6 +97,7 @@ procedures:
       directTelemetry:
       - runtime
     - id: host-read
+      trace: {kind: resource_access, state: contextual}
       step: host-read
       from: host-enabled-job
       to: returned-host-data
@@ -173,6 +176,7 @@ procedures:
           outcome: Look for a host-side effect tied to the same process or a linked child.
     edges:
     - id: launch-utility
+      trace: {kind: ordered_execution, state: contextual}
       step: utility-invocation
       from: workload
       to: namespace-tool
@@ -195,6 +199,7 @@ procedures:
       directTelemetry:
       - process
     - id: target-namespace
+      trace: {kind: api_request, state: unresolved}
       step: namespace-request
       from: namespace-tool
       to: host-context
@@ -274,6 +279,7 @@ procedures:
           outcome: Match the resulting host process to the version of the input it consumed.
     edges:
     - id: host-write
+      trace: {kind: resource_access, state: contextual}
       step: host-write
       from: workload
       to: scheduler-input
@@ -299,6 +305,7 @@ procedures:
       directTelemetry:
       - file
     - id: consume-input
+      trace: {kind: scheduled_launch, state: contextual}
       step: scheduler-consumption
       from: scheduler-input
       to: host-cron
@@ -370,6 +377,7 @@ procedures:
           outcome: Find host evidence that links the helper to the intended effect.
     edges:
     - id: attempt-control-change
+      trace: {kind: configuration_change, state: contextual}
       step: control-file-attempt
       from: workload
       to: release-control
@@ -391,6 +399,7 @@ procedures:
       - kernel
       - file
     - id: intended-helper
+      trace: {kind: scheduled_launch, state: unresolved}
       step: intended-helper
       from: release-control
       to: host-helper

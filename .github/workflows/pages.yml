@@ -2,7 +2,7 @@ name: Build and Deploy to GitHub Pages
 
 on:
   push:
-    branches: [master, main]
+    branches: [main]
   # Allow manual trigger from the Actions tab
   workflow_dispatch:
 
@@ -18,7 +18,10 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      site_sha256: ${{ steps.site_digest.outputs.sha256 }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,7 +32,8 @@ jobs:
           python-version: "3.11"
 
       - name: Install Python dependencies
-        run: pip install pyyaml
+        run: |
+          pip install --require-hashes --only-binary=:all: -r scripts/requirements-pages.txt
 
       - name: Aggregate chokepoint data
         run: python scripts/aggregate.py
@@ -48,6 +52,13 @@ jobs:
         env:
           JEKYLL_ENV: production
 
+      - name: Inspect and hash the built site
+        id: site_digest
+        run: |
+          digest="$(python scripts/verify_pages_release.py digest _site)"
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+          printf 'Pages commit: %s\n\nSite SHA-256: %s\n' "$GITHUB_SHA" "$digest" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
@@ -60,6 +71,21 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Checkout release verifier
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.11"
+      - name: Install release verifier dependencies
+        run: |
+          pip install --require-hashes --only-binary=:all: -r scripts/requirements-pages.txt
+      - name: Verify detached Pages release approval
+        run: python scripts/verify_pages_release.py verify
+        env:
+          PAGES_RELEASE_APPROVAL: ${{ secrets.PAGES_RELEASE_APPROVAL }}
+          PAGES_RELEASE_REVIEW_PUBLIC_KEY: ${{ vars.PAGES_RELEASE_REVIEW_PUBLIC_KEY }}
+          PAGES_RELEASE_DIGEST: ${{ needs.build.outputs.site_sha256 }}
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

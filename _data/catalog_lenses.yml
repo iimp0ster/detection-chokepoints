@@ -1,0 +1,1432 @@
+format: catalog-lens/v1
+profiles:
+  trusted-binary-dll-sideloading:
+    learning:
+      goal: Use a module-load record to connect the executable and DLL. Identify what the record says
+        about execution.
+      question: What can one scoped image-load record support?
+      answers:
+      - label: The recorded process mapped the DLL.
+        feedback: The process and DLL together give an image-load lead. A second provider can offer another
+          view of that mapping.
+      - label: The DLL ran malicious code.
+        feedback: The record identifies the mapping. An attributed code effect needs separate evidence.
+    classification: limited-evidence
+    summary: Follow the point where a trusted Windows process maps a library. The image-load record is the
+      first place to link the process to that module.
+    scope: This conceptual trace uses the catalog’s host-to-module boundary. Module signing and path context
+      help triage the lead.
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: trusted-host
+      type: process
+      label: Trusted executable
+      detail: The executable is the process that resolves and maps the library.
+    - id: resolved-module
+      type: module
+      label: Resolved DLL
+      detail: The mapped module has its own path and signing context.
+    telemetry:
+    - id: sysmon-image
+      label: Sysmon image load
+    - id: edr-module
+      label: EDR module load
+    edges:
+    - id: module-map
+      from: trusted-host
+      to: resolved-module
+      kind: module_load
+      state: contextual
+      group: trace
+      label: Maps library
+      stage: Host-to-Module Load
+      detail: The process and mapped module appear together when the platform records the image load.
+      limit: A module load alone leaves malicious intent and the effect of library code unresolved.
+      evidence:
+        direct:
+          sysmon-image:
+            source: Sysmon Event ID 7 (Image Loaded)
+            note: An image-load record can identify the executable, library path and recorded signature state.
+          edr-module:
+            source: EDR process/module image-load telemetry
+            note: EDR can record the process–module pair when collection includes library mapping.
+      boundary: Process-to-module boundary
+      rule: sigma-rules/trusted-binary-dll-sideloading/research.yml
+    focus: module-map
+  ssh-land-and-run:
+    learning:
+      goal: Separate the staged file, the execution record and the join that ties them together.
+      question: Can a process-create event alone establish the earlier file write?
+      answers:
+      - label: It can show execution of the recorded image.
+        feedback: Execution supplies one side of the join. Look for an earlier write with the same host
+          and path.
+      - label: It establishes the write and the launch.
+        feedback: A running image gives the execution side. The file creation is a separate observation.
+    classification: conceptual
+    summary: Compare ways the same staged file can be consumed. File arrival and later execution are separate
+      observations.
+    scope: The branches illustrate cataloged alternatives. Read each branch independently and correlate on
+      host and file path where the record supports it.
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: writer
+      type: process
+      label: File-writing process
+      detail: Delivery can write the file without launching it.
+    - id: staged-file
+      type: file
+      label: Staged file
+      detail: Host and path are useful join keys when both records identify this file.
+    - id: direct-execution
+      type: operation
+      label: Direct file execution
+      detail: A launch record can carry the staged path as the process image.
+    - id: interpreter
+      type: process
+      label: Interpreter
+      detail: The interpreter image and the script path occupy different fields.
+    - id: scheduler
+      type: task
+      label: Scheduler launch
+      detail: A later launch can occur outside the delivery session.
+    telemetry:
+    - id: file-audit
+      label: File activity
+    - id: exec-audit
+      label: Process execution
+    edges:
+    - id: file-written
+      from: writer
+      to: staged-file
+      kind: artifact_staging
+      state: contextual
+      group: trace
+      label: Writes staged file
+      stage: Land
+      detail: The file is written to the host before a file-backed route can use it.
+      limit: A file write leaves later execution unresolved.
+      evidence:
+        direct:
+          file-audit:
+            source: Sysmon for Linux Event ID 11 (File Create)
+            note: File-create telemetry can identify a watched destination and the writer.
+      boundary: File arrival
+      rule: sigma-rules/ssh-land-and-run/research.yml
+    - id: direct-run
+      from: staged-file
+      to: direct-execution
+      kind: ordered_execution
+      state: contextual
+      group: trace
+      label: Runs file directly
+      stage: Land Then Run on the Same Host
+      detail: A process record can identify the staged path as the running image. The file event supplies
+        the earlier write.
+      limit: The join depends on exact host and path scope. File replacement and benign staging still require
+        investigation.
+      evidence:
+        direct:
+          exec-audit:
+            source: Sysmon for Linux Event IDs 1 and 11
+            note: The process-create member can identify the executed image.
+        relationship:
+          file-audit:
+            source: Sysmon for Linux Event ID 11 (File Create)
+            note: The earlier file record can identify the write for comparison with execution.
+            via: file-written
+          exec-audit:
+            source: Sysmon for Linux Event IDs 1 and 11
+            note: The original execution record supplies the running path for a same-host join to a prior
+              file record.
+      boundary: Same host and path
+      rule: sigma-rules/ssh-land-and-run/analyst.yml
+    - id: interpreter-run
+      from: staged-file
+      to: interpreter
+      kind: resource_access
+      state: contextual
+      group: trace
+      label: Invokes interpreter with file
+      stage: Run
+      detail: The interpreter consumes the file. A script path can appear on the command line while the process
+        image names the interpreter.
+      limit: Invocation arguments leave script execution and its effects unresolved. Builtins can lack a separate
+        process event.
+      evidence:
+        direct:
+          exec-audit:
+            source: Sysmon for Linux Event ID 1 (Process Creation)
+            note: A recorded interpreter invocation can show a script path in its command line.
+        relationship:
+          file-audit:
+            source: Sysmon for Linux Event ID 11 (File Create)
+            note: A matching earlier write gives the script path provenance.
+            via: file-written
+      boundary: Interpreter-to-file boundary
+    - id: scheduled-run
+      from: staged-file
+      to: scheduler
+      kind: scheduled_launch
+      state: unresolved
+      group: trace
+      label: Later scheduled launch
+      stage: Run
+      detail: The catalog includes later scheduler launches. A file-write record is independent of whether
+        the scheduled action ran.
+      limit: Process telemetry may show the resulting launch. A scheduler-owned record is needed to attribute
+        the launch to a specific task, and is not mapped here.
+      evidence:
+        relationship:
+          file-audit:
+            source: Sysmon for Linux Event ID 11 (File Create)
+            note: The file record supplies a possible same-host path to compare with later process evidence.
+            via: file-written
+      boundary: Scheduler attribution gap
+    focus: direct-run
+  aws-credential-permission-enumeration:
+    learning:
+      goal: Identify which API requests the trail can show. Separate a scoped response from broader permissions.
+      question: What does a matching denied request establish?
+      answers:
+      - label: The observed request was denied in its recorded scope.
+        feedback: Use the operation, principal, and resource on the record. Other requests or a later
+          allowed action need their own records.
+      - label: The credential had no permissions.
+        feedback: The denial is scoped to that request. It gives no verdict on unrelated services or later
+          outcomes.
+    classification: conceptual
+    summary: Compare permission probing with the optional identity lookup. An allowed call establishes a narrower
+      fact than the permissions of the credential as a whole.
+    scope: The optional lookup and the direct probe route can both reach an API request. CloudTrail visibility
+      depends on the recorded event type and configuration.
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: cloud-session
+      type: identity
+      label: AWS credential session
+      detail: Requests can be grouped by the observed principal or session within its recorded scope.
+    - id: identity-lookup
+      type: api
+      label: Optional identity lookup
+      detail: An operator can omit this step when identity is known or they probe blindly.
+    - id: permission-probe
+      type: api
+      label: AWS permission probe
+      detail: Requests to different API namespaces test specific operations.
+    - id: service-result
+      type: outcome
+      label: Authorization result
+      detail: A service response pertains to the recorded request and resource.
+    telemetry:
+    - id: identity-audit
+      label: CloudTrail identity events
+    - id: management-audit
+      label: CloudTrail management events
+    - id: data-audit
+      label: CloudTrail data events
+    edges:
+    - id: orient
+      from: cloud-session
+      to: identity-lookup
+      kind: api_request
+      state: contextual
+      group: trace
+      label: Resolves principal
+      stage: Identity Orientation (Optional Research Anchor)
+      detail: A credential can be used to ask which principal owns the session.
+      limit: This call is common in routine automation and the catalog marks the stage optional.
+      evidence:
+        direct:
+          identity-audit:
+            source: AWS CloudTrail management events (eventSource sts.amazonaws.com)
+            note: An STS management event can identify the caller of the identity lookup.
+      boundary: Optional identity anchor
+      rule: sigma-rules/aws-credential-permission-enumeration/research.yml
+    - id: identity-aware
+      from: identity-lookup
+      to: permission-probe
+      kind: session_correlation
+      state: contextual
+      group: trace
+      label: Correlates to probes
+      stage: Cross-Namespace Permission Probing
+      detail: An identity record and a later request can be compared when principal and session context align.
+      limit: A shared principal alone leaves the operator’s purpose unresolved.
+      evidence:
+        relationship:
+          management-audit:
+            source: AWS CloudTrail management events (all eventSource values)
+            note: Comparable session or principal identifiers can link later requests to the same scoped identity.
+      boundary: Session attribution
+    - id: direct-probe
+      from: cloud-session
+      to: permission-probe
+      kind: api_request
+      state: contextual
+      group: trace
+      label: Tests API access
+      stage: Cross-Namespace Permission Probing
+      detail: An API probe can occur without a preceding identity lookup.
+      limit: Pacing and collection gaps can hide the breadth of the sequence.
+      evidence:
+        direct:
+          management-audit:
+            source: AWS CloudTrail management events (all eventSource values)
+            note: Recorded requests and authorization errors show attempted operations across collected namespaces.
+      boundary: Principal-to-service boundary
+      rule: sigma-rules/aws-credential-permission-enumeration/hunt.yml
+    - id: read-result
+      from: permission-probe
+      to: service-result
+      kind: api_request
+      state: contextual
+      group: trace
+      label: Observes response
+      stage: Capability Confirmation
+      detail: A later successful request can establish that the service allowed that operation in the recorded
+        context.
+      limit: Earlier denials and later success can concern different resources or actions. A successful call
+        leaves intent unresolved.
+      evidence:
+        direct:
+          management-audit:
+            source: AWS CloudTrail management events (all eventSource values)
+            note: The request and its error status can show the service result for management activity.
+        outcome:
+          data-audit:
+            source: AWS CloudTrail S3 data events (optional — adds object-level successes such as s3:GetObject
+              where a data-event selector covers the bucket)
+            note: Object-level records can corroborate data access within a configured scope.
+      boundary: Service authorization result
+      rule: sigma-rules/aws-credential-permission-enumeration/analyst.yml
+    focus: direct-probe
+  oauth-device-code-phishing:
+    learning:
+      goal: Separate a recorded resource sign-in from the evidence needed to tie it to the earlier device-code
+        sign-in.
+      question: Is a later resource sign-in enough to attribute it to the earlier device-code session?
+      answers:
+      - label: It records the resource sign-in. Attribution needs compatible identifiers.
+        feedback: Compare the sign-in records in a compatible identity and session scope. A matching session
+          can help explain the link.
+      - label: The short time gap establishes token continuity.
+        feedback: Timing gives an investigation lead. The link needs consistent session or token context.
+    classification: limited-evidence
+    summary: Follow the device-code sign-in and later resource sign-ins. An interactive sign-in can be a lead
+      for investigating the subsequent identity activity.
+    scope: This conceptual trace describes the cataloged identity flow. The sign-in records and resource records
+      carry different evidence.
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: user
+      type: identity
+      label: User session
+      detail: The interactive sign-in is scoped to the user and recorded application.
+    - id: broker
+      type: application
+      label: Authentication broker
+      detail: The catalog describes a device-code sign-in associated with this application.
+    - id: resource-session
+      type: identity
+      label: Resource sign-in
+      detail: A later non-interactive record may help associate the user with a resource session.
+    - id: graph-operation
+      type: api
+      label: Resource activity
+      detail: Recorded service actions can help determine what happened after sign-in.
+    telemetry:
+    - id: interactive
+      label: Entra interactive sign-in
+    - id: noninteractive
+      label: Entra non-interactive sign-in
+    - id: resource-activity
+      label: Graph activity
+    edges:
+    - id: redeem
+      from: user
+      to: broker
+      kind: identity_exchange
+      state: contextual
+      group: trace
+      label: Redeems device code
+      stage: Device Code Redemption via MAB App
+      detail: The catalog uses an interactive device-code sign-in as a lead.
+      limit: A successful sign-in leaves authorization of the human operator and later resource use unresolved.
+      evidence:
+        direct:
+          interactive:
+            source: Entra ID Sign-in Logs (SigninLogs table in Sentinel)
+            note: An interactive record can contain the user, application, device-code protocol and sign-in
+              result.
+      boundary: User-to-application boundary
+      rule: sigma-rules/oauth-device-code-phishing/analyst.yml
+    - id: resource-signin
+      from: broker
+      to: resource-session
+      kind: session_correlation
+      state: contextual
+      group: trace
+      label: Links resource sign-in
+      stage: Token Inheritance via FOCI
+      detail: The sequence can be investigated through records that identify the same user and relevant session
+        or resource context.
+      limit: Proximity alone leaves token continuity unresolved.
+      evidence:
+        direct:
+          noninteractive:
+            source: Entra ID NonInteractiveUserSignInLogs
+            note: A later record can identify the resource sign-in and its result.
+        relationship:
+          interactive:
+            source: Entra ID Sign-in Logs (SigninLogs table in Sentinel)
+            note: The preceding interactive application sign-in supplies context for comparing identities
+              and sessions.
+            via: redeem
+      boundary: Application-to-resource sign-in
+      rule: sigma-rules/oauth-device-code-phishing/hunt.yml
+    - id: resource-effect
+      from: resource-session
+      to: graph-operation
+      kind: resource_access
+      state: unresolved
+      group: trace
+      label: Checks service action
+      stage: Token Inheritance via FOCI
+      detail: A resource activity record can establish the scoped operation when it can be tied to the relevant
+        identity and session.
+      limit: The sign-in does not establish a service action. Partial resource logging leaves later effects
+        unresolved.
+      evidence:
+        direct:
+          resource-activity:
+            source: Microsoft Graph Activity Logs
+            note: Service logs can record the individual Graph operation in its available scope.
+      boundary: Resource activity gap
+    focus: resource-signin
+  c2-service-relationship-correlation:
+    classification: conceptual
+    summary: Start with a client connection. Then compare what identifies the service and what supports a
+      relationship between the client and that service.
+    scope: Shared infrastructure can supply leads. Service identity and relationship attribution stay separate.
+    focus: service-id
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: client
+      type: process
+      label: Client process
+      detail: Endpoint records can identify the origin of a connection when process attribution is available.
+    - id: peer
+      type: network
+      label: Network peer
+      detail: A network address can serve several unrelated applications.
+    - id: service
+      type: resource
+      label: Service identity
+      detail: Overlapping transport or application observations can help characterize the service.
+    - id: role
+      type: context
+      label: Behavioral role
+      detail: Compatibility helps test whether the service fits the suspected client activity.
+    telemetry:
+    - id: endpoint-network
+      label: Endpoint network
+    - id: service-observation
+      label: Passive service evidence
+    - id: sample-context
+      label: Existing configuration context
+    - id: independent-intel
+      label: Independent reporting
+    edges:
+    - id: connection
+      from: client
+      to: peer
+      kind: network_contact
+      label: Records client connection
+      stage: Time-Bounded Client-to-Service Capture
+      group: trace
+      state: contextual
+      detail: An endpoint observation can link a client to a recorded destination and time.
+      boundary: Client-to-service contact
+      limit: Contact leaves the destination’s role and operator open.
+      evidence:
+        direct:
+          endpoint-network:
+            source: Endpoint network connection telemetry
+            note: The original endpoint record can identify a process and destination when attribution is
+              available.
+    - id: service-id
+      from: peer
+      to: service
+      kind: session_correlation
+      label: Corroborates service identity
+      stage: Conditional Service-Identity Corroboration
+      group: trace
+      state: contextual
+      detail: Compare protocol or application features within the scope of the connection.
+      boundary: Service identity
+      limit: Shared hosting can leave service attribution unresolved.
+      evidence:
+        relationship:
+          service-observation:
+            source: Passive TLS and HTTP service observations
+            note: A separately sourced observation can help identify the service at a comparable time.
+    - id: role-check
+      from: service
+      to: role
+      kind: session_correlation
+      label: Checks relationship role
+      stage: Role-Compatible Relationship Validation
+      group: trace
+      state: unresolved
+      detail: Compare the client’s expected peer with independent information about the service role.
+      boundary: Role compatibility
+      limit: A shared address or certificate alone leaves the relationship unresolved.
+      evidence:
+        context:
+          sample-context:
+            source: Malware configuration or sample metadata
+            note: Reviewed sample context can describe the client’s expected peer.
+        relationship:
+          independent-intel:
+            source: Independently sourced threat intelligence
+            note: Independent reporting can help distinguish a linked service from unrelated shared infrastructure.
+  aitm-websocket-relay:
+    classification: limited-evidence
+    summary: Compare a sign-in lead with the evidence needed to link session activity across different network
+      origins.
+    scope: Client fingerprints and network transitions are scoped clues. The identity provider records its
+      side of the exchange.
+    focus: origin-transition
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: client
+      type: application
+      label: Client fingerprint
+      detail: The recorded client string describes what the identity provider saw.
+    - id: signin
+      type: identity
+      label: Recorded sign-in
+      detail: This event carries the sign-in context and result.
+    - id: activity
+      type: api
+      label: Later resource activity
+      detail: Resource events have their own operations and session context.
+    telemetry:
+    - id: signin
+      label: Entra sign-in
+    - id: graph
+      label: Graph session context
+    - id: asn
+      label: ASN enrichment
+    edges:
+    - id: relay-signin
+      from: client
+      to: signin
+      kind: identity_exchange
+      label: Records sign-in
+      stage: Kit Relay Sign-In (Node.js UA)
+      group: trace
+      state: contextual
+      detail: Look for a sign-in carrying the cataloged client fingerprint.
+      boundary: Client-to-identity provider
+      limit: The string can be shared or spoofed. Relay use needs independent evidence.
+      evidence:
+        direct:
+          signin:
+            source: Entra ID Sign-in Logs (SigninLogs table in Microsoft Sentinel)
+            note: The sign-in can record the client string, account and result.
+    - id: origin-transition
+      from: signin
+      to: activity
+      kind: session_correlation
+      label: Compares later origin
+      stage: Two-Tier ASN Transition
+      group: trace
+      state: unresolved
+      detail: Compare later activity with the sign-in when identifiers support the join.
+      boundary: Sign-in-to-resource linkage
+      limit: A change in network origin does not establish a shared session.
+      evidence:
+        relationship:
+          graph:
+            source: Microsoft Graph Activity Logs (c_sid correlation across /24 IPs)
+            note: Compatible session identifiers can support the sign-in-to-resource join.
+        context:
+          asn:
+            source: Entra ID Sign-in Logs with ASN enrichment (GeoIP/ASN database required)
+            note: Enrichment describes the recorded network origin and reuses the underlying sign-in.
+  browser-credential-theft:
+    classification: limited-evidence
+    summary: Separate credential-store access, decryption context and a later network lead.
+    scope: This trace follows evidence boundaries for the file-backed route. Each record has its own scope.
+    focus: store-access
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: reader
+      type: process
+      label: Observed process
+      detail: The process identity must be tied to the access being investigated.
+    - id: store
+      type: file
+      label: Browser credential store
+      detail: The credential store is a protected object with its own audit coverage.
+    - id: decryption
+      type: operation
+      label: Decryption context
+      detail: A cryptographic operation needs attribution to the right process and data.
+    - id: destination
+      type: network
+      label: Network destination
+      detail: A process connection identifies a peer and time.
+    telemetry:
+    - id: object-audit
+      label: Windows object audit
+    - id: dpapi
+      label: DPAPI provider
+    - id: network
+      label: Process network
+    edges:
+    - id: store-access
+      from: reader
+      to: store
+      kind: resource_access
+      label: Accesses credential store
+      stage: Credential Database Access
+      group: trace
+      state: contextual
+      detail: Look for access to the credential store and the process identity carried by the record.
+      boundary: Credential store boundary
+      limit: A process handle or file creation does not establish a database read.
+      evidence:
+        direct:
+          object-audit:
+            source: Windows Security Event ID 4663 (Object Access)
+            note: Object access can identify the audited file and permissions used where collection covers
+              it.
+    - id: decrypt
+      from: store
+      to: decryption
+      kind: resource_access
+      label: Investigates decryption
+      stage: Credential Decryption
+      group: trace
+      state: unresolved
+      detail: Cryptographic events can supply an investigation lead after access to the store.
+      boundary: Credential transformation
+      limit: Provider activity does not identify which browser secrets were recovered.
+      evidence:
+        context:
+          dpapi:
+            source: ETW DPAPI provider
+            note: The provider event can help scope a decryption attempt to a process.
+    - id: possible-egress
+      from: decryption
+      to: destination
+      kind: network_contact
+      label: Checks possible egress
+      stage: Data Exfiltration
+      group: trace
+      state: unresolved
+      detail: Treat network activity as a separate lead if the process makes an outbound connection.
+      boundary: Recipient evidence gap
+      limit: The network event leaves transmitted content and successful delivery unresolved.
+      evidence:
+        context:
+          network:
+            source: Sysmon Event ID 3 (Network Connection)
+            note: A process-attributed connection supplies a time and destination to investigate.
+  lsass-credential-dumping:
+    classification: conceptual
+    summary: Separate a process handle from a memory read or a later dump artifact.
+    scope: This trace examines process access and file-backed evidence. A candidate dump file may be absent.
+    focus: handle
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: caller
+      type: process
+      label: Requesting process
+      detail: A process-access event can identify the caller and target.
+    - id: lsass
+      type: process
+      label: LSASS
+      detail: Protected process access must be scoped to the LSASS instance.
+    - id: artifact
+      type: file
+      label: Candidate dump file
+      detail: A created file does not identify which process memory it contains.
+    telemetry:
+    - id: process-access
+      label: Process access
+    - id: file-create
+      label: File creation
+    - id: stack
+      label: Process access trace
+    edges:
+    - id: handle
+      from: caller
+      to: lsass
+      kind: resource_access
+      label: Opens process handle
+      stage: Handle Acquisition
+      group: trace
+      state: contextual
+      detail: Process access can expose the caller, LSASS target and granted rights.
+      boundary: Protected process boundary
+      limit: Granted access describes the handle’s permissions. A memory read remains open.
+      evidence:
+        direct:
+          process-access:
+            source: Sysmon Event ID 10 (ProcessAccess)
+            note: A scoped event provides the process pair and the rights on the handle.
+      rule: sigma-rules/lsass-credential-dumping/research.yml
+    - id: dump-artifact
+      from: lsass
+      to: artifact
+      kind: artifact_staging
+      label: Checks candidate dump
+      stage: Memory Read
+      group: trace
+      state: unresolved
+      detail: A suspicious file creation supplies an artifact to compare with process activity.
+      boundary: Memory-to-file attribution
+      limit: The file alone does not identify the memory source or establish credential extraction.
+      evidence:
+        context:
+          file-create:
+            source: 'Sysmon Event ID 11 (File Create: dump file written to disk)'
+            note: A file event supplies path, time and creator.
+          stack:
+            source: 'Sysmon Event ID 10 (ProcessAccess: CallTrace field reveals read mechanism)'
+            note: Stack context helps investigate the access mechanism without establishing a memory read.
+  byosi-scripting-interpreters:
+    classification: conceptual
+    summary: Track where an interpreter appears and what process telemetry shows about its launch.
+    scope: Match the file and process identities. A script’s effect is a separate investigation.
+    focus: invocation
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: writer
+      type: process
+      label: File-writing process
+      detail: The process that writes a file can differ from the process that launches it.
+    - id: runtime-file
+      type: file
+      label: Interpreter file
+      detail: Path and file identity help compare deployment with execution.
+    - id: runtime
+      type: process
+      label: Running interpreter
+      detail: A process event can identify the image and recorded arguments.
+    - id: peer
+      type: network
+      label: Network peer
+      detail: A process-attributed peer is one possible follow-on lead.
+    telemetry:
+    - id: file-create
+      label: File creation
+    - id: process-exec
+      label: Process creation
+    - id: process-network
+      label: Process network
+    edges:
+    - id: placed
+      from: writer
+      to: runtime-file
+      kind: artifact_staging
+      label: Creates runtime file
+      stage: Interpreter Deployment
+      group: trace
+      state: contextual
+      detail: The file-creation record shows where the interpreter appeared.
+      boundary: Interpreter deployment
+      limit: A file event leaves execution and intent unresolved.
+      evidence:
+        direct:
+          file-create:
+            source: Sysmon Event ID 11 (File Create)
+            note: The path and file creator give a starting point for comparison.
+      rule: sigma-rules/byosi/research.yml
+    - id: invocation
+      from: runtime-file
+      to: runtime
+      kind: ordered_execution
+      label: Starts interpreter
+      stage: Interpreter Execution
+      group: trace
+      state: contextual
+      detail: Look for a launch whose image matches the staged interpreter.
+      boundary: Interpreter execution
+      limit: The invocation alone leaves script effects unresolved.
+      evidence:
+        direct:
+          process-exec:
+            source: Sysmon Event ID 1 (Process Creation)
+            note: Process creation can expose the image and command line.
+      rule: sigma-rules/byosi/hunt.yml
+    - id: activity
+      from: runtime
+      to: peer
+      kind: network_contact
+      label: Makes outbound contact
+      stage: Malicious Script Action
+      group: trace
+      state: contextual
+      detail: A process connection is one potential follow-on observation.
+      boundary: Process-to-network boundary
+      limit: Contact does not identify which script triggered it.
+      evidence:
+        direct:
+          process-network:
+            source: Sysmon Event ID 3 (Network Connection)
+            note: A connection can attribute a peer to the observed process.
+  edr-bypass-techniques:
+    classification: limited-evidence
+    summary: Distinguish a service-state lead from evidence that a sensor stopped reporting.
+    scope: The catalog includes several impairment mechanisms. This trace keeps service state and sensor visibility
+      separate.
+    focus: service-state
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: control
+      type: operation
+      label: Service control activity
+      detail: A request can indicate an attempt to change a named service.
+    - id: sensor
+      type: task
+      label: Security service
+      detail: A service record can identify which component changed state.
+    - id: reporting
+      type: outcome
+      label: Sensor visibility
+      detail: A reporting gap requires its own scoped evidence.
+    telemetry:
+    - id: service-state
+      label: Windows service state
+    - id: process-invocation
+      label: Process invocation
+    - id: driver-context
+      label: Driver load context
+    edges:
+    - id: service-state
+      from: control
+      to: sensor
+      kind: configuration_change
+      label: Checks service state
+      stage: Security Process Impairment
+      group: trace
+      state: contextual
+      detail: Compare the component and service state with any control activity in scope.
+      boundary: Security service state
+      limit: A state change leaves the cause and duration unresolved.
+      evidence:
+        direct:
+          service-state:
+            source: Windows System Event ID 7036 (Service State Change)
+            note: The service control manager records the component and new state.
+        context:
+          process-invocation:
+            source: Sysmon Event ID 1 (sc.exe / net.exe invocation)
+            note: A control-utility invocation can supply an upstream lead.
+    - id: visibility-gap
+      from: sensor
+      to: reporting
+      kind: session_correlation
+      label: Checks reporting gap
+      stage: EDR Telemetry Disruption
+      group: trace
+      state: unresolved
+      detail: Investigate whether reporting was interrupted separately from the reason for any interruption.
+      boundary: Sensor reporting gap
+      limit: This interaction has no mapped heartbeat or delivery outcome record.
+      evidence:
+        context:
+          driver-context:
+            source: Sysmon Event ID 6 (Driver Loaded)
+            note: The driver-load record can supply mechanism context. Reporting loss remains unverified.
+  ransomware-service-manipulation:
+    classification: conceptual
+    summary: Compare a service-control invocation with recorded service changes.
+    scope: This trace centers on service state and configuration. The business impact has its own evidence.
+    focus: stop
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: controller
+      type: process
+      label: Service-control process
+      detail: A process start may identify the command and executing account.
+    - id: service
+      type: task
+      label: Target service
+      detail: The service control manager records state changes.
+    - id: configuration
+      type: resource
+      label: Service configuration
+      detail: Persistent configuration and running state are separate objects of investigation.
+    telemetry:
+    - id: service-events
+      label: Service state events
+    - id: process-exec
+      label: Process invocation
+    - id: registry
+      label: Registry activity
+    edges:
+    - id: stop
+      from: controller
+      to: service
+      kind: configuration_change
+      label: Checks stopped state
+      stage: Bulk Service Stop
+      group: trace
+      state: contextual
+      detail: Compare the service and recorded transition with the control invocation.
+      boundary: Service-control boundary
+      limit: The state transition leaves actor, intent and impact unresolved.
+      evidence:
+        direct:
+          service-events:
+            source: Windows System Event ID 7036 (Service State Change - stopped)
+            note: The event identifies the service and its stopped state.
+        context:
+          process-exec:
+            source: Sysmon Event ID 1 (sc.exe / net.exe / taskkill.exe process creation)
+            note: A recorded invocation provides a possible explanation to investigate.
+    - id: configuration
+      from: service
+      to: configuration
+      kind: configuration_change
+      label: Checks configuration
+      stage: Service Deletion
+      group: trace
+      state: contextual
+      detail: Inspect changes to the service configuration separately from running state.
+      boundary: Service configuration boundary
+      limit: A registry event does not establish a wider campaign.
+      evidence:
+        direct:
+          registry:
+            source: Sysmon Event ID 12/13 (Registry key deletion under Services hive)
+            note: A scoped event can record a change to the service registry path.
+  graph-api-recon-burst:
+    classification: conceptual
+    summary: Use resource activity to investigate a burst of requests across Microsoft Graph categories.
+    scope: Sign-in information can enrich the recorded identity and network origin.
+    focus: request-burst
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: session
+      type: identity
+      label: Graph caller
+      detail: Resource records can carry a request’s identity and application.
+    - id: graph
+      type: api
+      label: Graph resources
+      detail: The catalog looks for requests across several resource categories.
+    telemetry:
+    - id: graph-audit
+      label: Graph activity
+    - id: entra
+      label: Entra sign-in context
+    edges:
+    - id: request-burst
+      from: session
+      to: graph
+      kind: api_request
+      label: Queries resource categories
+      stage: Multi-Category Graph API Burst
+      group: trace
+      state: contextual
+      detail: Aggregate scoped requests by caller and time.
+      boundary: Caller-to-resource boundary
+      limit: Requests and response codes leave intent open.
+      evidence:
+        direct:
+          graph-audit:
+            source: Microsoft Graph Activity Logs (MicrosoftGraphActivityLogs Sentinel table)
+            note: Activity can identify the caller, resource category and result.
+        context:
+          entra:
+            source: Entra ID Sign-in Logs (for ASN correlation with Tier 2 residential proxy)
+            note: An appropriately scoped sign-in can supply network context.
+      rule: sigma-rules/graph-api-recon-burst/hunt.yml
+  clickfix-techniques:
+    classification: conceptual
+    summary: Compare delivery evidence with interpreter execution and follow-on network contact.
+    scope: Delivery and host evidence are separate groups. A page load alone cannot be joined to a host execution.
+    focus: interpreter-start
+    groups:
+    - id: delivery
+      label: Delivery evidence
+    - id: host
+      label: Host and network evidence
+    nodes:
+    - id: lure
+      type: application
+      label: Lure page
+      detail: Collection policy determines whether the content is available for inspection.
+    - id: clipboard
+      type: resource
+      label: Clipboard action
+      detail: The user-side action is separate from delivery of page content.
+    - id: desktop
+      type: context
+      label: Interactive desktop
+      detail: The host records a process invocation in the observed session.
+    - id: interpreter
+      type: process
+      label: Interpreter
+      detail: The recorded invocation can give an execution lead.
+    - id: peer
+      type: network
+      label: Network peer
+      detail: Connection telemetry can supply a process and destination.
+    telemetry:
+    - id: web-content
+      label: Web content inspection
+    - id: process-exec
+      label: Process creation
+    - id: network
+      label: Process network
+    edges:
+    - id: clipboard-delivery
+      from: lure
+      to: clipboard
+      kind: resource_access
+      label: Checks clipboard action
+      stage: Clipboard Seeding
+      group: delivery
+      state: unresolved
+      detail: Inspect the page content for a clipboard action in the lure.
+      boundary: Delivery-to-user boundary
+      limit: The content does not establish that the user copied or pasted anything.
+      evidence:
+        context:
+          web-content:
+            source: Web proxy with JS/HTML content inspection
+            note: Collected content can identify a lure and what action it presents.
+    - id: interpreter-start
+      from: desktop
+      to: interpreter
+      kind: ordered_execution
+      label: Starts interpreter
+      stage: Interpreter Execution
+      group: host
+      state: contextual
+      detail: Investigate the process invocation in the interactive session where it was recorded.
+      boundary: User action to interpreter
+      limit: The invocation leaves the clipboard source and user intent unresolved.
+      evidence:
+        direct:
+          process-exec:
+            source: Sysmon Event ID 1 (Process Creation)
+            note: Process creation can show the image, command line and recorded parent.
+      rule: sigma-rules/clickfix/hunt.yml
+    - id: follow-on
+      from: interpreter
+      to: peer
+      kind: network_contact
+      label: Makes network contact
+      stage: Second Stage Retrieval
+      group: host
+      state: contextual
+      detail: A process-attributed network connection provides a lead for investigating follow-on retrieval.
+      boundary: Interpreter-to-network boundary
+      limit: A connection leaves the transfer content and result unresolved.
+      evidence:
+        direct:
+          network:
+            source: Sysmon Event ID 3 (Network Connection)
+            note: The event can supply the process and network destination.
+  renamed-rmm-tools:
+    classification: conceptual
+    summary: Compare the downloaded artifact, the executing image and outbound remote-management traffic.
+    scope: Check file and process identity against expected support and deployment activity.
+    focus: run
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: browser
+      type: application
+      label: Browser
+      detail: Download telemetry can record the origin and saved file.
+    - id: download
+      type: file
+      label: Downloaded RMM file
+      detail: A local name can change without changing what the file is.
+    - id: running
+      type: process
+      label: Running RMM process
+      detail: A process event can link the image to its launch.
+    - id: egress
+      type: network
+      label: RMM peer
+      detail: The destination has independent ownership and session context.
+    telemetry:
+    - id: download
+      label: Browser download
+    - id: process
+      label: Process creation
+    - id: network
+      label: Process network
+    edges:
+    - id: download
+      from: browser
+      to: download
+      kind: artifact_staging
+      label: Records download
+      stage: Browser Download
+      group: trace
+      state: contextual
+      detail: The browser can record the download and its destination file.
+      boundary: Browser-to-file boundary
+      limit: A download leaves execution and legitimacy unresolved.
+      evidence:
+        direct:
+          download:
+            source: Browser download telemetry
+            note: The browser may record both the source and saved file identity.
+    - id: run
+      from: download
+      to: running
+      kind: ordered_execution
+      label: Launches downloaded image
+      stage: User Execution
+      group: trace
+      state: contextual
+      detail: Compare the download with the image in the process event.
+      boundary: File-to-process boundary
+      limit: A matching filename can join the wrong file.
+      evidence:
+        direct:
+          process:
+            source: Sysmon Event ID 1 (Process Creation)
+            note: The process record can expose the image path and identity.
+      rule: sigma-rules/renamed-rmm/analyst.yml
+    - id: egress
+      from: running
+      to: egress
+      kind: network_contact
+      label: Makes RMM connection
+      stage: Outbound RMM Connection
+      group: trace
+      state: contextual
+      detail: Compare the peer against expected remote-management infrastructure.
+      boundary: RMM process-to-peer boundary
+      limit: Contact leaves active remote control unresolved.
+      evidence:
+        direct:
+          network:
+            source: Sysmon Event ID 3 (Network Connection)
+            note: A connection provides the observed process and remote destination.
+  remote-execution-tools:
+    classification: conceptual
+    summary: Start with the target host’s authentication record. Look for separate evidence of activity on
+      that target.
+    scope: This trace shows the service-install path. Other remote execution variants have their own target-side
+      activity.
+    focus: registration
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: remote
+      type: identity
+      label: Remote principal
+      detail: The target may record an account and network logon context.
+    - id: session
+      type: identity
+      label: Target logon context
+      detail: The network logon provides target-local context for comparison.
+    - id: service
+      type: task
+      label: Target service
+      detail: The installation record describes a service registered on the target.
+    telemetry:
+    - id: logon
+      label: Target network logon
+    - id: service-install
+      label: Target service installation
+    edges:
+    - id: login
+      from: remote
+      to: session
+      kind: identity_exchange
+      label: Records network logon
+      stage: Network Authentication
+      group: trace
+      state: contextual
+      detail: Use the target logon to scope the account and host.
+      boundary: Remote-to-target authentication
+      limit: A successful logon leaves later execution and intent unresolved.
+      evidence:
+        direct:
+          logon:
+            source: Windows Security Event ID 4624 (Network Logon)
+            note: The record identifies the account and target-local context.
+    - id: registration
+      from: session
+      to: service
+      kind: configuration_change
+      label: Checks service installation
+      stage: Remote Process/Service Creation
+      group: trace
+      state: contextual
+      detail: Compare a file or process lead with target-side service installation.
+      boundary: Target service installation
+      limit: Installation leaves runtime activity and the originating session unresolved.
+      evidence:
+        direct:
+          service-install:
+            source: Windows Security Event ID 4697 / System 7045 (Service Installed)
+            note: A service event can identify the service and installation context.
+  aitm-device-prt-enrollment:
+    classification: limited-evidence
+    summary: Follow device enrollment and check what later resource records can establish about token use.
+    scope: Enrollment, token attribution and persistence after revocation require separately scoped evidence.
+    focus: register
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: principal
+      type: identity
+      label: User identity
+      detail: The provider may record the account associated with the registration.
+    - id: device
+      type: resource
+      label: Registered device
+      detail: The identity provider tracks registration as a distinct operation.
+    - id: resource
+      type: api
+      label: Later Graph activity
+      detail: The resource event can carry token context and an operation.
+    telemetry:
+    - id: audit
+      label: Entra device audit
+    - id: signin
+      label: Entra sign-in context
+    - id: graph
+      label: Graph token context
+    - id: noninteractive
+      label: Entra non-interactive sign-in
+    edges:
+    - id: register
+      from: principal
+      to: device
+      kind: configuration_change
+      label: Registers device
+      stage: DRS Enrollment with Non-Native User Agent
+      group: trace
+      state: contextual
+      detail: The audit record can identify device registration and the associated actor.
+      boundary: Identity-to-device boundary
+      limit: Registration leaves human attribution and later token reuse unresolved.
+      evidence:
+        direct:
+          audit:
+            source: Entra ID AuditLogs (AuditLogs table in Sentinel; filter ActivityDisplayName "Add registered
+              users to device")
+            note: The audit event can identify the operation and the registered device.
+        context:
+          signin:
+            source: Entra ID Sign-in Logs (cross-reference UPN for preceding AiTM sign-in within 5-15 min)
+            note: An earlier sign-in supplies account and time context.
+      rule: sigma-rules/aitm-device-prt-enrollment/analyst.yml
+    - id: after-revocation
+      from: device
+      to: resource
+      kind: session_correlation
+      label: Checks later token activity
+      stage: PRT Persistence Post-Revocation
+      group: trace
+      state: unresolved
+      detail: Compare later activity and recorded token type with the device and revocation context.
+      boundary: Device-to-resource linkage
+      limit: A token type alone leaves the enrollment link and revocation outcome unresolved.
+      evidence:
+        context:
+          graph:
+            source: Microsoft Graph Activity Logs (incomingTokenType field)
+            note: Graph resource activity can supply an action and recorded token context.
+        relationship:
+          noninteractive:
+            source: Entra ID NonInteractiveUserSignInLogs
+            note: A scoped sign-in can support account and device correlation where identifiers are present.
+  scheduled-task-job-scheduled-task:
+    classification: conceptual
+    summary: Inspect the request, task definition and scheduler-managed execution as separate events.
+    scope: Join scheduler records within the same host and task scope. The requestor and the launched process
+      have different roles.
+    focus: registration
+    groups:
+    - id: trace
+      label: Behavioral trace
+    nodes:
+    - id: requestor
+      type: process
+      label: Requesting process
+      detail: A management or process event can help identify a registration request.
+    - id: scheduler
+      type: task
+      label: Task Scheduler service
+      detail: The scheduler owns registration and launch state.
+    - id: definition
+      type: resource
+      label: Registered task definition
+      detail: A registration record identifies stored task configuration.
+    - id: launched
+      type: process
+      label: Launched process
+      detail: Process creation may help link a scheduled action to a launch.
+    telemetry:
+    - id: request
+      label: Request context
+    - id: task-audit
+      label: Task registration audit
+    - id: execution
+      label: Scheduler and process records
+    edges:
+    - id: request
+      from: requestor
+      to: scheduler
+      kind: api_request
+      label: Requests task registration
+      stage: Task registration request
+      group: trace
+      state: unresolved
+      detail: Client-side telemetry can identify activity consistent with a registration request.
+      boundary: Client-to-scheduler boundary
+      limit: A request leaves successful registration unresolved.
+      evidence:
+        context:
+          request:
+            source: Process creation, PowerShell Script Block Logging, WMI Activity, or Task Scheduler RPC
+              telemetry
+            note: The listed management sources can provide context for the request.
+    - id: registration
+      from: scheduler
+      to: definition
+      kind: configuration_change
+      label: Registers task definition
+      stage: Task definition registration
+      group: trace
+      state: contextual
+      detail: The registration event can distinguish a new task from an update.
+      boundary: Scheduler registration
+      limit: Registration leaves whether and when the task ran unresolved.
+      evidence:
+        direct:
+          task-audit:
+            source: Windows Security Event ID 4698/4702
+            note: The event can record the task and creation or update.
+      rule: sigma-rules/scheduled-task-job-scheduled-task/research.yml
+    - id: execution
+      from: definition
+      to: launched
+      kind: scheduled_launch
+      label: Correlates scheduled launch
+      stage: Scheduler-managed execution context
+      group: trace
+      state: contextual
+      detail: Compare the scheduler’s execution context with the observed process.
+      boundary: Task-to-process attribution
+      limit: An attributed launch leaves later effects unresolved.
+      evidence:
+        relationship:
+          execution:
+            source: Microsoft-Windows-TaskScheduler/Operational and process creation telemetry
+            note: The scheduler record can contextualize the process event when the task and action match.
+  web-shells:
+    classification: limited-evidence
+    summary: Compare a file written on the server with web-worker activity.
+    scope: Separate deployment and execution where the originating request is unavailable. The process lead
+      covers observed launches.
+    focus: worker-activity
+    groups:
+    - id: deployment
+      label: Deployment evidence
+    - id: execution
+      label: Execution evidence
+    nodes:
+    - id: writer
+      type: process
+      label: Observed writer
+      detail: A file event can identify which process created the server-side file.
+    - id: file
+      type: file
+      label: Web-accessible artifact
+      detail: The file path is useful when comparing a write with a server request.
+    - id: worker
+      type: process
+      label: Web worker
+      detail: Process context can identify the worker when an observed launch follows.
+    - id: action
+      type: process
+      label: Observed invocation
+      detail: A launch record can identify the process and recorded arguments.
+    telemetry:
+    - id: file
+      label: File creation
+    - id: process
+      label: Process creation
+    edges:
+    - id: write
+      from: writer
+      to: file
+      kind: artifact_staging
+      label: Creates server-side file
+      stage: Shell Deployment
+      group: deployment
+      state: contextual
+      detail: An audited file creation can identify a saved artifact and its writer.
+      boundary: Web-root write boundary
+      limit: The creation leaves request reachability and execution unresolved.
+      evidence:
+        direct:
+          file:
+            source: Sysmon Event ID 11 (File Created)
+            note: A scoped file event supplies the path and creator.
+    - id: worker-activity
+      from: worker
+      to: action
+      kind: ordered_execution
+      label: Records worker invocation
+      stage: Shell Execution
+      group: execution
+      state: contextual
+      detail: Use process context to look for an invocation associated with the worker.
+      boundary: Web worker execution
+      limit: The originating request and invocation effects need additional evidence. In-worker activity may
+        have no child-process event.
+      evidence:
+        direct:
+          process:
+            source: Sysmon Event ID 1 (Process Creation)
+            note: A launch record can carry the spawned process and its observed parent.
+      rule: sigma-rules/web-shells/analyst.yml
+limited: {}

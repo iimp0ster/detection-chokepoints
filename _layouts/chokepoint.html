@@ -1121,7 +1121,7 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
 </header>
 
 <div class="chokepoint-layout max-w-[1100px] mx-auto px-6 pt-8 pb-20">
-{% include chokepoint-sidebar.html entry=cp %}
+{% include chokepoint-sidebar.html entry=cp exercise_anchor="interactive-chokepoint-exercise" %}
   <article class="chokepoint-content">
 
   <!-- ── 2. Attack Chokepoints ──────────────────────────────────── -->
@@ -1182,7 +1182,7 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
       </div>
       {% endif %}
 
-      <details class="chokepoint-item" {% if forloop.first %}open{% endif %}>
+      <details class="chokepoint-item" id="lens-stage-{{ stage.Stage | slugify: 'ascii' }}" {% if forloop.first %}open{% endif %}>
         <summary class="chokepoint-header">
           <span class="cp-number">{{ forloop.index }}</span>
           <span class="cp-title">{{ stage.Stage | escape }}</span>
@@ -1382,6 +1382,8 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
     </div>
   </section>
   {% endif %}
+
+  {% include catalog-lens.html slug=page.slug %}
 
   <!-- ── 4. Detection Strategy ─────────────────────────────────── -->
   <section class="cp-section-card" id="detection-strategy">
