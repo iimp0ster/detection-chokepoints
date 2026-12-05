@@ -22,7 +22,8 @@ jobs:
           python-version: "3.11"
 
       - name: Install Python dependencies
-        run: pip install --require-hashes --only-binary=:all: -r scripts/requirements-pages.txt
+        run: |
+          pip install --require-hashes --only-binary=:all: -r scripts/requirements-pages.txt
 
       - name: Aggregate chokepoint data
         run: python scripts/aggregate.py

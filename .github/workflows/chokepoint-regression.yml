@@ -82,7 +82,8 @@ jobs:
           python-version: "3.11"
 
       - name: Install Python test dependency
-        run: pip install --require-hashes --only-binary=:all: -r scripts/requirements-pages.txt
+        run: |
+          pip install --require-hashes --only-binary=:all: -r scripts/requirements-pages.txt
 
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
