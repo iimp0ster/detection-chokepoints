@@ -118,6 +118,10 @@ details[open] > summary { margin-bottom: 0.4rem; }
 <div class="trends-layout">
 <nav class="trends-sidebar" id="trends-nav">
   <ul>
+    <li><a href="#research-brief">Research at a glance</a></li>
+    <li><a href="#downstream-tradecraft">Downstream tradecraft</a></li>
+    <li><a href="#detection-artifacts">Detection artifacts</a></li>
+
     <li><a href="#overview" class="active">Overview</a></li>
     <li><a href="#framework">Framework</a></li>
     <li><a href="#campaigns">Campaigns</a></li>
@@ -186,50 +190,50 @@ details[open] > summary { margin-bottom: 0.4rem; }
 </div>
 
 <!-- ── Framework ─────────────────────────────────────────────────────── -->
-<h2 id="framework">Detection Chokepoint Framework</h2>
-<p>Every masquerading delivery campaign follows the same chain. The brand changes. The lure page changes. The payload host rotates. But the prerequisites don't: the adversary must register infrastructure, build a convincing lure, stage a payload, and get the victim to execute something. Perfect visual impersonation neutralizes user-facing trust signals - your detection budget belongs at execution and infrastructure layers.</p>
+{% include trend-investigation.html study="masq" guidance="detections" %}
 
-<div class="mi-chain" role="list" aria-label="Masquerading delivery chain stages">
+<section class="trend-route-framework" aria-labelledby="framework">
+<h2 id="framework">Detection Chokepoint Framework</h2>
+<p>Software impersonation brings visitors to a page or artifact presented as a trusted product. The documented installer routes reach the endpoint when the operating system starts the installer or evaluates submitted input. A lookalike sign-in form follows a different route: the browser submits data to a receiver, and any later account use requires separate identity evidence. The cards show observations across these routes.</p>
+
+<div class="mi-chain" role="list" aria-label="Software impersonation observation points">
   <div class="mi-chain-stage mi-chain-stage--blind" role="listitem">
-    <span class="mi-chain-label">Brand recon</span>
-    <span class="mi-chain-sub">Favicon hash, title pivot</span>
-    <span class="mi-tier-badge mi-tier-blind">T1595 RECON</span>
+    <span class="mi-chain-label">Brand context</span>
+    <span class="mi-chain-sub">Favicon and title pivots</span>
+    <span class="mi-tier-badge mi-tier-blind">CONTEXT</span>
   </div>
-  <span class="mi-chain-arrow" aria-hidden="true">›</span>
   <div class="mi-chain-stage mi-chain-stage--blind" role="listitem">
     <span class="mi-chain-label">Domain registration</span>
-    <span class="mi-chain-sub">Squat, typosquat, co.com TLD</span>
+    <span class="mi-chain-sub">New domains in some cases</span>
     <span class="mi-tier-badge mi-tier-blind">T1583.001 DOMAINS</span>
   </div>
-  <span class="mi-chain-arrow" aria-hidden="true">›</span>
   <div class="mi-chain-stage mi-chain-stage--blind" role="listitem">
     <span class="mi-chain-label">Lure page build</span>
-    <span class="mi-chain-sub">Clone + stolen favicon/logo</span>
+    <span class="mi-chain-sub">Impersonated branding</span>
     <span class="mi-tier-badge mi-tier-blind">T1036.005 MASQ</span>
   </div>
-  <span class="mi-chain-arrow" aria-hidden="true">›</span>
   <div class="mi-chain-stage mi-chain-stage--t1" role="listitem">
     <span class="mi-chain-label">Payload staging</span>
-    <span class="mi-chain-sub">CDN, BunnyCDN, HTA host</span>
+    <span class="mi-chain-sub">Separate hosting in some cases</span>
     <span class="mi-tier-badge mi-tier-t1">T1608.001 STAGE</span>
   </div>
-  <span class="mi-chain-arrow" aria-hidden="true">›</span>
   <div class="mi-chain-stage mi-chain-stage--t1" role="listitem">
     <span class="mi-chain-label">Delivery gate</span>
     <span class="mi-chain-sub">JS click, UA filter, modal</span>
-    <span class="mi-tier-badge mi-tier-t1">T1566.002 PHISH</span>
+    <span class="mi-tier-badge mi-tier-t1">WEB TELEMETRY</span>
   </div>
-  <span class="mi-chain-arrow" aria-hidden="true">›</span>
   <div class="mi-chain-stage mi-chain-stage--t3" role="listitem">
     <span class="mi-chain-label">User execution</span>
-    <span class="mi-chain-sub">EXE, mshta, curl|zsh</span>
+    <span class="mi-chain-sub">Endpoint execution route</span>
     <span class="mi-tier-badge mi-tier-t3">T1204.002 EXEC</span>
   </div>
 </div>
 
 <div class="mi-callout mi-callout--info">
-  <strong>Stages 1–3 are largely blind to endpoint detection.</strong> Favicon pivots and domain registration happen off-network. The lure page looks identical to the real product. Detection compounds at payload staging (network/DNS), delivery gate (proxy/IOK), and user execution (EDR/Sigma). A detection that fires only on the domain name breaks when the operator rotates hosting; one that fires on signed-binary-from-Downloads survives the rotation.
+  <strong>Join delivery context to the affected resource.</strong> Domain registration, copied branding and favicon matches help scope exposure. Some cases use existing hosting, a delivery gate or a staged payload. Use DNS and proxy records to investigate those branches, then look for attributed process or file activity on the installer route and form or identity records on the credential route. A signed installer or lookalike visit alone leaves secondary execution and credential disclosure unresolved.
 </div>
+
+</section>
 
 {% if site.data.masq_infra_hunts.infra_patterns.size > 0 %}
 <h3>Infrastructure Patterns Across Hunts</h3>
@@ -276,6 +280,7 @@ details[open] > summary { margin-bottom: 0.4rem; }
 
 {% if site.data.masq_infra_hunts.brand_matrix.size > 0 %}
 <h3>Brand Impersonation Matrix</h3>
+<div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
 <table class="mi-table">
   <thead><tr><th>Brand</th><th>Campaigns</th><th>Delivery methods</th><th>Confirmed delivery</th></tr></thead>
   <tbody>
@@ -289,6 +294,7 @@ details[open] > summary { margin-bottom: 0.4rem; }
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% endif %}
 {% else %}
 <div class="mi-chain-notice">No hunt data loaded. Run <code>python scripts/transform_intel_hunts.py</code> to generate <code>_data/masq_infra_hunts.yml</code>.</div>
@@ -306,13 +312,14 @@ SHA-256: 17dc646d645252196a19e87752fa21dbe7b626cd71a9dacddebd9a2ed8f1e16e
 Signer: MROScanner OU (SSL.com, thumbprint E3B6CF11...)</code></pre>
 
 <div class="mi-callout mi-callout--alert">
-  <strong>The cert is the stickiest signal.</strong> MROScanner OU + thumbprint <code>E3B6CF11...</code> appears on every binary this operator signs until revocation (valid until April 2027). The domain rotates. The CDN bucket name rotates. The cert thumbprint does not. Monitor VT/Hunt.io for new hits on this signer.
+  <strong>The cert is the stickiest signal.</strong> MROScanner OU + thumbprint <code>E3B6CF11...</code> appears on the analyzed signed binaries (validity through April 2027). The observed domains and CDN buckets rotated. The certificate is an investigation pivot for the samples that share it. Monitor VT/Hunt.io for new hits on this signer.
 </div>
 
 <div class="mi-callout mi-callout--warn">
   <strong>JS-only download gate defeats static scanners.</strong> URLScan sees a blank download page. The payload URL surfaces only after JavaScript executes a POST to <code>/init/tracking.php</code>. Non-Windows user-agents get "Unsupported System" - further reducing scanner noise and narrowing the victim pool to paid malvertising traffic (UTM params: <code>fbclid</code>, <code>bid</code>, <code>tid</code>).
 </div>
 
+<div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
 <table class="mi-table">
   <thead><tr><th>Signal</th><th>Durability</th><th>Notes</th></tr></thead>
   <tbody>
@@ -322,6 +329,7 @@ Signer: MROScanner OU (SSL.com, thumbprint E3B6CF11...)</code></pre>
     <tr><td class="mono">/init/tracking.php</td><td>Medium</td><td class="muted">Same PHP structure links sibling campaigns</td></tr>
   </tbody>
 </table>
+</div>
 
 <!-- ── Claude Code ClickFix ──────────────────────────────────────────── -->
 <h2 id="claude">Claude Code - ClickFix Install Modal</h2>
@@ -338,9 +346,10 @@ mshta https://download.version-516.com/claude</code></pre>
 </div>
 
 <div class="mi-callout mi-callout--info">
-  <strong>Real Anthropic analytics loaded on every visit.</strong> Clone pages load Segment, Amplitude, and <code>claude-custom-tracking.js</code> from <code>www.anthropic.com</code>. Victim traffic blends into legitimate claude.com analytics noise - a subtle signal worth monitoring if you correlate page views with actual installs.
+  <strong>Real Anthropic analytics appeared in the reviewed clone pages.</strong> The pages loaded Segment, Amplitude, and <code>claude-custom-tracking.js</code> from <code>www.anthropic.com</code>. Victim traffic blends into legitimate claude.com analytics noise - a subtle signal worth monitoring if you correlate page views with actual installs.
 </div>
 
+<div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
 <table class="mi-table">
   <thead><tr><th>Domain</th><th>Role</th></tr></thead>
   <tbody>
@@ -350,6 +359,7 @@ mshta https://download.version-516.com/claude</code></pre>
     <tr><td class="mono">xprssit.com / ewabeniak.com</td><td class="muted">Per-site Mac shell script delivery (/curl/&lt;hash&gt;)</td></tr>
   </tbody>
 </table>
+</div>
 
 <!-- ── Codex CLI ─────────────────────────────────────────────────────── -->
 <h2 id="codex">OpenAI Codex CLI - Domain Squatting</h2>
@@ -359,6 +369,7 @@ mshta https://download.version-516.com/claude</code></pre>
   <strong>Developer tool distribution shifts the attack surface.</strong> CLI tools distributed via npm/GitHub have no downloadable installer page - favicon hash pivots don't apply when Cloudflare bot-protects openai.com. Adversaries pivot to title-based and domain-pattern queries. Watch for ClickFix paste-to-run pages appearing on these domains - the Claude Code hunt found the same pattern on Cloudflare Pages sites with similar domain age profiles.
 </div>
 
+<div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
 <table class="mi-table">
   <thead><tr><th>Domain</th><th>Status</th><th>Pattern</th></tr></thead>
   <tbody>
@@ -368,6 +379,7 @@ mshta https://download.version-516.com/claude</code></pre>
     <tr><td class="mono">codexcli.gr.com</td><td class="muted">404 at scan time</td><td>Dormant squat infrastructure</td></tr>
   </tbody>
 </table>
+</div>
 
 <!-- ── LM Studio ───────────────────────────────────────────────────────── -->
 <h2 id="lmstudio">LM Studio - API Endpoint Impersonation</h2>
@@ -389,6 +401,7 @@ mshta https://download.version-516.com/claude</code></pre>
 <h2 id="operators">Cross-Campaign Operator Comparison</h2>
 <p>Two distinct delivery philosophies emerged from the May 2026 hunt window - traditional EXE distribution vs. paste-to-run developer targeting.</p>
 
+<div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
 <table class="mi-table">
   <thead>
     <tr><th></th><th>MROScanner OU (ChatGPT)</th><th>ClickFix Install Modal (Claude)</th></tr>
@@ -405,6 +418,7 @@ mshta https://download.version-516.com/claude</code></pre>
     <tr><td><strong>Sophistication</strong></td><td class="muted">Medium</td><td class="muted">Medium-high</td></tr>
   </tbody>
 </table>
+</div>
 
 <div class="mi-callout mi-callout--warn">
   <strong>Two operators, same target demographic.</strong> Both campaigns impersonate AI developer tools released in 2025–2026. The EXE operator buys code signing certs and runs paid traffic. The ClickFix operator skips file download entirely and targets terminal-comfortable users. Your detection stack needs both paths: signed-binary-from-Downloads <em>and</em> unusual-parent → mshta/curl-from-terminal.
@@ -412,6 +426,7 @@ mshta https://download.version-516.com/claude</code></pre>
 
 {% if site.data.masq_infra_hunts.ttp_summary.size > 0 %}
 <h3>MITRE Technique Frequency (Hunts)</h3>
+<div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
 <table class="mi-table">
   <thead><tr><th>Technique</th><th>Label</th><th>Hunts</th></tr></thead>
   <tbody>
@@ -424,6 +439,7 @@ mshta https://download.version-516.com/claude</code></pre>
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% endif %}
 
 <!-- ── Pipeline aggregate data ───────────────────────────────────────── -->
@@ -455,6 +471,7 @@ mshta https://download.version-516.com/claude</code></pre>
 {% assign records = site.data.masq_infra.records %}
 {% if records.size > 0 %}
 <h3>Confirmed Delivery Domains (sample)</h3>
+<div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
 <table class="mi-table">
   <thead><tr><th>Domain</th><th>IP</th><th>Class</th><th>First seen</th></tr></thead>
   <tbody>
@@ -469,6 +486,7 @@ mshta https://download.version-516.com/claude</code></pre>
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
 <div class="mi-chain-notice">Pipeline records sparse or schema misaligned. Run collection pipeline or Streamlit review app to refresh <code>_data/masq_infra.json</code>.</div>
 {% endif %}
@@ -476,6 +494,7 @@ mshta https://download.version-516.com/claude</code></pre>
 {% assign fav_clusters = site.data.masq_infra.infrastructure_summary.favicon_clusters %}
 {% if fav_clusters.size > 0 %}
 <h3>Favicon Clusters</h3>
+<div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
 <table class="mi-table">
   <thead><tr><th>Hash</th><th>Domains</th><th>Sample</th></tr></thead>
   <tbody>
@@ -488,6 +507,7 @@ mshta https://download.version-516.com/claude</code></pre>
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% endif %}
 
 {% if site.data.masq_infra_history %}
@@ -498,7 +518,7 @@ mshta https://download.version-516.com/claude</code></pre>
 
 <!-- ── Detections ────────────────────────────────────────────────────── -->
 <h2 id="detections">Detection Recommendations</h2>
-<p>Each recommendation maps to the ATT&CK technique it detects. Execution-layer rules survive brand rotation; domain blocklists do not.</p>
+<p>The recommendations identify candidate observations along the reported routes. Endpoint selectors can carry across brand names when the observed behavior remains the same. Domain-specific matches help scope a known campaign. Validate both against local telemetry and benign activity.</p>
 
 <div class="det-rec">
   <div class="det-rec-header">

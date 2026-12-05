@@ -1,0 +1,450 @@
+{
+  "masq": [
+    {
+      "id": "armorsteal",
+      "title": "Armorsteal · legitimate install alongside malware",
+      "url": "https://www.zscaler.com/blogs/security-research/seo-poisoning-campaign-delivers-new-armorsteal-malware",
+      "scope": "ThreatLabz traced two distinct lookalike software lures to the same malware family. The analyzed Chocolatey path installed genuine software while staging a separate unauthorized component.",
+      "lineage": "The report describes installer actions and a task-driven launch. Direct parent identifiers are unavailable.",
+      "groups": {
+        "chocolatey-lure": "Chocolatey impersonation",
+        "activation-lure": "Activation Scripts impersonation",
+        "installer": "Installer branches",
+        "task": "Scheduled execution"
+      },
+      "nodes": [
+        {
+          "id": "chocolatey-lure-lookalike",
+          "name": "Chocolatey lookalike",
+          "type": "network"
+        },
+        {
+          "id": "chocolatey-lure-instructions",
+          "name": "Installer instructions",
+          "type": "file"
+        },
+        {
+          "id": "activation-lure-lookalike",
+          "name": "Microsoft Activation Scripts lookalike",
+          "type": "network"
+        },
+        {
+          "id": "activation-lure-instructions",
+          "name": "Installer instructions",
+          "type": "file"
+        },
+        {
+          "id": "installer-installer",
+          "name": "PowerShell installer",
+          "type": "process"
+        },
+        {
+          "id": "installer-genuine",
+          "name": "Genuine Chocolatey installer",
+          "type": "application"
+        },
+        {
+          "id": "installer-archive",
+          "name": "Archive with Armorsteal runtime",
+          "type": "file"
+        },
+        {
+          "id": "task-task",
+          "name": "Scheduled task",
+          "type": "task"
+        },
+        {
+          "id": "task-python",
+          "name": "Bundled Python runtime",
+          "type": "process"
+        },
+        {
+          "id": "task-disclosure",
+          "name": "Victim-specific disclosure",
+          "type": "outcome"
+        }
+      ],
+      "edges": [
+        {
+          "id": "chocolatey-lure-lookalike-to-chocolatey-lure-instructions",
+          "from": "chocolatey-lure-lookalike",
+          "to": "chocolatey-lure-instructions",
+          "group": "chocolatey-lure",
+          "label": "Delivery context",
+          "state": "reported",
+          "kind": "delivery_context",
+          "limit": "The source established campaign delivery instructions. A visit alone leaves execution unknown.",
+          "surface": "browser",
+          "surfaceLabel": "Browser navigation and session",
+          "role": "context"
+        },
+        {
+          "id": "activation-lure-lookalike-to-activation-lure-instructions",
+          "from": "activation-lure-lookalike",
+          "to": "activation-lure-instructions",
+          "group": "activation-lure",
+          "label": "Delivery context",
+          "state": "reported",
+          "kind": "delivery_context",
+          "limit": "The source documented a separate lure carrying the same family.",
+          "surface": "browser",
+          "surfaceLabel": "Browser navigation and session",
+          "role": "context"
+        },
+        {
+          "id": "installer-installer-to-installer-genuine",
+          "from": "installer-installer",
+          "to": "installer-genuine",
+          "group": "installer",
+          "label": "Installer action",
+          "state": "reported",
+          "kind": "installer_action",
+          "limit": "The genuine installer was invoked in the analyzed Chocolatey path. The underlying process IDs are unpublished.",
+          "surface": "installer",
+          "surfaceLabel": "Installer audit",
+          "role": "direct"
+        },
+        {
+          "id": "installer-installer-to-installer-archive",
+          "from": "installer-installer",
+          "to": "installer-archive",
+          "group": "installer",
+          "label": "Artifact staging",
+          "state": "reported",
+          "kind": "artifact_staging",
+          "limit": "The sample staged its own archive alongside the expected vendor install. Package approval and secondary behavior are distinct.",
+          "surface": "file",
+          "surfaceLabel": "Endpoint file audit",
+          "role": "direct"
+        },
+        {
+          "id": "task-task-to-task-python",
+          "from": "task-task",
+          "to": "task-python",
+          "group": "task",
+          "label": "Scheduled launch",
+          "state": "reported",
+          "kind": "scheduled_launch",
+          "limit": "Task-driven launch of the remote-access module was described in sample analysis. The task configuration establishes the launch relationship. Exact parent-process rows remain unpublished.",
+          "surface": "scheduler",
+          "surfaceLabel": "Task execution audit",
+          "role": "direct"
+        },
+        {
+          "id": "task-python-to-task-disclosure",
+          "from": "task-python",
+          "to": "task-disclosure",
+          "group": "task",
+          "label": "Disclosure",
+          "state": "unresolved",
+          "kind": "downstream_effect",
+          "limit": "Analysis of the runtime and HTTPS tasking does not establish what a victim disclosed.",
+          "surface": "result",
+          "surfaceLabel": "Independent destination or resource-side result",
+          "role": "outcome"
+        }
+      ],
+      "source": "Zscaler ThreatLabz · September and early October 2026 campaign observations"
+    }
+  ],
+  "clickfix": [
+    {
+      "id": "romulus",
+      "title": "ROMULUS · MSI staging to LegionLoader and Warden",
+      "url": "https://www.esentire.com/blog/romulus-clickfix-to-legionloader-and-warden-stealer-breaking-down-a-multi-stage-malware-intrusion",
+      "scope": "eSentire traced a clipboard handoff into a Windows Installer and loader chain. Windows Installer actions and execution ordering carry different evidence from a process spawn.",
+      "lineage": "The report establishes execution order and installer activity. Exact parent processes are unavailable.",
+      "groups": {
+        "lure": "User-mediated delivery",
+        "execution": "Shell and installer invocation",
+        "installer": "Installer custom action",
+        "delivery": "Loader delivery",
+        "outcome": "Downstream evidence limit"
+      },
+      "nodes": [
+        {
+          "id": "lure-clipboard",
+          "name": "Clipboard lure",
+          "type": "context"
+        },
+        {
+          "id": "lure-session-msi",
+          "name": "Windows session and temporary MSI",
+          "type": "context"
+        },
+        {
+          "id": "execution-shell",
+          "name": "cmd.exe",
+          "type": "process"
+        },
+        {
+          "id": "execution-helpers",
+          "name": "curl.exe and msiexec.exe",
+          "type": "process_set"
+        },
+        {
+          "id": "installer-msi",
+          "name": "Windows Installer package",
+          "type": "file"
+        },
+        {
+          "id": "installer-scripts",
+          "name": "Embedded VBScript and PowerShell",
+          "type": "file"
+        },
+        {
+          "id": "delivery-legion",
+          "name": "LegionLoader",
+          "type": "payload"
+        },
+        {
+          "id": "delivery-delivery",
+          "name": "Warden Loader delivery",
+          "type": "context"
+        },
+        {
+          "id": "outcome-warden",
+          "name": "Warden Loader",
+          "type": "payload"
+        },
+        {
+          "id": "outcome-theft",
+          "name": "Specific data theft",
+          "type": "outcome"
+        }
+      ],
+      "edges": [
+        {
+          "id": "lure-clipboard-to-lure-session-msi",
+          "from": "lure-clipboard",
+          "to": "lure-session-msi",
+          "group": "lure",
+          "label": "Delivery context",
+          "state": "reported",
+          "kind": "delivery_context",
+          "limit": "The report describes a user-mediated handoff to an invocation and a temporary package.",
+          "surface": "browser",
+          "surfaceLabel": "Browser navigation and session",
+          "role": "context",
+          "mapping": {
+            "entry": "clickfix-techniques",
+            "operation": "launch",
+            "relationship": "launch",
+            "placement": "place-launch",
+            "scope": "related-context",
+            "limit": "A reported user-mediated handoff is relevant to the launch boundary. The case summary supplies no individual launch event or clipboard attribution."
+          }
+        },
+        {
+          "id": "execution-shell-to-execution-helpers",
+          "from": "execution-shell",
+          "to": "execution-helpers",
+          "group": "execution",
+          "label": "Ordered execution",
+          "state": "reported",
+          "kind": "ordered_execution",
+          "limit": "The reported invocation shows a shell initiating the fetch and installer actions. Use the incident chronology and preserve uncertainty about exact per-process IDs.",
+          "surface": "timeline",
+          "surfaceLabel": "Endpoint execution timeline",
+          "role": "relationship"
+        },
+        {
+          "id": "installer-msi-to-installer-scripts",
+          "from": "installer-msi",
+          "to": "installer-scripts",
+          "group": "installer",
+          "label": "Installer action",
+          "state": "reported",
+          "kind": "installer_action",
+          "limit": "The report reconstructs installer custom-action and script activity. An embedded installer stream is not itself a separate child process.",
+          "surface": "installer",
+          "surfaceLabel": "Installer audit",
+          "role": "direct"
+        },
+        {
+          "id": "delivery-legion-to-delivery-delivery",
+          "from": "delivery-legion",
+          "to": "delivery-delivery",
+          "group": "delivery",
+          "label": "Payload delivery",
+          "state": "reported",
+          "kind": "payload_delivery",
+          "limit": "The report documents secondary loader delivery.",
+          "surface": "delivery",
+          "surfaceLabel": "Process-attributed egress and file arrival",
+          "role": "relationship"
+        },
+        {
+          "id": "outcome-warden-to-outcome-theft",
+          "from": "outcome-warden",
+          "to": "outcome-theft",
+          "group": "outcome",
+          "label": "Data theft",
+          "state": "unresolved",
+          "kind": "downstream_effect",
+          "limit": "The incident report does not establish which victim records or credentials were stolen.",
+          "surface": "result",
+          "surfaceLabel": "Independent destination or resource-side result",
+          "role": "outcome"
+        }
+      ],
+      "source": "eSentire Threat Response Unit · November 2026 incident"
+    },
+    {
+      "id": "errtraffic",
+      "title": "ErrTraffic · PowerShell to Cruciferra and Remus",
+      "url": "https://www.esentire.com/blog/malware-as-a-service-cocktail-errtraffic-and-cruciferra-killing-your-edr-since-2025",
+      "scope": "In eSentire’s August case, module loading and the reported injection target are distinct relationships. The historical ClickGrab archive carries a separate scope.",
+      "lineage": "The report establishes ordering, a module load and a separate injection relationship. Direct parent identifiers are unavailable.",
+      "groups": {
+        "module": "Execution and module loading",
+        "injection": "Remus injection"
+      },
+      "nodes": [
+        {
+          "id": "module-shell",
+          "name": "PowerShell activity",
+          "type": "process"
+        },
+        {
+          "id": "module-signed",
+          "name": "Microsoft-signed binary",
+          "type": "process"
+        },
+        {
+          "id": "module-dll",
+          "name": "Cruciferra DLL",
+          "type": "module"
+        },
+        {
+          "id": "injection-runtime",
+          "name": "Cruciferra runtime",
+          "type": "process"
+        },
+        {
+          "id": "injection-target",
+          "name": "ServiceModelReg.exe",
+          "type": "process"
+        }
+      ],
+      "edges": [
+        {
+          "id": "module-shell-to-module-signed",
+          "from": "module-shell",
+          "to": "module-signed",
+          "group": "module",
+          "label": "Ordered execution",
+          "state": "reported",
+          "kind": "ordered_execution",
+          "limit": "The report traces additional script stages to a signed loader path. Complete direct parent IDs are not published.",
+          "surface": "timeline",
+          "surfaceLabel": "Endpoint execution timeline",
+          "role": "relationship"
+        },
+        {
+          "id": "module-signed-to-module-dll",
+          "from": "module-signed",
+          "to": "module-dll",
+          "group": "module",
+          "label": "Module load",
+          "state": "reported",
+          "kind": "module_load",
+          "limit": "Observed module-load relationship in the analyzed chain.",
+          "surface": "image",
+          "surfaceLabel": "Process-attributed image load",
+          "role": "direct",
+          "mapping": {
+            "entry": "trusted-binary-dll-sideloading",
+            "operation": "map",
+            "relationship": "module-map",
+            "placement": "place-module-map",
+            "scope": "same-boundary",
+            "catalogCandidates": [
+              "dll-baseline",
+              "dll-staging"
+            ],
+            "limit": "The report describes a module load. Rule applicability remains unverified because the case projection supplies no candidate provider record or selector fields."
+          }
+        },
+        {
+          "id": "injection-runtime-to-injection-target",
+          "from": "injection-runtime",
+          "to": "injection-target",
+          "group": "injection",
+          "label": "Injection target",
+          "state": "reported",
+          "kind": "injection_target",
+          "limit": "The report describes an injection target for Remus. This entry records injection. Process ancestry needs separate evidence.",
+          "surface": "runtime",
+          "surfaceLabel": "Endpoint injection telemetry",
+          "role": "direct"
+        }
+      ],
+      "source": "eSentire Threat Response Unit · published August 19, 2026. observation window unavailable"
+    }
+  ],
+  "edge": [
+    {
+      "id": "decoy-evidence",
+      "title": "What a decoy alert can establish",
+      "url": "#latest-export",
+      "scope": "The Defused export contains decoy alerts. Use the collection windows and severity scope below when comparing counts.",
+      "lineage": "The reporting population consists of decoy interactions. Production-side outcomes require independent evidence.",
+      "groups": {
+        "decoy": "Observed decoy traffic",
+        "production": "Unresolved production outcomes"
+      },
+      "nodes": [
+        {
+          "id": "request",
+          "name": "Inbound request",
+          "type": "network"
+        },
+        {
+          "id": "decoy",
+          "name": "Defused decoy",
+          "type": "application"
+        },
+        {
+          "id": "production",
+          "name": "Production device",
+          "type": "application"
+        },
+        {
+          "id": "effect",
+          "name": "Affected resource",
+          "type": "outcome"
+        }
+      ],
+      "edges": [
+        {
+          "id": "decoy-request",
+          "from": "request",
+          "to": "decoy",
+          "group": "decoy",
+          "label": "Recorded attempt",
+          "state": "reported",
+          "kind": "request_observation",
+          "limit": "An attempt category describes the decoy record. It leaves production compromise, actor attribution and exploit success unverified.",
+          "surface": "edge",
+          "surfaceLabel": "Edge request and decoy records",
+          "role": "direct"
+        },
+        {
+          "id": "production-effect",
+          "from": "production",
+          "to": "effect",
+          "group": "production",
+          "label": "Production outcome",
+          "state": "unresolved",
+          "kind": "downstream_effect",
+          "limit": "Production authentication, workload or resource audit tied to a specific device and request would be needed. Decoy alerts provide no such join.",
+          "surface": "result",
+          "surfaceLabel": "Independent production-side audit",
+          "role": "outcome"
+        }
+      ],
+      "source": "Defused Cyber · export windows and row counts"
+    }
+  ]
+}

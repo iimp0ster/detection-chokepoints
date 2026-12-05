@@ -102,7 +102,7 @@ permalink: /trends/
 /* ── Analysis cards ─────────────────────────────────────────────────────── */
 .tr-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 1rem;
   margin-bottom: 3rem;
 }
@@ -211,7 +211,7 @@ permalink: /trends/
 <section class="tr-hero">
   <div class="tr-hero-inner">
     <h1>Trends</h1>
-    <p>Chokepoints stay stable; the techniques around them shift. Track what's actually prevalent - payloads, evasion, infrastructure.</p>
+    <p>Compare reported campaigns and collection windows, then trace their detection opportunities back to digital terrain.</p>
   </div>
 </section>
 
@@ -260,12 +260,10 @@ permalink: /trends/
     <a class="tr-card" href="{{ '/trends/clickgrab/' | relative_url }}">
       <div class="tr-card-header">
         <div class="tr-card-title">ClickFix Delivery Chain</div>
-        <span class="tr-card-badge live">Live Data</span>
+        <span class="tr-card-badge live">Crawl archive</span>
       </div>
       <p class="tr-card-desc">
-        10 months of MHaggis ClickGrab crawl data mapped through the Detection Chokepoint Framework.
-        Tracks cradle family evolution (IWR→Curl pivot), evasion technique acceleration (Base64 18×),
-        self-delete emergence, and CDN staging infrastructure across 20K+ malicious sites.
+        Compare ROMULUS and ErrTraffic after lure exposure. The ClickGrab crawl tracks delivery patterns over time, and the incident reports document separate operating environments and outcomes.
       </p>
       <div class="tr-card-stats">
         <span class="tr-stat-chip"><strong>{{ site.data.clickgrab_trends.meta.total_sites_crawled | number_with_delimiter }}</strong> sites crawled</span>
@@ -276,7 +274,7 @@ permalink: /trends/
       <div class="tr-card-footer">
         <span>Updated {{ site.data.clickgrab_trends.meta.generated }}</span>
         <span class="tr-card-cta">
-          View analysis
+          Read study
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
                stroke-linejoin="round" aria-hidden="true">
@@ -287,23 +285,22 @@ permalink: /trends/
     </a>
 
     <a class="tr-card" href="{{ '/trends/edge-exploits/' | relative_url }}">
+      {% assign edge = site.data.edge_exploits.meta %}
       <div class="tr-card-header">
         <div class="tr-card-title">Edge Device Exploit Trends</div>
-        <span class="tr-card-badge live">Live Data</span>
+        <span class="tr-card-badge live">Decoy telemetry</span>
       </div>
       <p class="tr-card-desc">
-        Defused Cyber honeypot telemetry across 25 edge device decoy types mapped through the Detection Chokepoint Framework. Tracks CitrixBleed 2 toolkit proliferation (54% of traffic), the CVE-2022-22536 SAP burst, CVE-2026-20127 (Cisco SD-WAN) full kill chain, and self-replicating worm campaigns.
+        Compare reconnaissance and exploit attempts recorded by Defused Cyber decoys. Collection gaps and severity scope affect comparisons between windows.
       </p>
       <div class="tr-card-stats">
-        <span class="tr-stat-chip"><strong>15,001</strong> exploit attempts</span>
-        <span class="tr-stat-chip"><strong>25</strong> decoy types</span>
-        <span class="tr-stat-chip"><strong>40+</strong> CVEs</span>
-        <span class="tr-stat-chip"><strong>Mar 14 – Apr 13, 2026</strong></span>
+        <span class="tr-stat-chip"><strong>{{ edge.total_events_display }}</strong> major-severity alerts</span>
+        <span class="tr-stat-chip"><strong>{{ edge.date_range }}</strong></span>
       </div>
       <div class="tr-card-footer">
-        <span>Updated 2026-04-13</span>
+        <span>Export updated {{ edge.generated }}</span>
         <span class="tr-card-cta">
-          View analysis
+          Read study
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
                stroke-linejoin="round" aria-hidden="true">
@@ -316,7 +313,7 @@ permalink: /trends/
     <a class="tr-card" href="{{ '/trends/masq-infra/' | relative_url }}">
       <div class="tr-card-header">
         <div class="tr-card-title">Software Impersonation Infrastructure</div>
-        <span class="tr-card-badge live">Live Data</span>
+        <span class="tr-card-badge live">Campaign studies</span>
       </div>
       <p class="tr-card-desc">
         Validated de-intel-pipeline hunts plus aggregate IOC pipeline data. Tracks favicon-pivot discovery,
@@ -339,7 +336,7 @@ permalink: /trends/
       <div class="tr-card-footer">
         <span>Updated {% if site.data.masq_infra_hunts %}{{ site.data.masq_infra_hunts.meta.generated }}{% else %}{{ site.data.masq_infra.meta.last_updated | default: "-" }}{% endif %}</span>
         <span class="tr-card-cta">
-          View analysis
+          Read study
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
                stroke-linejoin="round" aria-hidden="true">

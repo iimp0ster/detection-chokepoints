@@ -1,0 +1,28 @@
+cases:
+  - id: romulus
+    label: ROMULUS
+    publisher: eSentire Threat Response Unit
+    window: November 2026 incident
+    source: https://www.esentire.com/blog/romulus-clickfix-to-legionloader-and-warden-stealer-breaking-down-a-multi-stage-malware-intrusion
+    delivery: A clipboard lure led to a downloaded Windows Installer package.
+    execution: The installer ran an embedded script. The publisher traced later script and in-memory loader activity.
+    downstream: eSentire traced LegionLoader execution and reported delivery of Warden Loader.
+    telemetry: Browser and process activity, MSI audit, script and file lineage, and independent endpoint runtime or process-attributed egress.
+    limit: A lure, download or installer invocation alone leaves later execution unconfirmed. The report does not establish theft of specific records or credentials.
+    stages: [interaction, installer, loader]
+  - id: errtraffic
+    label: ErrTraffic
+    publisher: eSentire Threat Response Unit
+    window: Published August 19, 2026
+    observation_limit: Observation window unavailable in this projection.
+    source: https://www.esentire.com/blog/malware-as-a-service-cocktail-errtraffic-and-cruciferra-killing-your-edr-since-2025
+    delivery: A compromised WordPress lure led to PowerShell execution in the user session.
+    execution: An unexpected DLL loaded through a Microsoft-signed binary.
+    downstream: eSentire described a Cruciferra DLL load and traced Remus to a separate injection target.
+    telemetry: Browser or proxy activity, process lineage, image-load and file audit, and endpoint evidence from the injection target.
+    limit: An image load alone does not establish injection. The separate ClickGrab archive leaves affected users and executed payloads unknown.
+    stages: [delivery, modules]
+questions:
+  - Does the evidence tie a user interaction to endpoint execution?
+  - Which independent runtime events confirm the effect beyond the initial launch or module load?
+  - How does incomplete telemetry change the detector decision and incident scope?

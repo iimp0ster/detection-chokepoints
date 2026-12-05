@@ -1,0 +1,81 @@
+{% assign cases = site.data.trend_tradecraft[include.study] %}
+{% include lens-graph-styles.html %}
+<link rel="stylesheet" href="{{ '/assets/css/trend-research.css' | relative_url }}">
+<script type="module" src="{{ '/assets/js/trend-investigation.mjs' | relative_url }}"></script>
+{% assign trend_brief = site.data.trend_briefs[include.study] %}
+{% include trend-research-brief.html brief=trend_brief %}
+{% if include.study == 'clickfix' %}{% include trend-case-comparison.html %}{% endif %}
+<section id="downstream-tradecraft" class="trend-section">
+  <h2 class="cp-section-heading">Downstream Tradecraft Explorer</h2>
+  <p>Reported, contextual and unresolved relationships retain their status as you select telemetry. The lenses show potential visibility. They contain no incident records.</p>
+  {% for case in cases %}
+  <article class="cp-section-card behavior-workbench lens-graph-workbench trend-investigation" data-trend-case="{{ case | jsonify | escape }}" id="behavior-title-{{ case.id | escape }}">
+    <h3>{{ case.title | escape }}</h3>
+    <p>{{ case.scope | escape }} <a href="{{ case.url | escape }}">{{ case.source | escape }}</a></p>
+    <p>{{ case.lineage | escape }}</p>
+    <div data-trend-controls hidden>
+      <label>View <select data-trend-view>
+        <option value="behavior">Behaviors and evidence gaps</option>
+        <option value="process">Reported parent-to-child relationships</option>
+        <option value="placement">Catalog boundary mappings</option>
+      </select></label>
+      <fieldset data-trend-sources><legend>Available telemetry</legend></fieldset>
+      <p data-trend-empty hidden>No relationships of this type appear in this case projection.</p>
+      <div class="behavior-layout" data-trend-graph>
+        <div class="behavior-graph">{% include lens-graph-canvas.html reveal=true legend="C1 Reviewed catalog candidate, case applicability unverified · B1 Mapped boundary without a case detector · ? Placement unverified" %}</div>
+        <aside class="behavior-inspector" aria-label="Evidence inspector">
+          <h4 tabindex="-1" data-trend-heading>Evidence inspector</h4>
+          <div data-trend-inspector></div>
+          <p role="status" class="sr-only" data-trend-status></p>
+        </aside>
+      </div>
+    </div>
+    <details data-trend-static open>
+      <summary>Relationship reference</summary>
+      <ul>
+        {% for edge in case.edges %}
+        {% assign source = case.nodes | where: 'id', edge.from | first %}
+        {% assign sink = case.nodes | where: 'id', edge.to | first %}
+        <li id="case-{{ case.id | escape }}-{{ edge.id | escape }}">
+          <strong>{{ source.name | escape }} → {{ edge.label | escape }} → {{ sink.name | escape }}</strong>
+          <span>({{ edge.state | escape }})</span>
+          <p>{{ edge.surfaceLabel | escape }}. {{ edge.limit | escape }}</p>
+          {% if edge.mapping %}
+            {% assign catalog = site.data.catalog_terrain_generated[edge.mapping.entry] %}
+            {% assign placement = catalog.relationships[edge.mapping.relationship].placement %}
+            <p><a href="{{ '/chokepoints/' | append: edge.mapping.entry | append: '/' | relative_url }}#{{ edge.mapping.placement | escape }}">{{ catalog.title | escape }} · {{ placement.claim | escape }}</a> {{ edge.mapping.limit | escape }}</p>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </details>
+  </article>
+  {% endfor %}
+</section>
+<section id="detection-artifacts" class="cp-section-card trend-section">
+  <h2 class="cp-section-heading">Detection artifact inventory</h2>
+  <p>Catalog candidates retain their own predicates, providers and validation limits. Case-specific applicability remains unverified.</p>
+  {% assign has_candidates = false %}
+  {% for case in cases %}
+    {% for edge in case.edges %}
+      {% if edge.mapping.catalogCandidates %}
+        {% assign has_candidates = true %}
+        {% assign catalog = site.data.catalog_terrain_generated[edge.mapping.entry] %}
+        <h3>{{ case.title | escape }} · {{ edge.label | escape }}</h3>
+        <p>{{ edge.mapping.limit | escape }}</p>
+        <ul>
+        {% for key in edge.mapping.catalogCandidates %}
+          {% assign artifact = catalog.artifacts[key] %}
+          {% assign binding = catalog.reviewedBindings | where: 'artifact', key | where: 'relationship', edge.mapping.relationship | first %}
+          <li>
+            <a href="{{ '/chokepoints/' | append: edge.mapping.entry | append: '/' | relative_url }}#{{ edge.mapping.placement | escape }}">{{ artifact.path | escape }}</a>
+            <p>{{ binding.eventFamily | escape }} · {{ binding.fields | join: ', ' | escape }}. {{ binding.coverage | escape }} {{ binding.externalCorrelation | escape }}</p>
+          </li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+  {% unless has_candidates %}<p>Case relationships here have no assigned rule.</p>{% endunless %}
+  {% if include.guidance %}<p><a href="#{{ include.guidance | escape }}">Detection guidance</a></p>{% endif %}
+</section>
