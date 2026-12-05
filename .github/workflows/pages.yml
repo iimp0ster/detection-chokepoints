@@ -112,27 +112,7 @@ jobs:
           work="$(mktemp -d)"
           trap 'rm -rf "$work"' EXIT
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name github-pages --dir "$work"
-          python - "$work" <<'PY'
-          import pathlib
-          import sys
-          import tarfile
-
-          work = pathlib.Path(sys.argv[1])
-          target = work / "site"
-          target.mkdir()
-          with tarfile.open(work / "artifact.tar", "r:") as archive:
-              members = archive.getmembers()
-              for member in members:
-                  path = pathlib.PurePosixPath(member.name)
-                  if path.is_absolute() or ".." in path.parts or not (member.isfile() or member.isdir()):
-                      raise SystemExit("Unexpected Pages archive member")
-              archive.extractall(target, members=members, filter="data")
-          PY
-          actual="$(python scripts/verify_pages_release.py digest "$work/site")"
-          if [[ ! "$EXPECTED_SITE_DIGEST" =~ ^[0-9a-f]{64}$ || "$actual" != "$EXPECTED_SITE_DIGEST" ]]; then
-            echo 'Uploaded Pages artifact does not match the build digest.' >&2
-            exit 1
-          fi
+          actual="$(python scripts/verify_pages_release.py verify-artifact "$work/artifact.tar" "$EXPECTED_SITE_DIGEST")"
           printf 'Verified Pages revision: %s\n\nSite SHA-256: %s\n' "$GITHUB_SHA" "$actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Deploy to GitHub Pages
         id: deployment
