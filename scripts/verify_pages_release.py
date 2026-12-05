@@ -4,8 +4,9 @@ from datetime import datetime, timezone
 from hashlib import file_digest, sha256
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
+import subprocess
 import tarfile
 from tempfile import TemporaryDirectory
 
@@ -56,8 +57,9 @@ def verify_artifact(archive_path, expected_digest):
         with tarfile.open(archive_path, "r:") as archive:
             members = archive.getmembers()
             for member in members:
-                path = Path(member.name)
+                path = PurePosixPath(member.name)
                 if (path.is_absolute() or ".." in path.parts
+                        or "\\" in member.name or ":" in member.name
                         or not (member.isfile() or member.isdir())):
                     raise ReleaseError("unexpected Pages archive member")
                 normalized = path.as_posix()
@@ -70,6 +72,26 @@ def verify_artifact(archive_path, expected_digest):
             raise ReleaseError("uploaded Pages artifact does not match the build digest")
         return actual
 
+
+def verify_current_main(repository, requested_revision, dispatch_revision):
+    """Reject stale dispatches/reruns using the live main ref, not the event snapshot."""
+    if (not re.fullmatch(r"[0-9a-f]{40}", dispatch_revision)
+            or requested_revision != dispatch_revision):
+        raise ReleaseError("release request does not match the dispatch revision")
+    try:
+        result = subprocess.run(
+            ["gh", "api", "--method", "GET", f"repos/{repository}/git/ref/heads/main",
+             "--jq", ".object.sha"],
+            check=True, capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ReleaseError("could not resolve current main revision") from error
+    current = result.stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", current):
+        raise ReleaseError("could not resolve current main revision")
+    if current != dispatch_revision:
+        raise ReleaseError("main has advanced; request a fresh release of the current revision")
+    return current
 
 def unique_fields(pairs):
     values = dict(pairs)
@@ -117,6 +139,7 @@ def main():
     for name in ("digest", "manifest"):
         commands.add_parser(name).add_argument("site", type=Path)
     commands.add_parser("verify")
+    commands.add_parser("verify-current-main")
     artifact = commands.add_parser("verify-artifact")
     artifact.add_argument("archive", type=Path)
     artifact.add_argument("expected_digest")
@@ -129,6 +152,9 @@ def main():
                             os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"],
                             os.environ["PAGES_RELEASE_DIGEST"], datetime.now(timezone.utc))
             print("Verified independent Pages approval for this commit and site digest.")
+        elif args.command == "verify-current-main":
+            print(verify_current_main(os.environ["GITHUB_REPOSITORY"],
+                                      os.environ["REQUESTED_REVISION"], os.environ["GITHUB_SHA"]))
         elif args.command == "verify-artifact":
             print(verify_artifact(args.archive, args.expected_digest))
         else:
