@@ -1,15 +1,17 @@
 import json
 import io
+import subprocess
 import tarfile
 import yaml
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from scripts.verify_pages_release import ReleaseError, canonical, site_manifest, verify_approval, verify_artifact
+from scripts.verify_pages_release import ReleaseError, canonical, site_manifest, verify_approval, verify_artifact, verify_current_main
 
 
 class PagesReleaseTests(unittest.TestCase):
@@ -92,9 +94,42 @@ class OwnerPagesWorkflowTests(unittest.TestCase):
         verify = next(i for i, s in enumerate(steps) if s["name"] == "Verify uploaded Pages artifact")
         publish = next(i for i, s in enumerate(steps) if s["name"] == "Deploy to GitHub Pages")
         self.assertLess(verify, publish)
+        self.assertEqual(steps[publish - 1]["name"], "Verify current main revision")
+        self.assertEqual(steps[publish - 1]["run"], "python scripts/verify_pages_release.py verify-current-main")
+        self.assertEqual(steps[publish - 1]["env"]["REQUESTED_REVISION"], "${{ inputs.release_revision }}")
+        self.assertNotIn("continue-on-error", steps[publish - 1])
         self.assertIn("verify-artifact", steps[verify]["run"])
         self.assertIn('gh run download "$GITHUB_RUN_ID"', steps[verify]["run"])
         self.assertNotIn("continue-on-error", steps[verify])
+
+    @patch("scripts.verify_pages_release.subprocess.run")
+    def test_matching_dispatch_and_request_reject_superseded_main(self, run):
+        revision = "a" * 40
+        run.return_value = subprocess.CompletedProcess([], 0, stdout="b" * 40 + "\n")
+        with self.assertRaisesRegex(ReleaseError, "main has advanced"):
+            verify_current_main("example/site", revision, revision)
+        run.assert_called_once_with(
+            ["gh", "api", "--method", "GET", "repos/example/site/git/ref/heads/main", "--jq", ".object.sha"],
+            check=True, capture_output=True, text=True, timeout=30,
+        )
+
+    @patch("scripts.verify_pages_release.subprocess.run")
+    def test_current_main_accepts_exact_revision_and_rejects_lookup_failure(self, run):
+        revision = "a" * 40
+        run.return_value = subprocess.CompletedProcess([], 0, stdout=revision + "\n")
+        self.assertEqual(verify_current_main("example/site", revision, revision), revision)
+        for invalid in ("", "null", "bad sha"):
+            run.return_value = subprocess.CompletedProcess([], 0, stdout=invalid)
+            with self.assertRaisesRegex(ReleaseError, "could not resolve"):
+                verify_current_main("example/site", revision, revision)
+        for failure in (subprocess.CalledProcessError(1, ["gh"]), subprocess.TimeoutExpired(["gh"], 30), FileNotFoundError()):
+            run.side_effect = failure
+            with self.assertRaisesRegex(ReleaseError, "could not resolve"):
+                verify_current_main("example/site", revision, revision)
+        run.reset_mock()
+        with self.assertRaisesRegex(ReleaseError, "does not match"):
+            verify_current_main("example/site", "b" * 40, revision)
+        run.assert_not_called()
 
     def test_actual_archive_matches_site_and_rejects_tampering(self):
         with TemporaryDirectory() as directory:
@@ -116,6 +151,7 @@ class OwnerPagesWorkflowTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             artifact = Path(directory) / "artifact.tar"
             for name, kind in [("../outside", tarfile.REGTYPE), ("/absolute", tarfile.REGTYPE),
+                               ("C:/absolute", tarfile.REGTYPE), ("dir\\\\..\\\\outside", tarfile.REGTYPE),
                                ("link", tarfile.SYMTYPE), ("link", tarfile.LNKTYPE),
                                ("index.html", tarfile.REGTYPE)]:
                 with self.subTest(name=name, kind=kind):
