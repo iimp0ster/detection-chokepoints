@@ -1,4 +1,7 @@
 import json
+import io
+import tarfile
+import yaml
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -6,7 +9,7 @@ import unittest
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from scripts.verify_pages_release import ReleaseError, canonical, site_manifest, verify_approval
+from scripts.verify_pages_release import ReleaseError, canonical, site_manifest, verify_approval, verify_artifact
 
 
 class PagesReleaseTests(unittest.TestCase):
@@ -71,6 +74,71 @@ class PagesReleaseTests(unittest.TestCase):
             projection.write_text("{}", encoding="utf-8")
             with self.assertRaisesRegex(ReleaseError, "forbidden path"):
                 site_manifest(root)
+
+
+class OwnerPagesWorkflowTests(unittest.TestCase):
+    def test_only_owner_requested_main_revision_can_deploy(self):
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/pages.yml"
+        workflow = yaml.load(path.read_text(encoding="utf8"), Loader=yaml.BaseLoader)
+        self.assertEqual(workflow["on"]["push"]["branches"], ["main"])
+        self.assertEqual(workflow["on"]["workflow_dispatch"]["inputs"]["release_revision"]["required"], "true")
+        build, deploy = workflow["jobs"]["build"], workflow["jobs"]["deploy"]
+        self.assertEqual(build["if"], "github.ref == 'refs/heads/main'")
+        self.assertEqual(deploy["if"], "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner && inputs.release_revision == github.sha")
+        self.assertEqual(deploy["environment"]["name"], "github-pages")
+        self.assertEqual(deploy["needs"], "build")
+        self.assertNotIn("id-token", build["permissions"])
+        steps = deploy["steps"]
+        verify = next(i for i, s in enumerate(steps) if s["name"] == "Verify uploaded Pages artifact")
+        publish = next(i for i, s in enumerate(steps) if s["name"] == "Deploy to GitHub Pages")
+        self.assertLess(verify, publish)
+        self.assertIn("verify-artifact", steps[verify]["run"])
+        self.assertIn('gh run download "$GITHUB_RUN_ID"', steps[verify]["run"])
+        self.assertNotIn("continue-on-error", steps[verify])
+
+    def test_actual_archive_matches_site_and_rejects_tampering(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            site = root / "site"
+            site.mkdir()
+            (site / "index.html").write_bytes(b"public page")
+            (site / "assets").mkdir()
+            (site / "assets" / "data.json").write_bytes(b"{}")
+            expected = site_manifest(site)["sha256"]
+            artifact = root / "artifact.tar"
+            with tarfile.open(artifact, "w") as archive:
+                archive.add(site, arcname=".")
+            self.assertEqual(verify_artifact(artifact, expected), expected)
+            with self.assertRaisesRegex(ReleaseError, "does not match"):
+                verify_artifact(artifact, "a" * 64)
+
+    def test_archive_rejects_unsafe_and_duplicate_members(self):
+        with TemporaryDirectory() as directory:
+            artifact = Path(directory) / "artifact.tar"
+            for name, kind in [("../outside", tarfile.REGTYPE), ("/absolute", tarfile.REGTYPE),
+                               ("link", tarfile.SYMTYPE), ("link", tarfile.LNKTYPE),
+                               ("index.html", tarfile.REGTYPE)]:
+                with self.subTest(name=name, kind=kind):
+                    with tarfile.open(artifact, "w") as archive:
+                        first = tarfile.TarInfo("index.html")
+                        first.size = 4
+                        archive.addfile(first, io.BytesIO(b"page"))
+                        member = tarfile.TarInfo(name)
+                        member.type = kind
+                        archive.addfile(member, io.BytesIO(b""))
+                    with self.assertRaisesRegex(ReleaseError, "archive member"):
+                        verify_artifact(artifact, "a" * 64)
+
+    def test_archive_rejects_private_projection(self):
+        with TemporaryDirectory() as directory:
+            artifact = Path(directory) / "artifact.tar"
+            with tarfile.open(artifact, "w") as archive:
+                for name in ("index.html", "review/private.json"):
+                    member = tarfile.TarInfo(name)
+                    member.size = 4
+                    archive.addfile(member, io.BytesIO(b"page"))
+            with self.assertRaisesRegex(ReleaseError, "forbidden path"):
+                verify_artifact(artifact, "a" * 64)
 
 
 if __name__ == "__main__":
