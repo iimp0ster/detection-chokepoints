@@ -44,9 +44,9 @@ def verify(base, site, inventory=None, previous=None):
                 assert (site / path.relative_to(base)).read_bytes()==path.read_bytes(),path.name
     for rel in ["assets/js/detection-lens-explorer.mjs","assets/css/detection-lens-explorer.css"]:
         assert (site/rel).read_bytes()==(base/rel).read_bytes(),rel
-    standalone = Page(base/"lens-explorer/index.html")
-    assert set(standalone.ids) <= set(Page(site/"lens-explorer/index.html").ids)
-    print("19 catalog URLs, baseline anchors and download links, unique IDs, section order, data exports, downloadable Sigma and standalone Explorer controls verified.")
+    for route in ("lens-explorer", "research"):
+        assert not (site / route / "index.html").exists(), route
+    print("19 catalog URLs, baseline anchors and download links, unique IDs, section order, data exports, downloadable Sigma and retired landing pages verified.")
     print("Gate C dataset SHA-256",sha256((site/"assets/data/detection-lens-explorer.v1.json").read_bytes()).hexdigest())
 
 

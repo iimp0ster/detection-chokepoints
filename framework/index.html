@@ -286,8 +286,7 @@ svg text { font-family: var(--font-sans); }
     Pin the detection to what the tradecraft requires. An observation point is where a sensor can see part of that behavior.
     A Sysmon Event ID 1 record can show that a child process started. The Windows lab tied the event to the exact process instance and request. To confirm an effect such as a file read, check the file identity and read result separately.
     Check authorization and cause against their own evidence.
-    <a href="{{ '/lens-explorer/' | relative_url }}">Try the Lens Explorer</a>
-    or <a href="{{ '/research/' | relative_url }}">read the study results</a>.
+    <a href="{{ '/chokepoints/web-shells/' | relative_url }}#interactive-chokepoint-exercise">Explore file access in the Web Shells Lens Explorer</a>.
   </p>
 
 <section class="fw-section"><h2>Derive a detection strategy</h2><div class="steps-grid"><div class="step-card"><div class="step-num">1</div><h3>Objective</h3><p>Name the resource or state to reach. For example, reading a local file and starting a child process are distinct objectives.</p></div>
