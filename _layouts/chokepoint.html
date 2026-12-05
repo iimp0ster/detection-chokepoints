@@ -809,6 +809,7 @@ details.det-rule-item[open] .det-rule-chevron { transform: rotate(90deg); }
   display: inline-flex;
   align-items: center;
 }
+.sigma-btn[hidden] { display: none; }
 .sigma-btn:hover {
   color: var(--accent);
   border-color: rgba(240,136,62,.4);
@@ -1093,10 +1094,6 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
 
     <h1 class="cp-hero-title">{{ cp.Name | escape }}</h1>
 
-    {% if cp.TheConstant %}
-    <p class="cp-hero-constant">{{ cp.TheConstant | escape }}</p>
-    {% endif %}
-
     <div class="cp-hero-badges">
       {% for tactic in cp.Tactics %}
         <span class="badge tactic-badge">{{ tactic | escape }}</span>
@@ -1110,7 +1107,7 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
       <span class="badge prev-badge">Prevalence: {{ cp.ThreatPrevalence | escape }}</span>
     </div>
 
-    <p class="cp-hero-desc">{{ cp.Description | escape }}</p>
+
 
     <p class="cp-hero-byline">
       By {{ cp.Author | escape }} &middot; Updated {{ cp.LastUpdated | escape }}
@@ -1121,165 +1118,15 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
 </header>
 
 <div class="chokepoint-layout max-w-[1100px] mx-auto px-6 pt-8 pb-20">
-{% include chokepoint-sidebar.html entry=cp %}
+{% include chokepoint-sidebar.html entry=cp exercise_anchor="interactive-chokepoint-exercise" %}
   <article class="chokepoint-content">
 
-  <!-- ── 2. Attack Chokepoints ──────────────────────────────────── -->
-  <section class="cp-section-card" id="attack-chokepoints">
-    <div class="cp-section-heading-row">
-      <div class="cp-section-icon" aria-hidden="true">
-        <img class="cp-section-pixel" src="{{ '/assets/img/pixel/chokepoint.png' | relative_url }}" alt="" width="22" height="22" />
-      </div>
-      <h2 class="cp-section-heading">
-        Attack Chokepoints
-        {% if cp.Chokepoints %}
-        <span class="section-sub">{{ cp.Chokepoints | size | escape }} invariant stage{% if cp.Chokepoints.size != 1 %}s{% endif %}</span>
-        {% endif %}
-      </h2>
-    </div>
-
-    {% if cp.Chokepoints %}
-
-    {% if cp.AttackerControls or cp.AttackerCannotControl %}
-    <p class="section-intro mb-4">Applying the chokepoint framework to {{ cp.Name | escape }}.
-      <a href="{{ '/framework/' | relative_url }}">Learn the framework &rarr;</a>
-    </p>
-    <div class="controls-table">
-      {% if cp.AttackerControls %}
-      <div class="controls-col controls-col-variable">
-        <div class="controls-col-label">Attacker controls (variables)</div>
-        <ul>
-          {% for item in cp.AttackerControls %}
-          <li>{{ item | escape }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-      {% endif %}
-      {% if cp.AttackerCannotControl %}
-      <div class="controls-col controls-col-chokepoint">
-        <div class="controls-col-label">Attacker cannot control (chokepoints)</div>
-        <ul>
-          {% for item in cp.AttackerCannotControl %}
-          <li>{{ item | escape }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-      {% endif %}
-    </div>
-    {% else %}
-    <p class="section-intro mb-5">Each stage is an invariant condition the attacker must satisfy, regardless of tool, variant, or threat actor. Detection at any stage breaks the chain.</p>
-    {% endif %}
-
-    <div class="chokepoints-list">
-      {% for stage in cp.Chokepoints %}
-
-      {% if forloop.index > 1 %}
-      <div class="stage-connector">
-        <span class="connector-pill">
-          <span class="connector-arrow">&darr;</span>
-          {% if stage.Input %}{{ stage.Input | truncate: 60 | escape }}{% else %}next stage{% endif %}
-        </span>
-      </div>
-      {% endif %}
-
-      <details class="chokepoint-item" {% if forloop.first %}open{% endif %}>
-        <summary class="chokepoint-header">
-          <span class="cp-number">{{ forloop.index }}</span>
-          <span class="cp-title">{{ stage.Stage | escape }}</span>
-          <span class="cp-chevron">&#9654;</span>
-        </summary>
-        <div class="chokepoint-body">
-          {% if forloop.first and cp.Prerequisites %}
-          <div class="cp-section-label">Prerequisites</div>
-          <ul class="prereq-list">
-            {% for prereq in cp.Prerequisites %}
-            <li>{{ prereq | escape }}</li>
-            {% endfor %}
-          </ul>
-          {% endif %}
-
-          {% if stage.Input %}
-          <div class="cp-row">
-            <span class="cp-row-label cp-row-label-input">Input</span>
-            <span class="cp-row-value">{{ stage.Input | escape }}</span>
-          </div>
-          {% endif %}
-
-          {% if stage.Input %}
-          <!-- New structured format -->
-          <div class="cp-row">
-            <span class="cp-row-label cp-row-label-chokepoint">Chokepoint</span>
-            <span class="cp-row-value cp-chokepoint-value">{{ stage.Invariant | escape }}</span>
-          </div>
-
-          {% if stage.Observable %}
-          <div class="cp-row">
-            <span class="cp-row-label cp-row-label-observable">Observable</span>
-            <span class="cp-row-value">{{ stage.Observable | escape }}</span>
-          </div>
-          {% endif %}
-
-          {% if stage.WhyCantBypass %}
-          <div class="cp-why-unavoidable">
-            <div class="cp-why-label">Why unavoidable</div>
-            {{ stage.WhyCantBypass | escape }}
-          </div>
-          {% endif %}
-          {% else %}
-          <!-- Legacy format fallback -->
-          <div class="cp-invariant">
-            <div class="cp-invariant-label">Invariant Condition</div>
-            {{ stage.Invariant | escape }}
-          </div>
-          {% endif %}
-
-          {% if stage.LogSources %}
-          <div class="cp-section-label">Data Sources</div>
-          <ul class="datasource-list">
-            {% for src in stage.LogSources %}
-            <li>{{ src | escape }}</li>
-            {% endfor %}
-          </ul>
-          {% endif %}
-
-          {% if stage.BypassNote %}
-          <div class="bypass-warning">
-            <span class="warn-icon">&#9888;</span>
-            <span><strong>Bypass risk:</strong> {{ stage.BypassNote | escape }}</span>
-          </div>
-          {% endif %}
-
-          {% if stage.TruePositive %}
-          <details class="cp-true-positive">
-            <summary class="cp-tp-header">
-              <span class="cp-tp-dot"></span>
-              <span>{{ stage.TruePositive.Title | escape }}</span>
-              <span class="cp-tp-chevron">&#9654;</span>
-            </summary>
-            <div class="cp-tp-body">{{ stage.TruePositive.Log | xml_escape }}{% if stage.TruePositive.KeySignal %}
-<span class="cp-tp-signal">Key signal: {{ stage.TruePositive.KeySignal | escape }}</span>{% endif %}</div>
-          </details>
-          {% endif %}
-
-          {% if stage.SigmaRef and stage.SigmaRef != "" %}
-          <a class="cp-rule-link"
-             href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ stage.SigmaRef | escape }}"
-             target="_blank" rel="noopener">View rule &#8594;</a>
-          {% endif %}
-        </div>
-      </details>
-      {% endfor %}
-    </div>
-
-    {% else %}
-    <!-- TODO: Attack Chokepoints content needed - no source material found -->
-    <p class="section-intro">Attack Chokepoints data not yet structured for this page. See the YAML source for prerequisites and detection logic.</p>
-    {% endif %}
-  </section>
-
+  {% assign terrain = site.data.catalog_terrain_generated[page.slug] %}
+  {% include catalog-terrain-content.html model=terrain %}
+  {% include catalog-practitioner.html entry=cp %}
   <!-- ── 3. Variations ─────────────────────────────────────────── -->
   {% if cp.Variations %}
-  <section class="cp-section-card" id="variations">
+  <section class="cp-section-card" id="documented-variations">
     <div class="cp-section-heading-row">
       <div class="cp-section-icon" aria-hidden="true">
         <img class="cp-section-pixel" src="{{ '/assets/img/pixel/sec-variations.png' | relative_url }}" alt="" width="22" height="22" />
@@ -1289,7 +1136,7 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
         <span class="section-sub">{{ cp.Variations | size | escape }} variant{% if cp.Variations.size != 1 %}s{% endif %} tracked</span>
       </h2>
     </div>
-    <p class="section-intro mb-4">Tools and methods that exploit this chokepoint. The list grows. The chokepoint doesn't change.</p>
+    <p class="section-intro mb-4">Source reports document the following implementations. Compare their scope with the routes above.</p>
 
     <div class="variations-list">
       {% for v in cp.Variations %}
@@ -1383,419 +1230,7 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
   </section>
   {% endif %}
 
-  <!-- ── 4. Detection Strategy ─────────────────────────────────── -->
-  <section class="cp-section-card" id="detection-strategy">
-    <div class="cp-section-heading-row">
-      <div class="cp-section-icon" aria-hidden="true">
-        <img class="cp-section-pixel" src="{{ '/assets/img/pixel/sec-detection.png' | relative_url }}" alt="" width="22" height="22" />
-      </div>
-      <h2 class="cp-section-heading">Detection Strategy</h2>
-    </div>
-
-{% include defensive-coverage.html slug=page.slug %}    {% if cp.Chokepoints and cp.Chokepoints.size > 0 %}
-    {%- comment -%} ── Stage-grouped layout (new) ── {%- endcomment -%}
-    <p class="section-intro mb-5">Rules organized by the chokepoint stage they detect. Each stage has one or more rules at different maturity levels.</p>
-
-    {% for stage in cp.Chokepoints %}
-    <div class="det-stage-group">
-      <div class="det-stage-header">
-        <span class="det-stage-num">{{ forloop.index }}</span>
-        <span class="det-stage-name">{{ stage.Stage | escape }}</span>
-      </div>
-      <div class="det-rule-list">
-
-        {%- comment -%} Stage 1: Early Detections (ETW, IOK) {%- endcomment -%}
-        {% if forloop.index == 1 and cp.EarlyDetections and cp.EarlyDetections.size > 0 %}
-        {% for ed in cp.EarlyDetections %}
-        <details class="det-rule-item">
-          <summary class="det-rule-header">
-            <span class="det-rule-icon det-rule-icon-preexec" aria-hidden="true"><img src="{{ '/assets/img/pixel/sec-detection.png' | relative_url }}" alt="" width="22" height="22" /></span>
-            <span class="det-rule-title">{{ ed.Layer | default: "Pre-execution detection" | escape }}</span>
-            <div class="det-rule-badges">
-              {% if ed.ExpectedFPRate %}
-              {% assign fp_lower = ed.ExpectedFPRate | downcase %}
-              <span class="det-rule-badge det-badge-fp-{{ fp_lower | replace: 'medium', 'med' | escape }}">{{ ed.ExpectedFPRate | escape }} FP</span>
-              {% endif %}
-            </div>
-            <span class="det-rule-chevron">&#9654;</span>
-          </summary>
-          <div class="det-rule-body">
-            <div class="det-meta-row">
-              <div class="det-meta-card">
-                <div class="det-meta-label">Goal</div>
-                <div class="det-meta-value">{{ ed.Description | escape }}</div>
-              </div>
-              <div class="det-meta-card">
-                <div class="det-meta-label">Log Sources</div>
-                <ul class="logsource-list">
-                  {% for src in ed.LogSources %}<li>{{ src | escape }}</li>{% endfor %}
-                </ul>
-              </div>
-            </div>
-            {% include deployment-evidence.html detection=ed %}
-            {% if ed.Logic %}
-            <div class="cp-section-label">Detection Logic</div>
-            <pre class="logic-block rounded-lg p-4 overflow-x-auto text-[.8rem]"><code>{{ ed.Logic | strip | escape }}</code></pre>
-            {% endif %}
-            <div class="sigma-block">
-              <div class="sigma-header">
-                {% if ed.IokRule %}
-                <span class="sigma-label">IOK Rule - {{ ed.Layer | escape }}</span>
-                {% else %}
-                <span class="sigma-label">Sigma Rule - {{ ed.Layer | escape }}</span>
-                {% endif %}
-                <div class="sigma-actions">
-                  {% assign ed_rule_path = ed.SigmaRule | default: ed.IokRule %}
-                  {% if ed_rule_path %}
-                  <a class="sigma-btn" href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ ed_rule_path }}" target="_blank" rel="noopener">GitHub &#8594;</a>
-                  <a class="sigma-btn" href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/raw/main/{{ ed_rule_path }}" download>Download</a>
-                  {% endif %}
-                  <button class="sigma-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-              </div>
-              {% if ed._rule_content %}
-              <pre class="sigma-code rounded-lg p-4 overflow-x-auto text-[.8rem]"><code class="language-yaml">{{ ed._rule_content | xml_escape }}</code></pre>
-              {% else %}
-              <p class="no-sigma" style="padding:.75rem 1rem">Rule file not found.
-                <a href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute one</a>.
-              </p>
-              {% endif %}
-            </div>
-          </div>
-        </details>
-        {% endfor %}
-        {% endif %}
-
-        {%- comment -%} Map each stage to the rule at its declared maturity tier. {%- endcomment -%}
-        {% assign tier_lower = stage.DetectionTier | downcase %}
-
-        {% for det in cp.Detections %}
-        {% assign det_lower = det.Level | downcase %}
-        {% if tier_lower == det_lower %}
-        {% assign show_rule = true %}
-        {% assign sigma_key = "_sigma_" | append: det_lower %}
-        {% assign badge_class = "det-badge-" | append: det_lower %}
-        {% else %}
-        {% assign show_rule = false %}
-        {% endif %}
-
-        {% if show_rule %}
-        <details class="det-rule-item">
-          <summary class="det-rule-header">
-            <span class="det-rule-icon det-rule-icon-{{ det_lower | escape }}" aria-hidden="true">{% if det_lower == "research" %}<img src="{{ '/assets/img/pixel/research.png' | relative_url }}" alt="" width="22" height="22" />{% elsif det_lower == "hunt" %}<img src="{{ '/assets/img/pixel/hunt.png' | relative_url }}" alt="" width="22" height="22" />{% elsif det_lower == "analyst" %}<img src="{{ '/assets/img/pixel/analyst.png' | relative_url }}" alt="" width="22" height="22" />{% else %}<img src="{{ '/assets/img/pixel/sec-detection.png' | relative_url }}" alt="" width="22" height="22" />{% endif %}</span>
-            <span class="det-rule-title">{{ det.Level | escape }} rule</span>
-            <div class="det-rule-badges">
-              {% assign fp_lower = det.ExpectedFPRate | downcase %}
-              {% if fp_lower == "high" %}
-              <span class="det-rule-badge det-badge-fp-high">High FP</span>
-              {% elsif fp_lower == "medium" %}
-              <span class="det-rule-badge det-badge-fp-med">Med FP</span>
-              {% elsif fp_lower == "low" %}
-              <span class="det-rule-badge det-badge-fp-low">Low FP</span>
-              {% endif %}
-            </div>
-            <span class="det-rule-chevron">&#9654;</span>
-          </summary>
-          <div class="det-rule-body">
-            <div class="det-meta-row">
-              <div class="det-meta-card">
-                <div class="det-meta-label">Goal</div>
-                <div class="det-meta-value">{{ det.Description | escape }}</div>
-              </div>
-              <div class="det-meta-card">
-                <div class="det-meta-label">Log Sources</div>
-                <ul class="logsource-list">
-                  {% for src in det.LogSources %}<li>{{ src | escape }}</li>{% endfor %}
-                </ul>
-              </div>
-            </div>
-            <div class="det-meta-row">
-              <div class="det-meta-card">
-                <div class="det-meta-label">FP Rate</div>
-                <div class="det-meta-value">{{ det.ExpectedFPRate | escape }}</div>
-              </div>
-              <div class="det-meta-card">
-                <div class="det-meta-label">Use Case</div>
-                <div class="det-meta-value">{{ det.UseCase | escape }}</div>
-              </div>
-            </div>
-            {% include deployment-evidence.html detection=det %}
-            {% if det.Logic %}
-            <div class="cp-section-label">Detection Logic</div>
-            <pre class="logic-block rounded-lg p-4 overflow-x-auto text-[.8rem]"><code>{{ det.Logic | strip | escape }}</code></pre>
-            {% endif %}
-            {% if det.Description contains "correlate" or det.Description contains "Correlate" %}
-            <div class="det-correlation-note">
-              <span class="warn-icon">&#9888;</span>
-              <span><strong>Correlation required:</strong> This rule covers one stage only. See the description for SIEM-side join guidance.</span>
-            </div>
-            {% endif %}
-            <div class="sigma-block">
-              <div class="sigma-header">
-                {% if det.IokRule %}<span class="sigma-label">IOK Rule - {{ det.Level }} Level</span>{% else %}<span class="sigma-label">Sigma Rule - {{ det.Level }} Level</span>{% endif %}
-                <div class="sigma-actions">
-                  {% assign det_rule_path = det.SigmaRule | default: det.IokRule %}
-                  {% if det_rule_path %}
-                  <a class="sigma-btn" href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ det_rule_path }}" target="_blank" rel="noopener">GitHub &#8594;</a>
-                  <a class="sigma-btn" href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/raw/main/{{ det_rule_path }}" download>Download</a>
-                  {% endif %}
-                  <button class="sigma-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-              </div>
-              {% assign sigma_content = cp[sigma_key] %}
-              {% if sigma_content %}
-              <pre class="sigma-code rounded-lg p-4 overflow-x-auto text-[.8rem]"><code class="language-yaml">{{ sigma_content | xml_escape }}</code></pre>
-              {% else %}
-              <p class="no-sigma" style="padding:.75rem 1rem">Sigma rule not yet available.
-                <a href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute one</a>.
-              </p>
-              {% endif %}
-            </div>
-          </div>
-        </details>
-        {% endif %}
-        {% endfor %}
-
-        {%- comment -%} Stage 3: Also show hunt-network.yml if it exists {%- endcomment -%}
-        {% if forloop.index == 3 and cp["_sigma_hunt-network"] %}
-        <details class="det-rule-item">
-          <summary class="det-rule-header">
-            <span class="det-rule-icon det-rule-icon-hunt" aria-hidden="true"><img src="{{ '/assets/img/pixel/hunt.png' | relative_url }}" alt="" width="22" height="22" /></span>
-            <span class="det-rule-title">Hunt network rule</span>
-            <div class="det-rule-badges">
-              <span class="det-rule-badge det-badge-fp-med">Med FP</span>
-              <span class="det-rule-badge det-badge-new">New</span>
-            </div>
-            <span class="det-rule-chevron">&#9654;</span>
-          </summary>
-          <div class="det-rule-body">
-            <div class="det-meta-row">
-              <div class="det-meta-card">
-                <div class="det-meta-label">Goal</div>
-                <div class="det-meta-value">Detect scripting interpreters initiating outbound connections to external (non-RFC1918) addresses. Correlate ProcessGuid with hunt.yml to confirm the browser/explorer parent chain from Stage 2.</div>
-              </div>
-              <div class="det-meta-card">
-                <div class="det-meta-label">Log Sources</div>
-                <ul class="logsource-list">
-                  <li>Sysmon Event ID 3 (Network Connection)</li>
-                </ul>
-              </div>
-            </div>
-            <div class="det-correlation-note">
-              <span class="warn-icon">&#9888;</span>
-              <span><strong>SIEM correlation required:</strong> Join this event's ProcessGuid with hunt.yml (Sysmon EID 1) where ParentImage is a browser/explorer/wt.exe and time delta &lt; 300 seconds.</span>
-            </div>
-            <div class="sigma-block">
-              <div class="sigma-header">
-                <span class="sigma-label">Sigma Rule - Hunt Level (Network)</span>
-                <div class="sigma-actions">
-                  <a class="sigma-btn" href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/sigma-rules/clickfix/hunt-network.yml" target="_blank" rel="noopener">GitHub &#8594;</a>
-                  <a class="sigma-btn" href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/raw/main/sigma-rules/clickfix/hunt-network.yml" download>Download</a>
-                  <button class="sigma-btn" onclick="copyCode(this)">Copy</button>
-                </div>
-              </div>
-              <pre class="sigma-code rounded-lg p-4 overflow-x-auto text-[.8rem]"><code class="language-yaml">{{ cp["_sigma_hunt-network"] | xml_escape }}</code></pre>
-            </div>
-          </div>
-        </details>
-        {% endif %}
-
-      </div>
-    </div>
-    {% endfor %}
-
-    {%- comment -%}
-      A chokepoint can have fewer stages than detection tiers. Render any tier that
-      was not assigned to a stage once, so older and single-stage pages do not lose
-      their Hunt or Analyst rules when using the stage-grouped presentation.
-    {%- endcomment -%}
-    {% for det in cp.Detections %}
-      {% assign tier_is_mapped = false %}
-      {% for stage in cp.Chokepoints %}
-        {% assign stage_tier_lower = stage.DetectionTier | downcase %}
-        {% assign det_level_lower = det.Level | downcase %}
-        {% if stage_tier_lower == det_level_lower %}
-          {% assign tier_is_mapped = true %}
-        {% endif %}
-      {% endfor %}
-      {% unless tier_is_mapped %}
-      {% assign sigma_key = "_sigma_" | append: det_level_lower %}
-      {% assign badge_class = "det-badge-" | append: det_level_lower %}
-      <div class="det-stage-group">
-        <div class="det-stage-header">
-          <span class="det-stage-num">+</span>
-          <span class="det-stage-name">{{ det.Level | escape }} detection tier</span>
-        </div>
-        <div class="det-rule-list">
-          <details class="det-rule-item">
-            <summary class="det-rule-header">
-              <span class="det-rule-icon det-rule-icon-{{ det_level_lower | escape }}" aria-hidden="true">{% if det_level_lower == "research" %}<img src="{{ '/assets/img/pixel/research.png' | relative_url }}" alt="" width="22" height="22" />{% elsif det_level_lower == "hunt" %}<img src="{{ '/assets/img/pixel/hunt.png' | relative_url }}" alt="" width="22" height="22" />{% elsif det_level_lower == "analyst" %}<img src="{{ '/assets/img/pixel/analyst.png' | relative_url }}" alt="" width="22" height="22" />{% else %}<img src="{{ '/assets/img/pixel/sec-detection.png' | relative_url }}" alt="" width="22" height="22" />{% endif %}</span>
-              <span class="det-rule-title">{{ det.Level | escape }} rule</span>
-              <div class="det-rule-badges">
-                {% assign fp_lower = det.ExpectedFPRate | downcase %}
-                {% if fp_lower == "high" %}<span class="det-rule-badge det-badge-fp-high">High FP</span>{% elsif fp_lower == "medium" %}<span class="det-rule-badge det-badge-fp-med">Med FP</span>{% elsif fp_lower == "low" %}<span class="det-rule-badge det-badge-fp-low">Low FP</span>{% endif %}
-              </div>
-              <span class="det-rule-chevron">&#9654;</span>
-            </summary>
-            <div class="det-rule-body">
-              <div class="det-meta-row">
-                <div class="det-meta-card">
-                  <div class="det-meta-label">Goal</div>
-                  <div class="det-meta-value">{{ det.Description | escape }}</div>
-                </div>
-                <div class="det-meta-card">
-                  <div class="det-meta-label">Log Sources</div>
-                  <ul class="logsource-list">
-                    {% for src in det.LogSources %}<li>{{ src | escape }}</li>{% endfor %}
-                  </ul>
-                </div>
-              </div>
-              {% include deployment-evidence.html detection=det %}
-              {% if det.Logic %}
-              <div class="cp-section-label">Detection Logic</div>
-              <pre class="logic-block rounded-lg p-4 overflow-x-auto text-[.8rem]"><code>{{ det.Logic | strip | escape }}</code></pre>
-              {% endif %}
-              <div class="sigma-block">
-                <div class="sigma-header">
-                  {% if det.IokRule %}<span class="sigma-label">IOK Rule - {{ det.Level }} Level</span>{% else %}<span class="sigma-label">Sigma Rule - {{ det.Level }} Level</span>{% endif %}
-                  <div class="sigma-actions">
-                    {% assign det_rule_path = det.SigmaRule | default: det.IokRule %}
-                    {% if det_rule_path %}
-                    <a class="sigma-btn" href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ det_rule_path }}" target="_blank" rel="noopener">GitHub &#8594;</a>
-                    <a class="sigma-btn" href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/raw/main/{{ det_rule_path }}" download>Download</a>
-                    {% endif %}
-                    <button class="sigma-btn" onclick="copyCode(this)">Copy</button>
-                  </div>
-                </div>
-                {% assign sigma_content = cp[sigma_key] %}
-                {% if sigma_content %}
-                <pre class="sigma-code rounded-lg p-4 overflow-x-auto text-[.8rem]"><code class="language-yaml">{{ sigma_content | xml_escape }}</code></pre>
-                {% else %}
-                <p class="no-sigma" style="padding:.75rem 1rem">Sigma rule not yet available.</p>
-                {% endif %}
-              </div>
-            </div>
-          </details>
-        </div>
-      </div>
-      {% endunless %}
-    {% endfor %}
-
-    {% else %}
-    {%- comment -%} ── Legacy tab layout (pages without stages) ── {%- endcomment -%}
-    <p class="section-intro mb-5">Build detections iteratively. Start broad to understand your
-       baseline, then tighten and validate before promoting an alert.</p>
-
-    <div class="detection-tabs">
-      <button class="det-tab active" onclick="switchTab(this,'tab-preexec')">Pre-Execution <span class="fp-pill fp-medium">ETW</span></button>
-      <button class="det-tab" onclick="switchTab(this,'tab-research')">Research <span class="fp-pill fp-high">High FP</span></button>
-      <button class="det-tab" onclick="switchTab(this,'tab-hunt')">Hunt <span class="fp-pill fp-medium">Med FP</span></button>
-      <button class="det-tab" onclick="switchTab(this,'tab-analyst')">Analyst <span class="fp-pill fp-low">Low FP</span></button>
-    </div>
-
-    <!-- Pre-Execution Tab -->
-    <div class="det-panel active" id="tab-preexec">
-      {% if cp.EarlyDetections and cp.EarlyDetections.size > 0 %}
-      {% for ed in cp.EarlyDetections %}
-      {% if forloop.index > 1 %}<hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0">{% endif %}
-      <div class="det-meta-row">
-        <div class="det-meta-card">
-          <div class="det-meta-label">Goal - {{ ed.Layer | escape }}</div>
-          <div class="det-meta-value">{{ ed.Description | escape }}</div>
-        </div>
-        <div class="det-meta-card">
-          <div class="det-meta-label">Log Sources</div>
-          <ul class="logsource-list">
-            {% for src in ed.LogSources %}<li>{{ src | escape }}</li>{% endfor %}
-          </ul>
-        </div>
-      </div>
-      <div class="sigma-block">
-        <div class="sigma-header">
-          {% if ed.IokRule %}
-          <span class="sigma-label">IOK Rule - {{ ed.Layer | escape }}</span>
-          {% else %}
-          <span class="sigma-label">Sigma Rule - {{ ed.Layer | escape }}</span>
-          {% endif %}
-          <div class="sigma-actions">
-            {% assign ed_rule_path = ed.SigmaRule | default: ed.IokRule %}
-            {% if ed_rule_path %}
-            <a class="sigma-btn" href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ ed_rule_path }}" target="_blank" rel="noopener">GitHub &#8594;</a>
-            <a class="sigma-btn" href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/raw/main/{{ ed_rule_path }}" download>Download</a>
-            {% endif %}
-            <button class="sigma-btn" onclick="copyCode(this)">Copy</button>
-          </div>
-        </div>
-        {% if ed._rule_content %}
-        <pre class="sigma-code rounded-lg p-4 overflow-x-auto text-[.8rem]"><code class="language-yaml">{{ ed._rule_content | xml_escape }}</code></pre>
-        {% else %}
-        <p class="no-sigma" style="padding:.75rem 1rem">Rule file not found.
-          <a href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute one</a>.
-        </p>
-        {% endif %}
-      </div>
-      {% endfor %}
-      {% else %}
-      <p class="section-intro" style="color:var(--text-muted);font-size:.875rem">Pre-execution detection content not yet available.
-        <a href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute one</a>.
-      </p>
-      {% endif %}
-    </div>
-
-    <!-- Research / Hunt / Analyst Tabs -->
-    {% assign det_levels = "Research,Hunt,Analyst" | split: "," %}
-    {% for level in det_levels %}
-      {% assign level_lower = level | downcase %}
-      {% assign detection = cp.Detections | where: "Level", level | first %}
-      {% assign sigma_key = "_sigma_" | append: level_lower %}
-      <div class="det-panel" id="tab-{{ level_lower }}">
-        {% if detection %}
-        <div class="det-meta-row">
-          <div class="det-meta-card">
-            <div class="det-meta-label">Goal</div>
-            <div class="det-meta-value">{{ detection.Description | escape }}</div>
-          </div>
-          <div class="det-meta-card">
-            <div class="det-meta-label">Log Sources</div>
-            <ul class="logsource-list">
-              {% for src in detection.LogSources %}<li>{{ src | escape }}</li>{% endfor %}
-            </ul>
-          </div>
-        </div>
-        {% include deployment-evidence.html detection=detection %}
-        {% if detection.Logic %}
-        <div class="cp-section-label">Detection Logic</div>
-        <pre class="logic-block rounded-lg p-4 overflow-x-auto text-[.8rem]"><code>{{ detection.Logic | strip | escape }}</code></pre>
-        {% endif %}
-        {% endif %}
-        <div class="sigma-block">
-          <div class="sigma-header">
-            <span class="sigma-label">Sigma Rule - {{ level }} Level</span>
-            <div class="sigma-actions">
-              {% if detection.SigmaRule %}
-              <a class="sigma-btn" href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ detection.SigmaRule | escape }}" target="_blank" rel="noopener">GitHub &#8594;</a>
-              <a class="sigma-btn" href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/raw/main/{{ detection.SigmaRule | escape }}" download>Download</a>
-              {% endif %}
-              <button class="sigma-btn" onclick="copyCode(this)">Copy</button>
-            </div>
-          </div>
-          {% assign sigma_content = cp[sigma_key] %}
-          {% if sigma_content %}
-          <pre class="sigma-code rounded-lg p-4 overflow-x-auto text-[.8rem]"><code class="language-yaml">{{ sigma_content | xml_escape }}</code></pre>
-          {% else %}
-          <p class="no-sigma" style="padding:.75rem 1rem">Sigma rule not yet available for this level.
-            <a href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute one</a>.
-          </p>
-          {% endif %}
-        </div>
-      </div>
-    {% endfor %}
-    {% endif %}
-
-  </section>
-
-  <!-- ── 5. Raw Log Samples ─────────────────────────────────────── -->
-  <!-- ── Prevention Opportunities ──────────────────────────────────────────── -->
+  {% include defensive-coverage.html slug=page.slug %}
   {% if cp.PreventionSummary or cp.PreventionOpportunities %}
   <section class="cp-section-card" id="prevention">
     <div class="cp-section-heading-row">
@@ -1916,9 +1351,12 @@ function switchTab(btn, panelId) {
 {% endif %}{% endif %}
 
 <script>
+document.querySelectorAll('[data-copy-rule]').forEach(button => {
+  if (navigator.clipboard) button.hidden = false;
+});
 function copyCode(btn) {
   const code = btn.closest('.sigma-block').querySelector('.sigma-code');
-  navigator.clipboard.writeText(code.innerText || code.textContent).then(() => {
+  navigator.clipboard.writeText(code.textContent).then(() => {
     const orig = btn.textContent;
     btn.textContent = 'Copied!';
     setTimeout(() => btn.textContent = orig, 1800);

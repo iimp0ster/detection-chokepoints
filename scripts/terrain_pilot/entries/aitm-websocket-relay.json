@@ -1,0 +1,307 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "aitm-websocket-relay",
+  "title": "AiTM WebSocket Kit Relay",
+  "objective": {
+    "id": "objective",
+    "text": "Maintain an intermediary-mediated authentication exchange between a browser and an identity provider.",
+    "destination": "idp"
+  },
+  "platform": "Browser-to-intermediary web transport and a separate upstream identity-provider session.",
+  "terrain": "An intermediary terminates a client-facing exchange and initiates an upstream request. A WebSocket session and an ordinary HTTPS exchange have distinct framing. The identity provider observes its immediate client. Linking the two exchanges requires transaction evidence across the intermediary.",
+  "excluded": "The WebSocket transport is necessary only on the WebSocket branch. Credential capture, token issuance, replay and attribution to a specific kit remain separate.",
+  "refs": {
+    "platform": [
+      "WebSocket protocol",
+      "https://www.rfc-editor.org/rfc/rfc6455"
+    ],
+    "behavior": [
+      "MITRE ATT&CK T1539",
+      "https://attack.mitre.org/techniques/T1539/"
+    ],
+    "http": [
+      "HTTP semantics",
+      "https://www.rfc-editor.org/rfc/rfc9110"
+    ]
+  },
+  "tradecraft": [
+    "Session-cookie theft investigations can include relayed sign-ins. Distinct clients, proxies and service infrastructure can also explain network changes.",
+    "behavior"
+  ],
+  "focus": "forward",
+  "entities": {
+    "browser": {
+      "label": "Browser",
+      "type": "application"
+    },
+    "relay": {
+      "label": "Intermediary",
+      "type": "application"
+    },
+    "idp": {
+      "label": "Identity provider",
+      "type": "application"
+    },
+    "exchange": {
+      "label": "Front-end exchange context",
+      "type": "resource"
+    }
+  },
+  "operations": {
+    "ws": {
+      "componentId": "websocket",
+      "interfaces": "Client-facing WebSocket session",
+      "constraint": "The connection must complete the applicable handshake and exchange frames.",
+      "ref": "platform"
+    },
+    "http": {
+      "componentId": "http",
+      "interfaces": "Client-facing HTTPS requests",
+      "constraint": "The client-facing HTTP exchange must reach the intermediary.",
+      "ref": "http"
+    },
+    "forward": {
+      "componentId": "identity-endpoint",
+      "interfaces": "Upstream authentication transaction",
+      "constraint": "The intermediary must participate in a separate service-side exchange for these relay paths.",
+      "ref": "platform"
+    }
+  },
+  "surfaces": {
+    "web-edge-ws-session": {
+      "label": "WebSocket session trace",
+      "producer": "web-edge",
+      "family": "ws-session",
+      "prerequisite": "Correlate the browser-side connection, accepted handshake and frame metadata.",
+      "delivery": "sensor-dependent"
+    },
+    "web-edge-http-request": {
+      "label": "HTTP edge transaction",
+      "producer": "web-edge",
+      "family": "http-request",
+      "prerequisite": "Match request identifier, host and responding intermediary.",
+      "delivery": "sensor-dependent"
+    },
+    "idp-auth-request": {
+      "label": "Identity-provider transaction",
+      "producer": "idp",
+      "family": "auth-request",
+      "prerequisite": "Attribute the immediate client and transaction. A propagated exchange identifier or equivalent intermediary trace is needed to link both legs.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "ws": {
+      "from": "browser",
+      "to": "relay",
+      "bridge": "Exchanges WebSocket messages",
+      "kind": "api_request",
+      "operation": "ws",
+      "placement": {
+        "id": "place-ws",
+        "claimId": "claim-ws",
+        "claim": "Identify the client-facing WebSocket session.",
+        "limit": "A WebSocket session can carry unrelated traffic.",
+        "correlation": "Correlate the browser-side connection, accepted handshake and frame metadata.",
+        "roles": [
+          {
+            "surface": "web-edge-ws-session",
+            "role": "direct",
+            "note": "Identify the client-facing WebSocket session."
+          }
+        ],
+        "bundles": [
+          [
+            "web-edge-ws-session"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "exchange"
+      ]
+    },
+    "http": {
+      "from": "browser",
+      "to": "relay",
+      "bridge": "Exchanges HTTPS requests",
+      "kind": "api_request",
+      "operation": "http",
+      "placement": {
+        "id": "place-http",
+        "claimId": "claim-http",
+        "claim": "Identify a client-facing HTTP transaction.",
+        "limit": "A response alone cannot establish an upstream sign-in.",
+        "correlation": "Match request identifier, host and responding intermediary.",
+        "roles": [
+          {
+            "surface": "web-edge-http-request",
+            "role": "direct",
+            "note": "Identify a client-facing HTTP transaction."
+          }
+        ],
+        "bundles": [
+          [
+            "web-edge-http-request"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "exchange"
+      ]
+    },
+    "forward": {
+      "from": "relay",
+      "to": "idp",
+      "bridge": "Submits upstream request",
+      "kind": "api_request",
+      "operation": "forward",
+      "placement": {
+        "id": "place-forward",
+        "claimId": "claim-forward",
+        "claim": "Identify the upstream authentication request at the provider.",
+        "limit": "A user agent or address change alone cannot prove a relay, stolen cookie or replay.",
+        "correlation": "Attribute the immediate client and transaction. A propagated exchange identifier or equivalent intermediary trace is needed to link both legs.",
+        "roles": [
+          {
+            "surface": "idp-auth-request",
+            "role": "direct",
+            "note": "Identify the upstream authentication request at the provider."
+          }
+        ],
+        "bundles": [
+          [
+            "idp-auth-request"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "inputs": [
+        "exchange"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "ws-1",
+      "label": "WebSocket client leg",
+      "context": "Browser and intermediary exchange framed messages.",
+      "start": "browser",
+      "arrival": "idp",
+      "objective": "objective",
+      "required": [
+        "ws",
+        "forward"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "ws",
+          "after": "forward",
+          "resource": "exchange",
+          "actor": "relay",
+          "kind": "consumes-prior-output",
+          "reason": "Attributing the upstream request to the WebSocket exchange requires intermediary transaction linkage."
+        }
+      ]
+    },
+    {
+      "id": "http-2",
+      "label": "HTTP client leg",
+      "context": "The client-facing transport uses HTTP requests.",
+      "start": "browser",
+      "arrival": "idp",
+      "objective": "objective",
+      "required": [
+        "http",
+        "forward"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "http",
+          "after": "forward",
+          "resource": "exchange",
+          "actor": "relay",
+          "kind": "consumes-prior-output",
+          "reason": "Attributing the upstream request to the HTTPS exchange requires intermediary transaction linkage."
+        }
+      ]
+    }
+  ],
+  "artifacts": {},
+  "reviewedBindings": [],
+  "lessons": [
+    {
+      "relationship": "forward",
+      "question": "Can an identity-provider client string prove a WebSocket relay?",
+      "answers": [
+        {
+          "label": "It can select a sign-in for investigation.",
+          "feedback": "The provider observes the upstream leg.",
+          "correct": true
+        },
+        {
+          "label": "It proves what transport the browser used.",
+          "feedback": "Client-side transport and the cross-leg join need separate evidence.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "ws",
+      "question": "A browser completed a WebSocket handshake. Which detail remains open?",
+      "answers": [
+        {
+          "label": "Whether a WebSocket connection was accepted.",
+          "feedback": "The accepted handshake supports the transport claim.",
+          "correct": false
+        },
+        {
+          "label": "What application transaction the connection carried.",
+          "feedback": "Frame transport alone does not identify an authentication flow.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "forward",
+      "question": "Which observation links the provider sign-in to the browser leg?",
+      "answers": [
+        {
+          "label": "A change between two ASNs.",
+          "feedback": "Mobile routing and enterprise proxies can also produce address changes.",
+          "correct": false
+        },
+        {
+          "label": "An attributed intermediary transaction covering both legs.",
+          "feedback": "The intermediary can map the client exchange to its upstream request.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "tuning": "Compare expected enterprise proxies and approved identity brokers. Use client fingerprints and ASN changes as leads that need a transaction join.",
+  "components": {
+    "websocket": "WebSocket transport",
+    "http": "HTTP service interface",
+    "identity-endpoint": "Identity service interface"
+  },
+  "mapEmphasis": [
+    "forward"
+  ],
+  "inventoryNote": "Provider-side client and network selections lack the cross-leg transaction join."
+}

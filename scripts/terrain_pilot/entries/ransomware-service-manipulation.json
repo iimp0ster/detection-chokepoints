@@ -1,0 +1,338 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "ransomware-service-manipulation",
+  "title": "Ransomware Service Manipulation",
+  "objective": {
+    "id": "objective",
+    "text": "Stop a running Windows service through the Service Control Manager.",
+    "destination": "stopped"
+  },
+  "platform": "Windows services accepting stop controls. The target service begins in the running state.",
+  "terrain": "The SCM mediates control requests against service objects. A service accepts a stop control according to its state and capabilities and reports subsequent status. Both local and remote management reach the target SCM.",
+  "excluded": "Changes to startup configuration, forced termination, crashes and host shutdown have different boundaries.",
+  "refs": {
+    "platform": [
+      "Service security and access rights",
+      "https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights"
+    ],
+    "behavior": [
+      "MITRE ATT&CK T1489",
+      "https://attack.mitre.org/techniques/T1489/"
+    ],
+    "interface": [
+      "Service status transitions",
+      "https://learn.microsoft.com/en-us/windows/win32/services/service-status-transitions"
+    ]
+  },
+  "tradecraft": [
+    "Service Stop incidents can target recovery or business services. A stopped-state record alone cannot identify the operator.",
+    "behavior"
+  ],
+  "focus": "status",
+  "entities": {
+    "local": {
+      "label": "Local operator",
+      "type": "identity"
+    },
+    "remote": {
+      "label": "Remote operator",
+      "type": "identity"
+    },
+    "scm": {
+      "label": "Target SCM",
+      "type": "application"
+    },
+    "stopped": {
+      "label": "Stopped service",
+      "type": "outcome"
+    },
+    "request": {
+      "label": "Accepted stop control",
+      "type": "resource"
+    }
+  },
+  "operations": {
+    "local-control": {
+      "componentId": "windows-scm",
+      "interfaces": "Local service-control interface",
+      "constraint": "The caller needs stop rights on the service.",
+      "ref": "platform"
+    },
+    "remote-control": {
+      "componentId": "windows-scm",
+      "interfaces": "Remote service-control interface",
+      "constraint": "Remote access, authentication and service stop rights constrain this route.",
+      "ref": "platform"
+    },
+    "status": {
+      "componentId": "windows-scm",
+      "interfaces": "Service status reporting",
+      "constraint": "The service must reach stopped state for this objective.",
+      "ref": "interface"
+    }
+  },
+  "surfaces": {
+    "scm-stop-request": {
+      "label": "Service-control trace",
+      "producer": "scm",
+      "family": "stop-request",
+      "prerequisite": "Match caller, target service, request result and host.",
+      "delivery": "sensor-dependent"
+    },
+    "scm-service-state": {
+      "label": "SCM state transition",
+      "producer": "scm",
+      "family": "service-state",
+      "prerequisite": "Match prior running state, service name, stopped status and host. Attribute a request using an activity trace.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "local-control": {
+      "from": "local",
+      "to": "scm",
+      "bridge": "Requests local stop",
+      "kind": "api_request",
+      "operation": "local-control",
+      "placement": {
+        "id": "place-local-control",
+        "claimId": "claim-local-control",
+        "claim": "Identify an accepted local stop request.",
+        "limit": "Acceptance does not establish stopped state.",
+        "correlation": "Match caller, target service, request result and host.",
+        "roles": [
+          {
+            "surface": "scm-stop-request",
+            "role": "direct",
+            "note": "Identify an accepted local stop request."
+          }
+        ],
+        "bundles": [
+          [
+            "scm-stop-request"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "request"
+      ]
+    },
+    "remote-control": {
+      "from": "remote",
+      "to": "scm",
+      "bridge": "Requests remote stop",
+      "kind": "api_request",
+      "operation": "remote-control",
+      "placement": {
+        "id": "place-remote-control",
+        "claimId": "claim-remote-control",
+        "claim": "Identify an accepted stop request with remote origin.",
+        "limit": "Network logon alone omits the target operation.",
+        "correlation": "Match caller, target service, request result and host.",
+        "roles": [
+          {
+            "surface": "scm-stop-request",
+            "role": "direct",
+            "note": "Identify an accepted stop request with remote origin."
+          }
+        ],
+        "bundles": [
+          [
+            "scm-stop-request"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "request"
+      ]
+    },
+    "status": {
+      "from": "scm",
+      "to": "stopped",
+      "bridge": "Records stopped state",
+      "kind": "configuration_change",
+      "operation": "status",
+      "placement": {
+        "id": "place-status",
+        "claimId": "claim-status",
+        "claim": "Identify the running-to-stopped transition.",
+        "limit": "The state alone leaves the stop cause and ransomware attribution open.",
+        "correlation": "Match prior running state, service name, stopped status and host. Attribute a request using an activity trace.",
+        "roles": [
+          {
+            "surface": "scm-service-state",
+            "role": "direct",
+            "note": "Identify the running-to-stopped transition."
+          }
+        ],
+        "bundles": [
+          [
+            "scm-service-state"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "inputs": [
+        "request"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "local-control-1",
+      "label": "Local operator",
+      "context": "Local service control reaches the target manager.",
+      "start": "local",
+      "arrival": "stopped",
+      "objective": "objective",
+      "required": [
+        "local-control",
+        "status"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "local-control",
+          "after": "status",
+          "resource": "request",
+          "actor": "scm",
+          "kind": "consumes-prior-output",
+          "reason": "The status transition under investigation follows the local control for this service. Verify the request-to-state link."
+        }
+      ]
+    },
+    {
+      "id": "remote-control-2",
+      "label": "Remote operator",
+      "context": "Authorized remote administration reaches the same manager.",
+      "start": "remote",
+      "arrival": "stopped",
+      "objective": "objective",
+      "required": [
+        "remote-control",
+        "status"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "remote-control",
+          "after": "status",
+          "resource": "request",
+          "actor": "scm",
+          "kind": "consumes-prior-output",
+          "reason": "The status transition under investigation follows the remote control for this service. Verify host, service and request identity."
+        }
+      ]
+    }
+  ],
+  "artifacts": {
+    "ransomware-service-research": {
+      "path": "sigma-rules/ransomware-service/research.yml",
+      "profile": "Research",
+      "type": "sigma",
+      "nativeId": "b4c8d0e2-f4a6-4b8c-0d2e-2f4a6b8c0d2e",
+      "digests": [
+        "0d9a3fa16d34e235b34346e5b05d9eca75c980705791edc60b526c39305e7a42"
+      ],
+      "status": "active",
+      "provenance": "catalog",
+      "revision": "9cd9c930dcd70b4cf2748d93eb591146bbb0f805"
+    }
+  },
+  "reviewedBindings": [
+    {
+      "placement": "place-status",
+      "relationship": "status",
+      "claim": "claim-status",
+      "artifact": "ransomware-service-research",
+      "kind": "configuration_change",
+      "operation": "status",
+      "predicate": "selection_event and selection_security_services and not filter_legit_software",
+      "selections": [
+        "selection_event",
+        "selection_security_services",
+        "filter_legit_software"
+      ],
+      "fields": [
+        "EventID",
+        "Message"
+      ],
+      "producer": "scm",
+      "eventFamily": "service-state",
+      "provider": "SCM state transition",
+      "coverage": "Selects System 7036 stopped-state messages for named security or backup services. English message matching limits coverage.",
+      "externalCorrelation": "Correlate the prior state and original control request before attributing a stop.",
+      "prerequisite": "Verify collection, field extraction, locale and predicate translation in the deployed backend.",
+      "translationCandidates": []
+    }
+  ],
+  "lessons": [
+    {
+      "relationship": "status",
+      "question": "Does a disabled startup type establish a stopped service?",
+      "answers": [
+        {
+          "label": "Check the actual service state.",
+          "feedback": "Startup configuration and running state are separate properties.",
+          "correct": true
+        },
+        {
+          "label": "Treat disabled and stopped as equivalent.",
+          "feedback": "A currently running service can have a disabled startup type.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "remote-control",
+      "question": "A remote logon coincides with a stopped service. What would join them?",
+      "answers": [
+        {
+          "label": "An overlapping logon window alone.",
+          "feedback": "Many administrative actions can share one logon.",
+          "correct": false
+        },
+        {
+          "label": "A matching control request and service instance.",
+          "feedback": "Trace the requesting principal and target SCM operation.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "status",
+      "question": "Which 7036 events will this Research rule prioritize?",
+      "answers": [
+        {
+          "label": "Every Windows service stop in every locale.",
+          "feedback": "Service names, text and language constrain its coverage.",
+          "correct": false
+        },
+        {
+          "label": "Matching stopped-state text for selected security or backup services.",
+          "feedback": "The predicate selects named services and message text.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "tuning": "Compare service identity, maintenance windows and actor origin with normal service administration.",
+  "components": {},
+  "mapEmphasis": [
+    "status"
+  ]
+}

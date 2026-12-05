@@ -1,0 +1,110 @@
+"""Bind a Pages deployment to an independently approved commit and site digest."""
+import argparse
+from datetime import datetime, timezone
+from hashlib import file_digest, sha256
+import json
+import os
+from pathlib import Path
+import re
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+
+class ReleaseError(ValueError):
+    pass
+
+
+APPROVAL_FIELDS = {"repository", "revision", "site_sha256", "expires_at", "signature"}
+PRIVATE_ROOTS = {"_data", "review", "restricted-rules", "lab-config"}
+PRIVATE_TRENDS = {"assets/data/agentic-offensive-frameworks.json", "trends/agentic-offensive-frameworks"}
+
+
+def canonical(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def site_manifest(root):
+    root = Path(root)
+    if root.is_symlink() or not (root / "index.html").is_file():
+        raise ReleaseError("site entry point is missing")
+    files = {}
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root)
+        if (path.is_symlink() or relative.parts[0].lower() in PRIVATE_ROOTS
+                or any(part.lower().startswith(".env") for part in relative.parts)
+                or any(relative.as_posix().lower() == item or relative.as_posix().lower().startswith(item + "/")
+                       for item in PRIVATE_TRENDS)):
+            raise ReleaseError("the built site contains a forbidden path or symlink")
+        if path.is_file():
+            with path.open("rb") as stream:
+                files[relative.as_posix()] = file_digest(stream, "sha256").hexdigest()
+        elif not path.is_dir():
+            raise ReleaseError("the built site contains a special file")
+    return {"sha256": sha256(canonical(files)).hexdigest(), "files": files}
+
+
+def unique_fields(pairs):
+    values = dict(pairs)
+    if len(values) != len(pairs):
+        raise ReleaseError("approval contains repeated fields")
+    return values
+
+
+def verify_approval(raw, public_key, repository, revision, site_sha256, now):
+    if not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(r"[0-9a-f]{64}", site_sha256):
+        raise ReleaseError("invalid Pages workflow revision or site digest")
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", public_key):
+        raise ReleaseError("trusted Pages reviewer public key is missing or invalid")
+    try:
+        approval = json.loads(raw, object_pairs_hook=unique_fields)
+    except json.JSONDecodeError:
+        raise ReleaseError("detached Pages approval is missing or invalid") from None
+    if (not isinstance(approval, dict) or set(approval) != APPROVAL_FIELDS
+            or any(not isinstance(value, str) for value in approval.values())):
+        raise ReleaseError("detached Pages approval has an invalid format")
+    if (approval["repository"], approval["revision"], approval["site_sha256"]) != (repository, revision, site_sha256):
+        raise ReleaseError("detached Pages approval does not cover this repository, revision, and site")
+    expires = approval["expires_at"]
+    if not expires.endswith("Z"):
+        raise ReleaseError("approval expiration must be in UTC")
+    try:
+        deadline = datetime.fromisoformat(expires[:-1] + "+00:00")
+    except ValueError:
+        raise ReleaseError("approval expiration is invalid") from None
+    if now >= deadline:
+        raise ReleaseError("detached Pages approval has expired")
+    signature = approval.pop("signature")
+    if not re.fullmatch(r"[0-9a-fA-F]{128}", signature):
+        raise ReleaseError("detached Pages approval signature is invalid")
+    try:
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(public_key)).verify(
+            bytes.fromhex(signature), canonical(approval))
+    except InvalidSignature:
+        raise ReleaseError("detached Pages approval signature is invalid") from None
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("digest", "manifest"):
+        commands.add_parser(name).add_argument("site", type=Path)
+    commands.add_parser("verify")
+    args = parser.parse_args()
+
+    try:
+        if args.command == "verify":
+            verify_approval(os.environ.get("PAGES_RELEASE_APPROVAL", ""),
+                            os.environ.get("PAGES_RELEASE_REVIEW_PUBLIC_KEY", ""),
+                            os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"],
+                            os.environ["PAGES_RELEASE_DIGEST"], datetime.now(timezone.utc))
+            print("Verified independent Pages approval for this commit and site digest.")
+        else:
+            manifest = site_manifest(args.site)
+            print(manifest["sha256"] if args.command == "digest" else json.dumps(manifest, indent=2))
+    except (ReleaseError, OSError, KeyError) as error:
+        parser.exit(1, f"Pages release verification failed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

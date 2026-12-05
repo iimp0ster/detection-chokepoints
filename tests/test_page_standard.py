@@ -87,11 +87,11 @@ class ChokepointPageStandardTests(unittest.TestCase):
         self.assertIn("-CleanupOnly requires the eight-character RunSuffix", script)
 
     def test_grouped_renderer_preserves_iok_rule_links(self) -> None:
-        self.assertIn("det.SigmaRule | default: det.IokRule", self.layout)
-        self.assertIn("IOK Rule - {{ det.Level }} Level", self.layout)
+        page = (REPO / "_site/chokepoints/clickfix-techniques/index.html").read_text("utf8")
+        self.assertIn('/raw/main/iok-rules/clickfix/clickfix-lure.yml"', page)
 
     def test_shared_renderer_uses_current_presentation_contract(self) -> None:
-        self.assertIn('class="language-yaml"', self.layout)
+        self.assertIn('class="language-yaml"', (REPO / "_includes/catalog-rule-source.html").read_text("utf8"))
         self.assertIn("if (window.hljs)", self.layout)
         self.assertIn(">Prevention</h2>", self.layout)
         self.assertNotIn("Prevention &amp; Deception", self.layout)

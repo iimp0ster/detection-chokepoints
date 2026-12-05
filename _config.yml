@@ -6,11 +6,10 @@ magic_sword_affiliate_url: "https://www.magicsword.io/?ref=detection-chokepoints
 magic_sword_logo_path: "/assets/img/magicsword-logo.png"
 
 title: Detection Chokepoints
-tagline: "TTPs evolve. Chokepoints don't."
+tagline: "Trace the route from platform architecture to detection evidence."
 description: >
-  A community database of attack prerequisites — the conditions attackers cannot avoid
-  regardless of tool choice. Each chokepoint includes Sigma detection rules at Research,
-  Hunt, and Analyst maturity levels.
+  Detection engineering through digital terrain, scoped behavioral boundaries,
+  telemetry and claim-specific strategies. Research, Hunt and Analyst describe operational use.
 
 baseurl: "/detection-chokepoints"
 url: "https://iimp0ster.github.io"

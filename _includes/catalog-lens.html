@@ -1,0 +1,96 @@
+{% assign model = include.model | default: site.data.catalog_lenses_generated[include.slug] %}
+{% assign instance = include.instance | default: 'interactive-chokepoint-exercise' %}
+{% if model %}
+{% include lens-graph-styles.html %}
+<link rel="stylesheet" href="{{ '/assets/css/chokepoint-exercise.css' | relative_url }}" />
+<section class="cp-section-card ce behavior-workbench lens-graph-workbench" id="{{ instance }}"
+    aria-labelledby="{{ instance }}-title"
+    {% if model.edges %}data-catalog-lens data-model="{{ model | jsonify | escape }}"{% endif %}>
+  <div class="behavior-heading">
+    <h2 class="cp-section-heading" id="{{ instance }}-title">Telemetry Lens Explorer</h2>
+    {% if model.edges %}
+    <div class="behavior-modes" role="group" aria-label="Lens Explorer mode" data-lens-modes hidden>
+      <button type="button" data-catalog-mode="explore" aria-pressed="true">Explore</button>
+      <button type="button" data-catalog-mode="learn" aria-pressed="false">Learn</button>
+      <button type="button" data-catalog-mode="strategy" aria-pressed="false">Detection Strategy</button>
+    </div>
+    {% endif %}
+  </div>
+  <p class="behavior-kicker">{% if model.classification == 'conceptual' %}Conceptual telemetry mapping{% else %}Limited evidence{% endif %}</p>
+  <p>{{ model.summary | escape }}</p>
+  {% if model.edges %}
+  <p>{{ model.scope | escape }}</p>
+  <div data-catalog-ui hidden>
+    <div class="ce-guide" data-catalog-guide hidden>
+      <div class="ce-guide-content">
+        <div class="ce-kicker" data-catalog-progress></div>
+        <h3 data-catalog-prompt tabindex="-1"></h3>
+        <p data-catalog-hint></p>
+        <div data-catalog-judgment hidden></div>
+      </div>
+      <div class="ce-guide-actions">
+        <button type="button" data-catalog-follow>Follow relationship</button>
+        <button type="button" data-catalog-back>Back</button>
+        <button type="button" data-catalog-next>Next</button>
+      </div>
+    </div>
+    {% if model.format == "catalog-lens/terrain-pilot" %}
+    <label class="behavior-navigation">Perspective
+      <select data-catalog-perspective>
+        <option value="behavior">Behavior</option><option value="terrain">Terrain</option><option value="telemetry">Telemetry</option>
+      </select>
+    </label>
+    <label class="behavior-navigation">Modeled route
+      <select data-catalog-route><option value="">All alternatives</option>
+      {% for route in model.terrainRoutes %}<option value="{{ route.id | escape }}">{{ route.label | escape }}</option>{% endfor %}
+      </select>
+    </label>
+    <div data-route-traversal aria-live="polite"></div>
+    {% endif %}
+    <fieldset class="ce-lenses">
+      <legend>Available telemetry</legend>
+      <div class="ce-lens-list">
+        {% for source in model.telemetry %}
+        <label class="ce-lens"><input type="checkbox" value="{{ source[0] | escape }}" data-catalog-source />
+          <span>{{ source[1].label | escape }}</span></label>
+        {% endfor %}
+      </div>
+      <p class="ce-lens-note">● Direct source · ◐ Supporting source · ○ Unavailable. These settings show potential visibility.{% if model.format == 'catalog-lens/terrain-pilot' %} A selected source records no activity here. C1 marks a reviewed placement candidate. B1 marks a boundary without an assigned detector. ? marks unresolved placement. A marker describes placement only. Necessity comes from the route, and detector performance requires validation.{% endif %}</p>
+      <p class="ce-lens-feedback" data-catalog-source-feedback hidden></p>
+    </fieldset>
+    <div class="behavior-layout">
+      <div class="behavior-graph">
+        {% include lens-graph-canvas.html %}
+      </div>
+      <aside class="ce-inspector behavior-inspector" aria-labelledby="{{ instance }}-inspector">
+        <h3 id="{{ instance }}-inspector" class="ce-subheading" tabindex="-1" data-inspector-heading>Evidence inspector</h3>
+        <div class="behavior-inspector-body" data-catalog-inspector></div>
+      </aside>
+    </div>
+    <p class="ce-sr" role="status" aria-atomic="true" data-catalog-announcement></p>
+  </div>
+  <div data-catalog-fallback>
+    {% if model.lessons %}<details><summary>Learn · Questions and explanations</summary>
+      {% for lesson in model.lessons %}<p><strong>{{ lesson.question | escape }}</strong></p>
+        {% for answer in lesson.answers %}<details><summary>{{ answer.label | escape }}</summary><p>{{ answer.feedback | escape }}</p></details>{% endfor %}
+      {% endfor %}</details>{% endif %}
+    {% for edge in model.edges %}
+      {% assign from = model.nodes | where: "id", edge.from | first %}
+      {% assign to = model.nodes | where: "id", edge.to | first %}
+      <details class="research-field-notes">
+        <summary>{{ from.label | escape }} → {{ to.label | escape }} · {{ edge.label | escape }}</summary>
+        <p>{{ edge.detail | escape }}</p>
+        {% for role in edge.evidence %}
+          <ul>{% for source in role[1] %}<li><strong>{{ role[0] | capitalize | escape }}.</strong> {{ source[1].note | escape }}</li>{% endfor %}</ul>
+        {% endfor %}
+        <p>{{ edge.limit | escape }}</p>
+        <a href="{{ edge.stageHref | escape }}">Catalog stage — {{ edge.stage | escape }}</a>
+      </details>
+    {% endfor %}
+  </div>
+  <script type="module" src="{{ '/assets/js/catalog-lens.mjs' | relative_url }}"></script>
+  {% else %}
+  <p><a href="#attack-chokepoints">Read the documented boundary</a> · <a href="#detection-strategy">Review detection guidance</a></p>
+  {% endif %}
+</section>
+{% endif %}

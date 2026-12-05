@@ -1,0 +1,288 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "c2-service-relationship-correlation",
+  "title": "C2 Service Relationship Correlation",
+  "objective": {
+    "id": "objective",
+    "text": "Exchange an HTTP request with a remote service in a time-bounded endpoint session.",
+    "destination": "service"
+  },
+  "platform": "HTTP applications on monitored endpoints, with direct egress or an explicit forwarding proxy.",
+  "terrain": "A direct client talks to the destination service. With a forward proxy, the endpoint talks to an intermediary that issues the upstream request. Destination IP, certificate or hosting identity alone can be shared by unrelated services. Service role and command semantics need independent evidence.",
+  "excluded": "Non-HTTP channels, opaque tunnels without request attribution, retrospective service-role guesses and autonomous classification of infrastructure fall outside this model.",
+  "refs": {
+    "platform": [
+      "HTTP intermediaries and request semantics",
+      "https://www.rfc-editor.org/rfc/rfc9110"
+    ],
+    "behavior": [
+      "MITRE ATT&CK T1071/001",
+      "https://attack.mitre.org/techniques/T1071/001/"
+    ]
+  },
+  "tradecraft": [
+    "Web protocols can carry command-and-control traffic and ordinary application traffic. A time-bounded relationship identifies a candidate for a role investigation.",
+    "behavior"
+  ],
+  "focus": "forward",
+  "entities": {
+    "client": {
+      "label": "Endpoint application",
+      "type": "process"
+    },
+    "proxy": {
+      "label": "Forward proxy",
+      "type": "application"
+    },
+    "service": {
+      "label": "Destination HTTP service",
+      "type": "application"
+    },
+    "request": {
+      "type": "resource",
+      "label": "Accepted proxy transaction"
+    }
+  },
+  "operations": {
+    "direct": {
+      "componentId": "http-service",
+      "interfaces": "Direct HTTP request",
+      "constraint": "The client must exchange a request with the destination service.",
+      "ref": "platform"
+    },
+    "proxy-request": {
+      "componentId": "forward-proxy",
+      "interfaces": "Client-to-proxy request",
+      "constraint": "The intermediary must accept this endpoint's request for the destination.",
+      "ref": "platform"
+    },
+    "forward": {
+      "componentId": "http-service",
+      "interfaces": "Proxy-to-service request",
+      "constraint": "Forwarding must reach the intended service during the scoped interval.",
+      "ref": "platform"
+    }
+  },
+  "surfaces": {
+    "endpoint-http-transaction": {
+      "label": "Attributed HTTP transaction",
+      "producer": "endpoint",
+      "family": "http-transaction",
+      "prerequisite": "Require process instance, requested authority and request time. Validate service identity at that time.",
+      "delivery": "sensor-dependent"
+    },
+    "proxy-client-request": {
+      "label": "Proxy ingress transaction",
+      "producer": "proxy",
+      "family": "client-request",
+      "prerequisite": "Join endpoint identity and process attribution to the proxy transaction.",
+      "delivery": "sensor-dependent"
+    },
+    "proxy-forwarded-request": {
+      "label": "Proxy upstream transaction",
+      "producer": "proxy",
+      "family": "forwarded-request",
+      "prerequisite": "Require proxy transaction linkage, requested authority, upstream destination and time. Correlate with attributed ingress to identify the initiating process.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "direct": {
+      "from": "client",
+      "to": "service",
+      "bridge": "Sends direct HTTP request",
+      "kind": "api_request",
+      "operation": "direct",
+      "placement": {
+        "id": "place-direct",
+        "claimId": "claim-direct",
+        "claim": "Identify a direct endpoint-to-service request.",
+        "limit": "A TLS identity can be shared. It does not establish command semantics.",
+        "correlation": "Require process instance, requested authority and request time. Validate service identity at that time.",
+        "roles": [
+          {
+            "surface": "endpoint-http-transaction",
+            "role": "direct",
+            "note": "Identify a direct endpoint-to-service request."
+          }
+        ],
+        "bundles": [
+          [
+            "endpoint-http-transaction"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      }
+    },
+    "proxy-request": {
+      "from": "client",
+      "to": "proxy",
+      "bridge": "Submits request to proxy",
+      "kind": "api_request",
+      "operation": "proxy-request",
+      "placement": {
+        "id": "place-proxy-request",
+        "claimId": "claim-proxy-request",
+        "claim": "Identify the request accepted from this client.",
+        "limit": "A proxy connection alone does not identify which upstream service was reached.",
+        "correlation": "Join endpoint identity and process attribution to the proxy transaction.",
+        "roles": [
+          {
+            "surface": "proxy-client-request",
+            "role": "direct",
+            "note": "Identify the request accepted from this client."
+          }
+        ],
+        "bundles": [
+          [
+            "proxy-client-request"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "request"
+      ]
+    },
+    "forward": {
+      "from": "proxy",
+      "to": "service",
+      "bridge": "Forwards HTTP request",
+      "kind": "api_request",
+      "operation": "forward",
+      "placement": {
+        "id": "place-forward",
+        "claimId": "claim-forward",
+        "claim": "Identify the upstream request for this proxy transaction.",
+        "limit": "A shared egress address does not establish the originating process or remote-control role.",
+        "correlation": "Require proxy transaction linkage, requested authority, upstream destination and time. Correlate with attributed ingress to identify the initiating process.",
+        "roles": [
+          {
+            "surface": "proxy-forwarded-request",
+            "role": "direct",
+            "note": "Identify the upstream request for this proxy transaction."
+          }
+        ],
+        "bundles": [
+          [
+            "proxy-forwarded-request"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "inputs": [
+        "request"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "direct-1",
+      "label": "Direct egress",
+      "context": "An endpoint application reaches the HTTP service directly.",
+      "start": "client",
+      "arrival": "service",
+      "objective": "objective",
+      "required": [
+        "direct"
+      ],
+      "optional": [],
+      "handoffs": []
+    },
+    {
+      "id": "proxy-request-2",
+      "label": "Forward proxy",
+      "context": "The proxy is the immediate client of the destination service.",
+      "start": "client",
+      "arrival": "service",
+      "objective": "objective",
+      "required": [
+        "proxy-request",
+        "forward"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "proxy-request",
+          "after": "forward",
+          "actor": "proxy",
+          "resource": "request",
+          "kind": "consumes-prior-output",
+          "reason": "The forward proxy associates the upstream request with the accepted client transaction."
+        }
+      ]
+    }
+  ],
+  "artifacts": {},
+  "reviewedBindings": [],
+  "lessons": [
+    {
+      "relationship": "forward",
+      "question": "Which claim does an attributed HTTP request support?",
+      "answers": [
+        {
+          "label": "A time-bounded communication relationship.",
+          "feedback": "The service role needs corroboration tied to the same deployment and time.",
+          "correct": true
+        },
+        {
+          "label": "An independently established command server.",
+          "feedback": "Ordinary applications use the same protocol.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "proxy-request",
+      "question": "Which identifier separates two clients using one egress proxy?",
+      "answers": [
+        {
+          "label": "The proxy's public address.",
+          "feedback": "A shared address cannot identify an initiating process.",
+          "correct": false
+        },
+        {
+          "label": "An ingress transaction linked to the upstream request.",
+          "feedback": "The same egress address can serve many clients.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "direct",
+      "question": "A service shares a certificate with a documented deployment. What should a hunter resolve?",
+      "answers": [
+        {
+          "label": "Assume the documented role applies to every tenant.",
+          "feedback": "A certificate alone cannot establish the role of one deployment.",
+          "correct": false
+        },
+        {
+          "label": "Service identity and role at the time of the request.",
+          "feedback": "Check independent attribution, hosting context and time.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "tuning": "Distinguish shared hosting and proxy egress. Prioritize repeated attributed client-to-service relationships with independently documented service role.",
+  "components": {
+    "http-service": "HTTP service interface",
+    "forward-proxy": "Forward proxy"
+  },
+  "mapEmphasis": [
+    "forward"
+  ]
+}

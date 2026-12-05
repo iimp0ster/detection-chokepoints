@@ -1,0 +1,468 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "remote-execution-tools",
+  "title": "Remote Execution Tools",
+  "objective": {
+    "id": "objective",
+    "text": "Cause a target Windows host to perform work requested by a remote principal.",
+    "destination": "effect"
+  },
+  "platform": "Windows hosts offering SCM RPC or a configured Windows Remote Shell endpoint. Services may share a host process.",
+  "terrain": "The Service Control Manager maintains service definitions, enforces access checks and dispatches start requests. A caller can reference an existing definition or register a new one. Windows Remote Shell uses a separately authorized management endpoint. Its command does not need a new service definition.",
+  "excluded": "WMI providers, interactive sessions, scheduled tasks and other remoting mechanisms require separate models.",
+  "refs": {
+    "scm": [
+      "Service Control Manager",
+      "https://learn.microsoft.com/en-us/windows/win32/services/service-control-manager"
+    ],
+    "start": [
+      "Starting services on demand",
+      "https://learn.microsoft.com/en-us/windows/win32/services/starting-services-on-demand"
+    ],
+    "ws": [
+      "Windows Remote Shell",
+      "https://learn.microsoft.com/en-us/windows/win32/winrm/windows-remote-shell"
+    ],
+    "report": [
+      "MITRE’s PsExec software entry",
+      "https://attack.mitre.org/software/S0029/"
+    ]
+  },
+  "tradecraft": [
+    "PsExec illustrates execution through a service on the destination. Looking only for an installation record covers the new-service branch. A remote shell endpoint has a different authorization and dispatch path.",
+    "report"
+  ],
+  "focus": "registration",
+  "entities": {
+    "remote": {
+      "type": "identity",
+      "label": "Remote principal"
+    },
+    "service": {
+      "type": "task",
+      "label": "Service definition"
+    },
+    "scm": {
+      "type": "application",
+      "label": "Service Control Manager"
+    },
+    "service-host": {
+      "type": "process",
+      "label": "Service host"
+    },
+    "endpoint": {
+      "type": "application",
+      "label": "Remote shell endpoint"
+    },
+    "effect": {
+      "type": "outcome",
+      "label": "Requested work on target"
+    }
+  },
+  "operations": {
+    "register": {
+      "interfaces": "Service configuration RPC",
+      "constraint": "Creating a definition requires creation rights on the target SCM database.",
+      "ref": "scm",
+      "componentId": "windows-scm"
+    },
+    "activate": {
+      "interfaces": "Service control RPC",
+      "constraint": "Starting a stopped service requires start access to its definition.",
+      "ref": "start",
+      "componentId": "windows-scm"
+    },
+    "dispatch": {
+      "interfaces": "Service start dispatch",
+      "constraint": "Dispatch can reach a service in a shared process.",
+      "ref": "start",
+      "componentId": "windows-scm"
+    },
+    "remote-shell": {
+      "interfaces": "WS-Management remote shell",
+      "constraint": "Endpoint configuration and user authorization govern request dispatch.",
+      "ref": "ws",
+      "componentId": "windows-remote-management"
+    },
+    "work": {
+      "interfaces": "Service handler or shell command processor",
+      "constraint": "The selected execution context must actually perform the requested work.",
+      "ref": "start",
+      "componentId": "target-execution-context"
+    }
+  },
+  "surfaces": {
+    "install": {
+      "label": "Service installation event",
+      "producer": "scm",
+      "family": "service-install",
+      "prerequisite": "Collect the System log on the destination.",
+      "delivery": "native"
+    },
+    "state": {
+      "label": "Service state transition",
+      "producer": "scm",
+      "family": "service-state",
+      "prerequisite": "Collect state changes with target and service identity.",
+      "delivery": "native"
+    },
+    "endpoint": {
+      "label": "Remote shell operational trace",
+      "producer": "winrm",
+      "family": "shell",
+      "prerequisite": "Verify request and session fields are collected.",
+      "delivery": "native"
+    },
+    "process": {
+      "label": "Endpoint process activity",
+      "producer": "endpoint",
+      "family": "process",
+      "prerequisite": "Enable process and parent-instance collection.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "registration": {
+      "from": "remote",
+      "bridge": "Registers a definition",
+      "to": "service",
+      "kind": "configuration_change",
+      "operation": "register",
+      "placement": {
+        "id": "place-registration",
+        "claimId": "claim-registration",
+        "claim": "Locate a newly installed service with the recorded name and image configuration.",
+        "limit": "Installation leaves remote caller identity, activation and execution unproven.",
+        "roles": [
+          {
+            "surface": "install",
+            "role": "direct",
+            "note": "The destination SCM can record the new service."
+          }
+        ],
+        "bundles": [
+          [
+            "install"
+          ]
+        ],
+        "correlation": "Attributing the caller requires a separate session-to-operation link.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "candidate"
+      }
+    },
+    "start": {
+      "from": "remote",
+      "bridge": "Requests service activation",
+      "to": "scm",
+      "kind": "api_request",
+      "operation": "activate",
+      "placement": {
+        "id": "place-start",
+        "claimId": "claim-start",
+        "claim": "Identify an authorized request to start this service.",
+        "limit": "A transition alone leaves the initiator unresolved.",
+        "roles": [
+          {
+            "surface": "state",
+            "role": "context",
+            "note": "A service transition can narrow the investigation window. Caller and request remain unknown."
+          }
+        ],
+        "bundles": [],
+        "correlation": "Tie an identified caller and request to the service on the destination.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "boundary"
+      },
+      "inputs": [
+        "service"
+      ]
+    },
+    "dispatch": {
+      "from": "scm",
+      "bridge": "Dispatches activation",
+      "to": "service-host",
+      "kind": "scheduled_launch",
+      "operation": "dispatch",
+      "placement": {
+        "id": "place-dispatch",
+        "claimId": "claim-dispatch",
+        "claim": "Associate activation with the service host.",
+        "limit": "A running state can corroborate activation. It does not identify which requested work completed.",
+        "roles": [
+          {
+            "surface": "state",
+            "role": "context",
+            "note": "The reported service state supplies timing context."
+          }
+        ],
+        "bundles": [],
+        "correlation": "Match host and service identity. Shared hosts can handle multiple services.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "boundary"
+      }
+    },
+    "service-work": {
+      "from": "service-host",
+      "bridge": "Performs requested work",
+      "to": "effect",
+      "kind": "resource_access",
+      "operation": "work",
+      "placement": {
+        "id": "place-service-work",
+        "claimId": "claim-service-work",
+        "claim": "Attribute the scoped action to this service invocation.",
+        "limit": "An unrelated child or subsequent state change leaves attribution unresolved.",
+        "roles": [],
+        "bundles": [],
+        "correlation": "Require an effect-specific record tied to the service invocation.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "unverified"
+      }
+    },
+    "shell-request": {
+      "from": "remote",
+      "bridge": "Submits authorized shell request",
+      "to": "endpoint",
+      "kind": "api_request",
+      "operation": "remote-shell",
+      "placement": {
+        "id": "place-shell-request",
+        "claimId": "claim-shell-request",
+        "claim": "Associate the principal with the remote shell request.",
+        "limit": "Endpoint access alone leaves command completion unresolved.",
+        "roles": [
+          {
+            "surface": "endpoint",
+            "role": "direct",
+            "note": "A suitable endpoint trace can identify the shell request."
+          }
+        ],
+        "bundles": [
+          [
+            "endpoint"
+          ]
+        ],
+        "correlation": "Verify principal, target, shell session and request identity.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "boundary"
+      }
+    },
+    "shell-work": {
+      "from": "endpoint",
+      "bridge": "Handles the remote command",
+      "to": "effect",
+      "kind": "resource_access",
+      "operation": "work",
+      "placement": {
+        "id": "place-shell-work",
+        "claimId": "claim-shell-work",
+        "claim": "Associate work on the target with the shell request.",
+        "limit": "A process launch alone leaves command outcome open.",
+        "roles": [
+          {
+            "surface": "process",
+            "role": "context",
+            "note": "Process activity can help identify a handler."
+          }
+        ],
+        "bundles": [],
+        "correlation": "Join the shell request to a specific handler and effect.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "unverified"
+      }
+    }
+  },
+  "routes": [
+    {
+      "id": "new",
+      "label": "New service",
+      "objective": "objective",
+      "required": [
+        "registration",
+        "start",
+        "dispatch",
+        "service-work"
+      ],
+      "optional": [],
+      "context": "The principal asks SCM to start its new definition. The chosen service host performs the work.",
+      "start": "remote",
+      "arrival": "effect",
+      "handoffs": [
+        {
+          "before": "registration",
+          "after": "start",
+          "resource": "service",
+          "kind": "consumes-prior-output",
+          "actor": "remote",
+          "reason": "The start request refers to the same service identity as the newly created definition on the destination."
+        }
+      ]
+    },
+    {
+      "id": "existing",
+      "label": "Existing stopped service",
+      "objective": "objective",
+      "required": [
+        "start",
+        "dispatch",
+        "service-work"
+      ],
+      "optional": [],
+      "context": "The existing definition already identifies a host. Configuration changes are outside this route.",
+      "start": "remote",
+      "arrival": "effect",
+      "handoffs": []
+    },
+    {
+      "id": "shell",
+      "label": "Remote shell",
+      "objective": "objective",
+      "required": [
+        "shell-request",
+        "shell-work"
+      ],
+      "optional": [],
+      "context": "The authorized endpoint handles the request in its configured execution context.",
+      "start": "remote",
+      "arrival": "effect",
+      "handoffs": []
+    }
+  ],
+  "artifacts": {
+    "service-install": {
+      "path": "sigma-rules/remote-execution/analyst.yml",
+      "profile": "Analyst",
+      "type": "sigma",
+      "nativeId": "a3b7c9d1-e3f5-4a7b-9c1d-1e2f3a4b5c6d",
+      "digests": [
+        "c112bd8daef5dcdbe236c621d3033f4c8eb5abfb639b2ebd06750415091e4912"
+      ],
+      "status": "active",
+      "provenance": "catalog",
+      "revision": "9cd9c930dcd70b4cf2748d93eb591146bbb0f805"
+    }
+  },
+  "tuning": "Baseline software distribution services and approved management principals. Prioritize unusual source and destination pairs when the session attribution is available.",
+  "reviewedBindings": [
+    {
+      "placement": "place-registration",
+      "relationship": "registration",
+      "claim": "claim-registration",
+      "artifact": "service-install",
+      "kind": "configuration_change",
+      "operation": "register",
+      "predicate": "selection_service_install and (filter_suspicious_path or filter_command_exec or filter_random_service) and not filter_legit_software",
+      "selections": [
+        "selection_service_install",
+        "filter_suspicious_path",
+        "filter_command_exec",
+        "filter_random_service",
+        "filter_legit_software"
+      ],
+      "fields": [
+        "EventID",
+        "ImagePath",
+        "ServiceName"
+      ],
+      "producer": "scm",
+      "eventFamily": "service-install",
+      "provider": "Destination Windows System channel, Service Control Manager installation event 7045.",
+      "coverage": "The Sigma predicate selects 7045 installations with specified service names or image paths. Remote-session attribution needs an external join.",
+      "externalCorrelation": "Remote attribution requires a destination service identity and caller/session join.",
+      "prerequisite": "Verify provider configuration, field mapping and backend translation against representative local records.",
+      "translationCandidates": []
+    }
+  ],
+  "lessons": [
+    {
+      "relationship": "registration",
+      "question": "A remote caller registers a service definition. What still has to happen to reach the objective?",
+      "answers": [
+        {
+          "label": "The service must be activated and perform the requested work",
+          "feedback": "Registration creates a named configuration. SCM can use that identity later to dispatch activation.",
+          "correct": true
+        },
+        {
+          "label": "The installation record itself completes the work",
+          "feedback": "The definition can exist without a start request or any service-side effect.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "start",
+      "question": "What connects a newly registered service with the later activation request?",
+      "answers": [
+        {
+          "label": "A parent-child relationship between registration and the service",
+          "feedback": "Registration writes configuration. Parentage does not express the service identity or prove a start.",
+          "correct": false
+        },
+        {
+          "label": "The same service identity on the destination",
+          "feedback": "The modeled handoff consumes that definition. Starting an existing stopped service can skip registration.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "shell-request",
+      "question": "Why can remote work occur without a new service-installation event?",
+      "answers": [
+        {
+          "label": "An authorized remote shell endpoint can dispatch it",
+          "feedback": "That endpoint has its own authorization and handler. An existing service is another distinct route.",
+          "correct": true
+        },
+        {
+          "label": "SCM creates a temporary service for every remote management request",
+          "feedback": "The model places remote-shell authorization on a separate branch.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "registration",
+      "question": "An Analyst-profile 7045 rule matches. Which conclusion can a responder carry forward?",
+      "answers": [
+        {
+          "label": "The remote caller executed its command successfully",
+          "feedback": "The profile only sets operational intent. An installation record cannot establish those later steps.",
+          "correct": false
+        },
+        {
+          "label": "A selected installation merits correlation on the destination",
+          "feedback": "The installation predicate can select a lead. Session evidence, activation and an attributable effect are separate requirements.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "components": {
+    "windows-remote-management": "Windows Remote Management",
+    "target-execution-context": "Target execution context"
+  },
+  "mapEmphasis": [
+    "activate",
+    "dispatch"
+  ]
+}

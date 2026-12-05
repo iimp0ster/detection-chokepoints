@@ -1,0 +1,11 @@
+{% assign rule_path = include.path %}
+<div class="sigma-block" data-rule-path="{{ rule_path | escape }}">
+  <div class="sigma-header">
+    <a href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ rule_path | escape }}">{{ rule_path | escape }}</a>
+    <div class="sigma-actions">
+      <button type="button" class="sigma-btn" hidden data-copy-rule onclick="copyCode(this)">Copy</button>
+      <a class="sigma-btn" download href="{{ '/assets/catalog-rules/' | append: rule_path | relative_url | escape }}">Download</a>
+    </div>
+  </div>
+  <pre class="sigma-code"><code class="language-yaml">{{ include.contents[rule_path] | xml_escape }}</code></pre>
+</div>

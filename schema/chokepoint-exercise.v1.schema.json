@@ -161,6 +161,15 @@
         "to": { "$ref": "#/$defs/id" },
         "why": { "$ref": "#/$defs/text" },
         "sourceDetail": { "$ref": "#/$defs/text" },
+        "trace": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "state"],
+          "properties": {
+            "kind": { "enum": ["api_request", "scheduled_launch", "resource_access", "ordered_execution", "configuration_change"] },
+            "state": { "enum": ["contextual", "unresolved"] }
+          }
+        },
         "directTelemetry": { "$ref": "#/$defs/idList", "minItems": 1 }
       }
     },

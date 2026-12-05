@@ -13,11 +13,13 @@ files from sigma-rules/<dir>/{research,hunt,analyst}.yml, and generates:
 Run before `jekyll build`. The GitHub Actions workflow does this automatically.
 """
 
+from hashlib import sha256
 import glob
 import json
 import os
 import re
 import sys
+from pathlib import Path, PurePosixPath
 
 import yaml
 
@@ -59,25 +61,20 @@ def read_sigma_rules(sigma_dir):
     return rules
 
 
-def enrich_early_detections(early_detections):
-    """Embed rule file content into each EarlyDetections entry.
-
-    Reads the file at SigmaRule or IokRule path and stores the raw text as
-    _rule_content so templates can render it without further file I/O.
-    """
-    for ed in early_detections or []:
-        rule_path_rel = ed.get("SigmaRule") or ed.get("IokRule")
-        if rule_path_rel:
-            abs_path = os.path.join(REPO_ROOT, rule_path_rel.replace("/", os.sep))
-            if os.path.exists(abs_path):
-                with open(abs_path, "r", encoding="utf-8") as fh:
-                    ed["_rule_content"] = fh.read()
-            else:
-                ed["_rule_content"] = None
-                print(f"Warning: early detection rule not found: {abs_path}", file=sys.stderr)
-        else:
-            ed["_rule_content"] = None
-    return early_detections
+def artifact_contents(paths, root):
+    """Resolve published rule paths once. Preserve all source bytes, including final newlines."""
+    result = {}
+    for name in sorted(set(paths)):
+        path = PurePosixPath(name)
+        if (path.as_posix() != name or path.is_absolute() or ".." in path.parts
+                or "\\" in name or path.parts[0] not in {"sigma-rules", "iok-rules"}
+                or path.suffix not in {".yml", ".yaml"}):
+            raise ValueError(f"Invalid catalog rule path: {name}")
+        file = (root / path).resolve(strict=True)
+        if not file.is_relative_to(root.resolve() / path.parts[0]):
+            raise ValueError(f"Rule outside catalog directory: {name}")
+        result[name] = file.read_bytes().decode("utf-8")
+    return result
 
 
 def load_chokepoints():
@@ -105,8 +102,10 @@ def load_chokepoints():
         for level in SIGMA_LEVELS:
             data[f"_sigma_{level}"] = sigma_rules.get(level)
 
-        early_detections = data.get("EarlyDetections", [])
-        data["EarlyDetections"] = enrich_early_detections(early_detections)
+        data["_example_prerequisites"] = [
+            "; ".join(f"{key}: {value}" for key, value in item.items())
+            if isinstance(item, dict) else item for item in data.get("Prerequisites", [])
+        ]
 
         # Embed emulation script content (if referenced)
         emulation = data.get("EmulationScript") or {}
@@ -271,11 +270,42 @@ if __name__ == "__main__":
     print("Aggregating chokepoint data...")
     entries = load_chokepoints()
     print(f"  Loaded {len(entries)} chokepoints")
-    write_data_file(entries)
     write_search_index(entries)
     write_collection_stubs(entries)
     write_container_escape_sigma()
     from chokepoint_exercises import write_profiles
 
     write_profiles()
+    from catalog_lenses import write_catalog
+
+    write_catalog(entries)
+    from terrain_pilot.model import load_catalog
+
+    terrain = load_catalog()
+    if terrain.keys() != {e["_slug"] for e in entries} | {"container-escape-variations"}:
+        raise ValueError("Terrain inventory differs from catalog permalinks")
+    editorial = yaml.safe_load((Path(DATA_DIR) / "practitioner_revisions.yml").read_bytes())
+    for entry in entries:
+        for key, revision in editorial.get(entry["_slug"], {}).items():
+            group, number, *fields = key.split(".")
+            records = entry["_example_prerequisites" if group == "Prerequisites" else group]
+            index = int(number) - 1
+            target, field = (records[index], fields[0]) if fields else (records, index)
+            if sha256(target[field].encode()).hexdigest() != revision["source"]:
+                raise ValueError(f"Practitioner revision needs review: {entry['_slug']} {key}")
+            target[field] = revision["text"]
+        # The inventory also contains supplemental downloads with no placement.
+        records = entry.get("Detections", []) + entry.get("EarlyDetections", [])
+        paths = [r[k] for r in records for k in ("SigmaRule", "IokRule") if r.get(k)]
+        paths.extend(item["path"] for item in terrain[entry["_slug"]]["inventory"])
+        contents = artifact_contents(paths, Path(REPO_ROOT))
+        entry["_artifact_content"] = contents
+        for name, content in contents.items():
+            download = Path(REPO_ROOT, "assets", "catalog-rules", name)
+            download.parent.mkdir(parents=True, exist_ok=True)
+            download.write_bytes(content.encode("utf-8"))
+    write_data_file(entries)
+    with open(os.path.join(DATA_DIR, "catalog_terrain_generated.json"), "w", encoding="utf-8") as handle:
+        json.dump(terrain, handle, ensure_ascii=False)
+    print(f"  Prepared canonical terrain for {len(terrain)} catalog pages")
     print("Done.")

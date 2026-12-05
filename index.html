@@ -1,23 +1,23 @@
 ---
 layout: default
 title: Detection Chokepoints
-description: "Community resource for detection engineering: high-signal chokepoints that every attacker must pass through."
+description: "Community resource for detection engineering: derive detection strategies from platform boundaries and the evidence available."
 ---
 
 <section class="hero py-16 px-6 text-center overflow-hidden relative">
   <div class="max-w-2xl mx-auto relative">
     <h1 class="hero-title mb-2">Detection Chokepoints</h1>
-    <p class="hero-tagline mb-4">Detection is a game of economics.</p>
-    <p class="hero-sub">Make it expensive for attackers to avoid your detections.</p>
+    <p class="hero-tagline mb-4">Where would you place the detector?</p>
+    <p class="hero-sub">Trace a route to its target, then decide what your telemetry can establish.</p>
   </div>
 </section>
 
 <!-- ── Intro + Badge Legend ──────────────────────────────────────── -->
 <section class="max-w-[1100px] mx-auto px-6 pt-8">
   <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 720px; line-height: 1.7; margin-bottom: 0.5rem;">
-    Each entry targets an invariant prerequisite attackers can't bypass - detections anchored here survive tool rotation and obfuscation.
+    Each entry starts with an objective and a map of the platform. Follow the required operations, inspect the observation points and check the limits of each detection claim.
     <a href="{{ '/framework/' | relative_url }}" style="white-space: nowrap;">Learn the framework &rarr;</a>
-    <a href="{{ '/lens-explorer/' | relative_url }}">Compare telemetry in the Lens Explorer</a>
+    <a href="#chokepoints-grid">Choose a chokepoint to explore its telemetry.</a>
   </p>
 
   <details class="badge-legend">
@@ -28,31 +28,19 @@ description: "Community resource for detection engineering: high-signal chokepoi
     <div class="badge-legend-body">
       <div class="badge-legend-row">
         <span class="det-rule-badge det-badge-research">Research</span>
-        <span class="badge-legend-desc">Broad baseline, high noise, not for alerting</span>
+        <span class="badge-legend-desc">Broad observation and local baselining</span>
       </div>
       <div class="badge-legend-row">
         <span class="det-rule-badge det-badge-hunt">Hunt</span>
-        <span class="badge-legend-desc">Behavioral context, moderate noise, analyst triage</span>
+        <span class="badge-legend-desc">Contextual selection for investigation</span>
       </div>
       <div class="badge-legend-row">
         <span class="det-rule-badge det-badge-analyst">Analyst</span>
-        <span class="badge-legend-desc">Production-ready, low noise, SOC alerting</span>
+        <span class="badge-legend-desc">Alert-oriented triage with local tuning and validation</span>
       </div>
       <div class="badge-legend-row">
         <span class="det-rule-badge det-badge-preexec">Pre-Exec</span>
         <span class="badge-legend-desc">Fires before execution. ETW, web proxy, IOK.</span>
-      </div>
-      <div class="badge-legend-row">
-        <span class="det-rule-badge det-badge-fp-high">High FP</span>
-        <span class="badge-legend-desc">Expect significant noise</span>
-      </div>
-      <div class="badge-legend-row">
-        <span class="det-rule-badge det-badge-fp-med">Medium FP</span>
-        <span class="badge-legend-desc">Moderate noise, tune for your environment</span>
-      </div>
-      <div class="badge-legend-row">
-        <span class="det-rule-badge det-badge-fp-low">Low FP</span>
-        <span class="badge-legend-desc">Safe for production</span>
       </div>
       <div class="badge-legend-row">
         <span class="det-rule-badge det-badge-new">New</span>

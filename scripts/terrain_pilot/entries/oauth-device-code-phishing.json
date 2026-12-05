@@ -1,0 +1,371 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "oauth-device-code-phishing",
+  "title": "OAuth Device Code Phishing",
+  "objective": {
+    "id": "objective",
+    "text": "Obtain a token issued under an approved OAuth device authorization grant.",
+    "destination": "grant"
+  },
+  "platform": "Authorization servers implementing RFC 8628, including supported Entra public clients.",
+  "terrain": "The authorization server links a user's verification decision to the client’s pending grant. A client polling the token endpoint can receive a token after approval if policy permits. The browser used for verification may be on the same device or another device; the grant refers to a transaction rather than physical co-location.",
+  "excluded": "Subsequent resource access, refresh behavior and client-family assumptions need separate evidence. Other OAuth grant types are outside scope.",
+  "refs": {
+    "platform": [
+      "OAuth device authorization grant",
+      "https://www.rfc-editor.org/rfc/rfc8628"
+    ],
+    "behavior": [
+      "MITRE ATT&CK T1550/001",
+      "https://attack.mitre.org/techniques/T1550/001/"
+    ]
+  },
+  "tradecraft": [
+    "Stolen application tokens can enable later access. Legitimate headless applications also use device grants.",
+    "behavior"
+  ],
+  "focus": "issue",
+  "entities": {
+    "user": {
+      "label": "Verifying principal",
+      "type": "identity"
+    },
+    "issuer": {
+      "label": "Authorization server",
+      "type": "application"
+    },
+    "grant": {
+      "label": "Issued device-grant token",
+      "type": "outcome"
+    },
+    "decision": {
+      "label": "Approved grant transaction",
+      "type": "resource"
+    },
+    "client": {
+      "type": "application",
+      "label": "Polling client"
+    },
+    "transaction": {
+      "type": "resource",
+      "label": "Accepted token request"
+    }
+  },
+  "operations": {
+    "same": {
+      "componentId": "oauth-verification",
+      "interfaces": "Local browser verification",
+      "constraint": "The server must associate the decision with the pending device grant.",
+      "ref": "platform"
+    },
+    "separate": {
+      "componentId": "oauth-verification",
+      "interfaces": "Separate browser verification",
+      "constraint": "The decision must apply to the same pending grant across devices.",
+      "ref": "platform"
+    },
+    "issue": {
+      "componentId": "oauth-issuer",
+      "interfaces": "Device grant at token endpoint",
+      "constraint": "The grant must still be valid and approved when the server accepts the client's token request.",
+      "ref": "platform"
+    },
+    "poll": {
+      "componentId": "oauth-issuer",
+      "interfaces": "Device grant token request",
+      "constraint": "After approval, the client must present its pending grant to the token endpoint. Earlier unsuccessful polls are outside the successful redemption route.",
+      "ref": "platform"
+    }
+  },
+  "surfaces": {
+    "issuer-grant-approval": {
+      "label": "Authorization decision trace",
+      "producer": "issuer",
+      "family": "grant-approval",
+      "prerequisite": "Match grant and client. Distinguish the verifying device from the polling client using trusted device identity.",
+      "delivery": "sensor-dependent"
+    },
+    "issuer-token-issuance": {
+      "label": "Issuer token issuance trace",
+      "producer": "issuer",
+      "family": "token-issuance",
+      "prerequisite": "Require device-grant type, issuer result, client, subject and grant linkage. Keep token material out of telemetry.",
+      "delivery": "sensor-dependent"
+    },
+    "issuer-poll": {
+      "label": "Token request trace",
+      "producer": "issuer",
+      "family": "token-request",
+      "delivery": "sensor-dependent",
+      "prerequisite": "Correlate request ID, device-grant type and client identity with the pending transaction. Exclude secrets from records."
+    }
+  },
+  "relationships": {
+    "same": {
+      "from": "user",
+      "to": "issuer",
+      "bridge": "Approves on local browser",
+      "kind": "api_request",
+      "operation": "same",
+      "placement": {
+        "id": "place-same",
+        "claimId": "claim-same",
+        "claim": "Identify approval of the pending grant.",
+        "limit": "Approval alone omits issuance and may omit physical device identity.",
+        "correlation": "Match client and pending grant. Establish browser-device identity separately.",
+        "roles": [
+          {
+            "surface": "issuer-grant-approval",
+            "role": "direct",
+            "note": "Identify approval of the pending grant."
+          }
+        ],
+        "bundles": [
+          [
+            "issuer-grant-approval"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "decision"
+      ]
+    },
+    "separate": {
+      "from": "user",
+      "to": "issuer",
+      "bridge": "Approves on another device",
+      "kind": "api_request",
+      "operation": "separate",
+      "placement": {
+        "id": "place-separate",
+        "claimId": "claim-separate",
+        "claim": "Identify approval for the client's pending grant.",
+        "limit": "Address differences alone cannot identify two devices or a phishing lure.",
+        "correlation": "Match grant and client. Distinguish the verifying device from the polling client using trusted device identity.",
+        "roles": [
+          {
+            "surface": "issuer-grant-approval",
+            "role": "direct",
+            "note": "Identify approval for the client's pending grant."
+          }
+        ],
+        "bundles": [
+          [
+            "issuer-grant-approval"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "decision"
+      ]
+    },
+    "issue": {
+      "from": "issuer",
+      "to": "grant",
+      "bridge": "Issues token to client",
+      "kind": "api_request",
+      "operation": "issue",
+      "placement": {
+        "id": "place-issue",
+        "claimId": "claim-issue",
+        "claim": "Identify successful issuance for the scoped device grant.",
+        "limit": "Sign-in success alone cannot establish token use, phishing or resource access.",
+        "correlation": "Require device-grant type, issuer result, client, subject and grant linkage. Keep token material out of telemetry.",
+        "roles": [
+          {
+            "surface": "issuer-token-issuance",
+            "role": "direct",
+            "note": "Identify successful issuance for the scoped device grant."
+          }
+        ],
+        "bundles": [
+          [
+            "issuer-token-issuance"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "inputs": [
+        "transaction"
+      ]
+    },
+    "poll": {
+      "from": "client",
+      "to": "issuer",
+      "bridge": "Requests grant redemption",
+      "kind": "api_request",
+      "operation": "poll",
+      "placement": {
+        "id": "place-poll",
+        "claimId": "claim-poll",
+        "claim": "Identify the client request considered for successful redemption.",
+        "limit": "A polling attempt can precede approval or fail. It does not establish issuance.",
+        "correlation": "Match the final request, approved transaction, client and issuer result.",
+        "roles": [
+          {
+            "surface": "issuer-poll",
+            "role": "direct",
+            "note": "The issuer observes the token request and its client identity."
+          }
+        ],
+        "bundles": [
+          [
+            "issuer-poll"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "inputs": [
+        "decision"
+      ],
+      "outputs": [
+        "transaction"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "same-1",
+      "label": "Same-device verification",
+      "context": "An available browser verifies on the client device.",
+      "start": "user",
+      "arrival": "grant",
+      "objective": "objective",
+      "required": [
+        "same",
+        "poll",
+        "issue"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "same",
+          "after": "poll",
+          "resource": "decision",
+          "actor": "issuer",
+          "kind": "checked-at-recipient",
+          "reason": "The issuer checks its stored authorization decision while processing the client request. The client does not receive the user approval record."
+        },
+        {
+          "before": "poll",
+          "after": "issue",
+          "resource": "transaction",
+          "actor": "issuer",
+          "kind": "consumes-prior-output",
+          "reason": "Issuance completes the approved client request for this grant."
+        }
+      ]
+    },
+    {
+      "id": "separate-2",
+      "label": "Cross-device verification",
+      "context": "A browser elsewhere verifies the same pending grant.",
+      "start": "user",
+      "arrival": "grant",
+      "objective": "objective",
+      "required": [
+        "separate",
+        "poll",
+        "issue"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "separate",
+          "after": "poll",
+          "resource": "decision",
+          "actor": "issuer",
+          "kind": "checked-at-recipient",
+          "reason": "The issuer checks its stored authorization decision while processing the client request. The client does not receive the user approval record."
+        },
+        {
+          "before": "poll",
+          "after": "issue",
+          "resource": "transaction",
+          "actor": "issuer",
+          "kind": "consumes-prior-output",
+          "reason": "Issuance completes the approved client request for this grant."
+        }
+      ]
+    }
+  ],
+  "artifacts": {},
+  "reviewedBindings": [],
+  "lessons": [
+    {
+      "relationship": "issue",
+      "question": "Does a successful device-grant issuance establish phishing?",
+      "answers": [
+        {
+          "label": "Review the initiating context and user intent separately.",
+          "feedback": "The flow is also used by legitimate clients.",
+          "correct": true
+        },
+        {
+          "label": "The grant type identifies an adversary.",
+          "feedback": "Issuance records establish an authorization result.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "separate",
+      "question": "How can an approval on one device apply to a client elsewhere?",
+      "answers": [
+        {
+          "label": "The clients must share an IP address.",
+          "feedback": "Browser and polling client can use different networks.",
+          "correct": false
+        },
+        {
+          "label": "Both refer to the same pending authorization grant.",
+          "feedback": "The issuer associates the user decision with the grant.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "issue",
+      "question": "Which subsequent event strengthens a token-use claim?",
+      "answers": [
+        {
+          "label": "Another polling attempt before approval.",
+          "feedback": "Polling can return pending or fail without issuance.",
+          "correct": false
+        },
+        {
+          "label": "A resource request attributable to the issued authorization.",
+          "feedback": "Check issuer, client, subject, resource and transaction context.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "tuning": "Review allowed clients, resources and device-flow sign-in history. Verify the issuer and grant transaction before attributing use.",
+  "components": {
+    "oauth-verification": "User verification endpoint",
+    "oauth-issuer": "Authorization server"
+  },
+  "mapEmphasis": [
+    "issue"
+  ],
+  "inventoryNote": "Sign-in filters can prioritize candidate flows. Final token issuance and grant attribution require issuer evidence."
+}

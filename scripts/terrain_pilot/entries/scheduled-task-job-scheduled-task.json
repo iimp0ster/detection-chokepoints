@@ -1,0 +1,309 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "scheduled-task-job-scheduled-task",
+  "title": "Scheduled Task Registration",
+  "objective": {
+    "id": "objective",
+    "text": "Commit a task definition under a Windows Task Scheduler folder and name.",
+    "destination": "task"
+  },
+  "platform": "Task Scheduler 2.0 on Windows with authorized registration access.",
+  "terrain": "The scheduler accepts XML or a task definition object. It validates the definition and caller rights before storing the task under its registered identity. Triggers and later action execution are distinct from registration.",
+  "excluded": "Execution of an existing task, legacy scheduler interfaces and direct store tampering are outside this registration model.",
+  "refs": {
+    "platform": [
+      "Task Scheduler RegisterTaskDefinition",
+      "https://learn.microsoft.com/en-us/windows/win32/taskschd/taskfolder-registertaskdefinition"
+    ],
+    "behavior": [
+      "MITRE ATT&CK T1053/005",
+      "https://attack.mitre.org/techniques/T1053/005/"
+    ],
+    "interface": [
+      "Task Scheduler XML registration",
+      "https://learn.microsoft.com/en-us/windows/win32/taskschd/taskfolder-registertask"
+    ]
+  },
+  "tradecraft": [
+    "Scheduled-task tradecraft can use several client interfaces. Inspect the stored principal, triggers and actions to interpret the registration.",
+    "behavior"
+  ],
+  "focus": "register",
+  "entities": {
+    "client": {
+      "label": "Registering client",
+      "type": "process"
+    },
+    "scheduler": {
+      "label": "Task Scheduler",
+      "type": "application"
+    },
+    "task": {
+      "label": "Registered task",
+      "type": "task"
+    },
+    "definition": {
+      "label": "Submitted task definition",
+      "type": "resource"
+    }
+  },
+  "operations": {
+    "xml": {
+      "componentId": "task-scheduler",
+      "interfaces": "RegisterTask",
+      "constraint": "The named task folder must accept the supplied XML and registration flags.",
+      "ref": "interface"
+    },
+    "object": {
+      "componentId": "task-scheduler",
+      "interfaces": "RegisterTaskDefinition",
+      "constraint": "The client must submit a definition object and appropriate credentials or logon type.",
+      "ref": "platform"
+    },
+    "register": {
+      "componentId": "task-scheduler",
+      "interfaces": "Named task registration",
+      "constraint": "The registration must succeed in the selected folder.",
+      "ref": "platform"
+    }
+  },
+  "surfaces": {
+    "windows-security-task-create": {
+      "label": "Security task creation audit",
+      "producer": "windows-security",
+      "family": "task-create",
+      "prerequisite": "Enable task creation auditing. Match host, subject, task path and definition. Check create versus update.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "xml": {
+      "from": "client",
+      "to": "scheduler",
+      "bridge": "Submits task XML",
+      "kind": "api_request",
+      "operation": "xml",
+      "placement": {
+        "id": "place-xml",
+        "claimId": "claim-xml",
+        "claim": "Attribute XML submission to a caller.",
+        "limit": "Stored task XML alone cannot distinguish the caller interface.",
+        "correlation": "Capture the submitting client, folder, name and input representation.",
+        "roles": [],
+        "bundles": [],
+        "assessment": "unverified",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "definition"
+      ]
+    },
+    "object": {
+      "from": "client",
+      "to": "scheduler",
+      "bridge": "Submits task definition",
+      "kind": "api_request",
+      "operation": "object",
+      "placement": {
+        "id": "place-object",
+        "claimId": "claim-object",
+        "claim": "Attribute object submission to a caller.",
+        "limit": "A task creation event can omit the client representation.",
+        "correlation": "Capture the submitting client, task identity and object-registration call.",
+        "roles": [],
+        "bundles": [],
+        "assessment": "unverified",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "definition"
+      ]
+    },
+    "register": {
+      "from": "scheduler",
+      "to": "task",
+      "bridge": "Commits task definition",
+      "kind": "configuration_change",
+      "operation": "register",
+      "placement": {
+        "id": "place-register",
+        "claimId": "claim-register",
+        "claim": "Identify a new task registered under the named identity.",
+        "limit": "A registration record leaves trigger firing and action execution unresolved.",
+        "correlation": "Enable task creation auditing. Match host, subject, task path and definition. Check create versus update.",
+        "roles": [
+          {
+            "surface": "windows-security-task-create",
+            "role": "direct",
+            "note": "Identify a new task registered under the named identity."
+          }
+        ],
+        "bundles": [
+          [
+            "windows-security-task-create"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "inputs": [
+        "definition"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "xml-1",
+      "label": "XML definition",
+      "context": "A client supplies the definition as XML.",
+      "start": "client",
+      "arrival": "task",
+      "objective": "objective",
+      "required": [
+        "xml",
+        "register"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "xml",
+          "after": "register",
+          "resource": "definition",
+          "actor": "scheduler",
+          "kind": "consumes-prior-output",
+          "reason": "Registration consumes the definition represented by the client's XML."
+        }
+      ]
+    },
+    {
+      "id": "object-2",
+      "label": "Definition object",
+      "context": "A client supplies a task definition object.",
+      "start": "client",
+      "arrival": "task",
+      "objective": "objective",
+      "required": [
+        "object",
+        "register"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "object",
+          "after": "register",
+          "resource": "definition",
+          "actor": "scheduler",
+          "kind": "consumes-prior-output",
+          "reason": "Registration consumes the definition object submitted for the task."
+        }
+      ]
+    }
+  ],
+  "artifacts": {
+    "scheduled-task-job-scheduled-task-research": {
+      "path": "sigma-rules/scheduled-task-job-scheduled-task/research.yml",
+      "profile": "Research",
+      "type": "sigma",
+      "nativeId": "02fb88c4-d939-42ce-9443-ecdd233487ad",
+      "digests": [
+        "8254c656627536ee51926388e0d7e6c9e96fcf1a9ba4b37c26f82d050828d970"
+      ],
+      "status": "active",
+      "provenance": "catalog",
+      "revision": "9cd9c930dcd70b4cf2748d93eb591146bbb0f805"
+    }
+  },
+  "reviewedBindings": [
+    {
+      "placement": "place-register",
+      "relationship": "register",
+      "claim": "claim-register",
+      "artifact": "scheduled-task-job-scheduled-task-research",
+      "kind": "configuration_change",
+      "operation": "register",
+      "predicate": "selection_event and (selection_path or selection_headless_powershell)",
+      "selections": [
+        "selection_event",
+        "selection_path",
+        "selection_headless_powershell"
+      ],
+      "fields": [
+        "EventID",
+        "TaskContent"
+      ],
+      "producer": "windows-security",
+      "eventFamily": "task-create",
+      "provider": "Security task creation audit",
+      "coverage": "Selects 4698 creation records with specified action content. Other task definitions remain uncovered.",
+      "externalCorrelation": "Use the task identity and subsequent scheduler action telemetry to investigate execution.",
+      "prerequisite": "Verify collection, field extraction, locale and predicate translation in the deployed backend.",
+      "translationCandidates": []
+    }
+  ],
+  "lessons": [
+    {
+      "relationship": "register",
+      "question": "Two clients produce identical stored task XML. Which fact survives?",
+      "answers": [
+        {
+          "label": "The scheduler registered the named definition.",
+          "feedback": "Both input interfaces can produce the same registered task.",
+          "correct": true
+        },
+        {
+          "label": "Both clients used the same input API.",
+          "feedback": "The stored representation alone cannot identify the caller interface.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "xml",
+      "question": "What distinguishes an XML registration call from an object submission?",
+      "answers": [
+        {
+          "label": "The stored XML available in the task audit.",
+          "feedback": "Both paths reach a stored definition.",
+          "correct": false
+        },
+        {
+          "label": "Caller-side input evidence.",
+          "feedback": "Instrument the client interface if the distinction matters.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "register",
+      "question": "A task contains a writable-path action. Which follow-up tests execution?",
+      "answers": [
+        {
+          "label": "Promote the registration to a confirmed launch.",
+          "feedback": "A task can remain registered without firing.",
+          "correct": false
+        },
+        {
+          "label": "Join the registered task to later scheduler action telemetry.",
+          "feedback": "Task identity and action execution resolve the later boundary.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "tuning": "Compare new registrations with task deployment tooling, expected principals and action provenance.",
+  "components": {
+    "task-scheduler": "Windows Task Scheduler"
+  },
+  "mapEmphasis": [
+    "register"
+  ]
+}

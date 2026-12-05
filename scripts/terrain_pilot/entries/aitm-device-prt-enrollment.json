@@ -1,0 +1,272 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "aitm-device-prt-enrollment",
+  "title": "AiTM Device Registration and PRT Evidence",
+  "objective": {
+    "id": "objective",
+    "text": "Establish a registered Entra device identity in the tenant.",
+    "destination": "device"
+  },
+  "platform": "Microsoft Entra registered devices. PRT acquisition is a distinct identity-provider decision.",
+  "terrain": "A workplace registration can originate during work-account setup or during supported app sign-in with device registration. The registration service creates or associates a directory device identity subject to tenant policy. Later token activity has a different producer and identity context.",
+  "excluded": "Joined and hybrid-joined devices, successful PRT issuance, persistence duration and use of a token are separate claims.",
+  "refs": {
+    "platform": [
+      "Microsoft Entra registered devices",
+      "https://learn.microsoft.com/en-us/entra/identity/devices/concept-device-registration"
+    ],
+    "behavior": [
+      "MITRE ATT&CK T1098/005",
+      "https://attack.mitre.org/techniques/T1098/005/"
+    ],
+    "prt": [
+      "Primary Refresh Token",
+      "https://learn.microsoft.com/en-us/entra/identity/devices/concept-primary-refresh-token"
+    ]
+  },
+  "tradecraft": [
+    "Device registration can give an adversary a device identity. Investigate the account and device association before making a persistence claim.",
+    "behavior"
+  ],
+  "focus": "record",
+  "entities": {
+    "user": {
+      "label": "Work account",
+      "type": "identity"
+    },
+    "drs": {
+      "label": "Device registration service",
+      "type": "application"
+    },
+    "device": {
+      "label": "Registered device identity",
+      "type": "resource"
+    },
+    "registration": {
+      "label": "Device registration request",
+      "type": "resource"
+    }
+  },
+  "operations": {
+    "account": {
+      "componentId": "entra-registration",
+      "interfaces": "Work account setup",
+      "constraint": "Registration must be enabled for the user and device context.",
+      "ref": "platform"
+    },
+    "app": {
+      "componentId": "entra-registration",
+      "interfaces": "Supported app registration prompt",
+      "constraint": "The app experience must include device registration and the user must accept it.",
+      "ref": "platform"
+    },
+    "record": {
+      "componentId": "entra-directory",
+      "interfaces": "Device registration record",
+      "constraint": "The tenant must accept registration and commit the device identity.",
+      "ref": "platform"
+    }
+  },
+  "surfaces": {
+    "entra-audit-device-record": {
+      "label": "Directory device audit",
+      "producer": "entra-audit",
+      "family": "device-record",
+      "prerequisite": "Require successful device creation or registration, tenant and stable device ID. Correlate principal and device association separately.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "account": {
+      "from": "user",
+      "to": "drs",
+      "bridge": "Initiates workplace registration",
+      "kind": "api_request",
+      "operation": "account",
+      "placement": {
+        "id": "place-account",
+        "claimId": "claim-account",
+        "claim": "Identify registration initiated from account setup.",
+        "limit": "Directory audit alone may omit which setup experience initiated it.",
+        "correlation": "Correlate originating client activity to the registration transaction.",
+        "roles": [],
+        "bundles": [],
+        "assessment": "unverified",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "registration"
+      ]
+    },
+    "app": {
+      "from": "user",
+      "to": "drs",
+      "bridge": "Accepts app registration",
+      "kind": "api_request",
+      "operation": "app",
+      "placement": {
+        "id": "place-app",
+        "claimId": "claim-app",
+        "claim": "Attribute registration to the application prompt.",
+        "limit": "An app sign-in alone leaves registration open.",
+        "correlation": "Require client evidence scoped to this sign-in and registration.",
+        "roles": [],
+        "bundles": [],
+        "assessment": "unverified",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "registration"
+      ]
+    },
+    "record": {
+      "from": "drs",
+      "to": "device",
+      "bridge": "Registers device identity",
+      "kind": "configuration_change",
+      "operation": "record",
+      "placement": {
+        "id": "place-record",
+        "claimId": "claim-record",
+        "claim": "Identify the tenant device identity created by registration.",
+        "limit": "An association update alone cannot establish creation or a PRT.",
+        "correlation": "Require successful device creation or registration, tenant and stable device ID. Correlate principal and device association separately.",
+        "roles": [
+          {
+            "surface": "entra-audit-device-record",
+            "role": "direct",
+            "note": "Identify the tenant device identity created by registration."
+          }
+        ],
+        "bundles": [
+          [
+            "entra-audit-device-record"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "inputs": [
+        "registration"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "account-1",
+      "label": "Work account setup",
+      "context": "A user registers the device during account setup.",
+      "start": "user",
+      "arrival": "device",
+      "objective": "objective",
+      "required": [
+        "account",
+        "record"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "account",
+          "after": "record",
+          "resource": "registration",
+          "actor": "drs",
+          "kind": "consumes-prior-output",
+          "reason": "The registration service processes the account-setup request for this device."
+        }
+      ]
+    },
+    {
+      "id": "app-2",
+      "label": "App-assisted registration",
+      "context": "A supported sign-in experience offers registration.",
+      "start": "user",
+      "arrival": "device",
+      "objective": "objective",
+      "required": [
+        "app",
+        "record"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "app",
+          "after": "record",
+          "resource": "registration",
+          "actor": "drs",
+          "kind": "consumes-prior-output",
+          "reason": "The registration service processes the approved app-initiated request for this device."
+        }
+      ]
+    }
+  ],
+  "artifacts": {},
+  "reviewedBindings": [],
+  "lessons": [
+    {
+      "relationship": "record",
+      "question": "What would a successful directory registration establish?",
+      "answers": [
+        {
+          "label": "A directory device identity exists.",
+          "feedback": "Check the device object and its ownership history.",
+          "correct": true
+        },
+        {
+          "label": "A PRT survived account remediation.",
+          "feedback": "Subsequent token issuance and use require their own records.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "app",
+      "question": "Can an app sign-in establish device registration?",
+      "answers": [
+        {
+          "label": "A successful sign-in is sufficient.",
+          "feedback": "The sign-in and device commit are separate operations.",
+          "correct": false
+        },
+        {
+          "label": "Find the registration result and directory device ID.",
+          "feedback": "The user may decline registration or tenant policy may block it.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "record",
+      "question": "An unexpected device owner appears. What should an analyst compare?",
+      "answers": [
+        {
+          "label": "The browser user agent alone.",
+          "feedback": "A client string cannot establish a PRT or a new device.",
+          "correct": false
+        },
+        {
+          "label": "Device history, principal and approved onboarding.",
+          "feedback": "An owner association can change on an existing device.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "tuning": "Compare actor, device ownership and registration method with approved onboarding. An unusual client string prioritizes investigation.",
+  "components": {
+    "entra-registration": "Entra device registration",
+    "entra-directory": "Entra device directory"
+  },
+  "mapEmphasis": [
+    "record"
+  ],
+  "inventoryNote": "The existing association predicate can match an update to an existing device. Registration needs its own successful commit record."
+}

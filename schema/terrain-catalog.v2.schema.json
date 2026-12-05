@@ -1,0 +1,785 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "enum": [
+        "terrain-catalog/v2",
+        "terrain-catalog/pilot-2"
+      ]
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objective": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destination": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "destination"
+      ],
+      "additionalProperties": false
+    },
+    "platform": {
+      "type": "string",
+      "minLength": 1
+    },
+    "terrain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "excluded": {
+      "type": "string",
+      "minLength": 1
+    },
+    "refs": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "string",
+            "pattern": "^https://"
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "tradecraft": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "focus": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "entities": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "process",
+              "identity",
+              "application",
+              "resource",
+              "api",
+              "task",
+              "file",
+              "module",
+              "outcome"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "operations": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "interfaces": {
+            "type": "string",
+            "minLength": 1
+          },
+          "constraint": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ref": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "componentId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        "required": [
+          "interfaces",
+          "constraint",
+          "ref",
+          "componentId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "surfaces": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "producer": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "family": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "prerequisite": {
+            "type": "string",
+            "minLength": 1
+          },
+          "delivery": {
+            "enum": [
+              "native",
+              "forwarded",
+              "sensor-dependent"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "producer",
+          "family",
+          "prerequisite",
+          "delivery"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "relationships": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "bridge": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "kind": {
+            "enum": [
+              "module_load",
+              "resource_access",
+              "api_request",
+              "configuration_change",
+              "scheduled_launch",
+              "reported_process_spawn"
+            ]
+          },
+          "operation": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "placement": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "claimId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "claim": {
+                "type": "string",
+                "minLength": 1
+              },
+              "limit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "surface": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    },
+                    "role": {
+                      "enum": [
+                        "direct",
+                        "relationship",
+                        "outcome",
+                        "context"
+                      ]
+                    },
+                    "note": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "via": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    }
+                  },
+                  "required": [
+                    "surface",
+                    "role",
+                    "note"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "bundles": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "correlation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "validation": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "const": "unverified"
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "const": "tested-in-scope"
+                      },
+                      "receipt": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "receipt"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "med": {
+                "const": "proposed"
+              },
+              "assessment": {
+                "enum": [
+                  "candidate",
+                  "boundary",
+                  "unverified"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "claimId",
+              "claim",
+              "limit",
+              "roles",
+              "bundles",
+              "correlation",
+              "validation",
+              "med",
+              "assessment"
+            ],
+            "additionalProperties": false
+          },
+          "inputs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "bridge",
+          "to",
+          "kind",
+          "operation",
+          "placement"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "objective": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "required": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "optional": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "minItems": 0,
+            "uniqueItems": true
+          },
+          "context": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "arrival": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "handoffs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "before",
+                "after",
+                "resource",
+                "kind",
+                "actor",
+                "reason"
+              ],
+              "properties": {
+                "before": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "after": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "resource": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "kind": {
+                  "enum": [
+                    "consumes-prior-output",
+                    "checked-at-recipient"
+                  ]
+                },
+                "actor": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "objective",
+          "required",
+          "optional",
+          "context",
+          "start",
+          "arrival",
+          "handoffs"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "artifacts": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^sigma-rules/[a-z0-9-]+/[a-z0-9-]+\\.yml$"
+          },
+          "profile": {
+            "enum": [
+              "Research",
+              "Hunt",
+              "Analyst"
+            ]
+          },
+          "type": {
+            "const": "sigma"
+          },
+          "nativeId": {
+            "type": "string",
+            "pattern": "^[0-9a-f-]{36}$"
+          },
+          "digests": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "status": {
+            "const": "active"
+          },
+          "provenance": {
+            "const": "catalog"
+          },
+          "revision": {
+            "const": "9cd9c930dcd70b4cf2748d93eb591146bbb0f805"
+          }
+        },
+        "required": [
+          "path",
+          "profile",
+          "type",
+          "nativeId",
+          "digests",
+          "status",
+          "provenance",
+          "revision"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tuning": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewedBindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "placement": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "relationship": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "claim": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "artifact": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "operation": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "producer": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "eventFamily": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "kind": {
+            "enum": [
+              "module_load",
+              "resource_access",
+              "api_request",
+              "configuration_change",
+              "scheduled_launch",
+              "reported_process_spawn"
+            ]
+          },
+          "predicate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverage": {
+            "type": "string",
+            "minLength": 1
+          },
+          "externalCorrelation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prerequisite": {
+            "type": "string",
+            "minLength": 1
+          },
+          "selections": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "translationCandidates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "placement",
+          "relationship",
+          "claim",
+          "artifact",
+          "operation",
+          "producer",
+          "eventFamily",
+          "kind",
+          "predicate",
+          "provider",
+          "coverage",
+          "externalCorrelation",
+          "prerequisite",
+          "selections",
+          "fields",
+          "translationCandidates"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "relationship": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "feedback": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "correct": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "label",
+                "feedback",
+                "correct"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 2,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "relationship",
+          "question",
+          "answers"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 3,
+      "uniqueItems": true
+    },
+    "components": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "mapEmphasis": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "uniqueItems": true
+    },
+    "inventoryNote": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "format",
+    "slug",
+    "title",
+    "objective",
+    "platform",
+    "terrain",
+    "excluded",
+    "refs",
+    "tradecraft",
+    "focus",
+    "entities",
+    "operations",
+    "surfaces",
+    "relationships",
+    "routes",
+    "artifacts",
+    "tuning",
+    "reviewedBindings",
+    "lessons",
+    "components",
+    "mapEmphasis"
+  ],
+  "additionalProperties": false,
+  "title": "Detection Chokepoints terrain and evidence contract"
+}

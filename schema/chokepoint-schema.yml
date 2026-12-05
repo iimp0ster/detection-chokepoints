@@ -61,7 +61,7 @@ Chokepoints:
     WhyCantBypass: string   # One sentence — why the attacker cannot skip or substitute this stage
     LogSources:
       - string              # Log source that covers this stage: "Sysmon EID 1 (Process Creation)"
-    DetectionTier: string   # Research | Hunt | Analyst (best achievable tier for this stage)
+    DetectionTier: string   # Research | Hunt | Analyst (legacy operational profile; never a placement key)
     SigmaRef: string        # Relative path to the Sigma/IOK rule covering this stage (or "" if none)
     BypassNote: string      # (optional) One sentence — known bypass risk surfaced as red callout
 
@@ -93,14 +93,14 @@ EvolutionTimeline:
     DetectionImpact: string # Effect on existing detections
     TheConstant: string     # The chokepoint condition that did NOT change
 
-# Detection strategy at three maturity levels
+# Legacy artifact inventory by operational profile. Placement is defined by reviewed terrain bindings.
 Detections:
   - Level: string           # Research | Hunt | Analyst
     Description: string     # One-line goal for this level
     LogSources:
       - string              # Example: "Sysmon Event ID 1 (Process Creation)"
     Logic: string           # Plain-English detection logic summary
-    ExpectedFPRate: string  # High | Medium | Low
+    ExpectedFPRate: string  # Legacy qualitative noise estimate; no measured rate implied
     UseCase: string         # Who uses this and for what
     SigmaRule: string       # Relative path: "sigma-rules/clickfix/research.yml"
     Validation:             # Optional deployment evidence; omit rather than inventing it
@@ -207,14 +207,14 @@ YaraRules:
 #   EMERGING  — Just appearing, not yet widespread
 
 # DetectionDifficulty:
-#   LOW    — Clear telemetry, low FP rate at Analyst level
+#   LOW    — Relatively direct telemetry in the documented environment
 #   MEDIUM — Requires correlation across multiple sources
-#   HIGH   — Significant tuning needed; high initial FP rate
+#   HIGH   — Requires additional attribution or environmental tuning
 
 # DetectionTier values for Chokepoints entries:
-#   Research — Broad baseline; high FP rate; useful for understanding scope
-#   Hunt     — Filtered, context-aware; medium FP; active hunting use case
-#   Analyst  — High-fidelity correlated; low FP; SOC alerting trigger
+#   Research — Broad observation and local baselining
+#   Hunt     — Contextual prioritization for investigation
+#   Analyst  — Alert-oriented triage when supported by testing and local tuning
 
 # Status values for Variations:
 #   Active    — Actively observed in current campaigns

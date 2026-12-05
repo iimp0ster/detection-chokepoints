@@ -1,0 +1,33 @@
+{% assign m = include.model %}
+<section class="cp-section-card" id="objective"><h2>Adversary Objective</h2><p>{{ m.objective.text | escape }}</p></section>
+{% include catalog-terrain-map.html model=m %}
+<section class="cp-section-card" id="{{ include.prefix }}attack-chokepoints"><h2>Chokepoint Derivation</h2>
+{% for r in m.routes %}<div class="pilot-route"><h3>{{ r.label | escape }}</h3><p>{{ r.context | escape }}</p><ol>{% for id in r.required %}{% assign e = m.relationships[id] %}<li>{{ m.entities[e.from].label | escape }} → {{ e.bridge | escape }} → {{ m.entities[e.to].label | escape }}</li>{% endfor %}</ol>
+{% for h in r.handoffs %}<p>{{ h.reason | escape }}</p>{% endfor %}
+{% for id in r.optional %}<p>Optional anchor · {{ m.relationships[id].bridge | escape }}</p>{% endfor %}</div>{% endfor %}
+{% for id in m.commonOperations %}<p>Required operation across these routes · {{ m.operations[id].interfaces | escape }}</p>{% endfor %}
+{% for members in m.collectiveCuts %}<p><strong>Collective chokepoint.</strong> Each route crosses at least one of these relationships: {{ members | join: " or " | escape }}. Removing any member leaves a modeled route uncovered.</p>{% endfor %}
+</section>
+<section class="cp-section-card" id="{{ include.prefix }}variations"><h2>Adversary Tradecraft</h2><p>{{ m.tradecraft[0] | escape }}
+{% assign ref = m.tradecraft[1] %}<a href="{{ m.refs[ref][1] | escape }}">{{ m.refs[ref][0] | escape }}</a></p></section>
+{% include catalog-lens.html model=m slug=m.slug instance=include.lens_instance %}
+<section class="cp-section-card" id="{{ include.prefix }}detection-strategy"><h2>Detection Strategy</h2><p>Select a boundary to see which claim a detector could support and which evidence it would need.</p>
+{% for e in m.edges %}{% assign p = e.placement %}<details class="research-field-notes" id="{{ p.id | escape }}" data-placement-id="{{ p.id | escape }}" {% if e.id == m.focus %}open{% endif %}>
+<summary>{{ e.label | escape }} · {{ e.candidateStatus | escape }}</summary>
+<p>{{ m.entities[e.from].label | escape }} → {{ e.label | escape }} → {{ m.entities[e.to].label | escape }}</p>
+<p>{{ e.mechanism.component | escape }}. {{ e.scope | escape }}</p><p>Placement · {{ m.markerLabels[p.assessment] | escape }}. Validation · <span data-validation-status="{{ p.validation.status | escape }}">{{ p.validationLabel | escape }}</span>.</p><p><strong>Observation objective.</strong> {{ p.claim | escape }}</p>
+<ul>{% for row in p.roles %}{% assign s = m.surfaces[row.surface] %}<li>{{ row.role | capitalize | escape }} · {{ s.label | escape }}. {{ row.note | escape }} {{ s.prerequisite | escape }}</li>{% endfor %}</ul>
+{% if p.bundles.size > 1 %}<p>Alternative evidence combinations. Each option stands on its own once its prerequisites are verified.</p>{% endif %}
+{% for bundle in p.bundles %}<p>Candidate combination · {% for id in bundle %}{{ m.surfaces[id].label | escape }}{% unless forloop.last %} + {% endunless %}{% endfor %}</p>{% else %}<p>Sufficient evidence remains unresolved.</p>{% endfor %}
+<p>{{ p.correlation | escape }}</p><p>{{ p.limit | escape }}</p>
+{% for binding in p.contracts %}{% assign id = binding.artifact %}{% assign a = m.artifacts[id] %}<p><a data-artifact-id="{{ id | escape }}" href="https://github.com/iimp0ster/detection-chokepoints/blob/{{ a.revision | escape }}/{{ a.path | escape }}">{{ a.profile | escape }} · {{ a.path | split: '/' | last | escape }}</a>. {{ binding.coverage | escape }}</p><details><summary>Artifact data requirements</summary>
+<p>{{ binding.provider | escape }} {{ binding.prerequisite | escape }}</p><p>Selection · {{ binding.predicate | escape }}</p><p>Required fields · {{ binding.fields | join: ", " | escape }}</p>
+<p>{{ binding.externalCorrelation | escape }}</p>{% for alt in binding.alternativeSurfaces %}<p>{{ m.surfaces[alt].label | escape }} requires translation and verification of predicate semantics.</p>{% endfor %}</details><details><summary>Artifact identity</summary><p>Sigma ID · {{ a.nativeId | escape }}</p><p>Source revision · {{ a.revision | escape }}</p><p>SHA-256 · {{ a.digests | last | escape }}</p></details>{% else %}<p>Artifact unassigned.</p>{% endfor %}</details>{% endfor %}
+{% if m.inventory.size > 0 %}<details id="artifact-inventory"><summary>Catalog rule downloads</summary>
+<p>Placement follows the reviewed predicate for a named relationship. Other catalog files are available for inspection. {{ m.inventoryNote | escape }}</p>
+<ul>{% for item in m.inventory %}<li><a href="https://github.com/iimp0ster/detection-chokepoints/blob/main/{{ item.path | escape }}">{{ item.path | escape }}</a> · <a download href="https://github.com/iimp0ster/detection-chokepoints/raw/main/{{ item.path | escape }}">Download</a> · {% if item.mapped %}Reviewed binding above{% else %}Placement unassigned{% endif %}</li>{% endfor %}</ul></details>{% endif %}</section>
+<section class="cp-section-card" id="operational-tuning"><h2>Operational Tuning</h2><p>{{ m.tuning | escape }}</p>
+<ul><li><strong>Research</strong> collects a broad baseline and tests hypotheses.</li><li><strong>Hunt</strong> selects relationships for investigation using local context.</li><li><strong>Analyst</strong> prioritizes triage when testing and local tuning support it.</li></ul></section>
+<section class="cp-section-card" id="validation"><h2>Validation and Evidence</h2><p>Platform documentation supports the route model. The proposed detectors and telemetry combinations on this page have no measured performance or minimum sufficient bundle established here.</p><ul>{% for pair in m.refs %}<li><a href="{{ pair[1][1] | escape }}">{{ pair[1][0] | escape }}</a></li>{% endfor %}</ul>
+{% if m.slug == 'container-escape-variations' and include.offline %}<p><a href="https://iimp0ster.github.io/detection-chokepoints/chokepoints/container-escape-variations/#interactive-chokepoint-exercise">Detailed Container Escape exercise</a></p>{% endif %}
+<p><a href="https://github.com/iimp0ster/detection-chokepoints/tree/9cd9c930dcd70b4cf2748d93eb591146bbb0f805">Source catalog at the accepted PR #223 baseline</a></p></section>

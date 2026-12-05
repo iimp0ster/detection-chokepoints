@@ -1,0 +1,229 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "ssh-land-and-run",
+  "title": "Linux Shared-Writable Staging to Execution",
+  "objective": {
+    "id": "objective",
+    "text": "Consume a staged file as executable input on a Linux host after an SSH-accessible session.",
+    "destination": "use"
+  },
+  "platform": "Linux hosts with shared-writable staging locations. The scope begins with a file already present.",
+  "terrain": "The kernel can load an executable image from a file. A running interpreter can instead open a staged script as input. File identity across replacement or rename matters more than a matching pathname.",
+  "excluded": "Memory-only execution, file transfer attribution and establishing SSH as the original source require additional evidence.",
+  "refs": {
+    "platform": [
+      "Linux execve semantics",
+      "https://man7.org/linux/man-pages/man2/execve.2.html"
+    ],
+    "behavior": [
+      "MITRE ATT&CK T1059/004",
+      "https://attack.mitre.org/techniques/T1059/004/"
+    ],
+    "interface": [
+      "GNU Bash shell scripts",
+      "https://www.gnu.org/software/bash/manual/html_node/Shell-Scripts.html"
+    ]
+  },
+  "tradecraft": [
+    "Unix-shell activity can consume staged scripts. The session, writer and reader may be different processes.",
+    "behavior"
+  ],
+  "focus": "script",
+  "entities": {
+    "launcher": {
+      "label": "Launching process",
+      "type": "process"
+    },
+    "runtime": {
+      "label": "Interpreter process",
+      "type": "process"
+    },
+    "use": {
+      "label": "Staged file consumed",
+      "type": "outcome"
+    }
+  },
+  "operations": {
+    "image": {
+      "componentId": "linux-exec",
+      "interfaces": "Filesystem-backed image execution",
+      "constraint": "Successful exec replaces the process image with the selected program.",
+      "ref": "platform"
+    },
+    "script": {
+      "componentId": "shell-runtime",
+      "interfaces": "Interpreter file input",
+      "constraint": "The interpreter must read and evaluate the staged script.",
+      "ref": "interface"
+    }
+  },
+  "surfaces": {
+    "linux-audit-exec": {
+      "label": "Linux execution audit",
+      "producer": "linux-audit",
+      "family": "exec",
+      "prerequisite": "Require a successful exec record with resolved executable identity and file attribution.",
+      "delivery": "sensor-dependent"
+    },
+    "runtime-script-evaluation": {
+      "label": "Runtime script trace",
+      "producer": "runtime",
+      "family": "script-evaluation",
+      "prerequisite": "Trace evaluated source to the staged file identity and interpreter instance.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "image": {
+      "from": "launcher",
+      "to": "use",
+      "bridge": "Executes staged image",
+      "kind": "resource_access",
+      "operation": "image",
+      "placement": {
+        "id": "place-image",
+        "claimId": "claim-image",
+        "claim": "Identify a staged file consumed as the executable image.",
+        "limit": "A matching path from an earlier write can refer to another file.",
+        "correlation": "Require a successful exec record with resolved executable identity and file attribution.",
+        "roles": [
+          {
+            "surface": "linux-audit-exec",
+            "role": "direct",
+            "note": "Identify a staged file consumed as the executable image."
+          }
+        ],
+        "bundles": [
+          [
+            "linux-audit-exec"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      }
+    },
+    "script": {
+      "from": "runtime",
+      "to": "use",
+      "bridge": "Evaluates staged script",
+      "kind": "resource_access",
+      "operation": "script",
+      "placement": {
+        "id": "place-script",
+        "claimId": "claim-script",
+        "claim": "Identify a staged script evaluated in the interpreter.",
+        "limit": "A script open alone leaves evaluation unresolved.",
+        "correlation": "Trace evaluated source to the staged file identity and interpreter instance.",
+        "roles": [
+          {
+            "surface": "runtime-script-evaluation",
+            "role": "direct",
+            "note": "Identify a staged script evaluated in the interpreter."
+          }
+        ],
+        "bundles": [
+          [
+            "runtime-script-evaluation"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      }
+    }
+  },
+  "routes": [
+    {
+      "id": "image-1",
+      "label": "Executable image",
+      "context": "The staged file becomes the new executable image.",
+      "start": "launcher",
+      "arrival": "use",
+      "objective": "objective",
+      "required": [
+        "image"
+      ],
+      "optional": [],
+      "handoffs": []
+    },
+    {
+      "id": "script-2",
+      "label": "Interpreter input",
+      "context": "A separate runtime consumes the staged file.",
+      "start": "runtime",
+      "arrival": "use",
+      "objective": "objective",
+      "required": [
+        "script"
+      ],
+      "optional": [],
+      "handoffs": []
+    }
+  ],
+  "artifacts": {},
+  "reviewedBindings": [],
+  "lessons": [
+    {
+      "relationship": "script",
+      "question": "Is a new process whose image is the staged script required?",
+      "answers": [
+        {
+          "label": "An interpreter can evaluate the file as input.",
+          "feedback": "A script can be read by an already running shell.",
+          "correct": true
+        },
+        {
+          "label": "All staged files become process images.",
+          "feedback": "Looking only for the staged pathname as the process image misses this route.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "image",
+      "question": "Why can a same-path write and execution belong to different files?",
+      "answers": [
+        {
+          "label": "Linux preserves file identity across every write to a path.",
+          "feedback": "A pathname resolves at the time of each operation.",
+          "correct": false
+        },
+        {
+          "label": "A pathname can be replaced between the observations.",
+          "feedback": "Compare device, inode and mount namespace across the interval.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "script",
+      "question": "Which evidence identifies the SSH user responsible for a staged script?",
+      "answers": [
+        {
+          "label": "Any active SSH login on the host.",
+          "feedback": "Temporal proximity does not establish authorship or session origin.",
+          "correct": false
+        },
+        {
+          "label": "A session-to-process chain and provenance for the specific file.",
+          "feedback": "The writer and interpreter can belong to different security contexts.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "tuning": "Join host, mount namespace, device and inode with process lifetime. Compare shared directories with known build and maintenance activity.",
+  "components": {
+    "linux-exec": "Linux executable loader",
+    "shell-runtime": "Shell runtime"
+  },
+  "mapEmphasis": [
+    "script"
+  ],
+  "inventoryNote": "Staging predicates can identify earlier writes. The scoped objective requires consumption of the specific file."
+}

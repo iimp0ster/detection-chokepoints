@@ -1,0 +1,18 @@
+<div class="behavior-toolbar">
+  <div class="behavior-zoom" role="group" aria-label="Graph zoom">
+    <button type="button" data-lens-zoom="out" aria-label="Zoom out">−</button>
+    <button type="button" data-lens-zoom="in" aria-label="Zoom in">+</button>
+    <button type="button" data-lens-zoom="fit">Fit</button>
+    <output data-lens-scale aria-label="Graph zoom level">100%</output>
+  </div>
+  <button type="button" class="behavior-canvas-control" data-lens-expand aria-expanded="false">Expand canvas</button>
+</div>
+<div class="behavior-navigation lens-navigation">
+  <label hidden>Evidence group <select data-lens-group></select></label>
+  <label>Relationship <select data-lens-relationship></select></label>
+  <button type="button" class="behavior-canvas-control" data-inspector-jump>Inspect selection ↓</button>
+</div>
+<div class="behavior-viewport" data-lens-viewport tabindex="0" role="region" aria-label="Behavioral trace canvas">
+  <div class="behavior-canvas" data-lens-canvas></div>
+</div>
+<p class="behavior-graph-note">C1 Reviewed candidate · B1 Boundary only · ? Placement unverified</p>

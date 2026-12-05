@@ -1,0 +1,111 @@
+c2-service-relationship-correlation:
+  Time-Bounded Client-to-Service Capture: Record the client, destination, time and direction of the exchange.
+    An egress record alone cannot identify the controller.
+  Conditional Service-Identity Corroboration: Identity corroboration is conditional on compatible observations
+    of the same service at the relevant time.
+  Role-Compatible Relationship Validation: Assess the service role using independent endpoint or configuration
+    evidence before attributing the exchange.
+aitm-websocket-relay:
+  Kit Relay Sign-In (Node.js UA): A sign-in client string can help investigate a relay. Client strings and
+    implementation languages vary.
+  Two-Tier ASN Transition: A change of network provider can support investigation. Shared egress or a single
+    provider can conceal that distinction.
+browser-credential-theft:
+  Credential Database Access: A read of a stored credential database is relevant on the file-access route.
+    Browser-mediated access has a different boundary.
+  Credential Decryption: Usable plaintext on the encrypted-store route depends on access to the relevant key
+    or decryption service. Provider and browser version govern the interface.
+  Data Exfiltration: An outbound transfer is a separate objective. Local access alone cannot establish a transfer.
+lsass-credential-dumping:
+  Handle Acquisition: A process needs a usable access right on the modeled handle-based route. A new handle
+    request is one possible observation.
+  Memory Read: Reading process memory and obtaining an access right are distinct. Existing and duplicated
+    handles can leave different records.
+  Credential Extraction: Successful extraction of usable material needs outcome evidence beyond the process
+    access record.
+byosi-scripting-interpreters:
+  Interpreter Deployment: Runtime introduction is a useful lead when the runtime is newly delivered. A preinstalled
+    or embedded runtime changes that evidence.
+  Interpreter Execution: A standalone launch can expose the interpreter identity. Embedded execution can remain
+    inside the host process.
+  Malicious Script Action: A child process is one possible effect. File or network activity can instead originate
+    in the interpreter itself.
+edr-bypass-techniques:
+  Privilege Escalation: Check the caller's effective rights at the protected resource. An already privileged
+    caller may have no preceding elevation event.
+  EDR Telemetry Disruption: A change to sensor state requires evidence from the affected component. A collection
+    gap alone has several possible explanations.
+  Security Process Impairment: A process or service state change is one impairment outcome. It requires evidence
+    separate from a request to change state.
+oauth-device-code-phishing:
+  Device Code Redemption via MAB App: The issuer binds authorization to a device grant. A particular application
+    ID is a selection for investigation.
+  Token Inheritance via FOCI: Token use by a related client depends on issuer and client policy. Check the
+    grant, client and resulting token activity separately.
+ransomware-service-manipulation:
+  Service Enumeration: Service enumeration can aid selection. A caller that already knows a service can address
+    it directly.
+  Bulk Service Stop: A stop request targets an identified service. Confirm its resulting state separately.
+    Direct process impairment is outside this service-control selection.
+  Service Deletion: Deleting a service definition is an additional operation. A stopped service can retain
+    its definition.
+trusted-binary-dll-sideloading:
+  Host-to-Module Load: Conventional startup and runtime references converge at module resolution and mapping.
+    A mapping record alone cannot attribute execution to the module.
+aws-credential-permission-enumeration:
+  Identity Orientation (Optional Research Anchor): Identity orientation is optional. A principal can send
+    authenticated service requests without first looking up its identity.
+  Cross-Namespace Permission Probing: A service makes an authorization decision for each request. Windowed
+    breadth and denial counts depend on collection, timing and service coverage.
+  Capability Confirmation: A successful operation can be the first request in a namespace. A rule requiring
+    a prior denial misses that case.
+graph-api-recon-burst:
+  Multi-Category Graph API Burst: A multi-category burst is a time-window selection. Verify Graph activity
+    ingestion and join tenant, principal, client and time using the documented identifier semantics.
+ssh-land-and-run:
+  Land: A landing record requires a write within the watched paths. Reads, writes elsewhere and execution
+    without a new file are outside that selection.
+  Run: A new execution record can show a process launch. An existing interpreter can consume a file without
+    a separate launch for the script.
+  Land Then Run on the Same Host: Link host, file identity or path, and event order. Direct execution and
+    interpreter consumption expose the path in different fields.
+clickfix-techniques:
+  Clipboard Seeding: Clipboard collection can show a write when that provider is available. A manual copy
+    has different evidence.
+  Interpreter Execution: Link the interpreter launch to the initiating context where recorded. Parent process
+    identity depends on how the command was launched.
+  Second Stage Retrieval: A later retrieval is optional. A short join window can omit a delayed retrieval,
+    and local processing can finish without a retrieval.
+renamed-rmm-tools:
+  Browser Download: A browser write is evidence on the browser-delivery route. Other delivery mechanisms can
+    reach the same executable.
+  User Execution: Check the executed image identity and launch context. Use of an existing installation can
+    lack a new user-launched download.
+  Outbound RMM Connection: A relay connection may support attribution when joined to the executing process.
+    Provider domains alone miss self-hosted deployments.
+remote-execution-tools:
+  Network Authentication: The remote principal needs authorization for the selected operation. An existing
+    session may supply the identity.
+  Remote Process/Service Creation: SCM activation consumes a registered service definition. Remote shell dispatch
+    uses its own interface and produces different records.
+  Lateral Spread: A series of destinations can support a spread hypothesis. An individual remote execution
+    can involve a single destination.
+aitm-device-prt-enrollment:
+  DRS Enrollment with Non-Native User Agent: Correlate the registration request and resulting device identity.
+    A non-native user agent is an optional selection.
+  PRT Persistence Post-Revocation: Check token use against the device and the revocation timeline. Device
+    removal and session policy affect whether subsequent use is possible.
+scheduled-task-job-scheduled-task:
+  Task registration request: On a registration route, identify the supplied trigger, principal and action.
+    A separately modeled existing task can lack a fresh request.
+  Task definition registration: The scheduler persists a definition on registration or update. A request does
+    not establish a successful change.
+  Scheduler-managed execution context: A scheduler-managed launch uses a registered definition. Correlate
+    task identity and instance with action execution.
+web-shells:
+  Shell Deployment: The worker needs a reachable handler. File, module and in-memory handlers expose different
+    deployment evidence.
+  Shell Execution: A request can run inside the worker. A child process is visible only on a route that starts
+    one.
+  Command Execution / Exfiltration: Correlate the specific resource access or downstream process with the
+    request. A response or worker launch alone cannot establish exfiltration.

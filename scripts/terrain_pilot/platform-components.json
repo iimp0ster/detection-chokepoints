@@ -1,0 +1,7 @@
+{
+  "windows-scm": {
+    "label": "Service Control Manager",
+    "scope": "Windows SCM service object management and control",
+    "reference": "https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights"
+  }
+}

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Chokepoint Identification Framework
-description: A practical methodology for identifying durable detection chokepoints. For every technique, ask what must be true and what the attacker cannot control. Detect the invariant, detect all variations.
+description: Derive detection strategies from platform terrain, scoped traversal routes and the evidence available at each behavioral boundary.
 ---
 
 <style>
@@ -59,13 +59,9 @@ description: A practical methodology for identifying durable detection chokepoin
 .step-card {
   background: var(--bg-card); border: 1px solid var(--border);
   border-radius: var(--radius-lg); padding: 1.15rem; position: relative;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s, transform 0.2s;
-  cursor: pointer;
   display: flex; flex-direction: column;
   box-shadow: 0 4px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.04);
 }
-.step-card:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(0,0,0,0.25); transform: translateY(-1px); }
-.step-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(0,0,0,0.25); background: var(--bg-card-hover); }
 .step-num {
   display: inline-flex; align-items: center; justify-content: center;
   width: 28px; height: 28px; border-radius: 50%;
@@ -109,34 +105,34 @@ description: A practical methodology for identifying durable detection chokepoin
 }
 .step-example { display: none; }
 
-/* ── Maturity progression ── */
-.maturity-track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-.maturity-card {
+/* ── Operational profiles ── */
+.profile-track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+.profile-card {
   background: var(--bg-card); border: 1px solid var(--border);
   border-radius: var(--radius-lg); padding: 1.5rem; position: relative; overflow: hidden;
   box-shadow: 0 4px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.04);
 }
-.maturity-card::before {
+.profile-card::before {
   content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
 }
-.maturity-card.research::before { background: var(--medium); }
-.maturity-card.hunt::before { background: var(--high); }
-.maturity-card.analyst::before { background: var(--critical); }
-.maturity-icon {
+.profile-card.research::before { background: var(--medium); }
+.profile-card.hunt::before { background: var(--high); }
+.profile-card.analyst::before { background: var(--critical); }
+.profile-icon {
   display: block; width: 40px; height: 40px; margin: 0 auto 0.6rem;
   image-rendering: pixelated; image-rendering: crisp-edges;
 }
-.maturity-label {
+.profile-label {
   display: inline-block; padding: 0.15rem 0.55rem; border-radius: 4px;
   font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
   margin-bottom: 0.75rem;
 }
-.research .maturity-label { background: rgba(63,185,80,0.15); color: var(--medium); }
-.hunt .maturity-label { background: rgba(227,179,65,0.15); color: var(--high); }
-.analyst .maturity-label { background: rgba(218,54,51,0.15); color: var(--critical); }
-.maturity-card h3 { color: var(--text); font-size: 1rem; margin-bottom: 0.5rem; font-weight: 600; }
-.maturity-card p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.75rem; }
-.maturity-card code {
+.research .profile-label { background: rgba(63,185,80,0.15); color: var(--medium); }
+.hunt .profile-label { background: rgba(227,179,65,0.15); color: var(--high); }
+.analyst .profile-label { background: rgba(218,54,51,0.15); color: var(--critical); }
+.profile-card h3 { color: var(--text); font-size: 1rem; margin-bottom: 0.5rem; font-weight: 600; }
+.profile-card p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.75rem; }
+.profile-card code {
   display: block; background: var(--bg-card-hover); padding: 0.75rem;
   border-radius: var(--radius); font-family: var(--font-mono); font-size: 0.78rem;
   color: var(--text-muted); white-space: pre-wrap; line-height: 1.6;
@@ -182,7 +178,7 @@ description: A practical methodology for identifying durable detection chokepoin
   font-size: 0.8rem; color: var(--text-muted);
   cursor: pointer; transition: all 0.15s;
 }
-.graph-btn:hover { border-color: var(--accent); color: var(--text); }
+.graph-btn:hover { border-color: var(--framework-ink); color: var(--text); }
 .graph-btn.active { background: rgba(240,136,62,0.15); border-color: var(--accent); color: var(--accent); }
 .graph-legend {
   display: flex; gap: 1.25rem; padding: 0.75rem 1.25rem;
@@ -244,10 +240,27 @@ svg text { font-family: var(--font-sans); }
 }
 .btn-secondary:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
 
+/* Theme colors switch together, including during the first frame after a toggle. */
+.hero, .fw-content { --framework-ink: var(--accent); }
+[data-theme="light"] :is(.hero, .fw-content) { --framework-ink: var(--accent-dark); }
+.fw-content { background: var(--bg); color: var(--text); }
+.hero a, .fw-content a, .step-num, .graph-btn.active { color: var(--framework-ink); }
+#graph-container, .graph-controls, .graph-legend { background-color: var(--bg-card); transition: none; }
+.graph-btn { border-color: var(--text-muted); transition: none; }
+.graph-btn.active { border-color: var(--framework-ink); }
+.fw-content .btn-primary { color: var(--bg-card); background: var(--framework-ink); }
+.fw-content .btn-secondary { color: var(--text); border-color: var(--text-muted); }
+:is(.fw-content, .hero) :focus-visible { outline-color: var(--framework-ink) !important; }
+[data-theme="light"] .hero h1, [data-theme="light"] .fw-section h2 { color: var(--accent-dark) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero, .hero *, .fw-content, .fw-content * { transition-property: none !important; }
+}
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .steps-grid { grid-template-columns: 1fr; }
-  .maturity-track { grid-template-columns: 1fr; }
+  .profile-track { grid-template-columns: 1fr; }
   .compare-grid { grid-template-columns: 1fr; }
   .test-grid { grid-template-columns: 1fr; }
   .hero h1 { font-size: 1.75rem; }
@@ -259,9 +272,9 @@ svg text { font-family: var(--font-sans); }
   <div class="hero-inner">
     <h1 class="framework-hero-title">Chokepoint Identification <span class="framework-hero-tail">Framework<span class="framework-hero-cursor" aria-hidden="true">_</span></span></h1>
     <p class="subtitle">
-      For every technique: what must be true, and what can't the attacker control? Those invariants are chokepoints - detect them, catch every variant.
+      Which operations must occur on the routes to this objective? Identify the resource boundary, then determine what your collection can show.
     </p>
-    <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-dim);">
+    <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);">
       Adapted from <a href="https://redcanary.com/blog/threat-detection/threat-research-questions/">Matt Graeber's threat research methodology</a> at Red Canary.
     </p>
   </div>
@@ -277,273 +290,25 @@ svg text { font-family: var(--font-sans); }
     or <a href="{{ '/research/' | relative_url }}">read the study results</a>.
   </p>
 
-  <!-- ══════ SECTION 1: THE 6 STEPS ══════ -->
-  <div class="fw-section six-step-section">
-    <h2>The 6-Step Process</h2>
-    <p style="color: var(--text-muted); margin-bottom: 1.5rem; max-width: 680px;">
-      Steps 1–3 scope the technique. Step 4 finds the chokepoint. Steps 5–6 make it a detection.
-    </p>
-
-    <div class="steps-grid">
-
-      <!-- Step 1 -->
-      <div class="step-card" data-step="1">
-        <div class="step-num">1</div>
-        <h3>What is this technique at a technical level?</h3>
-        <p>Define the objective. What does the attacker need to accomplish? Gain initial access? Move laterally? Evade defenses?</p>
-        <div class="expand-hint">Click to see example</div>
-      </div>
-
-      <!-- Step 2 -->
-      <div class="step-card" data-step="2">
-        <div class="step-num">2</div>
-        <h3>What must be true for it to succeed?</h3>
-        <p>Identify the required components. Every prerequisite that must be satisfied, regardless of the tool used.</p>
-        <div class="expand-hint">Click to see example</div>
-      </div>
-
-      <!-- Step 3 -->
-      <div class="step-card" data-step="3">
-        <div class="step-num">3</div>
-        <h3>What does the attacker control?</h3>
-        <p>The variables. Tool choice (Impacket, CrackMapExec, PsExec), obfuscation methods, infrastructure, binary names.</p>
-        <div class="expand-hint">Click to see example</div>
-      </div>
-
-      <!-- Step 4: THE CHOKEPOINT -->
-      <div class="step-card" data-step="4"
-           style="border-color: var(--critical); box-shadow: 0 0 0 1px rgba(218,54,51,0.3);">
-        <div class="step-num" style="background: rgba(218,54,51,0.15); color: var(--critical);">4</div>
-        <h3>What can't the attacker control?</h3>
-        <span class="chokepoint-tag">THIS IS THE CHOKEPOINT</span>
-        <p style="margin-top: 0.5rem;">The prerequisites from step 2 that no tool rotation, obfuscation, or variant can eliminate. These are your detection anchors.</p>
-        <div class="expand-hint">Click to see example</div>
-      </div>
-
-      <!-- Step 5 -->
-      <div class="step-card" data-step="5">
-        <div class="step-num">5</div>
-        <h3>Can we observe it?</h3>
-        <p>Map to log sources and telemetry. Sysmon event IDs, ETW providers, network artifacts, EDR hooks.</p>
-        <div class="expand-hint">Click to see example</div>
-      </div>
-
-      <!-- Step 6 -->
-      <div class="step-card" data-step="6">
-        <div class="step-num">6</div>
-        <h3>What are all the variations?</h3>
-        <p>Every tool and method that shares this chokepoint. One detection anchored to the invariant covers all of them.</p>
-        <div class="expand-hint">Click to see example</div>
-      </div>
-
-    </div>
-
-    <!-- Shared detail panel: updates based on which card is clicked -->
-    <div id="step-detail-panel">
-      <button class="detail-close" aria-label="Close example">&times;</button>
-      <div class="detail-label" id="step-detail-label">Step 1 example</div>
-      <div class="detail-body" id="step-detail-body"></div>
-    </div>
-
-    <script>
-      (function () {
-        var EXAMPLES = {
-          "1": {
-            label: "Step 1 example:Lateral Movement via SMB",
-            html: '<strong style="color: var(--text);">Example: Lateral Movement via SMB</strong><br>' +
-                  'Attacker needs to execute code on a remote system using SMB file shares and Windows service control.'
-          },
-          "2": {
-            label: "Step 2 example:SMB prerequisites",
-            html: '<strong style="color: var(--text);">SMB prerequisites:</strong><br>' +
-                  '&bull; Credentials with admin rights on target<br>' +
-                  '&bull; Network connectivity to port 445/135/139<br>' +
-                  '&bull; SMB service running on target<br>' +
-                  '&bull; Ability to create/start a remote service'
-          },
-          "3": {
-            label: "Step 3 example:Attacker controls",
-            html: '<strong style="color: var(--text);">Attacker controls:</strong><br>' +
-                  '&bull; Tool: Impacket, CrackMapExec, NetExec, native PsExec<br>' +
-                  '&bull; Binary name and path<br>' +
-                  '&bull; Encoding and obfuscation<br>' +
-                  '&bull; C2 infrastructure'
-          },
-          "4": {
-            label: "Step 4:The chokepoint",
-            html: '<strong style="color: var(--critical);">The chokepoint:</strong><br>' +
-                  '&bull; Service creation event via network logon<br>' +
-                  '&bull; Parent-child: services.exe spawning attacker binary<br>' +
-                  '&bull; Network authentication to SMB (Event 4624 Type 3)<br><br>' +
-                  '<em style="color: var(--text-dim);">No matter the tool, a service is created remotely. That\'s kernel-observable.</em>'
-          },
-          "5": {
-            label: "Step 5 example:Observable via",
-            html: '<strong style="color: var(--text);">Observable via:</strong><br>' +
-                  '&bull; Sysmon EID 1: Process creation (services.exe parent)<br>' +
-                  '&bull; Windows EID 7045: Service installation<br>' +
-                  '&bull; Windows EID 4624: Network logon (Type 3)<br>' +
-                  '&bull; Sysmon EID 3: Network connection to 445'
-          },
-          "6": {
-            label: "Step 6 example:All share the same chokepoint",
-            html: '<strong style="color: var(--text);">All share the same chokepoint:</strong><br>' +
-                  '&bull; Impacket psexec.py / smbexec.py<br>' +
-                  '&bull; CrackMapExec / NetExec<br>' +
-                  '&bull; Metasploit psexec modules<br>' +
-                  '&bull; Native PsExec.exe<br>' +
-                  '&bull; Any future tool using SMB + service creation'
-          }
-        };
-
-        var panel = document.getElementById("step-detail-panel");
-        var labelEl = document.getElementById("step-detail-label");
-        var bodyEl = document.getElementById("step-detail-body");
-        var closeBtn = panel.querySelector(".detail-close");
-        var cards = document.querySelectorAll(".step-card[data-step]");
-        var activeStep = null;
-
-        function clearActive() {
-          cards.forEach(function (c) { c.classList.remove("active"); });
-        }
-
-        function showStep(step) {
-          var ex = EXAMPLES[step];
-          if (!ex) return;
-          clearActive();
-          var card = document.querySelector('.step-card[data-step="' + step + '"]');
-          if (card) card.classList.add("active");
-          labelEl.textContent = ex.label;
-          bodyEl.innerHTML = ex.html;
-          panel.classList.add("visible");
-          activeStep = step;
-        }
-
-        function hidePanel() {
-          clearActive();
-          panel.classList.remove("visible");
-          activeStep = null;
-        }
-
-        cards.forEach(function (card) {
-          card.addEventListener("click", function () {
-            var step = card.getAttribute("data-step");
-            if (step === activeStep) {
-              hidePanel();
-            } else {
-              showStep(step);
-            }
-          });
-        });
-
-        closeBtn.addEventListener("click", function (e) {
-          e.stopPropagation();
-          hidePanel();
-        });
-      })();
-    </script>
-  </div>
-
-  <!-- ══════ SECTION 2: DETECTION MATURITY MODEL ══════ -->
-  <div class="fw-section">
-    <h2>Detection Maturity Model</h2>
-    <p style="color: var(--text-muted); margin-bottom: 1.5rem; max-width: 680px;">
-      Start broad, refine with local validation. Don't skip levels - the research rule is the baseline you tune from.
-    </p>
-
-    <div class="maturity-track">
-
-      <div class="maturity-card research">
-        <img class="maturity-icon" src="{{ '/assets/img/pixel/research.png' | relative_url }}" alt="" />
-        <span class="maturity-label">Research</span>
-        <h3>Establish visibility</h3>
-        <p>Baseline understanding of the chokepoint in your environment. High false positive rate expected. Not for alerting.</p>
-        <code>process_creation
-  where ParentImage endswith
-    'services.exe'
-  and LogonType = 3</code>
-        <div style="margin-top: 0.75rem;">
-          <span style="font-size: 0.78rem; color: var(--medium);">FP Rate: HIGH</span>
-          <span style="font-size: 0.78rem; color: var(--text-dim); margin-left: 0.75rem;">Use: Threat research, baselining</span>
-        </div>
-      </div>
-
-      <div class="maturity-card hunt">
-        <img class="maturity-icon" src="{{ '/assets/img/pixel/hunt.png' | relative_url }}" alt="" />
-        <span class="maturity-label">Hunt</span>
-        <h3>Reduce noise, keep coverage</h3>
-        <p>Add context: parent process constraints, user filtering, timing windows. Noise drops. Coverage holds.</p>
-        <code>process_creation
-  where ParentImage endswith
-    'services.exe'
-  and LogonType = 3
-  and User != 'SYSTEM'
-  and Image not in
-    (known_service_binaries)</code>
-        <div style="margin-top: 0.75rem;">
-          <span style="font-size: 0.78rem; color: var(--high);">FP Rate: MEDIUM</span>
-          <span style="font-size: 0.78rem; color: var(--text-dim); margin-left: 0.75rem;">Use: Active hunting, campaigns</span>
-        </div>
-      </div>
-
-      <div class="maturity-card analyst">
-        <img class="maturity-icon" src="{{ '/assets/img/pixel/analyst.png' | relative_url }}" alt="" />
-        <span class="maturity-label">Analyst</span>
-        <h3>Validated SOC candidate</h3>
-        <p>High-fidelity, correlated events after environment-specific testing and tuning. Promote only with recorded validation evidence.</p>
-        <code>process_creation
-  where ParentImage endswith
-    'services.exe'
-  and LogonType = 3
-  and User != 'SYSTEM'
-  and Image not in
-    (known_service_binaries)
-  and Image path not in
-    (Program Files, System32)
-  and correlated with
-    EID 4624 Type 3 within 5s</code>
-        <div style="margin-top: 0.75rem;">
-          <span style="font-size: 0.78rem; color: var(--low);">FP Rate: LOW</span>
-          <span style="font-size: 0.78rem; color: var(--text-dim); margin-left: 0.75rem;">Use: local validation, then SOC alerting</span>
-        </div>
-      </div>
-
-    </div>
-
-  </div>
-
+<section class="fw-section"><h2>Derive a detection strategy</h2><div class="steps-grid"><div class="step-card"><div class="step-num">1</div><h3>Objective</h3><p>Name the resource or state to reach. For example, reading a local file and starting a child process are distinct objectives.</p></div>
+  <div class="step-card"><div class="step-num">2</div><h3>Digital terrain</h3><p>Identify the resource manager, caller identity, interfaces and access controls for the platform and version.</p></div>
+  <div class="step-card"><div class="step-num">3</div><h3>Required interaction</h3><p>Trace each route as source, operation and target. Identify the input consumed by the next operation and any optional steps.</p></div>
+  <div class="step-card"><div class="step-num">4</div><h3>Chokepoint</h3><p>Find the operation shared by the modeled routes, or a set of boundaries that collectively covers them. Name the routes outside that claim.</p></div>
+  <div class="step-card"><div class="step-num">5</div><h3>Telemetry</h3><p>Map each producer to what it records. A forwarded copy of a record shares the original producer. A later effect needs a correlation key.</p></div>
+  <div class="step-card"><div class="step-num">6</div><h3>Detection strategy</h3><p>Specify the claim, boundary, evidence combinations, joins and gaps. Bind a rule only to an applicable predicate and event family.</p></div>
+  <div class="step-card"><div class="step-num">7</div><h3>Operational tuning</h3><p>Choose a profile for how the result will be used. Document local exclusions and the routes those exclusions can miss.</p></div>
+  <div class="step-card"><div class="step-num">8</div><h3>Validation</h3><p>Test the claim against cases and controls. Record the tested environment, observations and limits. Proposed collection requirements remain hypotheses.</p></div></div></section>
+<section class="fw-section"><h2>Operational profiles</h2><div class="profile-track"><div class="profile-card research"><h3>Research</h3><p>Baseline legitimate and unusual relationships. Explore collection and test hypotheses.</p></div>
+  <div class="profile-card hunt"><h3>Hunt</h3><p>Prioritize cases using actor, target, local policy and earlier activity.</p></div>
+  <div class="profile-card analyst"><h3>Analyst</h3><p>Select results for actionable triage when local tuning and validation support it.</p></div></div><p>Record expected noise as an estimate. Report a measured false-positive rate with its denominator, environment and observation window.</p></section>
   <!-- ══════ SECTION 3: CHOKEPOINT vs TOOL DETECTION ══════ -->
   <div class="fw-section">
-    <h2>Chokepoint Detection vs. Tool Detection</h2>
+    <h2>Two placements for remote execution</h2>
     <div class="compare-grid">
-
-      <div class="compare-card bad">
-        <h3><span class="tag-bad">FRAGILE</span> Tool Detection</h3>
-        <ul>
-          <li>Detects a specific tool by name or hash</li>
-          <li>Breaks when the tool is renamed or replaced</li>
-          <li>Narrow coverage: one threat family</li>
-          <li>Requires constant signature updates</li>
-          <li>High long-term maintenance cost</li>
-        </ul>
-        <code class="compare-code" style="color: var(--critical);">CommandLine contains "psexec.exe"<br><span style="color: var(--text-dim);">// Bypassed by: renaming, different tools</span></code>
-      </div>
-
-      <div class="compare-card good">
-        <h3><span class="tag-good">DURABLE</span> Chokepoint Detection</h3>
-        <ul>
-          <li>Detects the requirement the tool must satisfy</li>
-          <li>Survives tool rotation, obfuscation, and variation</li>
-          <li>Broad coverage: all families sharing the chokepoint</li>
-          <li>Durable. New tools hit the same chokepoints.</li>
-          <li>Low long-term maintenance cost</li>
-        </ul>
-        <code class="compare-code" style="color: var(--low);">Service creation via network logon<br><span style="color: var(--text-dim);">// Catches: psexec, wmiexec, smbexec, future tools</span></code>
-      </div>
-
+      <div class="compare-card"><h3>Service installation</h3><p>A service-install record can identify a newly registered service. An existing-service route can begin with a definition already present.</p></div>
+      <div class="compare-card"><h3>Service activation</h3><p>Both service routes need activation. Match the registered identity, accepted request and service state before attributing execution. A remote-shell route uses a different mechanism.</p></div>
     </div>
   </div>
-
   <!-- ══════ SECTION 4: RELATIONSHIP GRAPH ══════ -->
   <div class="fw-section">
     <h2>Chokepoint Relationship Map</h2>
@@ -584,7 +349,7 @@ svg text { font-family: var(--font-sans); }
   <!-- ══════ SECTION 5: TESTING YOUR CHOKEPOINT ══════ -->
   <div class="fw-section">
     <h2>Testing Your Chokepoint</h2>
-    <p style="color: var(--text-muted); margin-bottom: 1.25rem;">Four questions. All must be yes for a valid, durable chokepoint.</p>
+    <p style="color: var(--text-muted); margin-bottom: 1.25rem;">Use these questions to record scope and uncertainty.</p>
 
     <div class="test-grid">
       <div class="test-card">
@@ -592,8 +357,8 @@ svg text { font-family: var(--font-sans); }
           <img class="test-pixel" src="{{ '/assets/img/pixel/test-shield.png' | relative_url }}" alt="" width="26" height="26" />
         </div>
         <div>
-          <strong>Can the attacker avoid it?</strong>
-          <p>Can they achieve the objective without meeting these conditions? If no, valid chokepoint.</p>
+          <strong>Which routes cross the boundary?</strong>
+          <p>Name a specific objective, platform and excluded mechanism.</p>
         </div>
       </div>
       <div class="test-card">
@@ -601,8 +366,8 @@ svg text { font-family: var(--font-sans); }
           <img class="test-pixel" src="{{ '/assets/img/pixel/test-target.png' | relative_url }}" alt="" width="26" height="26" />
         </div>
         <div>
-          <strong>Does it survive tool rotation?</strong>
-          <p>Does this detection break if the attacker switches tools? If no, good chokepoint.</p>
+          <strong>What does this event establish?</strong>
+          <p>Distinguish a request, a successful operation and a later effect.</p>
         </div>
       </div>
       <div class="test-card">
@@ -610,8 +375,8 @@ svg text { font-family: var(--font-sans); }
           <img class="test-pixel" src="{{ '/assets/img/pixel/test-nodes.png' | relative_url }}" alt="" width="26" height="26" />
         </div>
         <div>
-          <strong>Does it cover multiple families?</strong>
-          <p>Does this detection apply to more than one tool or malware family? If yes, strong chokepoint.</p>
+          <strong>Which joins are needed?</strong>
+          <p>Record producer, keys, time bounds and missing attribution.</p>
         </div>
       </div>
       <div class="test-card">
@@ -619,8 +384,8 @@ svg text { font-family: var(--font-sans); }
           <img class="test-pixel" src="{{ '/assets/img/pixel/test-clock.png' | relative_url }}" alt="" width="26" height="26" />
         </div>
         <div>
-          <strong>Will it still work in 6-12 months?</strong>
-          <p>Is this detection likely to remain effective without constant tuning? If yes, durable chokepoint.</p>
+          <strong>What has been tested?</strong>
+          <p>Record the controls, expected observations, actual results and environment.</p>
         </div>
       </div>
     </div>
@@ -629,7 +394,7 @@ svg text { font-family: var(--font-sans); }
   <!-- ══════ SECTION 6: GET STARTED ══════ -->
   <div class="fw-section cta-section">
     <h2>Start Building</h2>
-    <p>Pick a chokepoint. Apply the 6 steps. Write your first detection.</p>
+    <p>Pick a chokepoint. Apply the eight steps. Write your first detection.</p>
     <div class="cta-buttons">
       <a href="{{ '/' | relative_url }}" class="btn-primary">Browse Chokepoints</a>
       <a href="{{ '/attack-chains/' | relative_url }}" class="btn-secondary">View Attack Chains</a>
@@ -655,7 +420,7 @@ window.__GRAPH_DATA = (function() {
     name: {{ cp.Name | jsonify }},
     group: {{ cp.Tactics[0] | slugify | jsonify }},
     vars: {{ cp.Variations | size }},
-    maturity: {% if cp.Detections %}{{ cp.Detections | last | map: "Level" | first | downcase | jsonify }}{% else %}"research"{% endif %},
+
     url: "{{ '/chokepoints/' | append: cp._slug | append: '/' | relative_url }}"
   });
   // Tactic nodes (deduplicated)

@@ -1,0 +1,308 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "container-escape-variations",
+  "title": "Container Escape",
+  "objective": {
+    "id": "objective",
+    "text": "Read protected host-backed data from a workload whose intended isolation policy excludes that access.",
+    "destination": "host-file"
+  },
+  "platform": "Linux workloads on Docker Engine. The modeled host-side service has authority over the target resource. Rootless services and different mount policies change the available authority.",
+  "terrain": "Namespaces constrain what a workload can see. Mount configuration determines which underlying filesystem objects appear in its namespace, and ordinary access checks still apply. A host service can also act on another principal’s request. Establish the intended workload boundary and the identity of the protected host object before calling an access a violation.",
+  "excluded": "Kernel vulnerabilities, unrelated host writes and intentionally authorized shared-volume reads fall outside these routes.",
+  "refs": {
+    "engine": [
+      "Docker Engine security",
+      "https://docs.docker.com/engine/security/"
+    ],
+    "mount": [
+      "Docker bind mounts",
+      "https://docs.docker.com/engine/storage/bind-mounts/"
+    ],
+    "report": [
+      "Sysdig workload-to-host investigation",
+      "https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape"
+    ]
+  },
+  "tradecraft": [
+    "Sysdig describes a compromised workload using Docker to reach host files. A host read supplies one side of the investigation. To attribute a boundary violation, identify the initiating workload, the resolved host object and the access that policy permitted.",
+    "report"
+  ],
+  "focus": "direct-read",
+  "entities": {
+    "workload": {
+      "type": "process",
+      "label": "Workload process"
+    },
+    "daemon": {
+      "type": "process",
+      "label": "Host-side service"
+    },
+    "host-file": {
+      "type": "file",
+      "label": "Protected host object"
+    }
+  },
+  "operations": {
+    "read-host": {
+      "interfaces": "File I/O against a host-backed object",
+      "constraint": "The resolved object and acting credentials govern access. A path string inside the workload can refer to a different host object.",
+      "ref": "mount",
+      "componentId": "linux-virtual-filesystem"
+    },
+    "delegate": {
+      "interfaces": "Host-service request interface",
+      "constraint": "The service must be reachable and authorized to act on this request.",
+      "ref": "engine",
+      "componentId": "host-service-authorization"
+    }
+  },
+  "surfaces": {
+    "host-read": {
+      "label": "Host filesystem audit",
+      "producer": "kernel-audit",
+      "family": "file-read",
+      "prerequisite": "Audit the target and capture success, object and process identity.",
+      "delivery": "native"
+    },
+    "origin": {
+      "label": "Workload identity context",
+      "producer": "runtime",
+      "family": "workload-identity",
+      "prerequisite": "Retain workload, host, namespace and process lifetime context.",
+      "delivery": "native"
+    },
+    "service-request": {
+      "label": "Service request trace",
+      "producer": "service",
+      "family": "request",
+      "prerequisite": "Verify that the service audits requesting workloads and request IDs.",
+      "delivery": "native"
+    }
+  },
+  "relationships": {
+    "direct-read": {
+      "from": "workload",
+      "bridge": "Reads the host-backed file",
+      "to": "host-file",
+      "kind": "resource_access",
+      "operation": "read-host",
+      "placement": {
+        "id": "place-direct-read",
+        "claimId": "claim-direct-read",
+        "claim": "Associate a successful read of the protected object with a workload process.",
+        "limit": "Host path and process name alone leave workload attribution and intended isolation unresolved.",
+        "roles": [
+          {
+            "surface": "host-read",
+            "role": "direct",
+            "note": "File audit can identify the successful operation and resolved host object."
+          },
+          {
+            "surface": "origin",
+            "role": "context",
+            "note": "Runtime metadata can locate the process in the workload."
+          }
+        ],
+        "bundles": [
+          [
+            "host-read",
+            "origin"
+          ]
+        ],
+        "correlation": "Join host, process lifetime, workload and resolved object identity. Verify the intended access policy separately.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "boundary"
+      }
+    },
+    "delegate": {
+      "from": "workload",
+      "bridge": "Requests service-mediated access",
+      "to": "daemon",
+      "kind": "api_request",
+      "operation": "delegate",
+      "placement": {
+        "id": "place-delegate",
+        "claimId": "claim-delegate",
+        "claim": "Associate a specific workload with a host-service request.",
+        "limit": "A service endpoint connection alone leaves its requested operation unresolved.",
+        "roles": [
+          {
+            "surface": "service-request",
+            "role": "direct",
+            "note": "A request trace can identify the requested service operation."
+          },
+          {
+            "surface": "origin",
+            "role": "context",
+            "note": "Workload context can identify the caller."
+          }
+        ],
+        "bundles": [
+          [
+            "service-request",
+            "origin"
+          ]
+        ],
+        "correlation": "Bind the request to an authenticated workload or a verified local caller identity.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "boundary"
+      }
+    },
+    "service-read": {
+      "from": "daemon",
+      "bridge": "Reads the protected object",
+      "to": "host-file",
+      "kind": "resource_access",
+      "operation": "read-host",
+      "placement": {
+        "id": "place-service-read",
+        "claimId": "claim-service-read",
+        "claim": "Attribute the service-side read to the workload’s request.",
+        "limit": "The daemon’s own authority can explain the read. The initiator and policy crossing require separate evidence.",
+        "roles": [
+          {
+            "surface": "host-read",
+            "role": "direct",
+            "note": "The host audit identifies the service-side actor and object."
+          },
+          {
+            "surface": "service-request",
+            "role": "relationship",
+            "note": "The request supplies the potential delegation link.",
+            "via": "delegate"
+          },
+          {
+            "surface": "origin",
+            "role": "context",
+            "note": "Workload metadata identifies the principal on the request side of the join."
+          }
+        ],
+        "bundles": [
+          [
+            "host-read",
+            "service-request",
+            "origin"
+          ]
+        ],
+        "correlation": "Propagate a request or activity ID to the service operation. Check target identity and intended workload policy.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "candidate"
+      }
+    }
+  },
+  "routes": [
+    {
+      "id": "direct",
+      "label": "Direct host-backed read",
+      "objective": "objective",
+      "required": [
+        "direct-read"
+      ],
+      "optional": [],
+      "context": "Assumes a host-backed object is already exposed and readable by the workload contrary to intended policy.",
+      "start": "workload",
+      "arrival": "host-file",
+      "handoffs": []
+    },
+    {
+      "id": "mediated",
+      "label": "Service-mediated read",
+      "objective": "objective",
+      "required": [
+        "delegate",
+        "service-read"
+      ],
+      "optional": [],
+      "context": "Assumes a reachable service performs the read on behalf of the workload. Other Docker-mediated chains can change mount state and leave the final read to a different workload.",
+      "start": "workload",
+      "arrival": "host-file",
+      "handoffs": []
+    }
+  ],
+  "artifacts": {},
+  "tuning": "Exclude documented authorized shares only after checking object and workload identities. Keep unrelated host activity out of the request correlation.",
+  "reviewedBindings": [],
+  "lessons": [
+    {
+      "relationship": "direct-read",
+      "question": "What makes a successful read relevant to this isolation boundary?",
+      "answers": [
+        {
+          "label": "It reaches a protected host object outside intended workload access",
+          "feedback": "Establish workload identity, resolved host object, success and intended policy. Some shares are authorized.",
+          "correct": true
+        },
+        {
+          "label": "The file path appears in both namespaces",
+          "feedback": "A path string can resolve to different objects or to an intentionally shared object.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "service-read",
+      "question": "Which actor performs the read on the service-mediated route?",
+      "answers": [
+        {
+          "label": "The workload process always issues the final read",
+          "feedback": "That description fits only the direct branch.",
+          "correct": false
+        },
+        {
+          "label": "The host-side service",
+          "feedback": "The workload makes a request and the service acts with its own authority. The direct route uses workload credentials.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "delegate",
+      "question": "What evidence links a service-side read back to the requesting workload?",
+      "answers": [
+        {
+          "label": "A verified caller and a request identifier tied to the resulting operation",
+          "feedback": "A host audit identifies the service and object. Origin and policy crossing still require their own context.",
+          "correct": true
+        },
+        {
+          "label": "A service connection near a host read",
+          "feedback": "Timing alone cannot identify the operation performed for that workload.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "direct-read",
+      "question": "How could a Hunt profile prioritize reads without changing the modeled boundary?",
+      "answers": [
+        {
+          "label": "Promote any host read to a verified escape",
+          "feedback": "Successful I/O alone leaves intended access and initiator attribution unresolved.",
+          "correct": false
+        },
+        {
+          "label": "Select workload and object pairs outside reviewed sharing policy",
+          "feedback": "That selection narrows investigation. Keep the same workload, read and policy evidence requirements.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "components": {
+    "linux-virtual-filesystem": "Linux virtual filesystem",
+    "host-service-authorization": "Host service authorization"
+  },
+  "mapEmphasis": [
+    "read-host"
+  ]
+}

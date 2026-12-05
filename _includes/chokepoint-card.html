@@ -1,4 +1,5 @@
 {% assign cp = include.cp %}
+{% assign card_terrain = site.data.catalog_terrain_generated[cp._slug] %}
 {% assign priority_class = cp.DetectionPriority | downcase %}
 <article class="chokepoint-card rounded-xl transition-all"
          data-tactic="{{ cp._tactic | escape }}"
@@ -29,7 +30,7 @@
     </p>
 
     <p class="card-description text-sm leading-relaxed flex-grow">
-      {{ cp.Description | truncate: 120 | escape }}
+      {{ card_terrain.platform | default: cp.Description | truncate: 120 | escape }}
     </p>
 
     <div class="card-meta flex items-center justify-between flex-wrap gap-2 mt-1">
@@ -52,10 +53,10 @@
       {% endif %}
     </div>
 
-    {% if cp.TheConstant %}
+    {% if card_terrain.objective %}
     <div class="card-constant rounded px-3 py-2 mt-1">
-      <span class="constant-label block text-[.6rem] font-bold uppercase tracking-[.1em] mb-1">THE CONSTANT</span>
-      <span class="constant-value text-[.78rem] italic">{{ cp.TheConstant | truncate: 80 | escape }}</span>
+      <span class="constant-label block text-[.6rem] font-bold uppercase tracking-[.1em] mb-1">Objective</span>
+      <span class="constant-value text-[.78rem] italic">{{ card_terrain.objective.text | escape }}</span>
     </div>
     {% endif %}
 

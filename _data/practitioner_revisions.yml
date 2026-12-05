@@ -1,0 +1,75 @@
+aitm-websocket-relay:
+  Prerequisites.4:
+    source: 1dc3a3229ea4d40af9f242ff5004fb29dab64b3c6216ac00c06e9511d067d19e
+    text: For the documented sign-in example, verify which authentication method the tenant accepted and
+      whether a challenge occurred. Origin-bound credentials constrain relay.
+lsass-credential-dumping:
+  Prerequisites.1:
+    source: 9e5e8154c60de4fc72bf67d3a0d8ea84915f0edbb4df8a705e84686d6cbf501c
+    text: For the process-memory example, check the caller’s effective access to the target process.
+  Prerequisites.2:
+    source: 19f3c4cd73decb5b94119128a51676c13864d6cea827da09c2421135e67b02c8
+    text: Record whether the target runs as a protected process. Its protection level affects which callers
+      can obtain the requested access.
+  Prerequisites.3:
+    source: 72f5a6121fba0d6539003c3eb2965747de50b02334298631ee1ba20a8afee7ea
+    text: Record whether Credential Guard isolates the targeted material. Access to the LSASS address space
+      alone does not establish access to isolated secrets.
+byosi-scripting-interpreters:
+  Prerequisites.1:
+    source: 114b142962df7b69e52e1de1c9bdd5b906790521bab58861cb1b26eae5ca8f8c
+    text: The on-disk delivery example needs a writable destination. A preinstalled runtime has a different
+      starting context.
+  Prerequisites.2:
+    source: ff2d6503f30b4e8fcee62fda12b947e940515f4e48cbbae29e06be1b07885d57
+    text: Check compatibility, signing status and application-control policy for the selected runtime.
+edr-bypass-techniques:
+  Prerequisites.1:
+    source: 77d7c19a11582d2490152b425d2498c21499ae6f3a06081db34c4db77190886f
+    text: Check the rights required by the particular driver, service or protected process and the caller’s
+      effective rights at the time.
+graph-api-recon-burst:
+  Prerequisites.1:
+    source: ba36c2c0ab042a3fa913361a51b07789efb6f8e9c1df0e15c457df922a4cdf53
+    text: The Graph service receives a request under an authenticated identity. Prior acquisition of the
+      token through a particular workflow requires separate evidence.
+  Prerequisites.3:
+    source: d49e76db724c6a2749f7c01cfa1ed6593b46e8164f2b25f377b7cd6116bcf7f2
+    text: Check the token’s effective delegated or application permissions against each requested resource.
+      Denied requests can also contribute to an observed burst.
+clickfix-techniques:
+  Prerequisites.2:
+    source: c91eefedb1088ace8d9e10ede3692723cb474fb45da4a7833acfc3cc06e225ba
+    text: The automatic clipboard-write example requires a browser that permits clipboard writes in that
+      context. Manual copying has different collection requirements.
+web-shells:
+  Prerequisites.1:
+    source: 3d9d5b8bb27d4a5b2d1adac545172992f9bccc2b2b2fabbc00ee887d80437212
+    text: For the uploaded-file example, determine which identity can write to a directory the worker serves.
+  Prerequisites.2:
+    source: ba5508cc3018d0ca8962c7bdd96ff59e51d77a090c5a6c587481553385e8535a
+    text: For the module example, check which principal can register or load the module.
+  Prerequisites.3:
+    source: d980f81ac0580db77d0f7f0acd4d53bde5922f7205c577c12575eef959d68d4b
+    text: The worker needs a runtime or handler compatible with the selected code.
+  Prerequisites.5:
+    source: 096251dae2c7b8824e33d687060eecba9286341a11417b74b7868978f3aec7d0
+    text: The child-process example requires permission to launch its target. In-process file access uses
+      the worker’s own resource permissions.
+  Chokepoints.2.Observable:
+    source: 82576f316ce7dee47f04a9e6a63c2594521c50d1c2b1234ce4faa58cb362533d
+    text: On a child-process route, correlate the worker instance with endpoint process-start telemetry,
+      such as Sysmon Event ID 1 on Windows. An in-process request can access a resource without creating
+      a child.
+aitm-device-prt-enrollment:
+  Chokepoints.1.Observable:
+    source: 1afe377b133a537f0aebcfa5f58cc146a46674e67fe7178d3570f34f9ec3ca5f
+    text: Inspect successful device registration in Entra audit logs and compare the user agent with locally
+      approved enrollment clients. Automation can use a non-native user agent.
+  Detections.2.Description:
+    source: c93043c702ddf0f8cfe93b36fa008071503a6aafdc63d5949983aa1e18a8b9ed
+    text: Select device registrations reporting a user agent outside the listed native enrollment clients.
+  Detections.2.UseCase:
+    source: f641ce322a5be7268bd76eefd164858cd2e075450c5984615ee62d5b5e90bb33
+    text: Investigate the device and initiating principal. Inventory MDM automation before prioritizing
+      this selection.

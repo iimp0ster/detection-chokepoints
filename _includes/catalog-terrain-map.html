@@ -1,0 +1,30 @@
+{% assign m = include.model %}{% assign instance = include.instance | default: m.slug | append: '-terrain-map' %}
+<link rel="stylesheet" href="{{ '/assets/css/catalog-terrain-map.css' | relative_url }}" />
+<section class="cp-section-card" id="digital-terrain"><h2>Digital Terrain Map</h2><p>{{ m.platform | escape }}</p><p>{{ m.terrain | escape }}</p>
+<figure class="terrain-map" data-terrain-map aria-labelledby="{{ instance }}-caption"><figcaption id="{{ instance }}-caption">Routes to the objective</figcaption>
+{% assign map = m.architectureMap %}
+<label class="terrain-zoom"><input type="checkbox" aria-controls="{{ instance }}-viewport"> Enlarge map</label> <span class="terrain-zoom">Scroll sideways to follow a branch.</span>
+<div class="terrain-map-viewport" id="{{ instance }}-viewport" tabindex="0" role="region" aria-label="Scrollable digital terrain map">
+<svg class="terrain-schematic" viewBox="0 0 {{ map.width }} {{ map.height }}" role="group" aria-labelledby="{{ instance }}-title {{ instance }}-desc">
+<title id="{{ instance }}-title">{{ m.title | escape }} · digital terrain</title>
+<desc id="{{ instance }}-desc">Follow the arrows from the starting context to the destination. Teal highlights selected required operations of defensive interest. Gray operations can also be required on a route. Amber dashes mark optional anchors. Component enclosures show which platform mechanism governs an interaction. The route list below gives its constraints and evidence links.</desc>
+<defs>{% assign styles = "route,required,optional" | split: "," %}{% for style in styles %}
+<marker class="terrain-arrow-{{ style }}" id="{{ instance }}-{{ style }}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z"/></marker>{% endfor %}</defs>
+{% for zone in map.zones %}<g class="terrain-zone" data-component="{{ zone.component | escape }}"><rect x="{{ zone.x }}" y="{{ zone.y }}" width="{{ zone.width }}" height="122" rx="9"/></g>{% endfor %}
+{% for c in map.connections %}<path class="terrain-connection {{ c.style }}" data-from="{{ c.source | escape }}" data-to="{{ c.target | escape }}" d="{{ c.path | escape }}" marker-end="url(#{{ instance }}-{{ c.style }})" aria-hidden="true"/>{% endfor %}
+{% for zone in map.zones %}<text class="terrain-zone-label" x="{{ zone.labelX }}" y="{{ zone.labelY }}">{{ zone.label | escape }}</text>{% endfor %}
+{% for n in map.nodes %}<g class="terrain-node terrain-node-{{ n.kind | escape }}" transform="translate({{ n.x }} {{ n.y }})">
+{% if n.operation %}<a class="terrain-operation" data-terrain-rel="{{ n.id | escape }}" data-terrain-operation="{{ n.operation | escape }}" data-terrain-route="{{ n.route | escape }}" href="#{{ n.placement | escape }}" aria-label="{{ n.caption | escape }} · {{ n.label | escape }} · {{ n.actor | escape }} · {{ n.routes | escape }}"><title>{{ n.routes | escape }} · {{ n.label | escape }}</title>{% endif %}
+<rect x="{{ n.left }}" y="-42" width="{{ n.width }}" height="84" rx="7"/><text class="map-node-kind" y="-23">{{ n.caption | escape }}</text>
+<text class="map-node-label">{% for line in n.lines %}<tspan x="0" dy="{% if forloop.first %}-2{% else %}17{% endif %}">{{ line | escape }}</tspan>{% endfor %}</text><text class="map-node-actor" y="33">{% if n.inputLabels.size == 1 %}Input · {{ n.inputLabels[0] | escape }}{% elsif n.inputLabels.size > 1 %}Alternative reference inputs{% else %}{{ n.actor | escape }}{% endif %}</text>
+{% if n.operation %}</a>{% endif %}</g>{% endfor %}</svg></div>
+{% assign starts = m.routes | map: "start" | uniq %}<div class="terrain-ends">{% for start in starts %}<span>Start · {{ m.entities[start].label | escape }}</span>{% endfor %} → <span>Target · {{ m.entities[m.objective.destination].label | escape }}</span></div>
+<p>Gray arrows show traversal. Teal highlights selected required operations of defensive interest. Gray operations can also be structurally required on the named route. Dashed amber marks optional anchors. Each route represents a separate possible traversal. An input handoff names the resource consumed by the next operation.</p>
+{% for r in m.terrainRoutes %}<section class="terrain-lane" data-route="{{ r.id | escape }}"><h3>{{ r.label | escape }}</h3><ol>
+{% for step in r.steps %}{% assign e = m.relationships[step.id] %}{% assign op = m.operations[step.operation] %}
+<li class="terrain-stop" data-shared="{{ step.shared }}" data-step="{{ step.id | escape }}"><strong><a class="terrain-operation" data-terrain-route="{{ r.id | escape }}" data-terrain-operation="{{ e.operation | escape }}" data-terrain-rel="{{ step.id | escape }}" href="#{{ e.placement.id | escape }}">{{ e.bridge | escape }}</a></strong><small>{{ op.component | escape }}</small><span>{{ op.interfaces | escape }}</span><p>{{ op.constraint | escape }}</p>
+{% if step.handoff %}<span class="terrain-handoff">Input handoff · {{ step.handoff.label | escape }}</span>{% endif %}
+{% if step.shared %}<small>Operation on every modeled route</small>{% endif %}</li>{% endfor %}</ol>
+{% for id in r.optional %}{% assign opt = m.relationships[id] %}<p class="terrain-optional">Optional · <a class="terrain-operation" data-terrain-route="{{ r.id | escape }}" data-terrain-operation="{{ opt.operation | escape }}" data-terrain-rel="{{ id | escape }}" href="#{{ opt.placement.id | escape }}">{{ opt.bridge | escape }}</a></p>{% endfor %}</section>{% endfor %}
+<p class="terrain-map-scope"><strong>Scope.</strong> {{ m.excluded | escape }} {{ m.relationships[m.focus].placement.limit | escape }} Select an operation to inspect its evidence.</p></figure><details><summary>Platform references</summary>
+{% for pair in m.operations %}{% assign op = pair[1] %}<p><strong>{{ op.interfaces | escape }}.</strong> <a href="{{ m.refs[op.ref][1] | escape }}">{{ m.refs[op.ref][0] | escape }}</a></p>{% endfor %}</details></section>

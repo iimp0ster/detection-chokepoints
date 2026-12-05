@@ -8,15 +8,9 @@ improve sigma rules, and keep the repository organized.
 
 ## Core Principle
 
-Contributions must be grounded in **chokepoints** — the prerequisites that attackers
-*cannot bypass* regardless of tool choice. We are not building an IOC feed or a
-signature database. We are documenting invariant conditions and building durable
-detections around them.
+Scope the objective and routes before claiming an operation is necessary. Document interfaces, actors, resources and the evidence a defender needs to distinguish an attempted operation from its outcome.
 
-**Ask yourself before submitting:**
-> "If the attacker switches tools tomorrow, does this detection still fire?"
-
-If yes, it's a chokepoint. If no, it may be a useful IOC, but it's not a chokepoint entry.
+Edit the matching JSON in `scripts/terrain_pilot/entries/`. The schema defines stable references. The projector checks route handoffs, evidence producers and artifact predicates. Reuse a shared component ID only when its documented platform scope matches. Keep the legacy YAML and download paths compatible.
 
 ## Catalog Research Order
 
@@ -35,14 +29,8 @@ A new technique or attack requirement not yet documented in the repo.
 - Complete YAML entry (all required fields per `schema/chokepoint-schema.yml`)
 - `PageStandardVersion: 1` so the complete review contract is enforced in CI
 - `AttackerControls` and `AttackerCannotControl` lists filled in — these must be written before chokepoint stages
-- A concise top-level `TheConstant` plus at least three fully observable chokepoint stages
-- At least two distinct variations grounded by two independent original source URLs
-- Research, Hunt, and Analyst Sigma rules, **or** a documented
-  `NoStandaloneSigmaRationale` where the use case is inherently a multi-source,
-  time-bounded correlation (for example passive infrastructure inventory plus an
-  independent endpoint-to-service relationship). The rationale must explain why
-  a single event would weaken the stated attribution and false-positive
-  boundaries, and must include a reproducible validation contract.
+- Explicit routes, required operations, alternatives, evidence gaps and scoped claims in the terrain model
+- Reviewed bindings for applicable artifacts with the exact predicate, event family, provider, fields, prerequisites and limitations. Leave ambiguous placements unassigned.
 - Source-linked procedure material on every variation; do not repeat a bottom-page references list
 - Evidence-safe raw-log samples, prevention controls, an inert lab emulation, OSINT pivots, and a related chokepoint
 
@@ -55,7 +43,7 @@ A new tool, family, or method that exploits an existing chokepoint.
 - Update `CHANGELOG.md`
 
 ### 3. Improved Sigma Rule
-Better detection logic, reduced false positives, or a new maturity level.
+Better detection logic, reduced false positives, or a new operational selection.
 
 **Requirements:**
 - Maintain the existing rule at its current version as a comment or separate file
@@ -161,7 +149,7 @@ Each stage in `Chokepoints:` requires:
 | `Observable` | Specific telemetry artifact (event IDs, field values) |
 | `WhyCantBypass` | Why the attacker cannot skip this step — the most important sentence in the stage |
 | `LogSources` | Log sources that cover this stage |
-| `DetectionTier` | Research, Hunt, or Analyst |
+| `DetectionTier` | Legacy operational profile. The terrain binding supplies placement. |
 | `SigmaRef` | Relative path to the Sigma/IOK rule |
 
 Optional but recommended:
@@ -222,7 +210,7 @@ Sigma rules live at `sigma-rules/<technique-name>/<level>.yml` where level is
 - `title` — descriptive, specific to what it catches
 - `id` — UUIDv4 (different from the chokepoint entry ID)
 - `status` — `experimental` for new submissions
-- `description` — what the rule detects and why it fires at this level
+- `description` — the intended claim and selection
 - `references` — at minimum the MITRE technique URL and one blog/report
 - `author` — your handle
 - `date` — submission date in `YYYY/MM/DD` format
@@ -230,15 +218,7 @@ Sigma rules live at `sigma-rules/<technique-name>/<level>.yml` where level is
 - `logsource` — must use standard Sigma logsource categories
 - `detection` — valid Sigma detection block
 - `falsepositives` — list realistic FP scenarios
-- `level` — `informational` (research), `low`/`medium` (hunt), `high`/`critical` (analyst)
-
-**Sigma level guidance:**
-
-| Maturity | Sigma level | Notes |
-|----------|-------------|-------|
-| Research | `informational` | High FP expected; for baselining only |
-| Hunt | `low` or `medium` | Reduced FPs; for active hunting |
-| Analyst | `high` or `critical` | Minimal FPs; SOC-deployable |
+- `level` describes Sigma severity. Research, Hunt and Analyst describe operational use. Existing tag and file names remain compatible.
 
 **Common logsource categories:**
 ```yaml
@@ -281,22 +261,12 @@ logsource:
 ```markdown
 ## Chokepoint Submission
 
-- [ ] YAML entry at `chokepoints/<tactic>/<name>.yml` with all required fields
-- [ ] `PageStandardVersion: 1` and top-level `TheConstant` are present
-- [ ] Unique UUIDv4 generated for `Id` field
-- [ ] All MITRE IDs verified against current ATT&CK framework
-- [ ] `AttackerControls` and `AttackerCannotControl` lists filled in
-- [ ] Chokepoint stages include `Input`, `Invariant`, `Observable`, `WhyCantBypass`
-- [ ] Research sigma rule at `sigma-rules/<name>/research.yml`
-- [ ] Hunt sigma rule at `sigma-rules/<name>/hunt.yml`
-- [ ] Analyst sigma rule at `sigma-rules/<name>/analyst.yml`
-  - If not provided: [ ] Documented why analyst-level rule is not feasible
-- [ ] At least two independently sourced variations include procedure-level material
-- [ ] Prevention, raw logs, inert lab emulation, OSINT pivots, and related chokepoints are complete
-- [ ] Variation payload examples sourced from cited articles (not fabricated)
-- [ ] All IOCs defanged (hxxps[://], [.]com)
-- [ ] CHANGELOG.md updated
-- [ ] Related chokepoints cross-referenced via `RelatedChokepoints:` field
+- [ ] Name the target, route scope and excluded mechanisms.
+- [ ] Verify source, bridge, sink and each required input handoff.
+- [ ] Identify direct observations, corroboration and unresolved evidence.
+- [ ] Bind artifacts by predicate. Document their local deployment prerequisites.
+- [ ] Exercise the strategy with JavaScript disabled and test an incompatible mapping.
+- [ ] Record validation scope and provenance for any measured result.
 
 ## What is the chokepoint?
 

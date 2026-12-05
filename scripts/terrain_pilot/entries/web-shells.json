@@ -1,0 +1,382 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "web-shells",
+  "title": "Web Shells",
+  "objective": {
+    "id": "objective",
+    "text": "Read a local file through server-side code handling a web request.",
+    "destination": "file"
+  },
+  "platform": "Server-side web runtimes with a worker identity authorized to read the target. The in-process example uses PHP. Windows child-process rules cover a narrower deployment.",
+  "terrain": "The web server dispatches a request to a worker or application runtime. The worker can read a local file through the runtime’s filesystem interface. A handler can also delegate work to a child process. In both cases the operating system checks access in the acting process’s security context.",
+  "excluded": "Deployment, purely network-backed resources and operations performed by a separate application service require their own routes.",
+  "refs": {
+    "fs": [
+      "PHP filesystem security",
+      "https://www.php.net/manual/en/security.filesystem.php"
+    ],
+    "php": [
+      "PHP local file reads",
+      "https://www.php.net/manual/en/function.file-get-contents.php"
+    ],
+    "report": [
+      "Mandiant’s China Chopper investigation",
+      "https://cloud.google.com/blog/topics/threat-intelligence/breaking-down-china-chopper-web-shell-part-i/"
+    ]
+  },
+  "tradecraft": [
+    "China Chopper illustrates how a web-accessible server component can provide a remote interface. A reader investigating file access should follow the worker handling the request and identify which process actually read the file.",
+    "report"
+  ],
+  "focus": "worker-read",
+  "entities": {
+    "client": {
+      "type": "identity",
+      "label": "Requesting client"
+    },
+    "worker": {
+      "type": "process",
+      "label": "Web worker"
+    },
+    "action": {
+      "type": "process",
+      "label": "Child process"
+    },
+    "file": {
+      "type": "file",
+      "label": "Local target file"
+    }
+  },
+  "operations": {
+    "handle": {
+      "interfaces": "Web request dispatch",
+      "constraint": "The runtime must receive the scoped request.",
+      "ref": "report",
+      "componentId": "application-runtime"
+    },
+    "launch": {
+      "interfaces": "Worker process creation interface",
+      "constraint": "Delegated execution requires a child and a known parent instance.",
+      "ref": "report",
+      "componentId": "operating-system-process-manager"
+    },
+    "read": {
+      "interfaces": "Runtime file read or child file I/O",
+      "constraint": "The acting security context must be allowed to read the target.",
+      "ref": "fs",
+      "componentId": "operating-system-filesystem"
+    }
+  },
+  "surfaces": {
+    "request": {
+      "label": "Request trace",
+      "producer": "runtime",
+      "family": "request",
+      "prerequisite": "Preserve a request identifier and handling worker instance.",
+      "delivery": "native"
+    },
+    "file": {
+      "label": "File read audit",
+      "producer": "os-audit",
+      "family": "file-read",
+      "prerequisite": "Enable scoped read auditing with actor, target and result.",
+      "delivery": "native"
+    },
+    "process": {
+      "label": "Process creation",
+      "producer": "endpoint",
+      "family": "process-create",
+      "prerequisite": "Capture parent and child process instances on the same host.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "receive": {
+      "from": "client",
+      "bridge": "Sends request handled by worker",
+      "to": "worker",
+      "kind": "api_request",
+      "operation": "handle",
+      "placement": {
+        "id": "place-receive",
+        "claimId": "claim-receive",
+        "claim": "Identify the request handled by a specific worker.",
+        "limit": "A completed HTTP exchange alone leaves file access unresolved.",
+        "roles": [
+          {
+            "surface": "request",
+            "role": "direct",
+            "note": "An instrumented runtime can associate a request with its worker."
+          }
+        ],
+        "bundles": [
+          [
+            "request"
+          ]
+        ],
+        "correlation": "Verify that the runtime preserves request and worker identity.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "boundary"
+      }
+    },
+    "worker-read": {
+      "from": "worker",
+      "bridge": "Reads file in process",
+      "to": "file",
+      "kind": "resource_access",
+      "operation": "read",
+      "placement": {
+        "id": "place-worker-read",
+        "claimId": "claim-worker-read",
+        "claim": "Attribute a successful file read to this request in the worker.",
+        "limit": "Concurrent requests share workers. A PID and approximate time alone cannot attribute the read.",
+        "roles": [
+          {
+            "surface": "file",
+            "role": "direct",
+            "note": "The local read record identifies the acting process and file."
+          },
+          {
+            "surface": "request",
+            "role": "relationship",
+            "note": "The runtime record identifies the request handled by that worker.",
+            "via": "receive"
+          }
+        ],
+        "bundles": [
+          [
+            "file",
+            "request"
+          ]
+        ],
+        "correlation": "Require a request or activity identifier propagated to the I/O trace, or exclusive request execution within a verified interval. Match host, process instance and successful read.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "candidate"
+      }
+    },
+    "worker-activity": {
+      "from": "worker",
+      "bridge": "Starts a child",
+      "to": "action",
+      "kind": "reported_process_spawn",
+      "operation": "launch",
+      "placement": {
+        "id": "place-worker-activity",
+        "claimId": "claim-worker-activity",
+        "claim": "Identify an observed web-worker-to-child launch.",
+        "limit": "A launch cannot establish a file read or its initiating request.",
+        "roles": [
+          {
+            "surface": "process",
+            "role": "direct",
+            "note": "Parent and child identities can establish a launch."
+          }
+        ],
+        "bundles": [
+          [
+            "process"
+          ]
+        ],
+        "correlation": "Verify process lineage and the server’s expected handler model.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "candidate"
+      }
+    },
+    "child-read": {
+      "from": "action",
+      "bridge": "Reads file in child",
+      "to": "file",
+      "kind": "resource_access",
+      "operation": "read",
+      "placement": {
+        "id": "place-child-read",
+        "claimId": "claim-child-read",
+        "claim": "Associate the successful file read with the delegated child.",
+        "limit": "A read by the child leaves request attribution dependent on the dispatch trace.",
+        "roles": [
+          {
+            "surface": "file",
+            "role": "direct",
+            "note": "A file audit can identify the child and target."
+          },
+          {
+            "surface": "process",
+            "role": "relationship",
+            "note": "Parentage corroborates the delegated path.",
+            "via": "worker-activity"
+          }
+        ],
+        "bundles": [
+          [
+            "file",
+            "process"
+          ]
+        ],
+        "correlation": "Match child instance, host and file result. To attribute the initiating request, also connect the launch to its request context.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "boundary"
+      }
+    }
+  },
+  "routes": [
+    {
+      "id": "in-process",
+      "label": "In-process read",
+      "objective": "objective",
+      "required": [
+        "receive",
+        "worker-read"
+      ],
+      "optional": [],
+      "context": "The worker directly consumes the file under its own filesystem permissions.",
+      "start": "client",
+      "arrival": "file",
+      "handoffs": []
+    },
+    {
+      "id": "delegated",
+      "label": "Child reads the file",
+      "objective": "objective",
+      "required": [
+        "receive",
+        "worker-activity",
+        "child-read"
+      ],
+      "optional": [],
+      "context": "The worker launches the child. The child’s operating system identity governs its file access.",
+      "start": "client",
+      "arrival": "file",
+      "handoffs": []
+    }
+  ],
+  "artifacts": {
+    "web-child": {
+      "path": "sigma-rules/web-shells/analyst.yml",
+      "profile": "Analyst",
+      "type": "sigma",
+      "nativeId": "f6c8e0a2-5d7f-4b1c-3e4a-7d9e1f302573",
+      "digests": [
+        "c36254f81f2703f703a59f97fba613e634601eee4b27cf5df49dc7c44c4899c3"
+      ],
+      "status": "active",
+      "provenance": "catalog",
+      "revision": "9cd9c930dcd70b4cf2748d93eb591146bbb0f805"
+    }
+  },
+  "tuning": "Profile expected child processes for each application pool. Keep in-process file-access investigations available when a worker normally handles requests without children.",
+  "reviewedBindings": [
+    {
+      "placement": "place-worker-activity",
+      "relationship": "worker-activity",
+      "claim": "claim-worker-activity",
+      "artifact": "web-child",
+      "kind": "reported_process_spawn",
+      "operation": "launch",
+      "predicate": "selection_web_server_parent and (selection_cmd_recon or selection_powershell_encoded) and not filter_legit_software",
+      "selections": [
+        "selection_web_server_parent",
+        "selection_cmd_recon",
+        "selection_powershell_encoded",
+        "filter_legit_software"
+      ],
+      "fields": [
+        "CommandLine",
+        "Image",
+        "ParentImage"
+      ],
+      "producer": "endpoint",
+      "eventFamily": "process-create",
+      "provider": "Windows process-creation provider with parent image, child image and captured command line.",
+      "coverage": "Selected Windows web parents and suspicious command-line patterns. The rule only selects a subset of child launches.",
+      "externalCorrelation": "Verify the parent process instance. Request attribution needs a separate runtime join.",
+      "prerequisite": "Verify provider configuration, field mapping and backend translation against representative local records.",
+      "translationCandidates": []
+    }
+  ],
+  "lessons": [
+    {
+      "relationship": "receive",
+      "question": "Where does the request first enter the modeled execution context?",
+      "answers": [
+        {
+          "label": "The application dispatches it to a web worker",
+          "feedback": "The worker handles the request under an OS identity that constrains local file access.",
+          "correct": true
+        },
+        {
+          "label": "The file audit creates an interpreter process",
+          "feedback": "File audit is an observation surface. A child process is optional for a local read.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "worker-read",
+      "question": "Which operation do both file-read routes require?",
+      "answers": [
+        {
+          "label": "A new command interpreter",
+          "feedback": "The in-process runtime can use its filesystem interface without launching a child.",
+          "correct": false
+        },
+        {
+          "label": "A permitted read by the acting process",
+          "feedback": "The worker can read directly, or a child can read under its own identity. Both reach the local file.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "worker-read",
+      "question": "Two requests overlap in one worker. What would attribute a successful read?",
+      "answers": [
+        {
+          "label": "A propagated activity ID or verified exclusive request interval",
+          "feedback": "Host, worker lifetime, file identity and success must also line up. A coarse PID/time match is ambiguous.",
+          "correct": true
+        },
+        {
+          "label": "A request log and any nearby read with the same PID",
+          "feedback": "Concurrent requests make that join insufficient.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "worker-activity",
+      "question": "What changes when the team selects the Analyst child-process rule?",
+      "answers": [
+        {
+          "label": "Which filesystem operations the worker must perform",
+          "feedback": "Operational tuning does not change the platform or make child creation necessary.",
+          "correct": false
+        },
+        {
+          "label": "Which Windows child launches enter triage",
+          "feedback": "Parent and command-line predicates narrow selection. Validate them locally. The in-process route remains present.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "components": {
+    "application-runtime": "Application runtime",
+    "operating-system-process-manager": "Operating system process manager",
+    "operating-system-filesystem": "Operating system filesystem"
+  },
+  "mapEmphasis": [
+    "read"
+  ]
+}

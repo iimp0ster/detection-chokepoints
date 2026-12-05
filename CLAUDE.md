@@ -6,9 +6,9 @@ This file provides context for AI-assisted work in this repository.
 
 ## Project Purpose
 
-Detection Chokepoints is a detection engineering knowledge base built around the concept of **invariant prerequisites** — the conditions every attacker must satisfy for a technique to work, regardless of tool rotation, obfuscation, or variant. The goal is durable detection coverage that survives adversary evolution.
+Detection Chokepoints is a detection engineering knowledge base built around the concept of **invariant prerequisites** — the operations required by explicitly modeled routes to an objective. The goal is durable detection coverage that survives adversary evolution.
 
-All detections are anchored to a chokepoint entry that defines the invariant, documents known variations, and maps to three detection maturity levels.
+All detections are anchored to a chokepoint entry that defines the invariant, documents known variations, and maps to scoped placements and operational profiles.
 
 ---
 
@@ -40,7 +40,7 @@ Drafts still land under `drafts/<tactic>/<slug>/` — promotion to `chokepoints/
 
 ```
 chokepoints/          # Canonical YAML entries — one file per chokepoint, organized by tactic
-sigma-rules/          # Sigma rules at three maturity levels (research / hunt / analyst)
+sigma-rules/          # Sigma rules by operational profile (research / hunt / analyst)
 iok-rules/            # Indicator of Knowledge rules for lure/phishing page detection
 emulation/            # PowerShell scripts for validating detections in a lab environment
 attack-chains/        # Full kill chain documentation (ransomware, infostealers)
@@ -66,7 +66,7 @@ The canonical source of truth. Key fields:
 - `Variations`: list of named tool/technique variants with `FirstSeen`, `Status`, `VariantId`
 - `Chokepoints`: per-stage detection chain — `Stage`, `Invariant`, `WhyCantBypass`, `LogSources`, `DetectionTier`, `SigmaRef`
 - `EvolutionTimeline`: dated events tracking how the technique has changed
-- `Detections`: detection logic summary at each maturity level with `SigmaRule` path references
+- `Detections`: detection logic summary for each operational profile with `SigmaRule` path references
 - `EarlyDetections`: pre-execution detection layers (ETW, IOK)
 - `Prerequisites`, `KnownBypasses`, `RelatedChokepoints`
 - `OsintSources`: platform-specific queries for URLScan, Shodan, VirusTotal, etc.
@@ -80,11 +80,11 @@ Full schema: `schema/chokepoint-schema.yml`
 
 Three files per chokepoint — `research.yml`, `hunt.yml`, `analyst.yml` — with increasing precision.
 
-| Level | Purpose | FP Rate |
-|-------|---------|---------|
-| research | Baseline visibility, understand behavior | High |
-| hunt | Refined coverage, noise reduced | Medium |
-| analyst | Production SOC alerting | Low |
+| Profile | Purpose |
+|---|---|
+| Research | Baseline observation |
+| Hunt | Contextual investigation |
+| Analyst | Locally validated triage |
 
 Required Sigma fields: `title`, `id` (UUIDv4), `status`, `description`, `references`, `author`, `date`, `tags`, `logsource`, `detection`, `falsepositives`, `level`
 
@@ -100,13 +100,9 @@ PowerShell scripts that simulate the chokepoint behavior in a controlled lab. Al
 
 ---
 
-## Detection Maturity Model
+## Operational profiles
 
-Start with **research** (broad, noisy) → tune to **hunt** → harden to **analyst** (production alerting).
-
-Do not skip levels. The research rule establishes the behavioral baseline. Without it you cannot tune intelligently.
-
----
+Research, Hunt and Analyst describe how results are consumed. Declare the relationship, intended claim, predicate and event requirements in the canonical terrain model. Review measured performance and deployment readiness separately.
 
 ## Author Context
 
@@ -124,7 +120,7 @@ When helping with this repo:
 
 1. **Chokepoint entries** — Focus on the invariant (what MUST be true), not the tool. A chokepoint that fires on Mimikatz but not on pypykatz is not a chokepoint.
 
-2. **Sigma rules** — Follow the maturity model. Research rules use broad `CommandLine` contains logic. Analyst rules add parent process constraints, encoding patterns, and filters for known-good software. Always include a `filter_legit_software` condition block even if empty.
+2. **Sigma rules** — Use reviewed behavioral placements. Research rules use broad `CommandLine` contains logic. Analyst rules add parent process constraints, encoding patterns, and filters for known-good software. Always include a `filter_legit_software` condition block even if empty.
 
 3. **MITRE mapping** — Use sub-technique IDs where available (e.g., `T1059.001` not just `T1059`). Cross-check against `schema/chokepoint-schema.yml` for valid tactic names.
 

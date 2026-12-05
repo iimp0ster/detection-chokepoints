@@ -252,6 +252,8 @@ def resolve_pilot(authoring, root):
                     raise ValueError(f"{context}: checkpoints are assigned by documented steps")
                 item["sourceStep"] = step_id
                 if kind == "edges":
+                    if "trace" not in item:
+                        raise ValueError(f"{context}: missing trace relationship metadata")
                     item["sourceDetail"] = step["detail"]
                     if "chokepoint" in step:
                         item["checkpoint"] = step["chokepoint"]

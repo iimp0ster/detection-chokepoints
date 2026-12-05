@@ -6,7 +6,7 @@
 
 > **TTPs evolve. Chokepoints don't.**
 
-A community detection engineering resource organized around invariant prerequisites. Every chokepoint here is a condition the attacker cannot avoid, no matter which tool they pick or how they obfuscate it. Detect the prerequisite, catch every variant that needs it.
+A detection engineering catalog organized by platform terrain, scoped routes and evidence. Each entry shows where a defender can observe a required interaction and what that observation supports.
 
 Live site: [iimp0ster.github.io/detection-chokepoints](https://iimp0ster.github.io/detection-chokepoints/)
 
@@ -16,7 +16,7 @@ Live site: [iimp0ster.github.io/detection-chokepoints](https://iimp0ster.github.
 
 Kaspersky analyzed eight major ransomware operations in 2022 and found they all share the same core kill chain. External Remote Services, command and scripting interpreters, WMI, and LSASS credential dumping show up in every single group. Shadow copy deletion and service stopping appear in 7 of 8. The tools rotate constantly. The requirements don't.
 
-That pattern is not ransomware-specific. We rebuilt the TTP overlap analysis across 5 attack chains using [Kitsune](https://github.com/christina23/kitsune), an AI-driven threat intelligence pipeline, correlating procedure-level data from 60+ vendor and government reports sourced via [ORKL](https://orkl.eu/). Every chain converges on a handful of unavoidable chokepoints. The framework is the same every time.
+That pattern is not ransomware-specific. We rebuilt the TTP overlap analysis across 5 attack chains using [Kitsune](https://github.com/christina23/kitsune), an AI-driven threat intelligence pipeline, correlating procedure-level data from 60+ vendor and government reports sourced via [ORKL](https://orkl.eu/). That work motivated comparing shared resource boundaries across explicitly modeled routes.
 
 Meanwhile attacker speed keeps compressing the response window. Mandiant M-Trends 2025 puts global median dwell time at 11 days, down from 416 in 2011 — and Unit 42's 2026 Global Incident Response Report clocks the fastest quartile of intrusions at 72 minutes from compromise to data exfiltration. There is no time to chase tool signatures. You need detections that survive tool rotation on the first try.
 
@@ -24,7 +24,7 @@ Meanwhile attacker speed keeps compressing the response window. Mandiant M-Trend
 
 ## Chokepoint Index
 
-13 chokepoints tracked. Each has a canonical YAML entry and Sigma rules at three maturity levels; endpoint-side chokepoints also ship PowerShell emulation scripts for lab validation.
+The catalog has 19 entries. Each has a terrain and evidence model. Supplied rules have explicit placement contracts where their predicates apply.
 
 | Chokepoint | Tactic | Priority | Prevalence | Difficulty |
 |------------|--------|----------|------------|------------|
@@ -41,6 +41,12 @@ Meanwhile attacker speed keeps compressing the response window. Mandiant M-Trend
 | [OAuth Device Code Phishing via Auth Broker](chokepoints/defense-evasion/oauth-device-code-phishing.yml) | Defense Evasion | HIGH | MEDIUM | LOW |
 | [Post-AiTM Graph API Reconnaissance Burst](chokepoints/discovery/graph-api-recon-burst.yml) | Discovery | HIGH | MEDIUM | MEDIUM |
 | [AiTM Kit Device PRT Enrollment](chokepoints/persistence/aitm-device-prt-enrollment.yml) | Persistence | HIGH | MEDIUM | LOW |
+| [C2 Service Relationship Correlation](chokepoints/command-and-control/c2-service-relationship-correlation.yml) | Command and Control | LOW | EMERGING | HIGH |
+| [Trusted Binary DLL Side-Loading](chokepoints/defense-evasion/trusted-binary-dll-sideloading.yml) | Defense Evasion / Execution | HIGH | MEDIUM | MEDIUM |
+| [AWS Stolen Credential Permission Enumeration](chokepoints/discovery/aws-credential-permission-enumeration.yml) | Discovery | HIGH | HIGH | MEDIUM |
+| [Linux Shared-Writable Staging to Execution (Land and Run)](chokepoints/execution/ssh-land-and-run.yml) | Command and Control / Execution / Persistence | HIGH | HIGH | LOW |
+| [Scheduled Task Registration](chokepoints/persistence/scheduled-task-job-scheduled-task.yml) | Persistence | HIGH | HIGH | MEDIUM |
+| [Container Escape](catalog-profiles/container-escape-variations.md) | Privilege Escalation | Research profile | Unrated | Unrated |
 
 ---
 
@@ -60,34 +66,9 @@ Each chain maps 5 actors against the same kill chain to show where every group c
 
 ## The Framework
 
-Adapted from [Matt Graeber's threat research methodology at Red Canary](https://redcanary.com/blog/threat-detection/threat-research-questions/). For every technique, ask six questions in order:
+Choose an objective. Map the platform and its routes, identify their necessary operations, and place a detector where the available evidence can support a specific claim. A web worker can read a file in process. A detector that sees only child launches covers the delegated route.
 
-1. What is this technique at a technical level?
-2. What must be true for it to succeed?
-3. What does the attacker control?
-4. **What can't the attacker control?** ← the chokepoint
-5. Can we observe it?
-6. What are all the variations?
-
-Steps 1-3 build understanding. Step 4 identifies the chokepoint. Steps 5-6 turn it into a detection.
-
-Full walkthrough with worked examples, the interactive chokepoint relationship map (chokepoints ↔ ATT&CK techniques ↔ tool variations, filterable by tactic), and the maturity model: [Framework page](https://iimp0ster.github.io/detection-chokepoints/framework/).
-
----
-
-## Detection Maturity Model
-
-Every chokepoint ships with Sigma rules at three levels. Don't skip ahead.
-
-| Level | Goal | FP Rate | Use Case |
-|-------|------|---------|----------|
-| **Research** | Establish visibility, baseline behavior | High | Threat research, log source validation |
-| **Hunt** | Reduce noise, keep coverage | Medium | Active hunting, campaign detection |
-| **Analyst** | Production SOC alerting | Low | Automated alerting, IR escalation |
-
-Start with Research to learn what's in your environment. Tune to Hunt. Harden to Analyst. Each level feeds the next.
-
----
+Research supports baselining, Hunt selects relationships for investigation, and Analyst prioritizes validated, locally tuned triage. Operational profiles describe use. Evidence requirements and validation status belong to each claim. [Framework and worked example](FRAMEWORK.md)
 
 ## Prevention Layer
 
@@ -109,7 +90,7 @@ Data-driven analysis of shifts in the chokepoint landscape. What cradles dominat
 
 ```
 chokepoints/      # Canonical YAML entries, one file per chokepoint, organized by tactic
-sigma-rules/      # Sigma rules at three maturity levels (research / hunt / analyst)
+sigma-rules/      # Sigma rules by operational profile (research / hunt / analyst)
 iok-rules/        # Indicator of Knowledge rules for lure/phishing page detection
 emulation/        # PowerShell scripts to validate detections in a lab
 attack-chains/    # Full kill chain documentation with actor convergence matrices
@@ -128,7 +109,7 @@ _data/            # Jekyll data files (chokepoints, TTP overlap per attack chain
 ### Threat hunters
 
 1. Browse [chokepoints/](chokepoints/) by tactic
-2. Grab the Sigma rule at your target maturity level from [sigma-rules/](sigma-rules/)
+2. Grab the Sigma rule bound to your selected relationship from [sigma-rules/](sigma-rules/)
 3. Check [trends/](trends/) for current telemetry on what's actually in the wild
 
 ### Detection engineers
@@ -158,7 +139,7 @@ You don't need to submit a complete chokepoint page to contribute. Every empty f
 **Ask yourself before submitting:** if the attacker switches tools tomorrow, does this detection still fire? If yes, it's a chokepoint. If no, it may be a useful IOC, but it isn't a chokepoint entry.
 
 **Paths that need help:**
-- Missing Sigma rules at any tier (research, hunt, analyst)
+- Missing Sigma rules for an operational profile (research, hunt, analyst)
 - OSINT pivot queries for platforms not yet covered
 - Log samples for stages with empty `RawLogs`
 - Emulation scripts for chokepoints that don't have one

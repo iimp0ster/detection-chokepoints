@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catalog Lens authoring format v1",
+  "type": "object",
+  "required": ["format", "profiles", "limited"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "catalog-lens/v1" },
+    "profiles": { "type": "object", "additionalProperties": { "$ref": "#/$defs/profile" } },
+    "limited": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "named": {
+      "type": "object",
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/text" } }
+    },
+    "entity": {
+      "type": "object",
+      "required": ["id", "type", "label", "detail"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "type": { "$ref": "#/$defs/text" },
+        "label": { "$ref": "#/$defs/text" }, "detail": { "$ref": "#/$defs/text" }
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "required": ["source", "note"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "$ref": "#/$defs/text" }, "note": { "$ref": "#/$defs/text" }, "via": { "$ref": "#/$defs/id" }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/mapping" }
+    },
+    "edge": {
+      "type": "object",
+      "required": ["id", "from", "to", "kind", "state", "group", "label", "stage", "detail", "limit", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" }, "from": { "$ref": "#/$defs/id" }, "to": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/text" }, "state": { "enum": ["contextual", "unresolved"] },
+        "group": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/text" },
+        "stage": { "$ref": "#/$defs/text" }, "detail": { "$ref": "#/$defs/text" },
+        "limit": { "$ref": "#/$defs/text" }, "boundary": { "$ref": "#/$defs/text" },
+        "rule": { "$ref": "#/$defs/text" },
+        "evidence": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "direct": { "$ref": "#/$defs/sources" }, "relationship": { "$ref": "#/$defs/sources" },
+            "outcome": { "$ref": "#/$defs/sources" }, "context": { "$ref": "#/$defs/sources" }
+          }
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "required": ["classification", "summary", "scope", "groups", "nodes", "telemetry", "edges", "focus"],
+      "additionalProperties": false,
+      "properties": {
+        "classification": { "enum": ["conceptual", "limited-evidence"] },
+        "summary": { "$ref": "#/$defs/text" }, "scope": { "$ref": "#/$defs/text" },
+        "groups": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/named" } },
+        "nodes": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/entity" } },
+        "telemetry": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/named" } },
+        "edges": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/edge" } },
+        "focus": { "$ref": "#/$defs/id" },
+        "learning": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["goal", "question", "answers"],
+          "properties": {
+            "goal": { "$ref": "#/$defs/text" },
+            "question": { "$ref": "#/$defs/text" },
+            "answers": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["label", "feedback"],
+                "properties": {"label": { "$ref": "#/$defs/text" }, "feedback": { "$ref": "#/$defs/text" }}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
