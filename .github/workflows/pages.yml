@@ -114,6 +114,11 @@ jobs:
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name github-pages --dir "$work"
           actual="$(python scripts/verify_pages_release.py verify-artifact "$work/artifact.tar" "$EXPECTED_SITE_DIGEST")"
           printf 'Verified Pages revision: %s\n\nSite SHA-256: %s\n' "$GITHUB_SHA" "$actual" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify current main revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_REVISION: ${{ inputs.release_revision }}
+        run: python scripts/verify_pages_release.py verify-current-main
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
