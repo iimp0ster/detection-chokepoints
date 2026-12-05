@@ -19,6 +19,5 @@ description: Open an exercise for a documented container escape procedure.
       href="{{ catalog }}?variation={{ variation.id | escape }}&amp;mode=explore#exercise-{{ variation.id | escape }}">{{ variation.title | escape }}</a></li>
     {% endfor %}
   </ul>
-  <p><a href="{{ '/lens-explorer/' | relative_url }}">Main Lens Explorer</a></p>
 </section>
 <script type="module" src="{{ '/assets/js/container-escape-observed.mjs' | relative_url }}"></script>

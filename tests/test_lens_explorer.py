@@ -37,28 +37,20 @@ class LensExplorerTest(unittest.TestCase):
         destination = ROOT / "_site"
         if not destination.exists():
             self.skipTest("Requires a Jekyll build")
-        explorer = (destination / "lens-explorer/index.html").read_text(encoding="utf-8")
-        research = (destination / "research/index.html").read_text(encoding="utf-8")
-        home = (destination / "index.html").read_text(encoding="utf-8")
-        self.assertIn('data-dataset="/detection-chokepoints/assets/data/detection-lens-explorer.v1.json"', explorer)
-        self.assertIn('src="/detection-chokepoints/assets/js/detection-lens-explorer.mjs"', explorer)
-        self.assertIn('href="/detection-chokepoints/assets/css/detection-lens-explorer.css"', explorer)
-        self.assertIn('role="tablist"', explorer)
-        for control in ("free-explore", "walk-back", "walk-next", "walk-replay", "walk-skip"):
-            self.assertIn(f'id="{control}"', explorer)
-        for region in ("walk-map", "walk-proof", "walk-findings", "lens-lab"):
-            self.assertIn(f'id="{region}"', explorer)
-        self.assertIn('id="walk-placement" type="button" hidden', explorer)
-        self.assertIn('id="php-placement" class="placement stack" aria-labelledby="place-heading" hidden', explorer)
-        for region in ("place-map", "place-key", "place-advanced", "place-aggregate-title", "place-case-title"):
-            self.assertEqual(explorer.count(f'id="{region}"'), 1)
-        for link in ("lesson-source", "lesson-catalog", "place-source"):
-            self.assertRegex(explorer, rf'<a id="{link}" href="[^" ]+"')
-        self.assertIn('<dialog id="lens-presentation"', explorer)
-        self.assertIn('href="/detection-chokepoints/lens-explorer/"', research)
-        self.assertIn("<table>", research)
-        self.assertIn('href="/detection-chokepoints/lens-explorer/"', home)
-        self.assertNotIn("detection-lens-explorer.css", home)
+        for route in ("lens-explorer", "research"):
+            self.assertFalse((destination / route / "index.html").exists(), route)
+        for path in destination.rglob("*.html"):
+            html = path.read_text(encoding="utf-8")
+            self.assertNotRegex(html, r'href="/detection-chokepoints/(?:lens-explorer|research)/?(?:[?#][^"]*)?"', str(path))
+
+        catalog = sorted((destination / "chokepoints").glob("*/index.html"))
+        self.assertEqual(len(catalog), 19)
+        for path in catalog:
+            self.assertIn("data-catalog-lens", path.read_text(encoding="utf-8"), str(path))
+        framework = (destination / "framework/index.html").read_text(encoding="utf-8")
+        self.assertIn('href="/detection-chokepoints/chokepoints/web-shells/#interactive-chokepoint-exercise"', framework)
+        web_shells = (destination / "chokepoints/web-shells/index.html").read_text(encoding="utf-8")
+        self.assertIn('id="interactive-chokepoint-exercise"', web_shells)
         for asset in ("css/style.css", "css/theme-arcade.css", "data/detection-lens-explorer.v1.json"):
             expected = (ROOT / f"assets/{asset}").read_bytes()
             built = (destination / f"assets/{asset}").read_bytes()
