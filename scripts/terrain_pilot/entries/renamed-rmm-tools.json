@@ -1,0 +1,217 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "renamed-rmm-tools",
+  "title": "Renamed RMM Tools",
+  "objective": {
+    "id": "objective",
+    "text": "Establish an interactive remote support session on an endpoint using RMM software.",
+    "destination": "session"
+  },
+  "platform": "Windows RMM clients that accept a remote control session through their configured service.",
+  "terrain": "A newly launched client or an already running managed agent can accept a support session. Executable names, console branding and initial contact with a broker are distinct from the client's authorization and session-start decision. Verify product identity through provenance.",
+  "excluded": "Distribution, unattended installation, renaming by itself and products with different session semantics are outside this model.",
+  "refs": {
+    "platform": [
+      "Remote monitoring and management software",
+      "https://attack.mitre.org/techniques/T1219/002/"
+    ],
+    "behavior": [
+      "MITRE ATT&CK T1219/002",
+      "https://attack.mitre.org/techniques/T1219/002/"
+    ]
+  },
+  "tradecraft": [
+    "Legitimate remote support software can be abused. Its presence and an established control session imply different levels of access.",
+    "behavior"
+  ],
+  "focus": "resident-session",
+  "entities": {
+    "new": {
+      "label": "Newly launched client",
+      "type": "process"
+    },
+    "agent": {
+      "label": "Resident agent",
+      "type": "process"
+    },
+    "session": {
+      "label": "Active support session",
+      "type": "outcome"
+    }
+  },
+  "operations": {
+    "new-session": {
+      "componentId": "rmm-session",
+      "interfaces": "Client session acceptance",
+      "constraint": "The client must reach an authorized active-session state for this product.",
+      "ref": "platform"
+    },
+    "resident-session": {
+      "componentId": "rmm-session",
+      "interfaces": "Resident agent session acceptance",
+      "constraint": "The resident agent must accept a new session even when it is already connected.",
+      "ref": "platform"
+    }
+  },
+  "surfaces": {
+    "rmm-session-start": {
+      "label": "RMM session audit",
+      "producer": "rmm",
+      "family": "session-start",
+      "prerequisite": "Require a new control-session identifier linked to the resident agent and endpoint. Verify actor and approved support ticket.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "new-session": {
+      "from": "new",
+      "to": "session",
+      "bridge": "Accepts interactive session",
+      "kind": "api_request",
+      "operation": "new-session",
+      "placement": {
+        "id": "place-new-session",
+        "claimId": "claim-new-session",
+        "claim": "Identify a remote session accepted by the newly launched client.",
+        "limit": "A renamed executable or broker connection does not establish interactive control.",
+        "correlation": "Require endpoint identity, successful session start and operator or session ID. Correlate the client process instance with its launch.",
+        "roles": [
+          {
+            "surface": "rmm-session-start",
+            "role": "direct",
+            "note": "Identify a remote session accepted by the newly launched client."
+          }
+        ],
+        "bundles": [
+          [
+            "rmm-session-start"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      }
+    },
+    "resident-session": {
+      "from": "agent",
+      "to": "session",
+      "bridge": "Starts resident session",
+      "kind": "api_request",
+      "operation": "resident-session",
+      "placement": {
+        "id": "place-resident-session",
+        "claimId": "claim-resident-session",
+        "claim": "Identify a new control session on the existing agent.",
+        "limit": "A heartbeat or an earlier agent launch cannot identify a new support session.",
+        "correlation": "Require a new control-session identifier linked to the resident agent and endpoint. Verify actor and approved support ticket.",
+        "roles": [
+          {
+            "surface": "rmm-session-start",
+            "role": "direct",
+            "note": "Identify a new control session on the existing agent."
+          }
+        ],
+        "bundles": [
+          [
+            "rmm-session-start"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      }
+    }
+  },
+  "routes": [
+    {
+      "id": "new-session-1",
+      "label": "Newly started client",
+      "context": "The client begins running during the observed interval.",
+      "start": "new",
+      "arrival": "session",
+      "objective": "objective",
+      "required": [
+        "new-session"
+      ],
+      "optional": [],
+      "handoffs": []
+    },
+    {
+      "id": "resident-session-2",
+      "label": "Resident agent",
+      "context": "A previously running client accepts a new session.",
+      "start": "agent",
+      "arrival": "session",
+      "objective": "objective",
+      "required": [
+        "resident-session"
+      ],
+      "optional": [],
+      "handoffs": []
+    }
+  ],
+  "artifacts": {},
+  "reviewedBindings": [],
+  "lessons": [
+    {
+      "relationship": "resident-session",
+      "question": "A resident agent maintains its broker connection overnight. What establishes a new operator session?",
+      "answers": [
+        {
+          "label": "An attributed session-start record.",
+          "feedback": "Check the session ID, operator and endpoint.",
+          "correct": true
+        },
+        {
+          "label": "The persistent network connection.",
+          "feedback": "An idle agent can keep a broker connection alive.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "new-session",
+      "question": "How should a hunter investigate a changed RMM filename?",
+      "answers": [
+        {
+          "label": "Treat a filename match as a control session.",
+          "feedback": "Legitimate renaming or another executable can produce the same basename.",
+          "correct": false
+        },
+        {
+          "label": "Verify executable provenance and correlate it with the product session.",
+          "feedback": "Product identity and session state have separate producers.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "resident-session",
+      "question": "Which comparison helps an analyst triage an accepted session?",
+      "answers": [
+        {
+          "label": "Whether the service started in the last minute.",
+          "feedback": "The agent may have run for days before the session began.",
+          "correct": false
+        },
+        {
+          "label": "Operator, ticket, endpoint and the session interval.",
+          "feedback": "These fields distinguish approved support from unexplained access.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "tuning": "Compare product provenance and session operator against enterprise inventory and the authorized support ticket. Review first-seen clients separately.",
+  "components": {
+    "rmm-session": "RMM session controller"
+  },
+  "mapEmphasis": [
+    "resident-session"
+  ],
+  "inventoryNote": "Filename and process predicates can select an agent for investigation. Session acceptance requires product-side evidence."
+}

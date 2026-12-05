@@ -1,0 +1,359 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "graph-api-recon-burst",
+  "title": "Post-AiTM Graph API Reconnaissance Burst",
+  "objective": {
+    "id": "objective",
+    "text": "Read directory information through a Microsoft Graph service interface.",
+    "destination": "result"
+  },
+  "platform": "Entra tenant with Microsoft Graph calls authorized by delegated or application permissions.",
+  "terrain": "A delegated request combines the client's delegated permissions with the signed-in user's access. App-only access uses an application identity and granted application permissions. The resource evaluates the request. A burst is an investigator-defined grouping of requests.",
+  "excluded": "Session theft, token acquisition and the operator's objective are outside the observed request. This page scopes successful directory reads, not the full legacy endpoint list.",
+  "refs": {
+    "platform": [
+      "Microsoft Graph permissions overview",
+      "https://learn.microsoft.com/en-us/graph/permissions-overview"
+    ],
+    "behavior": [
+      "MITRE ATT&CK T1087/004",
+      "https://attack.mitre.org/techniques/T1087/004/"
+    ],
+    "activity": [
+      "Graph activity logs",
+      "https://learn.microsoft.com/en-us/graph/microsoft-graph-activity-logs-overview"
+    ]
+  },
+  "tradecraft": [
+    "Cloud account discovery may generate directory reads. Category diversity and timing can prioritize a sequence for investigation.",
+    "behavior"
+  ],
+  "focus": "response",
+  "entities": {
+    "user": {
+      "label": "Delegated client",
+      "type": "application"
+    },
+    "app": {
+      "label": "App-only client",
+      "type": "application"
+    },
+    "graph": {
+      "label": "Microsoft Graph",
+      "type": "application"
+    },
+    "result": {
+      "label": "Directory data returned",
+      "type": "outcome"
+    },
+    "request": {
+      "label": "Authorized request context",
+      "type": "resource"
+    }
+  },
+  "operations": {
+    "delegated": {
+      "componentId": "ms-graph",
+      "interfaces": "Delegated request",
+      "constraint": "The request must carry a valid delegated authorization context.",
+      "ref": "platform"
+    },
+    "application": {
+      "componentId": "ms-graph",
+      "interfaces": "Application request",
+      "constraint": "The service principal must hold the required application permission.",
+      "ref": "platform"
+    },
+    "response": {
+      "componentId": "ms-graph",
+      "interfaces": "Authorized directory response",
+      "constraint": "The service must complete the read successfully and return directory data.",
+      "ref": "platform"
+    }
+  },
+  "surfaces": {
+    "graph-api-request": {
+      "label": "Graph activity log",
+      "producer": "graph",
+      "family": "api-request",
+      "prerequisite": "Match service principal, tenant and application permission context.",
+      "delivery": "sensor-dependent"
+    },
+    "graph-directory-response": {
+      "label": "Service response trace",
+      "producer": "graph",
+      "family": "directory-response",
+      "prerequisite": "Match request ID, operation, success and response semantics. A 2xx alone does not prove nonempty response content.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "delegated": {
+      "from": "user",
+      "to": "graph",
+      "bridge": "Requests delegated read",
+      "kind": "api_request",
+      "operation": "delegated",
+      "placement": {
+        "id": "place-delegated",
+        "claimId": "claim-delegated",
+        "claim": "Identify a delegated directory request.",
+        "limit": "An API request alone cannot establish success or prior compromise.",
+        "correlation": "Verify request identity, delegated scope and target tenant using recorded fields.",
+        "roles": [
+          {
+            "surface": "graph-api-request",
+            "role": "direct",
+            "note": "Identify a delegated directory request."
+          }
+        ],
+        "bundles": [
+          [
+            "graph-api-request"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "request"
+      ]
+    },
+    "application": {
+      "from": "app",
+      "to": "graph",
+      "bridge": "Requests app-only read",
+      "kind": "api_request",
+      "operation": "application",
+      "placement": {
+        "id": "place-application",
+        "claimId": "claim-application",
+        "claim": "Identify an app-only directory request.",
+        "limit": "An app identity does not identify a human operator.",
+        "correlation": "Match service principal, tenant and application permission context.",
+        "roles": [
+          {
+            "surface": "graph-api-request",
+            "role": "direct",
+            "note": "Identify an app-only directory request."
+          }
+        ],
+        "bundles": [
+          [
+            "graph-api-request"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "request"
+      ]
+    },
+    "response": {
+      "from": "graph",
+      "to": "result",
+      "bridge": "Returns directory data",
+      "kind": "resource_access",
+      "operation": "response",
+      "placement": {
+        "id": "place-response",
+        "claimId": "claim-response",
+        "claim": "Identify a successful scoped directory read.",
+        "limit": "A series of successful reads does not itself prove reconnaissance or token theft.",
+        "correlation": "Match request ID, operation, success and response semantics. A 2xx alone does not prove nonempty response content.",
+        "roles": [
+          {
+            "surface": "graph-directory-response",
+            "role": "direct",
+            "note": "Identify a successful scoped directory read."
+          }
+        ],
+        "bundles": [
+          [
+            "graph-directory-response"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "inputs": [
+        "request"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "delegated-1",
+      "label": "Delegated authorization",
+      "context": "The service evaluates the user's delegated access.",
+      "start": "user",
+      "arrival": "result",
+      "objective": "objective",
+      "required": [
+        "delegated",
+        "response"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "delegated",
+          "after": "response",
+          "resource": "request",
+          "actor": "graph",
+          "kind": "consumes-prior-output",
+          "reason": "The response belongs to the request evaluated in the delegated authorization context."
+        }
+      ]
+    },
+    {
+      "id": "application-2",
+      "label": "Application authorization",
+      "context": "The service evaluates the application's granted access.",
+      "start": "app",
+      "arrival": "result",
+      "objective": "objective",
+      "required": [
+        "application",
+        "response"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "application",
+          "after": "response",
+          "resource": "request",
+          "actor": "graph",
+          "kind": "consumes-prior-output",
+          "reason": "The response belongs to the request evaluated in the application authorization context."
+        }
+      ]
+    }
+  ],
+  "artifacts": {
+    "graph-api-recon-burst-research": {
+      "path": "sigma-rules/graph-api-recon-burst/research.yml",
+      "profile": "Research",
+      "type": "sigma",
+      "nativeId": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b",
+      "digests": [
+        "ff586dd1f54918900b3ab20a6e1c4069b94f151ac8d6c5ca5453be61b861bd28"
+      ],
+      "status": "active",
+      "provenance": "catalog",
+      "revision": "9cd9c930dcd70b4cf2748d93eb591146bbb0f805"
+    }
+  },
+  "reviewedBindings": [
+    {
+      "placement": "place-delegated",
+      "relationship": "delegated",
+      "claim": "claim-delegated",
+      "artifact": "graph-api-recon-burst-research",
+      "kind": "api_request",
+      "operation": "delegated",
+      "predicate": "selection_role_discovery",
+      "selections": [
+        "selection_role_discovery"
+      ],
+      "fields": [
+        "RequestUri"
+      ],
+      "producer": "graph",
+      "eventFamily": "api-request",
+      "provider": "Graph activity log",
+      "coverage": "Only the named role-discovery URI selection applies here. Running the complete rule also selects other resources. Restrict to the reviewed selection and verify a directory read.",
+      "externalCorrelation": "Join the matching request to the same tenant, application, permission type and authenticated principal. Require delegated scope or application roles appropriate to the modeled branch.",
+      "prerequisite": "Verify collection, field extraction, locale and predicate translation in the deployed backend.",
+      "translationCandidates": []
+    },
+    {
+      "placement": "place-application",
+      "relationship": "application",
+      "claim": "claim-application",
+      "artifact": "graph-api-recon-burst-research",
+      "kind": "api_request",
+      "operation": "application",
+      "predicate": "selection_role_discovery",
+      "selections": [
+        "selection_role_discovery"
+      ],
+      "fields": [
+        "RequestUri"
+      ],
+      "producer": "graph",
+      "eventFamily": "api-request",
+      "provider": "Graph activity log",
+      "coverage": "Only the named role-discovery URI selection applies here. Running the complete rule also selects other resources. Restrict to the reviewed selection and verify a directory read.",
+      "externalCorrelation": "Join the matching request to the same tenant, application, permission type and authenticated principal. Require delegated scope or application roles appropriate to the modeled branch.",
+      "prerequisite": "Verify collection, field extraction, locale and predicate translation in the deployed backend.",
+      "translationCandidates": []
+    }
+  ],
+  "lessons": [
+    {
+      "relationship": "response",
+      "question": "When is an observed request burst a chokepoint?",
+      "answers": [
+        {
+          "label": "The count is a hunt selection over individual requests.",
+          "feedback": "Authorization and the service read govern each route.",
+          "correct": true
+        },
+        {
+          "label": "Every directory read requires a burst.",
+          "feedback": "The count and interval depend on the investigation hypothesis.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "application",
+      "question": "Does an application-only request identify a signed-in user?",
+      "answers": [
+        {
+          "label": "Assume a particular user's delegated rights.",
+          "feedback": "A service principal can act without a signed-in user.",
+          "correct": false
+        },
+        {
+          "label": "Investigate the service principal and granted permissions.",
+          "feedback": "The app-only context carries application authority.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "response",
+      "question": "How should a hunter choose a burst threshold?",
+      "answers": [
+        {
+          "label": "Use a single count as proof of token theft.",
+          "feedback": "A threshold selects behavior and cannot establish how credentials were acquired.",
+          "correct": false
+        },
+        {
+          "label": "Compare local endpoint mix, clients and time distributions.",
+          "feedback": "Normal inventory clients also issue clustered directory requests.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "tuning": "Group compatible requests by tenant, application and identity. Calibrate endpoint families and time windows against local automation.",
+  "components": {
+    "ms-graph": "Microsoft Graph"
+  },
+  "mapEmphasis": [
+    "response"
+  ]
+}

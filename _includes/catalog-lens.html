@@ -1,4 +1,4 @@
-{% assign model = site.data.catalog_lenses_generated[include.slug] %}
+{% assign model = include.model | default: site.data.catalog_lenses_generated[include.slug] %}
 {% assign instance = include.instance | default: 'interactive-chokepoint-exercise' %}
 {% if model %}
 {% include lens-graph-styles.html %}
@@ -34,6 +34,19 @@
         <button type="button" data-catalog-next>Next</button>
       </div>
     </div>
+    {% if model.format == "catalog-lens/terrain-pilot" %}
+    <label class="behavior-navigation">Perspective
+      <select data-catalog-perspective>
+        <option value="behavior">Behavior</option><option value="terrain">Terrain</option><option value="telemetry">Telemetry</option>
+      </select>
+    </label>
+    <label class="behavior-navigation">Modeled route
+      <select data-catalog-route><option value="">All alternatives</option>
+      {% for route in model.terrainRoutes %}<option value="{{ route.id | escape }}">{{ route.label | escape }}</option>{% endfor %}
+      </select>
+    </label>
+    <div data-route-traversal aria-live="polite"></div>
+    {% endif %}
     <fieldset class="ce-lenses">
       <legend>Available telemetry</legend>
       <div class="ce-lens-list">
@@ -42,7 +55,7 @@
           <span>{{ source[1].label | escape }}</span></label>
         {% endfor %}
       </div>
-      <p class="ce-lens-note">● Direct source · ◐ Supporting source · ○ Unavailable. These settings show potential visibility.</p>
+      <p class="ce-lens-note">● Direct source · ◐ Supporting source · ○ Unavailable. These settings show potential visibility.{% if model.format == 'catalog-lens/terrain-pilot' %} A selected source records no activity here. C1 marks a reviewed placement candidate. B1 marks a boundary without an assigned detector. ? marks unresolved placement. A marker describes placement only. Necessity comes from the route, and detector performance requires validation.{% endif %}</p>
       <p class="ce-lens-feedback" data-catalog-source-feedback hidden></p>
     </fieldset>
     <div class="behavior-layout">
@@ -57,6 +70,10 @@
     <p class="ce-sr" role="status" aria-atomic="true" data-catalog-announcement></p>
   </div>
   <div data-catalog-fallback>
+    {% if model.lessons %}<details><summary>Learn · Questions and explanations</summary>
+      {% for lesson in model.lessons %}<p><strong>{{ lesson.question | escape }}</strong></p>
+        {% for answer in lesson.answers %}<details><summary>{{ answer.label | escape }}</summary><p>{{ answer.feedback | escape }}</p></details>{% endfor %}
+      {% endfor %}</details>{% endif %}
     {% for edge in model.edges %}
       {% assign from = model.nodes | where: "id", edge.from | first %}
       {% assign to = model.nodes | where: "id", edge.to | first %}

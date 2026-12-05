@@ -1,0 +1,303 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "clickfix-techniques",
+  "title": "ClickFix User-Mediated Execution",
+  "objective": {
+    "id": "objective",
+    "text": "Have a user-submitted instruction evaluated in a Windows command interpreter.",
+    "destination": "effect"
+  },
+  "platform": "Interactive Windows sessions using a launch dialog or an existing command interpreter.",
+  "terrain": "A launch surface can start an interpreter and pass it input. An already open terminal can deliver input to its current interpreter without a new interpreter process. In both cases evaluation occurs under the effective session identity. Clipboard contents and subsequent network activity are separate observation opportunities.",
+  "excluded": "The model begins at user submission. It does not attribute a lure page, establish clipboard provenance or require a later download.",
+  "refs": {
+    "platform": [
+      "Windows command interpreter",
+      "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd"
+    ],
+    "behavior": [
+      "MITRE ATT&CK T1204/004",
+      "https://attack.mitre.org/techniques/T1204/004/"
+    ]
+  },
+  "tradecraft": [
+    "Malicious copy-and-paste lures rely on user action. A user can also submit instructions in an existing session, leaving different process evidence.",
+    "behavior"
+  ],
+  "focus": "evaluate",
+  "entities": {
+    "user": {
+      "label": "Interactive user",
+      "type": "identity"
+    },
+    "shell": {
+      "label": "Command interpreter",
+      "type": "process"
+    },
+    "effect": {
+      "label": "Instruction evaluated",
+      "type": "outcome"
+    },
+    "instruction": {
+      "label": "Submitted instruction",
+      "type": "resource"
+    }
+  },
+  "operations": {
+    "launch": {
+      "componentId": "windows-launch",
+      "interfaces": "Launch of a command interpreter",
+      "constraint": "This branch must start an interpreter with the submitted input.",
+      "ref": "platform"
+    },
+    "existing": {
+      "componentId": "terminal-input",
+      "interfaces": "Existing interpreter input",
+      "constraint": "The terminal must deliver the submitted input to the existing interpreter.",
+      "ref": "platform"
+    },
+    "evaluate": {
+      "componentId": "command-runtime",
+      "interfaces": "Interpreter evaluation",
+      "constraint": "Input must be accepted and evaluated to reach this objective.",
+      "ref": "platform"
+    }
+  },
+  "surfaces": {
+    "endpoint-interactive-launch": {
+      "label": "Interactive launch trace",
+      "producer": "endpoint",
+      "family": "interactive-launch",
+      "prerequisite": "Correlate user session and foreground launch context with the specific interpreter instance.",
+      "delivery": "sensor-dependent"
+    },
+    "terminal-input": {
+      "label": "Attributed terminal input",
+      "producer": "terminal",
+      "family": "input",
+      "prerequisite": "Require a scoped input receipt and receiving session identity. Minimize sensitive command collection.",
+      "delivery": "sensor-dependent"
+    },
+    "runtime-evaluation": {
+      "label": "Interpreter activity trace",
+      "producer": "runtime",
+      "family": "evaluation",
+      "prerequisite": "Require a verified evaluation observation in the receiving interpreter and user session.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "launch": {
+      "from": "user",
+      "to": "shell",
+      "bridge": "Submits input via launcher",
+      "kind": "api_request",
+      "operation": "launch",
+      "placement": {
+        "id": "place-launch",
+        "claimId": "claim-launch",
+        "claim": "Identify an interactive submission that launched an interpreter.",
+        "limit": "Process creation alone leaves clipboard and lure provenance open.",
+        "correlation": "Correlate user session and foreground launch context with the specific interpreter instance.",
+        "roles": [
+          {
+            "surface": "endpoint-interactive-launch",
+            "role": "direct",
+            "note": "Identify an interactive submission that launched an interpreter."
+          }
+        ],
+        "bundles": [
+          [
+            "endpoint-interactive-launch"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "instruction"
+      ]
+    },
+    "existing": {
+      "from": "user",
+      "to": "shell",
+      "bridge": "Submits terminal input",
+      "kind": "api_request",
+      "operation": "existing",
+      "placement": {
+        "id": "place-existing",
+        "claimId": "claim-existing",
+        "claim": "Identify submission to an existing interpreter.",
+        "limit": "A missing new interpreter process is consistent with this route.",
+        "correlation": "Require a scoped input receipt and receiving session identity. Minimize sensitive command collection.",
+        "roles": [
+          {
+            "surface": "terminal-input",
+            "role": "direct",
+            "note": "Identify submission to an existing interpreter."
+          }
+        ],
+        "bundles": [
+          [
+            "terminal-input"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "instruction"
+      ]
+    },
+    "evaluate": {
+      "from": "shell",
+      "to": "effect",
+      "bridge": "Evaluates instruction",
+      "kind": "resource_access",
+      "operation": "evaluate",
+      "placement": {
+        "id": "place-evaluate",
+        "claimId": "claim-evaluate",
+        "claim": "Identify evaluation of the submitted instruction.",
+        "limit": "Evaluation alone does not establish social engineering or subsequent network activity.",
+        "correlation": "Require a verified evaluation observation in the receiving interpreter and user session.",
+        "roles": [
+          {
+            "surface": "runtime-evaluation",
+            "role": "direct",
+            "note": "Identify evaluation of the submitted instruction."
+          }
+        ],
+        "bundles": [
+          [
+            "runtime-evaluation"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "inputs": [
+        "instruction"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "launch-1",
+      "label": "Launcher submission",
+      "context": "The launch surface starts an interpreter with user input.",
+      "start": "user",
+      "arrival": "effect",
+      "objective": "objective",
+      "required": [
+        "launch",
+        "evaluate"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "launch",
+          "after": "evaluate",
+          "resource": "instruction",
+          "actor": "shell",
+          "kind": "consumes-prior-output",
+          "reason": "Evaluation consumes the input submitted through this launch instance."
+        }
+      ]
+    },
+    {
+      "id": "existing-2",
+      "label": "Existing terminal",
+      "context": "A user submits input to a running interpreter.",
+      "start": "user",
+      "arrival": "effect",
+      "objective": "objective",
+      "required": [
+        "existing",
+        "evaluate"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "existing",
+          "after": "evaluate",
+          "resource": "instruction",
+          "actor": "shell",
+          "kind": "consumes-prior-output",
+          "reason": "Evaluation consumes the input delivered to this existing session."
+        }
+      ]
+    }
+  ],
+  "artifacts": {},
+  "reviewedBindings": [],
+  "lessons": [
+    {
+      "relationship": "evaluate",
+      "question": "Would a process-creation-only strategy cover both routes?",
+      "answers": [
+        {
+          "label": "An existing interpreter can consume the input.",
+          "feedback": "Runtime evidence can cover input to an existing session.",
+          "correct": true
+        },
+        {
+          "label": "Both routes require a new interpreter.",
+          "feedback": "The user action need not create another shell.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "launch",
+      "question": "Does a launcher-created shell identify a particular lure page?",
+      "answers": [
+        {
+          "label": "The parent process identifies the exact web page.",
+          "feedback": "Many pages and ordinary user actions can precede a shell launch.",
+          "correct": false
+        },
+        {
+          "label": "It establishes a launch. Page attribution needs a separate join.",
+          "feedback": "Join foreground user interaction and browsing context to this instance.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "evaluate",
+      "question": "Does an evaluated instruction have to retrieve another file?",
+      "answers": [
+        {
+          "label": "A network connection is necessary for evaluation.",
+          "feedback": "Evaluation and retrieval have separate evidence requirements.",
+          "correct": false
+        },
+        {
+          "label": "Some instructions act entirely within the local session.",
+          "feedback": "Network activity can support a later-effect claim.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "tuning": "Compare foreground user sessions and normal administrative work. Investigate a lure attribution only when the user action and browsing context can be joined.",
+  "components": {
+    "windows-launch": "Windows launch surface",
+    "terminal-input": "Interactive terminal",
+    "command-runtime": "Windows command interpreter"
+  },
+  "mapEmphasis": [
+    "evaluate"
+  ],
+  "inventoryNote": "Outbound connections can occur after evaluation. They cannot identify the initiating user action."
+}

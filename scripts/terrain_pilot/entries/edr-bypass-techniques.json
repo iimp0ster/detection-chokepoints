@@ -1,0 +1,305 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "edr-bypass-techniques",
+  "title": "EDR Bypass Techniques",
+  "objective": {
+    "id": "objective",
+    "text": "Change the effective state of a protected Microsoft Defender Antivirus setting.",
+    "destination": "effective"
+  },
+  "platform": "Microsoft Defender Antivirus on managed Windows endpoints with tamper-protection status known.",
+  "terrain": "Endpoint and centrally managed configuration requests reach local protection policy. Tamper protection can block attempted changes even if the caller receives an apparent success. Compare effective configuration before and after the request.",
+  "excluded": "Kernel tampering, sensor transport outages and removal of other vendors’ products are outside this configuration model.",
+  "refs": {
+    "platform": [
+      "Microsoft Defender tamper protection",
+      "https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-overview"
+    ],
+    "behavior": [
+      "MITRE ATT&CK T1562/001",
+      "https://attack.mitre.org/techniques/T1562/001/"
+    ]
+  },
+  "tradecraft": [
+    "Impair Defenses covers several mechanisms. This model examines a change to endpoint protection configuration.",
+    "behavior"
+  ],
+  "focus": "effective-change",
+  "entities": {
+    "local": {
+      "label": "Local administrator",
+      "type": "identity"
+    },
+    "admin": {
+      "label": "Management authority",
+      "type": "identity"
+    },
+    "control": {
+      "label": "Endpoint policy engine",
+      "type": "application"
+    },
+    "effective": {
+      "label": "Effective setting changed",
+      "type": "outcome"
+    },
+    "request": {
+      "label": "Requested setting and value",
+      "type": "resource"
+    }
+  },
+  "operations": {
+    "local-change": {
+      "componentId": "defender-policy",
+      "interfaces": "Local configuration interface",
+      "constraint": "The endpoint applies its tamper and authorization policy.",
+      "ref": "platform"
+    },
+    "policy-change": {
+      "componentId": "defender-policy",
+      "interfaces": "Supported management channel",
+      "constraint": "Policy assignment and delivery must include the target endpoint.",
+      "ref": "platform"
+    },
+    "effective-change": {
+      "componentId": "defender-policy",
+      "interfaces": "Effective endpoint configuration",
+      "constraint": "Only an accepted change that alters effective state reaches this objective.",
+      "ref": "platform"
+    }
+  },
+  "surfaces": {
+    "endpoint-configuration-request": {
+      "label": "Local configuration audit",
+      "producer": "endpoint",
+      "family": "configuration-request",
+      "prerequisite": "Identify device, setting, actor and requested value.",
+      "delivery": "sensor-dependent"
+    },
+    "management-policy-assignment": {
+      "label": "Management audit",
+      "producer": "management",
+      "family": "policy-assignment",
+      "prerequisite": "Match policy version, assignment and target device.",
+      "delivery": "sensor-dependent"
+    },
+    "endpoint-setting-state": {
+      "label": "Effective-state comparison",
+      "producer": "endpoint",
+      "family": "setting-state",
+      "prerequisite": "Compare trusted observations of the same device and setting before and after the change. Correlate a policy version or activity ID for attribution.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "local-change": {
+      "from": "local",
+      "to": "control",
+      "bridge": "Requests local setting change",
+      "kind": "configuration_change",
+      "operation": "local-change",
+      "placement": {
+        "id": "place-local-change",
+        "claimId": "claim-local-change",
+        "claim": "Identify an attributed local change request.",
+        "limit": "An apparent success can coexist with an unchanged setting.",
+        "correlation": "Identify device, setting, actor and requested value.",
+        "roles": [
+          {
+            "surface": "endpoint-configuration-request",
+            "role": "direct",
+            "note": "Identify an attributed local change request."
+          }
+        ],
+        "bundles": [
+          [
+            "endpoint-configuration-request"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "request"
+      ]
+    },
+    "policy-change": {
+      "from": "admin",
+      "to": "control",
+      "bridge": "Delivers managed policy",
+      "kind": "configuration_change",
+      "operation": "policy-change",
+      "placement": {
+        "id": "place-policy-change",
+        "claimId": "claim-policy-change",
+        "claim": "Identify the assigned configuration change.",
+        "limit": "An assignment alone leaves local enforcement unresolved.",
+        "correlation": "Match policy version, assignment and target device.",
+        "roles": [
+          {
+            "surface": "management-policy-assignment",
+            "role": "direct",
+            "note": "Identify the assigned configuration change."
+          }
+        ],
+        "bundles": [
+          [
+            "management-policy-assignment"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "request"
+      ]
+    },
+    "effective-change": {
+      "from": "control",
+      "to": "effective",
+      "bridge": "Applies changed setting",
+      "kind": "configuration_change",
+      "operation": "effective-change",
+      "placement": {
+        "id": "place-effective-change",
+        "claimId": "claim-effective-change",
+        "claim": "Establish a change in effective configuration.",
+        "limit": "The change alone cannot establish malicious intent or loss of all sensor coverage.",
+        "correlation": "Compare trusted observations of the same device and setting before and after the change. Correlate a policy version or activity ID for attribution.",
+        "roles": [
+          {
+            "surface": "endpoint-setting-state",
+            "role": "direct",
+            "note": "Establish a change in effective configuration."
+          }
+        ],
+        "bundles": [
+          [
+            "endpoint-setting-state"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "inputs": [
+        "request"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "local-change-1",
+      "label": "Endpoint configuration",
+      "context": "The request originates at the endpoint.",
+      "start": "local",
+      "arrival": "effective",
+      "objective": "objective",
+      "required": [
+        "local-change",
+        "effective-change"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "local-change",
+          "after": "effective-change",
+          "resource": "request",
+          "actor": "control",
+          "kind": "consumes-prior-output",
+          "reason": "Endpoint enforcement evaluates the local request for this setting."
+        }
+      ]
+    },
+    {
+      "id": "policy-change-2",
+      "label": "Managed configuration",
+      "context": "The managed endpoint receives an assigned policy.",
+      "start": "admin",
+      "arrival": "effective",
+      "objective": "objective",
+      "required": [
+        "policy-change",
+        "effective-change"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "policy-change",
+          "after": "effective-change",
+          "resource": "request",
+          "actor": "control",
+          "kind": "consumes-prior-output",
+          "reason": "The endpoint evaluates the assigned policy version and setting."
+        }
+      ]
+    }
+  ],
+  "artifacts": {},
+  "reviewedBindings": [],
+  "lessons": [
+    {
+      "relationship": "effective-change",
+      "question": "A request reports success. What evidence resolves the objective?",
+      "answers": [
+        {
+          "label": "A change in effective endpoint state.",
+          "feedback": "The local enforcement decision governs the setting.",
+          "correct": true
+        },
+        {
+          "label": "Loss of a heartbeat.",
+          "feedback": "Transport and reporting outages can also interrupt heartbeats.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "policy-change",
+      "question": "A policy assignment targets a device group. Which observation remains open?",
+      "answers": [
+        {
+          "label": "Whether a management assignment existed.",
+          "feedback": "The management audit already records the assignment.",
+          "correct": false
+        },
+        {
+          "label": "Whether the endpoint applied the setting.",
+          "feedback": "Check delivery and effective state on the named device.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "effective-change",
+      "question": "Which comparison makes a protection-state hunt actionable?",
+      "answers": [
+        {
+          "label": "Device heartbeat counts alone.",
+          "feedback": "A heartbeat measures communication availability.",
+          "correct": false
+        },
+        {
+          "label": "Effective setting history and authorized rollout windows.",
+          "feedback": "The comparison identifies unexplained changes to a specific control.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "tuning": "Compare approved maintenance and managed policy rollout windows. Investigate unexplained effective transitions separately from denied requests.",
+  "components": {
+    "defender-policy": "Defender policy enforcement"
+  },
+  "mapEmphasis": [
+    "effective-change"
+  ],
+  "inventoryNote": "Driver loads cover a different mechanism from the effective configuration change modeled here."
+}

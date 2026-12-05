@@ -167,13 +167,18 @@ def validate_rendered_page(repo: Path, slug: str, data: dict[str, Any]) -> Path:
     page = repo / "_site" / "chokepoints" / slug / "index.html"
     require(page.is_file(), f"rendered page not found: {page}; run aggregate.py and Jekyll first")
     rendered = page.read_text(encoding="utf-8")
-    for level in ("Research", "Hunt", "Analyst"):
-        require(rendered.count(f"Sigma Rule - {level} Level") == 1, f"rendered page must show one {level} tier")
+    for artifact in data["Detections"]:
+        path = artifact.get("SigmaRule") or artifact.get("IokRule")
+        if path:
+            require(f'/raw/main/{path}"' in rendered, f"missing download for {path}")
     for variation in data.get("Variations") or []:
         require(html.escape(str(variation["Name"])) in rendered, f"rendered page is missing {variation['Name']}")
     for pivot in data.get("OsintSources") or []:
         require(html.escape(str(pivot["URL"]), quote=True) in rendered, f"rendered page is missing OSINT URL {pivot['URL']}")
-    require(html.escape(str(data["TheConstant"])) in rendered, "rendered page is missing TheConstant")
+    terrain = json.loads((repo / "scripts/terrain_pilot/entries" / (slug + ".json")).read_text("utf8"))
+    require(html.escape(terrain["objective"]["text"]) in rendered, "missing scoped objective")
+    for binding in terrain["reviewedBindings"]:
+        require(f'data-artifact-id="{binding["artifact"]}"' in rendered, "missing reviewed artifact")
     require("highlight.js/11.11.1/" in rendered, "rendered page needs Highlight.js 11.11.1 selector fix")
     require('id="osint-pivots"' in rendered, "rendered page is missing the OSINT section")
     require("<UNKNOWN" not in rendered.upper(), "rendered page contains an unknown placeholder")

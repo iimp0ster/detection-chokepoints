@@ -275,6 +275,11 @@ function renderComponent(component, graphWidth, mobile, options, renderedNodes, 
   if (compact) section.classList.add('lens-compact-linear')
   const layout = compact || layeredPositions(component, graphWidth, mobile, tree,
     relationshipTargets && graphWidth < 410, lensCompact)
+  if (options.terrainSpacing) {
+    // Give long relationship labels independent room between the same entity boxes.
+    for (const box of layout.positions.values()) box.y = box.y * 1.8 + 48
+    layout.height = layout.height * 1.8 + 72
+  }
   const {vertical = false} = layout
   const lanes = lensCompact ? reserveBypassLanes(component, layout, graphWidth, vertical) : new Map()
   const {positions, height, labelBand, staggered} = layout

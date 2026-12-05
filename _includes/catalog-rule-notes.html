@@ -1,0 +1,13 @@
+{% assign record = include.record %}
+<details class="det-rule-item" data-record="{{ include.key }}">
+  <summary>{{ record.Layer | default: record.Level | escape }}{% unless record.Layer %} profile{% endunless %}{% assign path = record.SigmaRule | default: record.IokRule %}{% if path %} · {{ path | split: "/" | last | escape }}{% endif %}</summary>
+  <p>{{ record.Description | escape }}</p>
+  {% if record.LogSources %}<h4>Log sources</h4><ul>{% for src in record.LogSources %}<li>{{ src | escape }}</li>{% endfor %}</ul>{% endif %}
+  {% if record.Logic %}<h4>Selection logic</h4><pre class="logic-block"><code>{{ record.Logic | escape }}</code></pre>{% endif %}
+  {% if record.UseCase %}<h4>Suggested use</h4><p>{{ record.UseCase | escape }}</p>{% endif %}
+  {% if record.CorrelationNote %}<h4>Correlation guidance</h4><p>{{ record.CorrelationNote | escape }}</p>{% endif %}
+  {% if record.Notes %}<p>{{ record.Notes | escape }}</p>{% endif %}
+  {% if record.ExpectedFPRate %}<p>Author's expected noise (qualitative estimate) · {{ record.ExpectedFPRate | escape }}. Measure alert volume and outcomes locally.</p>{% endif %}
+  {% include deployment-evidence.html detection=record %}
+  {% for field in include.path_fields %}{% assign rule = record[field] %}{% if rule and rule != "" %}{% include catalog-rule-source.html path=rule contents=include.contents %}{% endif %}{% endfor %}
+</details>

@@ -236,7 +236,7 @@ Variations:
 # SECTION 4: DETECTION STRATEGY
 # ═══════════════════════════════════════════════════════════════════════════════
 #
-# Detection rules at each maturity level. Reference the sigma/IOK rule files
+# Legacy rule inventory by operational profile. Reference the sigma/IOK rule files
 # in the repo rather than inlining full rules here.
 
 Detections:
@@ -247,7 +247,7 @@ Detections:
     Logic: >
       # Plain-English description of what to look for. Not a Sigma rule —
       # just the human-readable detection logic the Sigma rule implements.
-    ExpectedFPRate: High            # High | Medium | Low
+    ExpectedFPRate: ""              # Optional qualitative noise estimate, with local rationale
     UseCase: ""                     # Who uses this and for what purpose
     SigmaRule: ""                   # Path to file in repo (e.g., "sigma-rules/[technique]/research.yml")
     Validation:                     # Always state confidence explicitly; never infer validation
@@ -263,7 +263,7 @@ Detections:
       - ""
     Logic: >
       # More specific logic with context filters added.
-    ExpectedFPRate: Medium
+    ExpectedFPRate: ""
     UseCase: ""
     SigmaRule: ""
     Validation:
@@ -279,7 +279,7 @@ Detections:
       - ""
     Logic: >
       # High-fidelity correlated logic.
-    ExpectedFPRate: Low
+    ExpectedFPRate: ""
     UseCase: ""
     SigmaRule: ""
     Validation:

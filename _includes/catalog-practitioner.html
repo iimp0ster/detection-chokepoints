@@ -1,0 +1,35 @@
+{% assign entry = include.entry %}
+{% assign scope_notes = site.data.practitioner_scope[entry._slug] %}
+<section class="cp-section-card" id="catalog-resources"><h2>Practitioner reference</h2>
+<p>These field notes describe specific examples and collection settings. For route requirements and reviewed rule placements, use the <a href="#attack-chokepoints">derivation</a> and <a href="#detection-strategy">Detection Strategy</a>.</p>
+{% if entry.Prerequisites %}<details data-record="prerequisites"><summary>Prerequisites for the documented examples</summary>
+<ul>{% for item in entry._example_prerequisites %}<li>{{ item | escape }}</li>{% endfor %}</ul></details>{% endif %}
+{% for stage in entry.Chokepoints %}
+<details class="chokepoint-item" id="lens-stage-{{ stage.Stage | slugify: 'ascii' }}" data-record="stage-{{ forloop.index }}">
+  <summary>{{ stage.Stage | escape }}</summary>
+  {% if stage.Input %}<h4>Example input</h4><p>{{ stage.Input | escape }}</p>{% endif %}
+  <h4>Scope and coverage limits</h4><p data-stage-scope>{{ scope_notes[stage.Stage] | escape }}</p>
+  {% if entry._slug == "c2-service-relationship-correlation" or entry._slug == "trusted-binary-dll-sideloading" %}{% if stage.BypassNote %}<p>{{ stage.BypassNote | escape }}</p>{% endif %}{% endif %}
+  {% if stage.BypassNotes %}<ul>{% for note in stage.BypassNotes %}<li>{{ note.Title | escape }}</li>{% endfor %}</ul>{% endif %}
+  {% if stage.Observable %}<h4>Observation in this example</h4><p>{{ stage.Observable | escape }}</p>{% endif %}
+  {% if stage.LogSources %}<h4>Observation sources</h4><ul>{% for src in stage.LogSources %}<li>{{ src | escape }}</li>{% endfor %}</ul>{% endif %}
+  {% if stage.TruePositive %}<h4>{{ stage.TruePositive.Title | escape }}</h4>
+  <pre class="cp-tp-body"><code>{{ stage.TruePositive.Log | xml_escape }}</code></pre>
+  {% if stage.TruePositive.KeySignal %}<p><strong>Key signal in this example</strong> · {{ stage.TruePositive.KeySignal | escape }}</p>{% endif %}{% endif %}
+</details>{% endfor %}
+{% assign fields = "SigmaRule,IokRule" | split: "," %}
+<h3>Detection field notes</h3>
+{% if entry.NoStandaloneSigmaRationale %}<p>{{ entry.NoStandaloneSigmaRationale | escape }}</p>{% endif %}
+{% if entry.ValidationContract %}<p><a href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ entry.ValidationContract.File | escape }}">Validation contract</a> · {{ entry.ValidationContract.Description | escape }}</p>{% endif %}
+{% for det in entry.Detections %}{% assign key = "detection-" | append: forloop.index %}{% include catalog-rule-notes.html record=det key=key contents=entry._artifact_content path_fields=fields %}{% endfor %}
+{% if entry.RequiredCorrelation %}<details data-record="correlation"><summary>Backend correlation requirements</summary>
+{% for pair in entry.RequiredCorrelation %}{% assign note = pair[1] %}<p>{{ note.Description | escape }}</p><pre class="logic-block"><code>{{ note.BackendQuery | escape }}</code></pre><p>{{ note.HoneypotEvidence | escape }}</p>{% endfor %}</details>{% endif %}
+{% if entry.EarlyDetections.size > 0 %}<h3>Early-detection field notes</h3>
+{% for ed in entry.EarlyDetections %}{% assign key = "early-" | append: forloop.index %}{% include catalog-rule-notes.html record=ed key=key contents=entry._artifact_content path_fields=fields %}{% endfor %}{% endif %}
+{% for pair in entry._artifact_content %}
+  {% assign file = pair[0] %}{% assign assigned = false %}
+  {% for row in entry.Detections %}{% if row.SigmaRule == file or row.IokRule == file %}{% assign assigned = true %}{% endif %}{% endfor %}
+  {% for row in entry.EarlyDetections %}{% if row.SigmaRule == file or row.IokRule == file %}{% assign assigned = true %}{% endif %}{% endfor %}
+  {% unless assigned %}<details><summary>Additional artifact · {{ file | escape }}</summary>{% include catalog-rule-source.html path=file contents=entry._artifact_content %}</details>{% endunless %}
+{% endfor %}
+</section>

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import sys
 import tempfile
 import unittest
@@ -106,8 +107,9 @@ class TrustedBinaryDllSideloadingRegressionTests(unittest.TestCase):
         page = validate_rendered_page(REPO, SLUG, self.data)
         self.assertTrue(page.is_file())
         home = (REPO / "_site" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("THE CONSTANT", home)
-        self.assertIn(self.data["TheConstant"], home)
+        terrain = json.loads((REPO / "scripts/terrain_pilot/entries" / (SLUG + ".json")).read_text("utf8"))
+        self.assertIn("Objective", home)
+        self.assertIn(terrain["objective"]["text"], home)
 
 
 if __name__ == "__main__":

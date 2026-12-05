@@ -2,199 +2,34 @@
 
 > Framework adapted from [Matt Graeber's threat research methodology at Red Canary](https://redcanary.com/blog/threat-detection/threat-research-questions/).
 
-## Core Principle
+## Derive the strategy
 
-For every technique an attacker uses, ask: **what must be true — and of those conditions, which ones does the attacker have no control over?**
+1. **Objective.** Name the resource or state to reach. For example, reading a local file and starting a child process are distinct objectives.
 
-Those uncontrollable prerequisites are chokepoints. Chokepoint detections target these invariant behaviors — the things that don't change when the attacker rotates tools, obfuscates payloads, or switches infrastructure. This gives defenders the highest return on investment per rule written.
+2. **Digital terrain.** Identify the resource manager, caller identity, interfaces and access controls for the platform and version.
 
-## The 6-Step Framework
+3. **Required interaction.** Trace each route as source, operation and target. Identify the input consumed by the next operation and any optional steps.
 
-For each technique you want to detect, work through these questions in order:
+4. **Chokepoint.** Find the operation shared by the modeled routes, or a set of boundaries that collectively covers them. Name the routes outside that claim.
 
-1. **What is this technique at a technical level?**
-2. **What must be true for it to succeed?**
-3. **What does the attacker control?** (variables — tools, obfuscation, infrastructure)
-4. **What can't the attacker control?** ← **this is the chokepoint**
-5. **Can we observe it independent of intent?** (via logs, telemetry, network artifacts)
-6. **What are all possible variations?** (tools and methods that share this chokepoint)
+5. **Telemetry.** Map each producer to what it records. A forwarded copy of a record shares the original producer. A later effect needs a correlation key.
 
-Steps 1-3 build understanding. Step 4 identifies the chokepoint. Steps 5-6 turn it into a detection.
+6. **Detection strategy.** Specify the claim, boundary, evidence combinations, joins and gaps. Bind a rule only to an applicable predicate and event family.
 
-## Identification Methodology (Detailed)
+7. **Operational tuning.** Choose a profile for how the result will be used. Document local exclusions and the routes those exclusions can miss.
 
-### 1. Start with the Objective
+8. **Validation.** Test the claim against cases and controls. Record the tested environment, observations and limits. Proposed collection requirements remain hypotheses.
 
-What does the attacker need to accomplish?
-- Gain initial access?
-- Move laterally?
-- Evade defenses?
-- Exfiltrate data?
+## Worked example
 
-### 2. Identify Required Components
+On the conventional Windows loader routes, a startup import and a runtime module request converge at resolution and mapping. An image-load record can identify a mapped image in a process. Attributing execution to that image requires additional evidence. A forwarded copy of the same image-load record adds a delivery path and shares the original producer.
 
-For the objective to succeed, what **must** be true?
+## Operational profiles
 
-**Example - Lateral Movement via SMB:**
-- Credentials with admin rights on target
-- Network connectivity to target on 445/135/139
-- SMB service running on target
-- Ability to execute code remotely (service, scheduled task, WMI, etc.)
+**Research.** Baseline legitimate and unusual relationships. Explore collection and test hypotheses.
 
-### 3. Separate Variables from Constants
+**Hunt.** Prioritize cases using actor, target, local policy and earlier activity.
 
-What does the attacker control (variables)?
-- Tool choice (Impacket, CrackMapExec, native PsExec)
-- Obfuscation (encoding, renaming binaries)
-- Infrastructure (C2 domains, staging servers)
+**Analyst.** Select results for actionable triage when local tuning and validation support it.
 
-What can't the attacker control (chokepoints)?
-- The prerequisite conditions from step 2
-- OS-level telemetry events (process creation, network connections)
-- Parent-child process relationships
-
-### 4. Map to MITRE ATT&CK
-
-Which technique(s) does this cover?
-- Single technique (T1021.002 - SMB/Windows Admin Shares)
-- Multiple techniques (Credential Access + Lateral Movement + Execution)
-
-### 5. Document Variations
-
-What tools/methods achieve the same objective using this chokepoint?
-
-**Example - Remote SMB Execution:**
-- Impacket (psexec.py, smbexec.py)
-- CrackMapExec
-- NetExec
-- Metasploit psexec modules
-- Native PsExec.exe
-
-All require the same prerequisites (the chokepoint), just different implementations.
-
-### 6. Build Detection Iterations
-
-Start broad, refine to production-ready:
-
-**Research Level:**
-```
-Goal: Visibility into the chokepoint
-Logic: Detect any usage of required components
-FPs: High - includes legitimate activity
-Use: Threat research, baseline understanding
-```
-
-**Hunt Level:**
-```
-Goal: Reduce noise, maintain coverage
-Logic: Add context (parent process, user, timing)
-FPs: Medium - some legitimate usage remains
-Use: Active threat hunting, campaign detection
-```
-
-**Analyst Level:**
-```
-Goal: Production SOC deployment
-Logic: High-fidelity indicators, correlated events
-FPs: Low - minimal legitimate usage
-Use: Automated alerting, IR escalation
-```
-
-## Chokepoint vs. Tool Detection
-
-| Chokepoint Detection | Tool Detection |
-|---------------------|----------------|
-| Detects prerequisites | Detects specific tool |
-| Survives tool evolution | Breaks when tool changes |
-| Broad coverage | Narrow coverage |
-| Higher initial FP rate | Lower initial FP rate |
-| Long-term value | Short-term value |
-
-**Example:**
-
-**Tool Detection:**
-- `CommandLine contains "psexec.exe"`
-- Bypassed by: renaming, different tools (wmiexec, smbexec)
-
-**Chokepoint Detection:**
-- Service creation via network logon with suspicious binary paths
-- Catches: psexec, wmiexec, smbexec, custom tools, future tools
-
-## When Chokepoints Change
-
-Rare, but happens when:
-
-1. **New OS features** - Microsoft adding new authentication methods
-2. **Protocol changes** - SMBv1 → SMBv2/3 requirements
-3. **Defense forcing adaptation** - EDR blocking causes chokepoint shift
-
-Document these in `threat-evolution/chokepoint-shifts.md`
-
-## Common Chokepoint Categories
-
-### Initial Access
-- User interaction (click, download, execute)
-- Exposed services (RDP, VPN, webmail)
-- Supply chain trust relationships
-
-### Credential Access
-- Memory access (LSASS, SAM)
-- Registry access (credential storage)
-- Network traffic (cleartext protocols)
-
-### Lateral Movement
-- Authentication (valid credentials)
-- Network access (open ports)
-- Execution (service, task, registry)
-
-### Defense Evasion
-- Process/service manipulation (terminate, disable)
-- Log manipulation (clear, disable)
-- Privilege escalation (UAC bypass, token theft)
-
-### Impact
-- File encryption (ransomware)
-- Service disruption (backups, databases)
-- Data destruction
-
-## Testing Your Chokepoint
-
-Ask yourself:
-1. Can an attacker achieve this objective without meeting these conditions? **No** = Valid chokepoint
-2. Does this detection break if the tool changes? **No** = Good chokepoint
-3. Does this cover multiple tool families? **Yes** = Strong chokepoint
-4. Will this still work in 6-12 months? **Yes** = Durable chokepoint
-
-## Anti-Patterns (Not Chokepoints)
-
-- **Specific file hashes** - Too specific, bypassed instantly
-- **Exact command lines** - Easily modified
-- **Single tool signatures** - Breaks on tool evolution
-- **IP addresses** - Infrastructure changes constantly
-
-## Example Workflow
-
-**Scenario:** New ransomware family "CryptoLocker2025"
-
-**Bad Approach:**
-```
-Hunt for: CryptoLocker2025.exe
-Result: Works until they rename it
-```
-
-**Chokepoint Approach:**
-```
-1. Objective: Encrypt files for ransom
-2. Prerequisites:
-   - Stop backup services (vss, backup agents)
-   - Stop security tools (AV, EDR)
-   - File encryption capability
-   - Network for C2/exfil
-3. Chokepoint: Service manipulation + mass file modifications
-4. Detection: Service termination events + abnormal file activity
-5. Coverage: All ransomware families, not just CryptoLocker2025
-```
-
----
-
-**Remember: Attackers change tools constantly. Prerequisites remain stable.**
+A filter can improve triage while excluding a route. Validate the intended claim and record what the filter misses.

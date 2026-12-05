@@ -1,0 +1,285 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "byosi-scripting-interpreters",
+  "title": "BYOSI Scripting Interpreters",
+  "objective": {
+    "id": "objective",
+    "text": "Evaluate supplied code in a CPython process.",
+    "destination": "effect"
+  },
+  "platform": "CPython 3 on managed endpoints. This model starts after the runtime is available.",
+  "terrain": "CPython accepts a script file or source from standard input. Both interfaces deliver source to the runtime under the interpreter process identity. The executable may already be installed.",
+  "excluded": "Embedded interpreters, frozen applications and downstream actions require separate models.",
+  "refs": {
+    "platform": [
+      "CPython command-line input",
+      "https://docs.python.org/3/using/cmdline.html"
+    ],
+    "behavior": [
+      "MITRE ATT&CK T1059/006",
+      "https://attack.mitre.org/techniques/T1059/006/"
+    ]
+  },
+  "tradecraft": [
+    "Python tradecraft can reuse an installed runtime. An unfamiliar interpreter path can help select investigations.",
+    "behavior"
+  ],
+  "focus": "evaluate",
+  "entities": {
+    "caller": {
+      "label": "Invoking process",
+      "type": "process"
+    },
+    "runtime": {
+      "label": "CPython interpreter",
+      "type": "process"
+    },
+    "effect": {
+      "label": "Code evaluated",
+      "type": "outcome"
+    },
+    "source": {
+      "label": "Source supplied to runtime",
+      "type": "resource"
+    }
+  },
+  "operations": {
+    "file": {
+      "componentId": "python-input",
+      "interfaces": "Script file input",
+      "constraint": "The runtime must be able to read the referenced file.",
+      "ref": "platform"
+    },
+    "stdin": {
+      "componentId": "python-input",
+      "interfaces": "Standard input",
+      "constraint": "The input stream must carry source for this route.",
+      "ref": "platform"
+    },
+    "evaluate": {
+      "componentId": "python-runtime",
+      "interfaces": "Runtime evaluation",
+      "constraint": "Parsing must succeed and evaluation must begin.",
+      "ref": "platform"
+    }
+  },
+  "surfaces": {
+    "endpoint-process-create": {
+      "label": "File-backed invocation",
+      "producer": "endpoint",
+      "family": "process-create",
+      "prerequisite": "Require the executable identity and an invocation whose parsed arguments select file input.",
+      "delivery": "sensor-dependent"
+    },
+    "runtime-evaluation": {
+      "label": "Runtime execution trace",
+      "producer": "runtime",
+      "family": "evaluation",
+      "prerequisite": "Join an evaluation record to this interpreter instance and input context.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "file": {
+      "from": "caller",
+      "to": "runtime",
+      "bridge": "Supplies script file",
+      "kind": "resource_access",
+      "operation": "file",
+      "placement": {
+        "id": "place-file",
+        "claimId": "claim-file",
+        "claim": "Identify a file-backed interpreter invocation.",
+        "limit": "A filename does not establish the contents read.",
+        "correlation": "Require the executable identity and an invocation whose parsed arguments select file input.",
+        "roles": [
+          {
+            "surface": "endpoint-process-create",
+            "role": "direct",
+            "note": "Identify a file-backed interpreter invocation."
+          }
+        ],
+        "bundles": [
+          [
+            "endpoint-process-create"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "source"
+      ]
+    },
+    "stdin": {
+      "from": "caller",
+      "to": "runtime",
+      "bridge": "Supplies source stream",
+      "kind": "resource_access",
+      "operation": "stdin",
+      "placement": {
+        "id": "place-stdin",
+        "claimId": "claim-stdin",
+        "claim": "Attribute a source stream to the interpreter.",
+        "limit": "Process creation alone omits the stream contents.",
+        "correlation": "Require input provenance and attribution to this interpreter instance.",
+        "roles": [],
+        "bundles": [],
+        "assessment": "unverified",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "outputs": [
+        "source"
+      ]
+    },
+    "evaluate": {
+      "from": "runtime",
+      "to": "effect",
+      "bridge": "Evaluates supplied code",
+      "kind": "resource_access",
+      "operation": "evaluate",
+      "placement": {
+        "id": "place-evaluate",
+        "claimId": "claim-evaluate",
+        "claim": "Identify evaluation in the scoped interpreter.",
+        "limit": "Evaluation alone leaves later effects and operator intent open.",
+        "correlation": "Join an evaluation record to this interpreter instance and input context.",
+        "roles": [
+          {
+            "surface": "runtime-evaluation",
+            "role": "direct",
+            "note": "Identify evaluation in the scoped interpreter."
+          }
+        ],
+        "bundles": [
+          [
+            "runtime-evaluation"
+          ]
+        ],
+        "assessment": "candidate",
+        "med": "proposed",
+        "validation": {
+          "status": "unverified"
+        }
+      },
+      "inputs": [
+        "source"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "file-1",
+      "label": "File input",
+      "context": "A script argument designates a file.",
+      "start": "caller",
+      "arrival": "effect",
+      "objective": "objective",
+      "required": [
+        "file",
+        "evaluate"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "file",
+          "after": "evaluate",
+          "resource": "source",
+          "actor": "runtime",
+          "kind": "consumes-prior-output",
+          "reason": "The evaluation uses the file-backed source selected by this invocation."
+        }
+      ]
+    },
+    {
+      "id": "stdin-2",
+      "label": "Stream input",
+      "context": "Source arrives through the standard input stream.",
+      "start": "caller",
+      "arrival": "effect",
+      "objective": "objective",
+      "required": [
+        "stdin",
+        "evaluate"
+      ],
+      "optional": [],
+      "handoffs": [
+        {
+          "before": "stdin",
+          "after": "evaluate",
+          "resource": "source",
+          "actor": "runtime",
+          "kind": "consumes-prior-output",
+          "reason": "The evaluation uses source from the stream belonging to this invocation."
+        }
+      ]
+    }
+  ],
+  "artifacts": {},
+  "reviewedBindings": [],
+  "lessons": [
+    {
+      "relationship": "evaluate",
+      "question": "Must the defender see a new interpreter download?",
+      "answers": [
+        {
+          "label": "An installed interpreter can evaluate either input.",
+          "feedback": "The shared boundary is runtime evaluation.",
+          "correct": true
+        },
+        {
+          "label": "Both routes require a new download.",
+          "feedback": "Distribution precedes the modeled invocation.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "stdin",
+      "question": "Which input can be missing from a process creation record?",
+      "answers": [
+        {
+          "label": "The fact that a new interpreter process started.",
+          "feedback": "A process-creation record covers the launch if collection is configured.",
+          "correct": false
+        },
+        {
+          "label": "Source delivered over standard input.",
+          "feedback": "The stream can be supplied after startup.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "file",
+      "question": "What helps prioritize an unfamiliar Python executable?",
+      "answers": [
+        {
+          "label": "Alert on every Python file read as code execution.",
+          "feedback": "A read can serve inspection or compilation as well as execution.",
+          "correct": false
+        },
+        {
+          "label": "Compare its provenance and script location with managed runtimes.",
+          "feedback": "Installed developer tools and packaged runtimes have different local baselines.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "tuning": "Compare interpreter provenance and interactive use with approved developer and automation workloads.",
+  "components": {
+    "python-input": "CPython input handling",
+    "python-runtime": "CPython runtime"
+  },
+  "mapEmphasis": [
+    "evaluate"
+  ],
+  "inventoryNote": "A process-creation predicate can select interpreter startups. Evaluated input and its provenance require a separate observation."
+}

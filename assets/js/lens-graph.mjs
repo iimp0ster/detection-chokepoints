@@ -17,7 +17,7 @@ export function projectTrace(nodes, edges, groupTitles = {}) {
   });
 }
 
-export function createLensGraph(root, {onSelect, onDraw}) {
+export function createLensGraph(root, {onSelect, onDraw, arrange}) {
   const find = selector => root.querySelector(selector);
   const canvas = find("[data-lens-canvas]");
   const viewport = find("[data-lens-viewport]");
@@ -35,7 +35,7 @@ export function createLensGraph(root, {onSelect, onDraw}) {
   function draw() {
     if (!edges.length) return;
     const next = drawGraphCanvas(canvas, viewport, edges, {
-      namespace, scale, relationshipTargets: true, lensCompact: true,
+      namespace, scale, terrainSpacing: Boolean(arrange), relationshipTargets: true, lensCompact: true,
       onNode: node => onSelect(node.key),
       onEdge: edge => onSelect(edge.key)
     });
@@ -55,6 +55,7 @@ export function createLensGraph(root, {onSelect, onDraw}) {
     onDraw();
     const placeMarkers = () => {
       if (graph !== next) return;
+      if (arrange) return arrange(graph);
       for (const [edge, control] of graph.relationships) {
         if (edge.placement) positionBoundaryAnchor(control.line, control.anchor, control.button.parentElement, true);
       }
@@ -148,6 +149,7 @@ export function createLensGraph(root, {onSelect, onDraw}) {
         updateGraphControl(button, node, node.key === selected, describe, button.querySelector("small"));
         button.classList.toggle("behavior-node-on-path", node.key === selected || related.has(node.key));
       }
+      if (arrange) arrange(graph);
     },
     focus(key) {
       if (!graph) return;

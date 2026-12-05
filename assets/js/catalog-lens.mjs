@@ -3,6 +3,9 @@ import {createLensGraph, projectTrace} from "./lens-graph.mjs";
 import {describeLens, evidenceMatrix, guideNavigation, investigationPlan, placementFor} from "./lens-evidence.mjs";
 import {inspectorSection, lensDisclosure, replaceLensInspector} from "./lens-inspector.mjs";
 
+import {arrangeTerrainGraph} from "./terrain-graph-layout.mjs";
+import {terrainInspector} from "./catalog-terrain.mjs";
+
 export function guideLead(matrix, telemetry) {
   const {direct} = investigationPlan(matrix);
   if (direct.selected.length) {
@@ -16,7 +19,7 @@ export function guideLead(matrix, telemetry) {
   return "This step has no mapped direct source. Check a related interaction for an initial lead.";
 }
 
-const stages = [
+const defaultStages = [
   {title: "Find the boundary", hint: ({edge, focus}) => edge?.id === focus.id
     ? focus.detail : "Select “" + focus.label + "” to examine the boundary.", follow: true},
   {title: "Find an investigation lead", hint: ({edge, matrix, telemetry}) => edge
@@ -51,23 +54,43 @@ export function mountCatalogLens(root, model) {
   const follow = find("[data-catalog-follow]");
   const nodes = new Map(model.nodes.map(node => ["node:" + node.id, node]));
   const edges = new Map(model.edges.map(edge => ["edge:" + edge.id, edge]));
+  const terrainPilot = model.format === "catalog-lens/terrain-pilot";
+  const stages = terrainPilot ? model.lessons : defaultStages;
+  const routeSelect = find("[data-catalog-route]");
+  const answers = new Map();
   const focus = edges.get("edge:" + model.focus);
   const objective = model.learning?.goal || "Find an initial lead for “" + focus.label + "” and explain its limit.";
-  const trace = projectTrace(
-    model.nodes.map(node => ({...node, name: node.label, key: "node:" + node.id})),
-    model.edges.map(edge => ({...edge, key: "edge:" + edge.id,
-      placement: placementFor(edge.state, edge.boundary, Boolean(edge.detector))})),
-    model.groups
-  );
-  const state = {mode: "explore", key: "edge:" + focus.id, stage: 0, lenses: new Set()};
-  const graph = createLensGraph(root, {onSelect: select, onDraw: updateGraph});
+  const state = {perspective: "behavior", mode: "explore", key: "edge:" + focus.id, stage: 0, lenses: new Set()};
+  function currentRoute() {
+    return model.terrainRoutes?.find(r => r.id === routeSelect?.value);
+  }
+
+  function traceForPerspective() {
+    const route = currentRoute();
+    const routeEdges = route ? model.edges.filter(e => route.required.includes(e.id) || route.optional.includes(e.id)) : model.edges;
+    return projectTrace(
+      model.nodes.map(node => ({...node, name: node.label, key: "node:" + node.id})),
+      routeEdges.map(edge => ({
+        ...edge, key: "edge:" + edge.id,
+        label: terrainPilot && state.perspective === "terrain" ? edge.mechanism.component + " · " + edge.label : edge.label,
+        placement: terrainPilot
+          ? placementFor(edge.placement.assessment === "unverified" ? "unresolved" : "contextual", edge.boundary, edge.placement.assessment === "candidate")
+          : placementFor(edge.state, edge.boundary, Boolean(edge.detector))
+      })), model.groups
+    );
+  }
+  const graph = createLensGraph(root, {onSelect: select, onDraw: updateGraph, arrange: terrainPilot ? arrangeTerrainGraph : null});
 
   function announce(text) {
     message.textContent = text;
   }
 
   function updateGraph() {
-    graph.update(state.key, key => describeLens(edges.get(key), state.lenses));
+    graph.update(state.key, key => {
+      const edge = edges.get(key);
+      if (!terrainPilot || state.perspective === "telemetry") return describeLens(edge, state.lenses);
+      return {visibility: "unmapped", mark: "", label: edge?.scope || nodes.get(key)?.label || ""};
+    });
   }
 
   function select(key) {
@@ -120,7 +143,9 @@ export function mountCatalogLens(root, model) {
       element("h4", "", item.label)];
 
     if (node) {
-      const related = model.edges.filter(rel => rel.from === node.id || rel.to === node.id);
+      const route = currentRoute();
+      const related = model.edges.filter(rel => (rel.from === node.id || rel.to === node.id)
+        && (!route || route.required.includes(rel.id) || route.optional.includes(rel.id)));
       const links = element("ul", "lens-related");
       for (const rel of related) {
         const row = element("li");
@@ -137,6 +162,10 @@ export function mountCatalogLens(root, model) {
       return;
     }
 
+    if (terrainPilot) {
+      replaceLensInspector(inspector, state.key, ...terrainInspector(model, edge, state.perspective, state.mode, state.lenses));
+      return;
+    }
     const placement = placementFor(edge.state, edge.boundary, Boolean(edge.detector));
     const prepared = describeLens(edge, state.lenses);
     const plan = investigationPlan(matrix);
@@ -190,6 +219,31 @@ export function mountCatalogLens(root, model) {
   }
 
   function renderJudgment(stage, edge) {
+    if (terrainPilot) {
+      judgment.hidden = false;
+      if (judgment.dataset.step === String(state.stage)) return;
+      judgment.dataset.step = state.stage;
+      const choices = element("fieldset", "lens-judgment");
+      choices.append(element("legend", "", "Choose an explanation"));
+      const result = element("p", "ce-guide-feedback");
+      result.setAttribute("role", "status");
+      for (const [index, answer] of stage.answers.entries()) {
+        const label = element("label", "", answer.label);
+        const input = element("input");
+        input.type = "radio";
+        input.name = root.id + "-lesson-" + state.stage;
+        input.checked = answers.get(state.stage) === index;
+        if (input.checked) result.textContent = answer.feedback;
+        input.addEventListener("change", () => {
+          answers.set(state.stage, index);
+          result.textContent = answer.feedback;
+        });
+        label.prepend(input);
+        choices.append(label);
+      }
+      judgment.replaceChildren(choices, result);
+      return;
+    }
     const learning = model.learning;
     judgment.hidden = !stage.judgment || !learning || edge?.id !== focus.id;
     if (judgment.hidden || judgment.childElementCount) return;
@@ -223,17 +277,28 @@ export function mountCatalogLens(root, model) {
     if (guide.hidden) return;
     const navigation = guideNavigation(stages, state.stage);
     find("[data-catalog-progress]").textContent = navigation.progress;
-    find("[data-catalog-prompt]").textContent = navigation.stage.title;
-    find("[data-catalog-hint]").textContent = (state.stage === 0 ? objective + " " : "")
+    find("[data-catalog-prompt]").textContent = terrainPilot ? navigation.stage.question : navigation.stage.title;
+    find("[data-catalog-hint]").textContent = terrainPilot ? "Consider “" + edges.get("edge:" + navigation.stage.relationship).label + "”." : (state.stage === 0 ? objective + " " : "")
       + navigation.stage.hint({edge, matrix, focus, telemetry: model.telemetry});
     renderJudgment(navigation.stage, edge);
-    follow.hidden = !navigation.stage.follow || edge?.id === focus.id;
+    follow.hidden = terrainPilot ? edge?.id === navigation.stage.relationship : !navigation.stage.follow || edge?.id === focus.id;
     back.hidden = navigation.previous === null;
     next.textContent = navigation.next === null ? "Explore further" : "Next";
   }
 
+  function followLesson() {
+    const id = stages[state.stage].relationship;
+    const route = currentRoute();
+    if (route && !route.required.includes(id) && !route.optional.includes(id)) {
+      routeSelect.value = "";
+      showRoute();
+    }
+    state.key = "edge:" + id;
+  }
+
   function setMode(mode) {
     state.mode = mode;
+    if (terrainPilot && mode === "learn") followLesson();
     render();
     announce(mode === "learn" ? "Learn. " + guideNavigation(stages, state.stage).progress + "."
       : mode === "strategy" ? "Detection Strategy." : "Explore.");
@@ -241,11 +306,72 @@ export function mountCatalogLens(root, model) {
 
   function move(stage) {
     state.stage = stage;
+    if (terrainPilot) followLesson();
     render();
     find("[data-catalog-prompt]").focus();
     announce(guideNavigation(stages, stage).progress + ".");
   }
 
+  function showRoute() {
+    const route = model.terrainRoutes.find(r => r.id === routeSelect.value);
+    const strip = find("[data-route-traversal]");
+    strip.replaceChildren();
+    if (route) {
+      const sequence = element("ol", "terrain-itinerary");
+      for (const step of route.steps) {
+        const row = element("li");
+        const e = edges.get("edge:" + step.id);
+        if (step.handoff) row.append(element("span", "terrain-handoff", "Input handoff · " + step.handoff.label));
+        const button = element("button", "behavior-canvas-control", e.label);
+        button.type = "button";
+        button.addEventListener("click", () => select("edge:" + step.id));
+        row.append(button);
+        sequence.append(row);
+      }
+      strip.append(element("p", "", "Modeled sequence · " + route.label), sequence);
+      for (const id of route.optional) strip.append(element("p", "", "Optional anchor · " + edges.get("edge:" + id).label));
+      state.key = "edge:" + route.required[0];
+    }
+    graph.replace(traceForPerspective());
+    render();
+  }
+  routeSelect?.addEventListener("change", showRoute);
+  if (terrainPilot) {
+    const page = root.closest("article,main") || root.parentElement;
+    const map = page?.querySelector("[data-terrain-map]");
+    map?.addEventListener("click", event => {
+      const link = event.target.closest("a[data-terrain-rel]");
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const key = "edge:" + link.dataset.terrainRel;
+      if (!edges.has(key)) return;
+      event.preventDefault();
+      routeSelect.value = link.dataset.terrainRoute;
+      state.perspective = "terrain";
+      find("[data-catalog-perspective]").value = "terrain";
+      state.mode = "strategy";
+      showRoute();
+      select(key);
+      heading.focus();
+      heading.scrollIntoView({block: "center"});
+    });
+    const theme = page?.querySelector("[data-pilot-theme]");
+    if (theme) {
+      function setTheme(dark) {
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        theme.textContent = dark ? "Light theme" : "Dark theme";
+      }
+      setTheme(!matchMedia("(prefers-color-scheme: light)").matches);
+      theme.hidden = false;
+      theme.addEventListener("click", () => setTheme(document.documentElement.dataset.theme !== "dark"));
+    }
+  }
+  const perspectives = find("[data-catalog-perspective]");
+  perspectives?.addEventListener("change", () => {
+    state.perspective = perspectives.value;
+    graph.replace(traceForPerspective());
+    render();
+    announce(perspectives.selectedOptions[0].textContent + " perspective. " + (edges.get(state.key) || nodes.get(state.key)).label);
+  });
   for (const button of modeButtons) button.addEventListener("click", () => setMode(button.dataset.catalogMode));
   for (const input of root.querySelectorAll("[data-catalog-source]")) {
     input.checked = false;
@@ -275,7 +401,11 @@ export function mountCatalogLens(root, model) {
     }
   });
   follow.addEventListener("click", () => {
-    select("edge:" + focus.id);
+    if (terrainPilot && routeSelect.value) {
+      routeSelect.value = "";
+      showRoute();
+    }
+    select("edge:" + (terrainPilot ? stages[state.stage].relationship : focus.id));
     graph.focus(state.key);
   });
   jump.addEventListener("click", () => heading.focus());
@@ -285,7 +415,7 @@ export function mountCatalogLens(root, model) {
     if (target instanceof HTMLDetailsElement) target.open = true;
   });
   find("[data-catalog-ui]").hidden = false;
-  graph.replace(trace);
+  graph.replace(traceForPerspective());
   render();
   find("[data-catalog-fallback]").hidden = true;
   find("[data-lens-modes]").hidden = false;
@@ -296,7 +426,7 @@ if (typeof document !== "undefined") {
   for (const root of document.querySelectorAll("[data-catalog-lens]")) {
     try {
       const model = JSON.parse(root.dataset.model);
-      if (model.format === "catalog-lens/v1") mountCatalogLens(root, model);
+      if (["catalog-lens/v1", "catalog-lens/terrain-pilot"].includes(model.format)) mountCatalogLens(root, model);
     } catch (error) {
       root.querySelector("[data-catalog-ui]").hidden = true;
       console.warn("Inline Lens Explorer unavailable.", error);

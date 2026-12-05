@@ -37,6 +37,8 @@
   <div class="chokepoint-layout max-w-[1100px] mx-auto px-6 pt-8 pb-20">
 {% include chokepoint-sidebar.html research=true entry=exercises exercise_anchor=exercise_anchor replay_title=exercise_replay_title %}
     <article class="chokepoint-content ac-prose">
+      {% assign terrain = site.data.catalog_terrain_generated[page.exercise_profile] %}
+      {% if terrain %}{% include catalog-terrain-content.html model=terrain prefix="terrain-" lens_instance="terrain-lens" %}{% endif %}
       {%- assign content_sections = content | split: '<!-- defensive-coverage -->' -%}
       {%- if content_sections.size == 2 -%}
       {{ content_sections[0] }}

@@ -1,0 +1,448 @@
+{
+  "format": "terrain-catalog/v2",
+  "slug": "trusted-binary-dll-sideloading",
+  "title": "Trusted Binary DLL Sideloading",
+  "objective": {
+    "id": "objective",
+    "text": "Bring an unintended library into a trusted executable’s address space, where its code could run.",
+    "destination": "resolved-module"
+  },
+  "platform": "Windows desktop applications using the conventional loader. This first-load model covers unpackaged processes.",
+  "terrain": "The Windows loader resolves a module reference and maps the selected image into the process. An import can name a dependency at startup. Running code can request another module later. Search policy, redirection and the process’s existing modules affect the choice.",
+  "excluded": "Already-loaded modules, custom loaders, packaged applications and proof of subsequent code execution fall outside these routes.",
+  "refs": {
+    "loader": [
+      "Windows DLL search order",
+      "https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-search-order"
+    ],
+    "dll": [
+      "About dynamic-link libraries",
+      "https://learn.microsoft.com/en-us/windows/win32/dlls/about-dynamic-link-libraries"
+    ],
+    "sysmon": [
+      "Sysmon image-load collection",
+      "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon"
+    ],
+    "report": [
+      "K7’s ValleyRAT investigation",
+      "https://labs.k7computing.com/index.php/fake-microsoft-teams-campaign-delivers-valleyrat-via-nsis-installer-and-dll-sideloading/"
+    ]
+  },
+  "tradecraft": [
+    "K7 describes a signed GameBox executable loading a companion DLL. The host’s signature describes the executable. The library has its own path, identity and signing context.",
+    "report"
+  ],
+  "focus": "module-map",
+  "entities": {
+    "trusted-host": {
+      "type": "process",
+      "label": "Trusted executable"
+    },
+    "dependency": {
+      "type": "resource",
+      "label": "Import dependency"
+    },
+    "request": {
+      "type": "resource",
+      "label": "Runtime module reference"
+    },
+    "resolved-module": {
+      "type": "module",
+      "label": "DLL mapped into host"
+    },
+    "selected-image": {
+      "type": "file",
+      "label": "Selected DLL image"
+    }
+  },
+  "operations": {
+    "resolve": {
+      "interfaces": "Conventional module resolution",
+      "constraint": "The reference and process search policy constrain the selected image.",
+      "ref": "loader",
+      "componentId": "windows-loader"
+    },
+    "map": {
+      "interfaces": "Executable image mapping",
+      "constraint": "These routes require a first mapping of the selected DLL before its code can execute in this process.",
+      "ref": "dll",
+      "componentId": "windows-loader-and-memory-manager"
+    },
+    "startup": {
+      "interfaces": "Executable import table",
+      "constraint": "The executable names a dependency at startup.",
+      "ref": "dll",
+      "componentId": "windows-loader"
+    },
+    "dynamic": {
+      "interfaces": "Runtime library request",
+      "constraint": "Running code supplies a module reference to the loader.",
+      "ref": "dll",
+      "componentId": "running-process"
+    }
+  },
+  "surfaces": {
+    "sysmon-image": {
+      "label": "Sysmon image load",
+      "producer": "sysmon",
+      "family": "image-load",
+      "prerequisite": "Enable and retain matching ImageLoad events.",
+      "delivery": "native"
+    },
+    "forwarded-image": {
+      "label": "Forwarded Sysmon image load",
+      "producer": "sysmon",
+      "family": "image-load",
+      "prerequisite": "Retain original event identity and process/module fields.",
+      "delivery": "forwarded"
+    },
+    "edr-module": {
+      "label": "Endpoint module inventory event",
+      "producer": "endpoint",
+      "family": "module-load",
+      "prerequisite": "Verify the sensor records first mappings and preserves module path and process identity.",
+      "delivery": "sensor-dependent"
+    }
+  },
+  "relationships": {
+    "import": {
+      "from": "trusted-host",
+      "bridge": "Supplies import reference",
+      "to": "dependency",
+      "kind": "resource_access",
+      "operation": "startup",
+      "placement": {
+        "id": "place-import",
+        "claimId": "claim-import",
+        "claim": "Identify the dependency requested during startup.",
+        "limit": "An import entry alone cannot identify the DLL selected on this machine.",
+        "roles": [],
+        "bundles": [],
+        "correlation": "Establish dependency identity and the effective loader context.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "boundary"
+      }
+    },
+    "runtime": {
+      "from": "trusted-host",
+      "bridge": "Requests a library at runtime",
+      "to": "request",
+      "kind": "resource_access",
+      "operation": "dynamic",
+      "placement": {
+        "id": "place-runtime",
+        "claimId": "claim-runtime",
+        "claim": "Identify the runtime request.",
+        "limit": "A later module record leaves the initiating API unresolved.",
+        "roles": [],
+        "bundles": [],
+        "correlation": "A trace of the initiating call would be needed.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "boundary"
+      }
+    },
+    "module-map": {
+      "from": "trusted-host",
+      "bridge": "Maps the resolved library",
+      "to": "resolved-module",
+      "kind": "module_load",
+      "operation": "map",
+      "placement": {
+        "id": "place-module-map",
+        "claimId": "claim-module-map",
+        "claim": "Identify the recorded process and DLL mapping.",
+        "limit": "Malicious intent, entry-point execution and the cause of a later effect remain open.",
+        "roles": [
+          {
+            "surface": "sysmon-image",
+            "role": "direct",
+            "note": "Records the process image and DLL path."
+          },
+          {
+            "surface": "forwarded-image",
+            "role": "direct",
+            "note": "Another delivery of the same Sysmon record. Copies of one original event provide no independent corroboration."
+          },
+          {
+            "surface": "edr-module",
+            "role": "direct",
+            "note": "Can record the process and module pair. Origin depends on the sensor."
+          }
+        ],
+        "bundles": [
+          [
+            "sysmon-image"
+          ],
+          [
+            "forwarded-image"
+          ],
+          [
+            "edr-module"
+          ]
+        ],
+        "correlation": "Resolve the process instance on the same host. Verify image and module fields. Deduplicate forwarded event identities.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "candidate"
+      },
+      "inputs": [
+        "selected-image"
+      ]
+    },
+    "resolve": {
+      "from": "trusted-host",
+      "bridge": "Resolves the module reference",
+      "to": "selected-image",
+      "kind": "resource_access",
+      "operation": "resolve",
+      "placement": {
+        "id": "place-resolve",
+        "claimId": "claim-resolve",
+        "claim": "Identify which image the loader selected for the supplied reference.",
+        "limit": "The chosen image alone leaves the lookup sequence and later mapping unresolved.",
+        "roles": [],
+        "bundles": [],
+        "correlation": "Tie the initiating reference and selected image to the same loader activity.",
+        "validation": {
+          "status": "unverified"
+        },
+        "med": "proposed",
+        "assessment": "boundary"
+      },
+      "inputs": [
+        "dependency",
+        "request"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "imports",
+      "label": "Startup import",
+      "objective": "objective",
+      "required": [
+        "import",
+        "resolve",
+        "module-map"
+      ],
+      "optional": [],
+      "context": "The loader uses the import reference for the trusted process’s first mapping.",
+      "start": "trusted-host",
+      "arrival": "resolved-module",
+      "handoffs": [
+        {
+          "before": "import",
+          "after": "resolve",
+          "resource": "dependency",
+          "kind": "consumes-prior-output",
+          "actor": "trusted-host",
+          "reason": "The loader consumes this reference to select a DLL image for the host."
+        },
+        {
+          "before": "resolve",
+          "after": "module-map",
+          "resource": "selected-image",
+          "actor": "trusted-host",
+          "kind": "consumes-prior-output",
+          "reason": "The mapping uses the image selected by this resolution in the same host."
+        }
+      ]
+    },
+    {
+      "id": "dynamic",
+      "label": "Runtime load",
+      "objective": "objective",
+      "required": [
+        "runtime",
+        "resolve",
+        "module-map"
+      ],
+      "optional": [],
+      "context": "The same process consumes the resolved runtime reference.",
+      "start": "trusted-host",
+      "arrival": "resolved-module",
+      "handoffs": [
+        {
+          "before": "runtime",
+          "after": "resolve",
+          "resource": "request",
+          "kind": "consumes-prior-output",
+          "actor": "trusted-host",
+          "reason": "The loader consumes this reference to select a DLL image for the host."
+        },
+        {
+          "before": "resolve",
+          "after": "module-map",
+          "resource": "selected-image",
+          "actor": "trusted-host",
+          "kind": "consumes-prior-output",
+          "reason": "The mapping uses the image selected by this resolution in the same host."
+        }
+      ]
+    }
+  ],
+  "artifacts": {
+    "dll-baseline": {
+      "path": "sigma-rules/trusted-binary-dll-sideloading/research.yml",
+      "profile": "Research",
+      "type": "sigma",
+      "nativeId": "2dac8610-edb0-4864-8fd1-a950e94217b2",
+      "digests": [
+        "ee611051d0b209f35b3589cf088d9b0490287410ac8cb1dc76388b81c1d0a22d"
+      ],
+      "status": "active",
+      "provenance": "catalog",
+      "revision": "9cd9c930dcd70b4cf2748d93eb591146bbb0f805"
+    },
+    "dll-staging": {
+      "path": "sigma-rules/trusted-binary-dll-sideloading/hunt.yml",
+      "profile": "Hunt",
+      "type": "sigma",
+      "nativeId": "324de2a7-a061-478e-a6de-fb694f0b06db",
+      "digests": [
+        "9a06774f622a61d049db22c4e58cf1e34e849d92989554e4c0dd74a216ca89a6"
+      ],
+      "status": "active",
+      "provenance": "catalog",
+      "revision": "9cd9c930dcd70b4cf2748d93eb591146bbb0f805"
+    }
+  },
+  "tuning": "Baseline expected process and library pairs by application version. Use path selection for investigations and verify host trust separately.",
+  "reviewedBindings": [
+    {
+      "placement": "place-module-map",
+      "relationship": "module-map",
+      "claim": "claim-module-map",
+      "artifact": "dll-baseline",
+      "kind": "module_load",
+      "operation": "map",
+      "predicate": "selection",
+      "selections": [
+        "selection"
+      ],
+      "fields": [
+        "Image",
+        "ImageLoaded"
+      ],
+      "producer": "sysmon",
+      "eventFamily": "image-load",
+      "provider": "Windows image-load provider with executable and DLL path semantics. Sysmon Event 7 is one source.",
+      "coverage": "Executable image loading a DLL. The selector does not test host trust.",
+      "externalCorrelation": "Single-record baseline. Validate host trust separately.",
+      "prerequisite": "Verify provider configuration, field mapping and backend translation against representative local records.",
+      "translationCandidates": [
+        "edr-module"
+      ]
+    },
+    {
+      "placement": "place-module-map",
+      "relationship": "module-map",
+      "claim": "claim-module-map",
+      "artifact": "dll-staging",
+      "kind": "module_load",
+      "operation": "map",
+      "predicate": "selection_load and (selection_user_staging_path or selection_valleyrat_path or selection_hazybeacon_path)",
+      "selections": [
+        "selection_load",
+        "selection_user_staging_path",
+        "selection_valleyrat_path",
+        "selection_hazybeacon_path"
+      ],
+      "fields": [
+        "Image",
+        "ImageLoaded"
+      ],
+      "producer": "sysmon",
+      "eventFamily": "image-load",
+      "provider": "Windows image-load provider preserving full executable and loaded-module paths.",
+      "coverage": "Selects configured path patterns within image-load records. Other locations fall outside this rule.",
+      "externalCorrelation": "Single-record path selection. File provenance and host trust require separate checks.",
+      "prerequisite": "Verify provider configuration, field mapping and backend translation against representative local records.",
+      "translationCandidates": [
+        "edr-module"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "relationship": "import",
+      "question": "A dependency is named at startup. What destination does this first-load route seek?",
+      "answers": [
+        {
+          "label": "A selected DLL mapped in the trusted host",
+          "feedback": "The import supplies a reference. Resolution chooses an image before the host can map it.",
+          "correct": true
+        },
+        {
+          "label": "A second process launched from the DLL",
+          "feedback": "This route stays inside the host’s address space. A child process would be a separate effect.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "resolve",
+      "question": "Which step connects a runtime request to the same boundary as a startup import?",
+      "answers": [
+        {
+          "label": "The process must issue both forms of request",
+          "feedback": "Either route can supply the reference independently.",
+          "correct": false
+        },
+        {
+          "label": "The loader selects an image for that reference",
+          "feedback": "Both routes pass the selected image to mapping. The runtime call and startup import are alternatives.",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "relationship": "module-map",
+      "question": "Sysmon and its forwarded copy both name the same DLL. What can the records support?",
+      "answers": [
+        {
+          "label": "One process-to-module mapping",
+          "feedback": "Both deliveries have the same origin. Code execution or intent needs other evidence.",
+          "correct": true
+        },
+        {
+          "label": "Independent confirmation that DLL code ran",
+          "feedback": "Forwarding duplicates the mapping record. It adds neither a new producer nor execution evidence.",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "relationship": "module-map",
+      "question": "Only an endpoint module feed is available. How would you use the Hunt artifact?",
+      "answers": [
+        {
+          "label": "Enable Hunt and treat every mapping as an alert",
+          "feedback": "Hunt selects particular staging paths. A profile establishes neither coverage nor alert performance.",
+          "correct": false
+        },
+        {
+          "label": "Verify and translate its path fields before testing it",
+          "feedback": "The feed could show the mapping. Its fields and filter semantics still have to match the Sigma selection.",
+          "correct": true
+        }
+      ]
+    }
+  ],
+  "components": {
+    "windows-loader": "Windows loader",
+    "windows-loader-and-memory-manager": "Windows loader and memory manager",
+    "running-process": "Running process"
+  },
+  "mapEmphasis": [
+    "map"
+  ]
+}

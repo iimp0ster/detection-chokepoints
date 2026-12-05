@@ -71,3 +71,5 @@ scripts/bulletproof_asns.yml
 /_data/chokepoint_exercises_generated.json
 /assets/sigma/container-escape-variations/
 /_data/catalog_lenses_generated.json
+/_data/catalog_terrain_generated.json
+/assets/catalog-rules/
