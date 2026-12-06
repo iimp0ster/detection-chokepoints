@@ -109,7 +109,12 @@ class TrendIntegrationTest(unittest.TestCase):
         if not site.exists():
             self.skipTest("Requires Jekyll build")
         site_manifest(site)
-        self.assertFalse((site / "trends/agentic-offensive-frameworks/index.html").exists())
+        page = site / "trends/agentic-offensive-frameworks/index.html"
+        html = page.read_text(encoding="utf8")
+        self.assertEqual(html.count(" data-agentic-case"), 4)
+        self.assertEqual(html.count("<div data-trend-procedure>"), 24)
+        self.assertNotIn('name="robots" content="noindex"', html)
+        self.assertIn('/trends/agentic-offensive-frameworks/', (site / "trends/index.html").read_text(encoding="utf8"))
         for slug in ("masq-infra", "clickgrab", "edge-exploits"):
             with self.subTest(slug=slug):
                 html = (site / "trends" / slug / "index.html").read_text(encoding="utf8")

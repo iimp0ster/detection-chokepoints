@@ -50,7 +50,9 @@ function mount(root) {
     const supports = inspectorSection("Potential visibility",
       element("p", "", evidenceRoles[selection.role] + " · " + selection.surfaceLabel),
       element("p", "", visibility.label + ". " + selection.limit));
-    const link = root.querySelector('[id="case-' + study.id + '-' + selection.id + '"] a');
+    const reference = root.querySelector('[id="case-' + study.id + '-' + selection.id + '"]');
+    const link = reference?.querySelector("[data-trend-catalog]");
+    const procedure = reference?.querySelector("[data-trend-procedure]");
     const placement = inspectorSection("Catalog and detector placement",
       element("p", "", selection.mapping?.limit || "Placement unassigned for this relationship."));
     if (link) placement.append(link.cloneNode(true));
@@ -59,6 +61,7 @@ function mount(root) {
         element("p", "", byKey.get("node:" + selection.from).name + " → " + selection.label + " → " + byKey.get("node:" + selection.to).name),
         element("p", "", "Source status · " + selection.state)),
       supports, placement);
+    if (procedure) inspector.append(procedure.cloneNode(true));
     status.textContent = label + ". " + selection.state + ". " + visibility.label;
   }
 
@@ -101,7 +104,8 @@ function mount(root) {
   view.addEventListener("change", updateView);
   ui.hidden = false;
   updateView();
-  root.querySelector("[data-trend-static]").open = false;
+  const staticReference = root.querySelector("[data-trend-static]");
+  staticReference.open = Boolean(root.closest("[data-agentic-case]") && staticReference.querySelector(":target"));
 }
 
 if (typeof document !== "undefined") {
