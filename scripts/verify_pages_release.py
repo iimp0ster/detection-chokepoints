@@ -24,7 +24,14 @@ class ReleaseError(ValueError):
 
 
 APPROVAL_FIELDS = {"repository", "revision", "site_sha256", "expires_at", "signature"}
-PRIVATE_TRENDS = {"assets/data/agentic-offensive-frameworks.json", "trends/agentic-offensive-frameworks"}
+AGENTIC_ROUTE = "trends/agentic-offensive-frameworks"
+AGENTIC_PAGE = f"{AGENTIC_ROUTE}/index.html"
+AGENTIC_STYLESHEET = "assets/css/agentic-study.css"
+# Exact production HTML reviewed for this study. Update only with a reviewed projection.
+APPROVED_AGENTIC_FILES = {
+    AGENTIC_PAGE: "67c4c3a248e856d46fc7c41f6a94339487600bf103de2f3be521cba1e3d3f6fe",
+    AGENTIC_STYLESHEET: "90a2ed10ab39cb860114bb9ff7aef960cfd27cacb15b957fc82d7c4486d5b68e",
+}
 
 
 def canonical(value):
@@ -39,16 +46,30 @@ def site_manifest(root):
     policy = load_policy()
     for path in sorted(root.rglob("*")):
         name = path.relative_to(root).as_posix()
+        lower_name = name.lower()
+        in_agentic_route = lower_name == AGENTIC_ROUTE or lower_name.startswith(AGENTIC_ROUTE + "/")
         if (path.is_symlink() or path_problem(name, "artifact")
-                or any(name.lower() == item or name.lower().startswith(item + "/") for item in PRIVATE_TRENDS)):
+                or lower_name.startswith("assets/data/agentic-")
+                or (in_agentic_route and name not in {AGENTIC_ROUTE, AGENTIC_PAGE})
+                or lower_name.startswith(AGENTIC_STYLESHEET + "/")
+                or (lower_name == AGENTIC_STYLESHEET and name != AGENTIC_STYLESHEET)):
             raise ReleaseError("the built site contains a forbidden path or symlink")
+        if (name == AGENTIC_ROUTE and not path.is_dir()) or (name in APPROVED_AGENTIC_FILES and not path.is_file()):
+            raise ReleaseError("the approved Agentic route is incomplete")
         if path.is_file():
             data = path.read_bytes()
             if problem := file_problem(name, data, "artifact", policy):
                 raise ReleaseError(f"the built site contains unapproved publication content ({problem})")
-            files[name] = sha256(data).hexdigest()
+            digest = sha256(data).hexdigest()
+            if name in APPROVED_AGENTIC_FILES and digest != APPROVED_AGENTIC_FILES[name]:
+                raise ReleaseError("the Agentic files differ from the approved public projection")
+            files[name] = digest
         elif not path.is_dir():
             raise ReleaseError("the built site contains a special file")
+    required = APPROVED_AGENTIC_FILES.keys()
+    present = required & files.keys()
+    if ((root / AGENTIC_ROUTE).exists() or present) and present != required:
+        raise ReleaseError("the approved Agentic route is incomplete")
     return {"sha256": sha256(canonical(files)).hexdigest(), "files": files}
 
 

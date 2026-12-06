@@ -1,0 +1,776 @@
+[
+  {
+    "id": "a01",
+    "title": "ARTEX-associated AWS log searches",
+    "url": "https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/",
+    "source": "Datadog Security Labs",
+    "scope": "October 2026. Published November 9, 2026.",
+    "lineage": "The publisher separated this long-term-key cluster from the Cognito activity. Endpoint process ancestry and per-request agent control remain unknown.",
+    "groups": {
+      "logs": "CloudWatch log search",
+      "delivery": "Downstream disclosure"
+    },
+    "nodes": [
+      {
+        "id": "caller",
+        "name": "IAM principal using a long-term key",
+        "type": "identity"
+      },
+      {
+        "id": "logs",
+        "name": "Scoped CloudWatch log group",
+        "type": "resource"
+      },
+      {
+        "id": "disclosure",
+        "name": "Downstream recipient unverified",
+        "type": "outcome"
+      },
+      {
+        "id": "logs-delivery",
+        "name": "Scoped CloudWatch log group",
+        "type": "resource"
+      }
+    ],
+    "edges": [
+      {
+        "id": "log-search",
+        "from": "caller",
+        "to": "logs",
+        "group": "logs",
+        "label": "Queries log events",
+        "state": "reported",
+        "kind": "api_request",
+        "role": "direct",
+        "surface": "aws-management",
+        "surfaceLabel": "AWS CloudTrail management events",
+        "limit": "The request does not establish returned log entries or onward transfer.",
+        "procedure": "During the October collection, repeated searches targeted financial names and later file, storage, secret and database categories. Datadog reported reuse of the same key on October 20 and a consistent limit of 1,000.",
+        "operationLabel": "CloudWatch Logs FilterLogEvents",
+        "fields": "eventSource, eventName, userIdentity.type, userIdentity.accessKeyId, eventTime, requestID, requestParameters.limit when present",
+        "correlation": "Retain account and session/key reference, then scope the log group from request metadata and confirm the API result. Seek separate service or destination evidence before claiming disclosure.",
+        "tuning": "Alert on log searches outside the principal’s normal workload and log-group scope. Treat the cap and search categories as contextual features. Verify CloudTrail coverage and parameter availability.",
+        "sourceAnchor": "activity-cluster-1-post-exploitation-following-compromised-access-keys",
+        "mapping": {
+          "entry": "aws-credential-permission-enumeration",
+          "relationship": "control-probe",
+          "operation": "request",
+          "placement": "place-control-probe",
+          "claim": "claim-control-probe",
+          "scope": "same-boundary",
+          "limit": "This maps the authenticated AWS management request. The reviewed STS identity-lookup predicate belongs to a different operation.",
+          "catalogCandidates": [],
+          "excludedArtifact": {
+            "id": "aws-orient",
+            "nativeId": "3c1f7a92-6b04-4d55-9e88-2a0c5f31b7de",
+            "path": "sigma-rules/aws-credential-permission-enumeration/research.yml",
+            "predicate": "selection_orientation",
+            "boundRelationship": "orient",
+            "reason": "GetCallerIdentity in the STS service is the reviewed orientation selection. Its separate generic permission-denial selection has no reviewed binding on this case relationship."
+          }
+        }
+      },
+      {
+        "id": "log-disclosure-gap",
+        "from": "logs-delivery",
+        "to": "disclosure",
+        "group": "delivery",
+        "label": "Onward transfer unresolved",
+        "state": "unresolved",
+        "kind": "downstream_effect",
+        "role": "outcome",
+        "surface": "aws-delivery",
+        "surfaceLabel": "Independent destination or delivery evidence",
+        "limit": "Neither delivery scope nor an external recipient is established.",
+        "procedure": "The publisher reports searches and search parameters. Returned contents, recipient and delivery are unresolved.",
+        "operationLabel": "Unverified delivery",
+        "fields": "Scoped response or accepted transfer record, destination identity, timing",
+        "correlation": "Bind the origin, request, affected log group and recipient with independently generated evidence.",
+        "tuning": "Keep search, read and disclosure as separate case outcomes.",
+        "sourceAnchor": "activity-cluster-1-post-exploitation-following-compromised-access-keys"
+      }
+    ]
+  },
+  {
+    "id": "a02",
+    "title": "ARTEX-associated Cognito and denied discovery",
+    "url": "https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/",
+    "source": "Datadog Security Labs",
+    "scope": "October 26–27, 2026 example. Published November 9, 2026.",
+    "lineage": "Self-service registration, credential issuance and authorization of cloud requests each have separate evidence. Other published identity-provider abuses have separate scope.",
+    "groups": {
+      "registration": "Registration and session",
+      "discovery": "Cloud discovery decision"
+    },
+    "nodes": [
+      {
+        "id": "client",
+        "name": "Public user-pool client",
+        "type": "identity"
+      },
+      {
+        "id": "pool",
+        "name": "Cognito user-pool identity",
+        "type": "task"
+      },
+      {
+        "id": "role",
+        "name": "Identity-pool role session",
+        "type": "identity"
+      },
+      {
+        "id": "apis",
+        "name": "AWS service APIs",
+        "type": "task"
+      },
+      {
+        "id": "deny",
+        "name": "Denied discovery result",
+        "type": "outcome"
+      },
+      {
+        "id": "role-discovery",
+        "name": "Identity-pool role session",
+        "type": "identity"
+      }
+    ],
+    "edges": [
+      {
+        "id": "signup",
+        "from": "client",
+        "to": "pool",
+        "group": "registration",
+        "label": "Registers after rejected attempts",
+        "state": "reported",
+        "kind": "api_request",
+        "role": "direct",
+        "surface": "cognito",
+        "surfaceLabel": "Cognito and configured PreSignUp Lambda audit",
+        "limit": "Validation failures and registration do not establish any access to downstream resources.",
+        "procedure": "The public pool returned tenant validation failures and later accepted a registration. The reported flow included user-pool authentication and token activity.",
+        "operationLabel": "Cognito SignUp and PreSignUp validation",
+        "fields": "eventName, eventTime, requestID, errorCode where emitted. Publisher-reported example category: tenant validation failure.",
+        "correlation": "Correlate the app and user-pool identity across registration events using provider and app audit. Check trigger logs if enabled.",
+        "tuning": "Review unexpected self-registration and repeated validation failures. Keep permitted account creation distinct from issuer and role policy.",
+        "sourceAnchor": "activity-cluster-2-self-registration-through-public-cognito-user-pools"
+      },
+      {
+        "id": "role-session",
+        "from": "pool",
+        "to": "role",
+        "group": "registration",
+        "label": "Obtains short-lived role session",
+        "state": "reported",
+        "kind": "ordered_execution",
+        "role": "relationship",
+        "surface": "cognito-session",
+        "surfaceLabel": "Cognito identity context and AWS session audit",
+        "limit": "Session issuance establishes a scoped identity and leaves later permissions to each service.",
+        "procedure": "The publisher reported temporary AWS credentials under a Cognito identity role after user-pool registration and token activity.",
+        "operationLabel": "Cognito identity-pool credential issuance",
+        "fields": "userIdentity.arn, userIdentity.sessionContext, eventTime, requestID where available. Reported session name: CognitoIdentityCredentials.",
+        "correlation": "Require a scoped identity-pool or credential-to-session link. Session name alone can recur across users.",
+        "tuning": "Review authenticated identity-pool role permissions and audit retention. Baseline expected accounts and applications.",
+        "sourceAnchor": "activity-cluster-2-self-registration-through-public-cognito-user-pools"
+      },
+      {
+        "id": "discovery",
+        "from": "role-discovery",
+        "to": "apis",
+        "group": "discovery",
+        "label": "Requests cloud discovery",
+        "state": "reported",
+        "kind": "api_request",
+        "role": "direct",
+        "surface": "aws-management",
+        "surfaceLabel": "AWS CloudTrail management events",
+        "limit": "An authenticated service request does not establish visibility into the resource.",
+        "procedure": "The temporary Cognito role requested discovery across storage, secrets and CloudWatch Logs among other services.",
+        "operationLabel": "ListBuckets, ListSecrets, DescribeLogGroups and other read-oriented APIs",
+        "fields": "eventSource, eventName, userIdentity.arn, awsRegion, requestID and eventTime",
+        "correlation": "Group by the scoped assumed-role session and region. Preserve each request and inspect its specific result.",
+        "tuning": "Investigate unusual cross-service discovery from a user-facing role. Establish expected application API usage before setting thresholds.",
+        "sourceAnchor": "activity-cluster-2-self-registration-through-public-cognito-user-pools",
+        "mapping": {
+          "entry": "aws-credential-permission-enumeration",
+          "relationship": "control-probe",
+          "operation": "request",
+          "placement": "place-control-probe",
+          "claim": "claim-control-probe",
+          "scope": "same-boundary",
+          "limit": "This maps the authenticated AWS management request. The reviewed STS identity-lookup predicate belongs to a different operation.",
+          "catalogCandidates": [],
+          "excludedArtifact": {
+            "id": "aws-orient",
+            "nativeId": "3c1f7a92-6b04-4d55-9e88-2a0c5f31b7de",
+            "path": "sigma-rules/aws-credential-permission-enumeration/research.yml",
+            "predicate": "selection_orientation",
+            "boundRelationship": "orient",
+            "reason": "GetCallerIdentity in the STS service is the reviewed orientation selection. Its separate generic permission-denial selection has no reviewed binding on this case relationship."
+          }
+        }
+      },
+      {
+        "id": "discovery-denied",
+        "from": "apis",
+        "to": "deny",
+        "group": "discovery",
+        "label": "Returns permission failures",
+        "state": "reported",
+        "kind": "resource_access",
+        "role": "direct",
+        "surface": "aws-management",
+        "surfaceLabel": "AWS CloudTrail recorded management result",
+        "limit": "The reported failures apply to this cluster and these requests. They do not establish a global denial.",
+        "procedure": "Datadog reports that follow-on discovery failed because the authenticated identity-pool role lacked the permissions.",
+        "operationLabel": "Service authorization result for reported read APIs",
+        "fields": "eventName, requestID, errorCode and errorMessage when present",
+        "correlation": "Inspect the specific error and same-session scope. A validation or service error has different semantics from an authorization denial.",
+        "tuning": "Review service rejects alongside allowed operations. Use separate data events for applicable resource access.",
+        "sourceAnchor": "activity-cluster-2-self-registration-through-public-cognito-user-pools",
+        "mapping": {
+          "entry": "aws-credential-permission-enumeration",
+          "relationship": "management-result",
+          "operation": "evaluate",
+          "placement": "place-management-result",
+          "claim": "claim-management-result",
+          "scope": "same-boundary",
+          "limit": "This maps the recorded outcome of a scoped management request. A denied request establishes no resource access.",
+          "catalogCandidates": []
+        }
+      }
+    ]
+  },
+  {
+    "id": "a03",
+    "title": "CyberStrikeAI-associated Linux ISP intrusion",
+    "url": "https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike/",
+    "source": "Microsoft Threat Intelligence",
+    "scope": "Incident date undisclosed. Published December 1, 2026.",
+    "lineage": "The initial PHP workload, subscriber database and peer-side effects have distinct scopes. Microsoft associates the console with this incident and leaves per-action autonomy unresolved.",
+    "groups": {
+      "runtime": "Application and runtime",
+      "database": "Subscriber database",
+      "peer": "Peer writes and runtime",
+      "transport": "Transport and peer state",
+      "association": "Framework association",
+      "native": "Peer native process activity"
+    },
+    "nodes": [
+      {
+        "id": "php",
+        "name": "Initial custom PHP workload",
+        "type": "process"
+      },
+      {
+        "id": "shell",
+        "name": "Unix shell execution",
+        "type": "process"
+      },
+      {
+        "id": "cfg",
+        "name": "Application database configuration",
+        "type": "resource"
+      },
+      {
+        "id": "helper",
+        "name": "Application database helper",
+        "type": "task"
+      },
+      {
+        "id": "db",
+        "name": "Subscriber database on another host",
+        "type": "resource"
+      },
+      {
+        "id": "disclosure",
+        "name": "External disclosure unverified",
+        "type": "outcome"
+      },
+      {
+        "id": "peer",
+        "name": "Peer application upload handler",
+        "type": "task"
+      },
+      {
+        "id": "php-file",
+        "name": "PHP shell artifact on receiver",
+        "type": "file"
+      },
+      {
+        "id": "artifact-exec",
+        "name": "Execution of the staged PHP file unbound",
+        "type": "outcome"
+      },
+      {
+        "id": "native",
+        "name": "Native artifact on peer",
+        "type": "file"
+      },
+      {
+        "id": "native-run",
+        "name": "Native process on peer",
+        "type": "process"
+      },
+      {
+        "id": "listener",
+        "name": "Internal listener and relay",
+        "type": "task"
+      },
+      {
+        "id": "peer-effect",
+        "name": "Further peer state change unverified",
+        "type": "outcome"
+      },
+      {
+        "id": "console",
+        "name": "Incident-associated console",
+        "type": "application"
+      },
+      {
+        "id": "isp-scope",
+        "name": "Reported ISP operation",
+        "type": "context"
+      },
+      {
+        "id": "php-database",
+        "name": "Initial custom PHP workload",
+        "type": "process"
+      },
+      {
+        "id": "php-peer",
+        "name": "Initial custom PHP workload",
+        "type": "process"
+      },
+      {
+        "id": "native-run-transport",
+        "name": "Native process on peer",
+        "type": "process"
+      }
+    ],
+    "edges": [
+      {
+        "id": "shell",
+        "from": "php",
+        "to": "shell",
+        "group": "runtime",
+        "label": "Launches Unix shell",
+        "state": "reported",
+        "kind": "reported_process_spawn",
+        "role": "direct",
+        "surface": "linux-process",
+        "surfaceLabel": "Linux process execution lineage",
+        "limit": "The report does not provide a complete per-process tree or the exact initiating request for each shell.",
+        "procedure": "Microsoft reports shell execution through the custom PHP application. It reports application-origin shell activity and labeled or encoded command batches. The full ISP ancestry is unavailable.",
+        "operationLabel": "Linux process creation from the application runtime",
+        "fields": "For configured Linux Audit, SYSCALL/EXECVE record group with pid, ppid, exe and effective UID using the audit event serial",
+        "correlation": "Bind process instances using host and boot lifetime, process start and parent. Join a runtime dispatch ID or verified exclusive execution interval to identify the initiating request.",
+        "tuning": "Detect a shell launched by an unexpected workload parent. Tune for approved diagnostic jobs and compare expected worker models.",
+        "sourceAnchor": "how-the-operation-unfolded",
+        "mapping": {
+          "entry": "web-shells",
+          "relationship": "worker-activity",
+          "operation": "launch",
+          "placement": "place-worker-activity",
+          "claim": "claim-worker-activity",
+          "scope": "same-boundary",
+          "limit": "The catalog launch boundary applies to observed parentage. Its Windows web-child candidate requires different parent and command-line telemetry and is unassigned here.",
+          "catalogCandidates": [],
+          "excludedArtifact": {
+            "id": "web-child",
+            "nativeId": "f6c8e0a2-5d7f-4b1c-3e4a-7d9e1f302573",
+            "path": "sigma-rules/web-shells/analyst.yml",
+            "predicate": "selection_web_server_parent and (selection_cmd_recon or selection_powershell_encoded) and not filter_legit_software",
+            "boundRelationship": "worker-activity",
+            "reason": "The reviewed process-create predicate scopes selected Windows ParentImage, Image and CommandLine behavior. This case reports a Linux PHP-to-shell launch."
+          }
+        }
+      },
+      {
+        "id": "configuration",
+        "from": "php-database",
+        "to": "cfg",
+        "group": "database",
+        "label": "Reads database access material",
+        "state": "reported",
+        "kind": "resource_access",
+        "role": "direct",
+        "surface": "linux-file",
+        "surfaceLabel": "Application file access and runtime tracing",
+        "limit": "The available account does not identify a complete reader process tree or establish later disclosure.",
+        "procedure": "The operation read security configuration, decoding routines and database connection settings in the initial PHP workload context.",
+        "operationLabel": "Application-local configuration read",
+        "fields": "Workload identity, file object identity, process instance, result and event time from the configured audit or trace source",
+        "correlation": "Require a successful read and bind the relevant process to the workload. Preserve any separate request dispatch evidence.",
+        "tuning": "Scope high-value configuration reads by workload and expected deployment behavior. Reduce readable or long-lived secrets where supported.",
+        "sourceAnchor": "enterprise-data-access-within-minutes"
+      },
+      {
+        "id": "helper",
+        "from": "cfg",
+        "to": "helper",
+        "group": "database",
+        "label": "Uses recovered database identity",
+        "state": "reported",
+        "kind": "ordered_execution",
+        "role": "relationship",
+        "surface": "app-runtime",
+        "surfaceLabel": "Application runtime and database session audit",
+        "limit": "Sequence and identity reuse establish no additional process parentage.",
+        "procedure": "The operation used the application’s database helper with recovered credentials and a service identifier. The workload and database identity serve different roles.",
+        "operationLabel": "Application helper invocation and database session establishment",
+        "fields": "Workload identity, database account, service identifier, connection or session ID, timestamp",
+        "correlation": "Tie runtime and connection attribution to the database account and endpoint. A shared application credential needs additional caller evidence.",
+        "tuning": "Review unexpected callers and source workloads for the database identity. Limit allowed workload-to-database reachability.",
+        "sourceAnchor": "enterprise-data-access-within-minutes"
+      },
+      {
+        "id": "subscriber-query",
+        "from": "helper",
+        "to": "db",
+        "group": "database",
+        "label": "Queries subscriber records",
+        "state": "reported",
+        "kind": "resource_access",
+        "role": "direct",
+        "surface": "database-audit",
+        "surfaceLabel": "Database-native session and statement audit",
+        "limit": "Query evidence does not identify all returned records or any external recipient.",
+        "procedure": "Microsoft reported counts, samples and joins across subscriber, service and device records. The report describes query activity by about seven minutes after the first recovered command.",
+        "operationLabel": "Database SQL query and joins through the application helper",
+        "fields": "Database principal, session ID, statement class, affected object, result and event time where available. Engine-native field names are unpublished.",
+        "correlation": "Join the database session and resource-side query to the originating workload. Use a result or delivery producer for claims beyond query activity.",
+        "tuning": "Investigate query classes and access scope beyond normal application behavior. Validate whether audit captures results or only statements.",
+        "sourceAnchor": "enterprise-data-access-within-minutes"
+      },
+      {
+        "id": "external-gap",
+        "from": "db",
+        "to": "disclosure",
+        "group": "database",
+        "label": "External disclosure unresolved",
+        "state": "unresolved",
+        "kind": "downstream_effect",
+        "role": "outcome",
+        "surface": "data-delivery",
+        "surfaceLabel": "Independent egress or recipient assessment",
+        "limit": "This branch does not establish external delivery of the subscriber query output.",
+        "procedure": "Subscriber data was queried. The subscriber records and any onward transport require their own link.",
+        "operationLabel": "Unverified disclosure",
+        "fields": "Transfer identity, destination, data scope and event time",
+        "correlation": "Require recipient or independent transfer evidence tied to the queried records. Flow bytes alone cannot establish content.",
+        "tuning": "Keep data access in the incident scope while assessing disclosure separately.",
+        "sourceAnchor": "enterprise-data-access-within-minutes"
+      },
+      {
+        "id": "peer-request",
+        "from": "php-peer",
+        "to": "peer",
+        "group": "peer",
+        "label": "Sends requests to peer workloads",
+        "state": "reported",
+        "kind": "api_request",
+        "role": "direct",
+        "surface": "peer-http",
+        "surfaceLabel": "Source and receiver application request audit",
+        "limit": "The initiating request and later receiver operations must be scoped per peer.",
+        "procedure": "The initial workload context was used to inspect connected peer applications and send requests. Peer activity overlapped the database branch.",
+        "operationLabel": "Peer HTTP application request",
+        "fields": "Source workload, destination application, received timestamp and request ID if propagated",
+        "correlation": "Join independent receiver records to the sender and scoped request. Proxy or NAT metadata can obscure the origin.",
+        "tuning": "Monitor unexpected workload-to-workload application requests and verify intended peer reachability.",
+        "sourceAnchor": "enterprise-data-access-within-minutes"
+      },
+      {
+        "id": "php-write",
+        "from": "peer",
+        "to": "php-file",
+        "group": "peer",
+        "label": "Writes PHP artifacts",
+        "state": "reported",
+        "kind": "artifact_staging",
+        "role": "direct",
+        "surface": "peer-file",
+        "surfaceLabel": "Receiver file or application upload audit",
+        "limit": "The three reported peer writes do not identify subsequent execution of each PHP artifact.",
+        "procedure": "The operation placed PHP shells on three peer servers within 13 minutes of the first recovered command. This is receiver-side staging.",
+        "operationLabel": "Receiver application upload and file write",
+        "fields": "Receiver workload, artifact identity or file object, writing process, request and write result",
+        "correlation": "Bind the successful write to the receiver admission record. Retain file identity for any later interpreter correlation.",
+        "tuning": "Detect unexpected executable artifact writes on application peers. Restrict executable upload directories.",
+        "sourceAnchor": "enterprise-data-access-within-minutes"
+      },
+      {
+        "id": "php-execution-gap",
+        "from": "php-file",
+        "to": "artifact-exec",
+        "group": "peer",
+        "label": "Per-artifact execution unresolved",
+        "state": "unresolved",
+        "kind": "downstream_effect",
+        "role": "outcome",
+        "surface": "peer-runtime",
+        "surfaceLabel": "Independent receiver execution audit",
+        "limit": "Reported native process launches do not prove that every staged PHP file ran.",
+        "procedure": "The source describes further peer activity and separate native executable launches. The public report does not bind each PHP write to a runtime event.",
+        "operationLabel": "Unverified per-artifact PHP execution",
+        "fields": "Receiver request or interpreter execution and artifact object identity",
+        "correlation": "Join the specific artifact and receiver runtime with unique identity and qualified clocks.",
+        "tuning": "Retain separate staging and execution statuses when scoping peer impact.",
+        "sourceAnchor": "enterprise-data-access-within-minutes"
+      },
+      {
+        "id": "native-start",
+        "from": "native",
+        "to": "native-run",
+        "group": "native",
+        "label": "Native artifacts staged and launched",
+        "state": "reported",
+        "kind": "ordered_execution",
+        "role": "relationship",
+        "surface": "peer-runtime",
+        "surfaceLabel": "Receiver file and process audit",
+        "limit": "The publisher reports ordering shortly after related requests. No complete parentage or binding to every PHP file is published.",
+        "procedure": "Microsoft separately reported native executables staged on peers and launched shortly after related requests.",
+        "operationLabel": "Native process start after artifact staging",
+        "fields": "Receiver process start, executable identity, workload or user, and file provenance",
+        "correlation": "Resolve process and file identity on the receiver. Attribute an initiating request only with a separate scoped binding.",
+        "tuning": "Review native launches outside approved binaries and maintenance. Check both file and runtime evidence.",
+        "sourceAnchor": "enterprise-data-access-within-minutes"
+      },
+      {
+        "id": "relay",
+        "from": "native-run-transport",
+        "to": "listener",
+        "group": "transport",
+        "label": "Connects through internal relay",
+        "state": "reported",
+        "kind": "network_reachability",
+        "role": "direct",
+        "surface": "peer-transport",
+        "surfaceLabel": "Process-to-socket and receiver flow telemetry",
+        "limit": "Reachability and a working relay do not identify transferred data or further peer effects.",
+        "procedure": "Microsoft reported failed direct outbound connections from two peers and use of an internally reachable relay. Native processes contacted local listeners.",
+        "operationLabel": "Local listener connection and relayed transport",
+        "fields": "Socket owner, endpoint tuple, transport state, listener identity, flow times and receiver connection",
+        "correlation": "Join socket origin and relay listener or connection identities at both ends. Resolve NAT and shared infrastructure before attribution.",
+        "tuning": "Investigate workload sockets and unusual listeners with peer app and resource telemetry. Scope relay egress using policy and network evidence.",
+        "sourceAnchor": "enterprise-data-access-within-minutes"
+      },
+      {
+        "id": "relay-effect-gap",
+        "from": "listener",
+        "to": "peer-effect",
+        "group": "transport",
+        "label": "Further resource effect unresolved",
+        "state": "unresolved",
+        "kind": "downstream_effect",
+        "role": "outcome",
+        "surface": "peer-resource",
+        "surfaceLabel": "Independent peer resource audit",
+        "limit": "Transport evidence alone leaves peer process or resource outcomes unresolved.",
+        "procedure": "The source establishes specific transport events. Claims about a further distinct resource effect require separate evidence.",
+        "operationLabel": "Unverified additional peer state change",
+        "fields": "Receiver operation, resource identity, result and producer lineage",
+        "correlation": "Join the scoped initiating interaction to a separately generated peer outcome.",
+        "tuning": "Keep transport exposure and confirmed state changes separate in incident scoping.",
+        "sourceAnchor": "enterprise-data-access-within-minutes"
+      },
+      {
+        "id": "console-association",
+        "from": "console",
+        "to": "isp-scope",
+        "group": "association",
+        "label": "Context from incident communications",
+        "state": "contextual",
+        "kind": "delivery_context",
+        "role": "context",
+        "surface": "console-context",
+        "surfaceLabel": "Time-scoped console and communication evidence",
+        "limit": "The console association does not attribute individual steps or extend to the seven similar intrusions.",
+        "procedure": "Microsoft linked infrastructure in the ISP incident to a CyberStrikeAI console and separately reported replacement by a modified ARTEX console on the same infrastructure.",
+        "operationLabel": "Publisher infrastructure association",
+        "fields": "Publisher-scoped incident communications and observation time. No endpoint identifiers are included.",
+        "correlation": "Keep time-bound incident communication and console provenance separate from local process attribution and resource evidence.",
+        "tuning": "Use framework context to enrich incident investigation. Require workload and resource events for activity-level claims.",
+        "sourceAnchor": "evidence-linking-the-operation-to-cyberstrikeai"
+      }
+    ]
+  },
+  {
+    "id": "a04",
+    "title": "Storm-3168 Azure resource outcomes",
+    "url": "https://www.microsoft.com/en-us/security/blog/2026/09/25/storm-3168-agentic-driven-cloud-attacks-using-compromised-service-principals/",
+    "source": "Microsoft Security Research",
+    "scope": "Early June 2026. Published September 25, 2026.",
+    "lineage": "Microsoft distinguished two compromised principals. The second performed the destructive and later key-collection activity. Azure token overlap supports automation. Per-step model use remains unverified.",
+    "groups": {
+      "discovery": "Discovery principals",
+      "destruction": "Resource deletion and controls",
+      "keys": "Storage keys and data-plane gap"
+    },
+    "nodes": [
+      {
+        "id": "first",
+        "name": "Discovery service principal",
+        "type": "identity"
+      },
+      {
+        "id": "second",
+        "name": "Destructive service principal",
+        "type": "identity"
+      },
+      {
+        "id": "inventory",
+        "name": "ARM inventory resources",
+        "type": "resource"
+      },
+      {
+        "id": "arm",
+        "name": "Azure Resource Manager",
+        "type": "task"
+      },
+      {
+        "id": "deleted",
+        "name": "Storage and app resources deleted",
+        "type": "outcome"
+      },
+      {
+        "id": "failed",
+        "name": "Protected storage or SQL resources",
+        "type": "resource"
+      },
+      {
+        "id": "keys",
+        "name": "Storage-account keys",
+        "type": "resource"
+      },
+      {
+        "id": "data",
+        "name": "Storage data access unverified",
+        "type": "outcome"
+      },
+      {
+        "id": "second-keys",
+        "name": "Destructive service principal",
+        "type": "identity"
+      }
+    ],
+    "edges": [
+      {
+        "id": "enumerate",
+        "from": "first",
+        "to": "inventory",
+        "group": "discovery",
+        "label": "Enumerates Azure resources",
+        "state": "reported",
+        "kind": "api_request",
+        "role": "direct",
+        "surface": "azure-activity",
+        "surfaceLabel": "Azure control-plane activity and service-principal sign-ins",
+        "limit": "Shared infrastructure and timing leave each principal’s resource effects distinct.",
+        "procedure": "The discovery-only principal performed over 300 successful reads across about 15 hours and 30 minutes. The second principal separately enumerated across two subscriptions in five seconds.",
+        "operationLabel": "Azure Resource Manager discovery",
+        "fields": "Activity Log operationName, caller, resourceId, eventTimestamp and correlationId where available",
+        "correlation": "Correlate per tenant and principal or token context. Confirm read-operation coverage in the relevant provider telemetry.",
+        "tuning": "Baseline reads and subscription scope for each expected automation identity.",
+        "sourceAnchor": "attack-overview"
+      },
+      {
+        "id": "delete-requests",
+        "from": "second",
+        "to": "arm",
+        "group": "destruction",
+        "label": "Requests destructive ARM operations",
+        "state": "reported",
+        "kind": "api_request",
+        "role": "direct",
+        "surface": "azure-activity",
+        "surfaceLabel": "Azure Activity Log Administrative category",
+        "limit": "Existing Contributor grants or a request start leave individual final outcomes unresolved.",
+        "procedure": "The second principal used existing Storage Account Contributor, Contributor and SQL DB Contributor assignments. Microsoft reports separate overlapping token streams and a seven-minute destructive sequence.",
+        "operationLabel": "ARM provider deletion requests",
+        "fields": "operationName, status, caller, correlationId, resourceId, eventTimestamp. Capture authorization scope where available.",
+        "correlation": "Join the principal and the specific resource operation to completion or explicit failure. Qualify separate provider logs and clock order.",
+        "tuning": "Alert on unexpected cross-resource deletes by workload identities. Tune for known automation and scoped change windows.",
+        "sourceAnchor": "a-seven-minute-destructive-sequence"
+      },
+      {
+        "id": "deletion",
+        "from": "arm",
+        "to": "deleted",
+        "group": "destruction",
+        "label": "Deletes storage and app resources",
+        "state": "reported",
+        "kind": "confirmed_effect",
+        "role": "outcome",
+        "surface": "azure-resource",
+        "surfaceLabel": "ARM completed operation and independent resource-state check",
+        "limit": "Confirmed deletion scope is limited to the published targets. The report says most targeted storage accounts, with no exact successful count.",
+        "procedure": "Microsoft reported deletion of most targeted storage accounts, a Key Vault, a Function App and an App Service plan.",
+        "operationLabel": "Storage account and application-resource delete outcome",
+        "fields": "operationName, resourceId, status and correlationId. Verify resource state via a separate producer or authoritative inventory.",
+        "correlation": "Resolve started versus completed operations and verify current state or recovery history keyed to the specific resource.",
+        "tuning": "Prioritize confirmed deletions, protect recovery resources and monitor state across subscriptions.",
+        "sourceAnchor": "a-seven-minute-destructive-sequence"
+      },
+      {
+        "id": "deletion-failures",
+        "from": "arm",
+        "to": "failed",
+        "group": "destruction",
+        "label": "Records different failure causes",
+        "state": "reported",
+        "kind": "resource_access",
+        "role": "direct",
+        "surface": "azure-activity",
+        "surfaceLabel": "Azure Activity Log result and provider error detail",
+        "limit": "Storage locks and a SQL API-version failure are different controls. The latter is not an RBAC denial.",
+        "procedure": "Locks or storage deletion protections blocked some storage attempts. All reported SQL database deletions failed because of an unsupported API version.",
+        "operationLabel": "Storage delete guardrails and SQL delete API validation",
+        "fields": "operationName, status, subStatus, provider error and resourceId where recorded",
+        "correlation": "Correlate error and exact resource. Preserve policy enforcement, invalid request and completed operation as separate outcomes.",
+        "tuning": "Protect deletion locks and recovery scopes. Review attempts to delete protection independently of attempted data destruction.",
+        "sourceAnchor": "a-seven-minute-destructive-sequence"
+      },
+      {
+        "id": "list-keys",
+        "from": "second-keys",
+        "to": "keys",
+        "group": "keys",
+        "label": "Retrieves storage keys",
+        "state": "reported",
+        "kind": "resource_access",
+        "role": "direct",
+        "surface": "azure-activity",
+        "surfaceLabel": "ARM Administrative activity for storage key retrieval",
+        "limit": "Management-plane key access supplies a possible data route. The publication does not confirm storage reads or exfiltration from these keys.",
+        "procedure": "The same principal later made more than 30 successful ListKeys calls after destruction, including recovery-related storage accounts.",
+        "operationLabel": "Microsoft.Storage/storageAccounts/listKeys/action",
+        "fields": "operationName, caller, status, correlationId, resourceId and eventTimestamp",
+        "correlation": "Bind management operations to the storage account and monitor its data-plane access. Avoid joining solely on the management principal because a shared key can obscure caller identity.",
+        "tuning": "Baseline key retrieval for service principals. Restrict broad key access and use data-plane audit with appropriate diagnostic settings.",
+        "sourceAnchor": "credential-collection"
+      },
+      {
+        "id": "key-data-gap",
+        "from": "keys",
+        "to": "data",
+        "group": "keys",
+        "label": "Subsequent storage activity unverified",
+        "state": "unresolved",
+        "kind": "downstream_effect",
+        "role": "outcome",
+        "surface": "azure-storage",
+        "surfaceLabel": "Storage service data-plane resource logs",
+        "limit": "No data retrieval or external transfer is established from the key retrieval alone.",
+        "procedure": "Microsoft reported successful key retrieval and did not confirm exfiltration in this Azure activity.",
+        "operationLabel": "Unverified storage data read or delivery",
+        "fields": "Storage resource and object scope, operation result, authentication type, request correlation and time where logged",
+        "correlation": "Find covered object-operation logs and independent delivery evidence where claiming exfiltration. Shared-key identity requires additional attribution.",
+        "tuning": "Separate possible exposure, observed object operations and confirmed recipient delivery.",
+        "sourceAnchor": "credential-collection"
+      }
+    ]
+  }
+]

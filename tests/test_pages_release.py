@@ -3,6 +3,7 @@ import io
 import subprocess
 import tarfile
 import yaml
+from hashlib import sha256
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -76,6 +77,51 @@ class PagesReleaseTests(unittest.TestCase):
             projection.write_text("{}", encoding="utf-8")
             with self.assertRaisesRegex(ReleaseError, "forbidden path"):
                 site_manifest(root)
+
+
+    def test_agentic_verifier_allows_only_the_pinned_public_pair(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "index.html").write_text("public", encoding="utf-8")
+            files = {
+                "trends/agentic-offensive-frameworks/index.html": b"<main>Approved study</main>",
+                "assets/css/agentic-study.css": b".study { color: inherit; }",
+            }
+            for name, data in files.items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            allowed = {name: sha256(data).hexdigest() for name, data in files.items()}
+            with patch("scripts.verify_pages_release.APPROVED_AGENTIC_FILES", allowed):
+                manifest = site_manifest(root)["files"]
+                self.assertEqual({name: manifest[name] for name in files}, allowed)
+                css = root / "assets/css/agentic-study.css"
+                css.unlink()
+                with self.assertRaisesRegex(ReleaseError, "route is incomplete"):
+                    site_manifest(root)
+                css.write_bytes(files["assets/css/agentic-study.css"])
+                article = root / "trends/agentic-offensive-frameworks/index.html"
+                companion = article.parent / "unreviewed.html"
+                companion.write_bytes(b"<main>Unapproved output</main>")
+                with self.assertRaisesRegex(ReleaseError, "forbidden path"):
+                    site_manifest(root)
+                companion.unlink()
+                article.write_bytes(article.read_bytes() + b" ")
+                with self.assertRaisesRegex(ReleaseError, "differ from the approved"):
+                    site_manifest(root)
+
+    def test_agentic_digest_does_not_override_the_general_boundary(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "index.html").write_text("public", encoding="utf-8")
+            name = "trends/agentic-offensive-frameworks/index.html"
+            article = root / name
+            article.parent.mkdir(parents=True)
+            content = b"<main>raw-event" + b":example</main>"
+            article.write_bytes(content)
+            with patch("scripts.verify_pages_release.APPROVED_AGENTIC_FILES", {name: sha256(content).hexdigest()}):
+                with self.assertRaisesRegex(ReleaseError, "unapproved publication content"):
+                    site_manifest(root)
 
 
 class OwnerPagesWorkflowTests(unittest.TestCase):

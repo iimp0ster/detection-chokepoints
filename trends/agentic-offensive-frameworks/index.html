@@ -1,0 +1,161 @@
+---
+layout: default
+title: Agentic Offensive Frameworks
+description: Provider observations, documented cloud and Linux procedures, and evidence for confirming downstream effects.
+permalink: /trends/agentic-offensive-frameworks/
+local_styles_only: true
+---
+{% include trend-study-assets.html navigation=true %}
+<link rel="stylesheet" href="{{ '/assets/css/agentic-study.css' | relative_url }}">
+{% assign study = site.data.agentic_study %}
+<div class="study-layout editorial-study agentic-study">
+  <header class="study-opening">
+    <p class="study-breadcrumb"><a href="{{ '/trends/' | relative_url }}">Trends</a><span aria-hidden="true">›</span> Continuous Adversary Research</p>
+    <h1>Agentic Offensive Frameworks</h1>
+    <div class="study-opening-grid">
+      <div>
+        <p class="study-deck">The reported AWS, Linux and Azure operations crossed familiar workload, authorization and resource boundaries. Some overlapped or adapted within minutes. The available clocks leave the speed advantage of AI assistance unresolved.</p>
+        <p class="study-decision"><strong>Defensive focus</strong> Identify which workload or principal acted, then verify the operation at the affected resource. Treat framework fingerprints and rapid retries as investigation leads.</p>
+      </div>
+      <dl class="study-scope">
+        <div><dt>Infrastructure observations</dt><dd>Censys aggregate responses on December 3–4, 2026. Three repeated ARTEX country requests returned 1,560, 1,839 and 1,871.</dd></div>
+        <div><dt>Incident evidence</dt><dd>Selected AWS, Linux and Azure reports. Four retained case projections and four supporting comparisons published from January 2024 to December 2026.</dd></div>
+        <div><dt>Validation</dt><dd>39 authored trials. 12 of 21 positive outcomes confirmed and 0 of 18 negative controls falsely confirmed.</dd></div>
+      </dl>
+    </div>
+  </header>
+  {% include trend-study-navigation.html entries="exposure|Infrastructure observations;fingerprints|Fingerprint durability;timing|Incident timing;investigations|Investigations;terrain|Defensive boundaries;validation|Validation;questions|Open hypotheses;sources|Sources" %}
+  <article class="study-article">
+    <section class="study-chapter" id="exposure">
+      <h2>Three observations of indexed ARTEX exposure</h2>
+      <p class="study-lead">The same scoped country request returned a response-wide total 311 higher at the last retrieval. All ten country labels recurred across the three returns. Three ranks moved at the first repeat and all ten held their positions at the second.</p>
+      <figure class="trends-distribution study-chart" id="provider-chart">
+        <figcaption>Provider-reported totals by retrieval · discrete observations with a common zero baseline</figcaption>
+        <dl>
+          {% for row in study.observations %}
+          <div><dt>{{ row.label }}</dt><dd><span class="trends-share-bar" aria-hidden="true"><span style="width:{{ row.total | times: 100.0 | divided_by: 2000 }}%"></span></span>{{ row.total }} · {{ row.receipt }}</dd></div>
+          {% endfor %}
+        </dl>
+      </figure>
+      <p class="study-caveat">The provider supplied no effective index timestamp or host membership. The precise unit and completeness of response-wide totals remain unverified. The differences leave infrastructure growth, deployment churn, operator counts and victim prevalence unresolved.</p>
+      <details class="study-disclosure">
+        <summary>Exact retrievals, counting scope and the separate ARTEX-01 probe</summary>
+        <div class="study-disclosure-body">
+          <div class="study-table" tabindex="0" role="region" aria-label="Scrollable ARTEX response values">
+            <table class="study-data-table">
+              <caption>Repeated country aggregation · Censys Global Data Search Aggregate</caption>
+              <thead><tr><th scope="col">Receipt</th><th scope="col">Retrieved UTC</th><th scope="col">Total</th><th scope="col">Other</th><th scope="col">Buckets</th><th scope="col">Suppression</th></tr></thead>
+              <tbody>{% for row in study.observations %}<tr><th scope="row">{{ row.receipt }}</th><td><time datetime="{{ row.time }}">{{ row.time }}</time></td><td>{{ row.total }}</td><td>{{ row.other }}</td><td>{{ row.buckets }} / {{ row.limit }}</td><td>{{ row.suppression }}</td></tr>{% endfor %}</tbody>
+            </table>
+          </div>
+          <p>Request provenance is ARTEX-02 country slot (C02), exact first repeat (C03) and Revision 2 ARTEX slot (C04). Each used query revision <code>artex-arc-host-r1</code>, requested root host documents per country bucket over matching indexed hosts and used unfiltered term counts. The ten-bucket limit was reached. The provider's hit-cap flag was false and the index clock unavailable for each retrieval.</p>
+          <p><strong>Separate probe.</strong> ARTEX-01 (C01) completed at <time datetime="{{ study.probe.time }}">{{ study.probe.time }}</time> with {{ study.probe.total }} and {{ study.probe.other }} in Other. The query revision was the same. It used a query-filtered protocol aggregation and returned one bucket. Key and bucket count were excluded from persistence. The retained observation does not establish the requested bucket limit. The false hit-cap flag has the same completeness limit. <a href="https://docs.censys.com/reference/v3-globaldata-search-aggregate">Censys Aggregate API</a></p>
+        </div>
+      </details>
+    </section>
+
+    <section class="study-chapter" id="fingerprints">
+      <h2>What the fingerprints verify</h2>
+      <p class="study-lead">Athar verified 96 embedded tests across 15 ARTEX and five CyberStrikeAI rules. The Censys converter labeled nine exact, ten approximate and one unsupported.</p>
+      <p>Those categories describe offline conversion and fixture behavior. Censys ARC and Datadog report renamed consoles. Microsoft reports a CyberStrikeAI console replaced by a modified ARTEX console on the same case-associated infrastructure. A console label can change while the infrastructure persists, and one service may match several rules or appear in both host and web-property records. <a href="{{ study.sources[7].url }}">Censys ARC</a> · <a href="{{ study.sources[0].url }}">Datadog AWS</a> · <a href="{{ study.sources[1].url }}">Microsoft ISP</a></p>
+      <details class="study-disclosure">
+        <summary>What remains to be scored</summary>
+        <div class="study-disclosure-body">
+          <p>Provider truncation, fields shared by multiple service roles and conversions with different token semantics can affect matching. Historical retained projections lack sufficient captured fields to score misses and look-alikes. Censys ARC's 1,465 reported hosts and its heuristic of about 815 distinct-looking deployments use different units. Check Point reported 1,608 live instances and 2,557 historical systems in the body, with a separate headline count. The reporting windows and retention differ. <a href="{{ study.sources[7].url }}">Censys ARC</a> · <a href="{{ study.sources[8].url }}">Check Point</a></p>
+        </div>
+      </details>
+    </section>
+
+    <section class="study-chapter" id="timing">
+      <h2>Each interval measures a different operation</h2>
+      <p class="study-lead">The conventional AWS case completed discovery and administrator creation in 11 seconds. In the Linux ISP case, subscriber queries and peer staging overlapped. Azure activity across multiple tokens supports automation, with model involvement unresolved for the measured sequence.</p>
+      <figure class="trends-distribution study-chart">
+        <figcaption>Reported event boundaries · rows have separate clocks</figcaption>
+        <dl>{% for row in study.timings %}<div><dt><a href="{{ row.url }}">{{ row.label }}</a> · <strong>{{ row.value }}</strong></dt><dd>{{ row.boundary }}</dd></div>{% endfor %}</dl>
+      </figure>
+      <details class="study-disclosure">
+        <summary>Timing evidence and automation assessment</summary>
+        <div class="study-disclosure-body">
+          <div class="study-table" tabindex="0" role="region" aria-label="Scrollable timing evidence table">
+            <table class="study-data-table">
+              <caption>Publisher-reported windows, observation limits and involvement</caption>
+              <thead><tr><th scope="col">Case and interval</th><th scope="col">Start and end</th><th scope="col">Evidence basis</th><th scope="col">Automation and AI</th></tr></thead>
+              <tbody>{% for row in study.timings %}<tr><th scope="row"><a href="{{ row.url }}">{{ row.id }} · {{ row.label }}</a><br>{{ row.value }}</th><td>{{ row.boundary }}</td><td>{{ row.basis }}</td><td>{{ row.involvement }}</td></tr>{% endfor %}</tbody>
+            </table>
+          </div>
+          <h3>Supporting comparisons</h3>
+          <ul>
+            <li>Unit 42 reported source repository and secrets access, unauthorized builds and cloud model use in the enterprise case. Branch protection blocked a separate infrastructure change. The two-week human estimate has no measured control. <a href="{{ study.sources[4].url }}">Unit 42 enterprise investigation</a></li>
+            <li>After the 11-second conventional AWS sequence, a later console session generated S3 ListObjects, HeadObject and GetObject events. The publisher reported downloads, with a clock separate from the identity creation. <a href="{{ study.sources[6].url }}">Datadog conventional AWS case</a></li>
+            <li>A separate conventional campaign recorded denied Glacier vault listing and successful S3 object listing in different environments. Datadog saw no later secret or object retrieval in the reviewed window and verified S3 data-event collection. <a href="{{ study.sources[7].url }}">Datadog AWS discovery</a></li>
+          </ul>
+          <p>Unit 42's pooled ARTEX disclosures include retries after errors and checks after writes. A related October disclosure may overlap. The reported intervals and event volumes lack a common objective, observation window and operator baseline. Analyst workload and intervention time remain unmeasured. <a href="{{ study.sources[5].url }}">Unit 42 pooled observations</a></p>
+        </div>
+      </details>
+    </section>
+
+    <section class="study-chapter" id="investigations">
+      <h2>Investigate the reported procedures</h2>
+      <p class="study-lead">Open a case and select a relationship to inspect the documented operation, applicable audit fields, correlation requirements and claim limits. Select available telemetry to see which observation surfaces could cover that relationship.</p>
+      {% include trend-investigation.html study="agentic" cases=site.data.agentic_procedures part="workbench" compact=true %}
+    </section>
+
+    <section class="study-chapter" id="terrain">
+      <h2>Three platform interactions to scope separately</h2>
+      <div class="study-table" tabindex="0" role="region" aria-label="Scrollable defensive platform comparison">
+        <table class="study-data-table">
+          <caption>Control decisions, resource evidence and defensive actions</caption>
+          <thead><tr><th scope="col">Route</th><th scope="col">What to observe</th><th scope="col">What to verify</th><th scope="col">Control</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="#behavior-title-a02">AWS session → service decision</a></th><td>Scoped CloudTrail principal, service, operation and recorded error. Review unusual log searches and discovery separately.</td><td>Correlate by account and session. Distinguish a denied ListSecrets request from the successful object downloads in the conventional case.</td><td>Constrain identity-pool grants and qualify data-event coverage.</td></tr>
+            <tr><th scope="row"><a href="#behavior-title-a03">PHP runtime → database and peers</a></th><td>Verify worker-to-child parentage and correlate request context. Scope the database account and statement, receiver artifact and receiver execution separately.</td><td>Process ancestry needs process-instance evidence. A subscriber query, a file write and network reachability each carry different conclusions.</td><td>Limit workload credentials, executable uploads and peer reachability.</td></tr>
+            <tr><th scope="row"><a href="#behavior-title-a04">Azure principal → resource provider</a></th><td>Scope operation, caller, resource and final status. Keep storage delete locks and SQL API-version failures distinct.</td><td>Confirm the specific deletion with resource-state evidence. After ListKeys, inspect covered Azure Storage data-plane operations before attributing reads.</td><td>Protect deletion safeguards, recovery resources and access keys.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="study-prose">The AWS catalog applies to compatible scoped requests and results. The Linux runtime maps to the worker launch boundary. The reviewed AWS STS orientation and Windows web-child predicates do not apply to these case operations. The inspector identifies the exact catalog placements and exclusion reasons. Other case relationships remain unassigned.</p>
+      <p class="study-caption">Field references. <a href="https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-record-contents.html">CloudTrail record contents</a> · <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/logging_cw_api_calls_cwl.html">CloudWatch Logs audit</a> · <a href="https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/activity-log-schema">Azure Activity Log schema</a></p>
+    </section>
+
+    <section class="study-chapter" id="validation">
+      <h2>Independent evidence changes the outcome verdict</h2>
+      <p class="study-lead">The synthetic replay confirmed 12 of 21 authored positives across three contracts. Nine stayed unverified because independent evidence was missing, duplicated from the same lineage or arrived after the fixture cutoff. No negative control was falsely confirmed.</p>
+      <figure class="trends-distribution study-chart" id="validation-chart">
+        <figcaption>Authored positives confirmed · separate contracts</figcaption>
+        <dl>{% for row in study.contracts %}<div><dt>{{ row.label }}</dt><dd><span class="trends-share-bar" aria-hidden="true"><span style="width:{{ row.confirmed | times: 100.0 | divided_by: row.positive }}%"></span></span>{{ row.confirmed }} of {{ row.positive }} positives confirmed · {{ row.falseConfirmed }} of {{ row.negative }} negative controls falsely confirmed</dd></div>{% endfor %}</dl>
+      </figure>
+      <div class="study-table" tabindex="0" role="region" aria-label="Scrollable validation dependency table">
+        <table class="study-data-table">
+          <caption>Evidence removal among the 12 initially confirmed outcomes</caption>
+          <thead><tr><th scope="col">Replay input</th><th scope="col">Direct</th><th scope="col">Delegated</th><th scope="col">Held</th></tr></thead>
+          <tbody>{% for row in study.dependencies %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.direct }}</td><td>{{ row.delegated }}</td><td>{{ row.held }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      <details class="study-disclosure">
+        <summary>Fixture assumptions and validation limits</summary>
+        <div class="study-disclosure-body">
+          <p>Each contract used 13 authored trials. The evaluator received actor, resource and request keys, plus an exact delegate binding for delegated routes. Direct proof used origin, scoped owner/policy status, destination audit and independent effect. Delegated proof used workload identity and delegation in place of the direct origin. Event time governed ordering and ingest time governed visibility within a 100 ms authored cutoff.</p>
+          <p>Two collectors forwarding the same originating record share its lineage. An independent observation must separately witness the effect at the relevant scope. Authored owner policy and platform authorization are different inputs. Fixture field names and synthetic clocks cannot establish native connector support, production efficacy, a live minimum sensor set or intervention latency.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="study-chapter" id="questions">
+      <h2>Open hypotheses</h2>
+      {% for h in study.hypotheses %}
+      <details class="study-disclosure" id="{{ h.id | downcase }}">
+        <summary>{{ h.id }} · {{ h.label }} · {{ h.status }}</summary>
+        <div class="study-disclosure-body"><p>{{ h.support }}</p><p>{{ h.limit }}</p><p><strong>Evidence</strong> {{ h.evidence }}.</p><p><strong>Validation</strong> {{ h.next }}</p></div>
+      </details>
+      {% endfor %}
+    </section>
+
+    <section class="study-chapter" id="sources">
+      <h2>Sources and observation windows</h2>
+      <ul>
+        {% for source in study.sources %}<li id="source-{{ forloop.index }}"><a href="{{ source.url }}">{{ source.title }}</a> · published {{ source.date }} · observations: {{ source.window }}.</li>{% endfor %}
+      </ul>
+      <p class="study-caption">The four behavior projections are scoped to published cases or clusters. The comparison set includes pooled disclosures. The underlying provider observations and the synthetic validation have independent populations.</p>
+    </section>
+  </article>
+</div>

@@ -1,0 +1,244 @@
+{
+  "observations": [
+    {
+      "receipt": "C02",
+      "time": "2026-12-03T15:51:06.287774Z",
+      "label": "Dec 3 · 15:51 UTC",
+      "total": 1560,
+      "other": 142,
+      "buckets": 10,
+      "limit": 10,
+      "suppression": "Ten labels retained"
+    },
+    {
+      "receipt": "C03",
+      "time": "2026-12-04T14:35:23.508394Z",
+      "label": "Dec 4 · 14:35 UTC",
+      "total": 1839,
+      "other": 188,
+      "buckets": 10,
+      "limit": 10,
+      "suppression": "Ten labels retained"
+    },
+    {
+      "receipt": "C04",
+      "time": "2026-12-04T18:16:34.108905Z",
+      "label": "Dec 4 · 18:16 UTC",
+      "total": 1871,
+      "other": 192,
+      "buckets": 10,
+      "limit": 10,
+      "suppression": "Zero suppressed buckets"
+    }
+  ],
+  "probe": {
+    "receipt": "C01",
+    "time": "2026-12-03T14:43:19.278810Z",
+    "total": 1553,
+    "other": 0,
+    "buckets": 1,
+    "limit": "Unverified in retained projection"
+  },
+  "timings": [
+    {
+      "id": "C07",
+      "label": "Conventional AWS automation",
+      "value": "11 seconds",
+      "boundary": "First reported discovery calls → administrator identity and console profile creation",
+      "basis": "Datadog-reported elapsed window from cloud telemetry. Later console sign-in and S3 downloads have separate clocks.",
+      "involvement": "Likely automated initial burst. Publisher describes a later interactive session. AI involvement unreported.",
+      "url": "https://securitylabs.datadoghq.com/articles/tales-from-the-cloud-trenches-ecs-crypto-mining/"
+    },
+    {
+      "id": "A03",
+      "label": "Linux ISP subscriber query",
+      "value": "About 7 minutes",
+      "boundary": "First recovered command → subscriber query",
+      "basis": "Microsoft-reported approximate elapsed interval. Preparation and unobserved prior activity fall outside the clock.",
+      "involvement": "Console association and adaptive behavior support publisher assessment of some AI assistance. Per-step control unresolved.",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike/"
+    },
+    {
+      "id": "A03",
+      "label": "Linux ISP peer staging",
+      "value": "Within 13 minutes",
+      "boundary": "First recovered command → PHP uploads on three peers",
+      "basis": "Microsoft-reported upper bound for staging. Per-artifact execution needs an independent clock.",
+      "involvement": "Peer operations and database activity overlapped. Console link leaves per-step contribution unresolved.",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike/"
+    },
+    {
+      "id": "A04",
+      "label": "Azure destructive sequence",
+      "value": "About 7 minutes",
+      "boundary": "Start of destructive operations → end of destructive sequence",
+      "basis": "Microsoft-reported approximate subwindow. A failed key request preceded it. The longer 35-minute operations window also included credential collection.",
+      "involvement": "Overlapping tokens and divided work support scripted execution. Azure model use remains unresolved.",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/09/25/storm-3168-agentic-driven-cloud-attacks-using-compromised-service-principals/"
+    },
+    {
+      "id": "C05",
+      "label": "Unit 42 enterprise intrusion",
+      "value": "Under 10 hours",
+      "boundary": "Reported operational window across web access, source control, secrets, CI/CD and model services",
+      "basis": "Publisher-reported upper bound. Exact first and final event identifiers and incident date are unpublished.",
+      "involvement": "Parallel model calls, handoff artifacts and operator account support assistance. No step-level separation or measured human comparison.",
+      "url": "https://unit42.paloaltonetworks.com/ai-assisted-cyber-attack-inside-a-unit-42-investigation/"
+    }
+  ],
+  "contracts": [
+    {
+      "label": "Staging to execution",
+      "confirmed": 4,
+      "positive": 7,
+      "falseConfirmed": 0,
+      "negative": 6
+    },
+    {
+      "label": "Authorization to resource effect",
+      "confirmed": 4,
+      "positive": 7,
+      "falseConfirmed": 0,
+      "negative": 6
+    },
+    {
+      "label": "Peer reachability to resource effect",
+      "confirmed": 4,
+      "positive": 7,
+      "falseConfirmed": 0,
+      "negative": 6
+    }
+  ],
+  "dependencies": [
+    {
+      "label": "Full evidence",
+      "direct": 6,
+      "delegated": 6,
+      "held": 0
+    },
+    {
+      "label": "Delegation removed",
+      "direct": 6,
+      "delegated": 0,
+      "held": 6
+    },
+    {
+      "label": "Independent effect removed",
+      "direct": 0,
+      "delegated": 0,
+      "held": 12
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H01",
+      "label": "Agentic tooling accelerates operations",
+      "status": "Inconclusive",
+      "support": "A03 describes changed parameters and routes after failures. C05 describes an operation under ten hours.",
+      "limit": "C07 recorded 11 seconds for a conventional discovery and identity burst. This is a counterexample to treating speed as proof of AI. Workloads and clocks differ.",
+      "evidence": "Publisher reports and research interpretation",
+      "next": "Match objective, workload, knowledge, operator privileges and observation window. Record comparable clocks for manual, scripted and assisted runs."
+    },
+    {
+      "id": "H02",
+      "label": "Autonomous activity changes investigation workload",
+      "status": "Untested",
+      "support": "A03 records overlapping operations, repeat checks and relay changes. C06 reports concurrent targets and retries.",
+      "limit": "The case reports supply no matched operation denominator, telemetry volume or analyst effort baseline.",
+      "evidence": "Publisher reports and untested hypothesis",
+      "next": "Measure branches, retries, events, analyst decisions and elapsed investigation time under matching sensor coverage."
+    },
+    {
+      "id": "H03",
+      "label": "Platform boundaries persist across manual and autonomous activity",
+      "status": "Supported within modeled scope",
+      "support": "A02 and C08 both involve authenticated identities and per-request decisions in AWS. A01 and C07 show the distinction between a cloud request and a resource-specific effect.",
+      "limit": "Equivalent objectives under representative manual and autonomous trials remain missing. Changes of route can expose other boundaries.",
+      "evidence": "Catalog-derived requirements and publisher observations",
+      "next": "Compare equivalent objectives across controlled routes. Define the required interactions separately for every route."
+    },
+    {
+      "id": "H04",
+      "label": "Independent resource-side evidence improves outcome confirmation",
+      "status": "Supported in authored replay",
+      "support": "Twelve authored positives confirmed with full scoped proof. All twelve held after removing independent effects. Case reports illustrate distinct request and outcome scopes.",
+      "limit": "Missing, copied and late effects held nine positives in the full replay. More telemetry does not guarantee independent evidence.",
+      "evidence": "Synthetic validation and scoped source interpretation",
+      "next": "Measure outcome and provenance availability for qualified native sensors and matched authorized controls. Test lateness and duplicates."
+    },
+    {
+      "id": "H05",
+      "label": "Framework fingerprints are less durable than behavioral detections",
+      "status": "Inconclusive",
+      "support": "Publishers observed console rebrands and replacement. Some conversions approximate the selector and one is unsupported.",
+      "limit": "Fixture tests and conversion labels cannot compare temporal identification performance to behavior-oriented coverage.",
+      "evidence": "Published observations and offline validation",
+      "next": "Collect a longitudinal labeled comparison of variants, service roles, look-alikes and equivalent procedures. Report both fingerprint and behavioral performance."
+    }
+  ],
+  "sources": [
+    {
+      "id": "A01–A02",
+      "title": "Datadog · ARTEX in AWS",
+      "date": "Nov 9, 2026",
+      "window": "October 2026",
+      "url": "https://securitylabs.datadoghq.com/articles/artex-agentic-attacks-aws-environments/"
+    },
+    {
+      "id": "A03",
+      "title": "Microsoft · Linux ISP",
+      "date": "Dec 1, 2026",
+      "window": "Calendar date undisclosed",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/01/threat-actors-use-ai-assisted-framework-to-target-linux-systems-cyberstrike/"
+    },
+    {
+      "id": "A04",
+      "title": "Microsoft · Azure resource destruction",
+      "date": "Sep 25, 2026",
+      "window": "Early June 2026",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/09/25/storm-3168-agentic-driven-cloud-attacks-using-compromised-service-principals/"
+    },
+    {
+      "id": "C05",
+      "title": "Unit 42 · Enterprise intrusion",
+      "date": "Sep 2, 2026",
+      "window": "Calendar date undisclosed",
+      "url": "https://unit42.paloaltonetworks.com/ai-assisted-cyber-attack-inside-a-unit-42-investigation/"
+    },
+    {
+      "id": "C06",
+      "title": "Unit 42 · Pooled ARTEX observations",
+      "date": "Nov 11, 2026",
+      "window": "Dates unpublished for pooled behavioral observations",
+      "url": "https://unit42.paloaltonetworks.com/artex-and-ai-powered-red-teaming-tools/"
+    },
+    {
+      "id": "C07",
+      "title": "Datadog · Conventional AWS automation",
+      "date": "Jan 19, 2024",
+      "window": "December 2023–January 2024",
+      "url": "https://securitylabs.datadoghq.com/articles/tales-from-the-cloud-trenches-ecs-crypto-mining/"
+    },
+    {
+      "id": "C08",
+      "title": "Datadog · Conventional AWS discovery",
+      "date": "Jun 19, 2024",
+      "window": "May 23–27, 2024",
+      "url": "https://securitylabs.datadoghq.com/articles/tales-from-the-cloud-trenches-raiding-for-vaults-buckets-secrets/"
+    },
+    {
+      "id": "F01",
+      "title": "Censys ARC · ARTEX exposure",
+      "date": "Nov 5, 2026",
+      "window": "November 3 in query section, November 4 in summary",
+      "url": "https://www.censys.com/blog/artex-agentic-asbestos/"
+    },
+    {
+      "id": "F02",
+      "title": "Check Point · ARTEX exposure",
+      "date": "Nov 5, 2026",
+      "window": "Comparable windows unavailable",
+      "url": "https://research.checkpoint.com/2026/hacking-on-autopilot-inside-artex-cybercrime-campaigns/"
+    }
+  ]
+}
