@@ -297,7 +297,7 @@ navigation and metadata can change the rendered page. Review shared styles
 and workbench changes visually even when the two pinned files keep their bytes.
 
 1. Build the proposed revision in two separate clean LF checkouts using the
-   production dependencies and base URL. In each checkout run:
+   production dependencies and base URL. Use these commands in each checkout.
 
    ```sh
    python scripts/aggregate.py
@@ -310,8 +310,8 @@ and workbench changes visually even when the two pinned files keep their bytes.
    content, source links, evidence inspector and layout.
 3. For an intentional change to either output, include the rendered diff and both
    hashes in the PR. Update only the affected digest entries and require
-   independent review of the exact revised head. Hygienic or unrelated changes
-   that leave the compiled bytes identical need no digest update.
+   independent review of the exact revised head. Changes that leave the compiled
+   bytes identical need no digest update.
 4. Run `python scripts/verify_pages_release.py digest _site` and the hosted
    regression and link checks on the revised candidate. Keep the private-content
    restrictions and owner release checks in place.
