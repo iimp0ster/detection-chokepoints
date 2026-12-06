@@ -52,6 +52,9 @@ jobs:
         run: |
           pip install --require-hashes --only-binary=:all: -r scripts/requirements-pages.txt
 
+      - name: Check public source
+        run: python scripts/check_publication_boundary.py
+
       - name: Aggregate chokepoint data
         run: python scripts/aggregate.py
 

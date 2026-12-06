@@ -22,6 +22,7 @@ cache/*
 .env
 .env.local
 .env.*
+!/.env.example
 
 # Cache dir is gitignored but the placeholder file is kept
 !cache/.gitkeep
@@ -38,7 +39,6 @@ __pycache__/
 
 # Local AI / assistant tooling (machine-specific; not part of the published site)
 .claude/
-.cursor/skills-cursor/
 
 # OS / editor noise
 .DS_Store

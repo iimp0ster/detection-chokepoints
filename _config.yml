@@ -90,3 +90,7 @@ exclude:
   - _agentic_preview/
   - restricted-rules/
   - lab-config/
+  - app/
+  - validation-results/
+  - evidence/land-and-run/lab/
+  - docs/CHALLENGES.md

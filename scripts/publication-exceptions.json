@@ -1,0 +1,71 @@
+{
+  "source": {
+    "chokepoints/credential-access/browser-credential-theft.yml": {
+      "kind": "published path examples",
+      "sha256": "e4dd8dc24d4f9e7372fd8159e3fd77f822fb2ea076922935fca0a21137d1c4fb",
+      "reason": "Previously published technical path examples inside the scoped canonical research entry."
+    },
+    "chokepoints/credential-access/lsass-credential-dumping.yml": {
+      "kind": "published path examples",
+      "sha256": "0b526863b3e01e73cc506b1dccc0d087e9c43c9403ca118253cfed784039bae2",
+      "reason": "Previously published technical path examples inside the scoped canonical research entry."
+    },
+    "chokepoints/initial-access/clickfix-techniques.yml": {
+      "kind": "published path examples",
+      "sha256": "274a2e314aafd91ee93e4360bec8e472a1a9e849b72009c790b47d87feb0f6fd",
+      "reason": "Previously published technical path examples inside the scoped canonical research entry."
+    },
+    "chokepoints/initial-access/renamed-rmm-tools.yml": {
+      "kind": "published path examples",
+      "sha256": "5bd5786522852efb736569aebad01d8e7a1e6566f2c28f92cbe60c20c54d483f",
+      "reason": "Previously published technical path examples inside the scoped canonical research entry."
+    },
+    "chokepoints/persistence/web-shells.yml": {
+      "kind": "published path examples",
+      "sha256": "2d9e80219e47f1f34be530e2e29fd3dba55744ab11468fe76fedfd52fe4e0925",
+      "reason": "Previously published technical path examples inside the scoped canonical research entry."
+    },
+    "evidence/land-and-run/lab/chokepoint_evidence_deb12.tar.gz": {
+      "kind": "public evidence archive",
+      "sha256": "1c26e49528e94b28ba0feb92aa21ca71ed6137d8629e0f0281a93e5178a43783",
+      "reason": "Previously published sanitized SSH landing evidence cited by immutable upstream links. Source only."
+    },
+    "evidence/land-and-run/lab/chokepoint_evidence_rocky9.tar.gz": {
+      "kind": "public evidence archive",
+      "sha256": "4dcca3ca5772057f8b560aa50198e81d65113b2c2f18fb1f8cd9f1611979950f",
+      "reason": "Previously published sanitized SSH landing evidence cited by immutable upstream links. Source only."
+    }
+  },
+  "artifact": {
+    "chokepoints/browser-credential-theft/index.html": {
+      "kind": "published path examples",
+      "sha256": "ae3b6b8a6a892c718877fc6d3aeff2c650e93922dc5bd3c18a97ecf2d4ef4cbf",
+      "reason": "Previously published canonical path examples rendered by Jekyll. Only generated catalog SEO timestamps are normalized."
+    },
+    "chokepoints/clickfix-techniques/index.html": {
+      "kind": "published path examples",
+      "sha256": "3e87c9a58d36cdf062caaec4073de6c10ae1abea1d921459dea92f61e1d3f850",
+      "reason": "Previously published canonical path examples rendered by Jekyll. Only generated catalog SEO timestamps are normalized."
+    },
+    "chokepoints/lsass-credential-dumping/index.html": {
+      "kind": "published path examples",
+      "sha256": "8916a17bfcb4bcac3599ceb0246289bd8eb46273523255715628ab6403af8049",
+      "reason": "Previously published canonical path examples rendered by Jekyll. Only generated catalog SEO timestamps are normalized."
+    },
+    "chokepoints/renamed-rmm-tools/index.html": {
+      "kind": "published path examples",
+      "sha256": "26b2f6a8760571719a7dc56cf5ea0bfde6f07b05aacffb68183d7d9ee24020f4",
+      "reason": "Previously published canonical path examples rendered by Jekyll. Only generated catalog SEO timestamps are normalized."
+    },
+    "chokepoints/web-shells/index.html": {
+      "kind": "published path examples",
+      "sha256": "616f20067c94bff4d20a8fa5d0bef35a4dd0e9d996497d0f18116e6323a7a596",
+      "reason": "Previously published canonical path examples rendered by Jekyll. Only generated catalog SEO timestamps are normalized."
+    },
+    "index.html": {
+      "kind": "published path examples",
+      "sha256": "06a3fc093086ce11ba43406745b1d0e88574598fb85e3fb1680a4471586d8a9d",
+      "reason": "Previously published canonical path examples rendered by Jekyll. Only generated catalog SEO timestamps are normalized."
+    }
+  }
+}
