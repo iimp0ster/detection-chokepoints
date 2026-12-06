@@ -19,17 +19,17 @@
   /* ── Palette (matches clickgrab-trends.js) ──────────────────────────── */
   var C = {
     bg:     'transparent',
-    grid:   'rgba(255,255,255,0.08)',
-    text:   '#8b949e',
-    label:  '#c9d1d9',
-    blue:   '#388bfd',
+    grid:   'var(--border)',
+    text:   'var(--text-muted)',
+    label:  'var(--text)',
+    blue:   'var(--cg-chart-blue, #388bfd)',
     red:    '#da3633',
-    yellow: '#e3b341',
-    orange: '#f0883e',
-    green:  '#3fb950',
-    purple: '#bc8cff',
-    cyan:   '#39c5cf',
-    pink:   '#f778ba',
+    yellow: 'var(--cg-chart-yellow, #e3b341)',
+    orange: 'var(--cg-chart-orange, #f0883e)',
+    green:  'var(--cg-chart-green, #3fb950)',
+    purple: 'var(--cg-chart-purple, #bc8cff)',
+    cyan:   'var(--cg-chart-cyan, #39c5cf)',
+    pink:   'var(--cg-chart-pink, #f778ba)',
   };
 
   /* ── SVG helpers ─────────────────────────────────────────────────────── */
@@ -185,9 +185,9 @@
       }));
       var r = rows[i];
       var html = '<strong style="color:#c9d1d9">Week ' + weeks[i] + '</strong><br>'
-               + '<span style="color:' + C.blue + '">&#9646; Domains: ' + v + '</span><br>'
-               + '<span style="color:' + C.text + '">Campaigns: ' + (r.campaigns_identified || 0) + '</span><br>'
-               + '<span style="color:' + C.text + '">LE TLS: ' + (r.lets_encrypt_pct || 0) + '%</span>';
+               + 'Domains: ' + v + '<br>'
+               + 'Campaigns: ' + (r.campaigns_identified || 0) + '<br>'
+               + 'LE TLS: ' + (r.lets_encrypt_pct || 0) + '%';
       hitZone(svg, xOf(i), yOf(v), 24, 24, html);
     });
 
@@ -229,7 +229,7 @@
 
     var W = 760, H = 260;
     var pad = { top: 20, right: 20, bottom: 40, left: 52 };
-    var svg = makeSvg(W, H, 'Lure type share over time');
+    var svg = makeSvg(W, H, 'Counts for the six most common archived lure classes by week');
 
     var n      = rows.length;
     var chartW = W - pad.left - pad.right;
@@ -291,8 +291,8 @@
         var count = lt[key] || 0;
         var share = stackMax > 0 ? Math.round(count / (c[lureKeys.length - 1] || 1) * 100) : 0;
         var html = '<strong style="color:#c9d1d9">Week ' + weeks[i] + '</strong><br>'
-                 + '<span style="color:' + color + '">&#9646; ' + key.replace(/_/g, ' ') + ': ' + count + '</span><br>'
-                 + '<span style="color:' + C.text + '">Share: ' + share + '%</span>';
+                 + key.replace(/_/g, ' ') + ': ' + count + '<br>'
+                 + 'Share of plotted classes: ' + share + '%';
         hitZone(svg, xOf(i), yOf(c[j]), 20, 20, html);
       });
     }

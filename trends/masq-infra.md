@@ -95,161 +95,50 @@ details[open] > summary { margin-bottom: 0.4rem; }
 .tier-2 { background: rgba(240,136,62,0.15); color: var(--accent); }
 .tier-na { background: rgba(107,114,128,0.15); color: var(--text-muted); }
 .mi-payload-example { background: var(--bg-code); border: 1px solid var(--border); border-radius: 6px; padding: .75rem 1rem; margin: .5rem 0; overflow-x: auto; font-size: .78rem; }
-
-.trends-layout { display: flex; gap: 2rem; max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
-.trends-sidebar { width: 160px; flex-shrink: 0; position: sticky; top: 5rem; align-self: flex-start; height: fit-content; padding: 1rem 0; }
-.trends-sidebar ul { list-style: none; padding: 0; margin: 0; }
-.trends-sidebar li { margin: 0; }
-.trends-sidebar a { display: block; font-family: var(--font-mono, ui-monospace, monospace); font-size: .73rem; color: var(--text-dim, #484f58); padding: .35rem .75rem; text-decoration: none; border-left: 2px solid transparent; border-radius: 0 3px 3px 0; transition: color .15s, border-color .15s, background .15s; }
-.trends-sidebar a:hover { color: var(--text-muted); text-decoration: none; background: rgba(255,255,255,0.025); }
-.trends-sidebar a.active { color: var(--text, #c9d1d9); font-weight: 500; border-left: 3px solid var(--accent, #f0883e); box-shadow: inset 3px 0 8px -4px rgba(240,136,62,0.4); background: rgba(240,136,62,0.07); }
-.trends-content { flex: 1; min-width: 0; }
-
-@media (max-width: 900px) {
-  .trends-layout { flex-direction: column; padding: 2rem 1rem 4rem; }
-  .trends-sidebar { position: fixed; bottom: 0; left: 0; right: 0; width: 100%; top: auto; align-self: auto; background: rgba(13,17,23,0.92); backdrop-filter: blur(8px); border-top: 1px solid var(--border); padding: .5rem 0; z-index: 100; }
-  .trends-sidebar ul { display: flex; gap: 0; justify-content: space-around; width: 100%; overflow-x: auto; }
-  .trends-sidebar a { border-left: none; border-bottom: 2px solid transparent; padding: .3rem .45rem; font-size: .58rem; text-align: center; white-space: nowrap; }
-  .trends-sidebar a.active { border-bottom-color: var(--accent); border-left-color: transparent; }
-  .trends-content { padding-bottom: 3.5rem; }
-}
 </style>
 
-<div class="trends-layout">
-<nav class="trends-sidebar" id="trends-nav">
-  <ul>
-    <li><a href="#research-brief">Research at a glance</a></li>
-    <li><a href="#downstream-tradecraft">Downstream tradecraft</a></li>
-    <li><a href="#detection-artifacts">Detection artifacts</a></li>
-
-    <li><a href="#overview" class="active">Overview</a></li>
-    <li><a href="#framework">Framework</a></li>
-    <li><a href="#campaigns">Campaigns</a></li>
-    <li><a href="#chatgpt">ChatGPT</a></li>
-    <li><a href="#claude">Claude Code</a></li>
-    <li><a href="#codex">Codex CLI</a></li>
-    <li><a href="#lmstudio">LM Studio</a></li>
-    <li><a href="#operators">Operators</a></li>
-    <li><a href="#pipeline-data">Pipeline</a></li>
-    <li><a href="#detections">Detections</a></li>
-  </ul>
-</nav>
-
-<div class="mi-page trends-content" id="overview">
-
-<h1>Software Impersonation Infrastructure</h1>
-<p class="mi-meta">
-  Hunt data: de-intel-pipeline &nbsp;·&nbsp;
-  Pipeline records: {{ site.data.masq_infra.meta.record_count | default: "-" }}
-  {% if site.data.masq_infra_hunts %}
-  &nbsp;·&nbsp; {{ site.data.masq_infra_hunts.meta.hunt_count }} validated hunts
-  &nbsp;·&nbsp; {{ site.data.masq_infra_hunts.meta.date_range }}
-  {% endif %}
-  {% if site.data.masq_infra.meta.last_updated %}
-  &nbsp;·&nbsp; Aggregate updated: {{ site.data.masq_infra.meta.last_updated }}
-  {% endif %}
-</p>
-
-<div class="mi-methodology">
-<strong>Data:</strong> Validated de-intel-pipeline hunts (URLScan/sandbox-cited) + aggregate IOC pipeline (MalwareBazaar, ThreatFox, URLScan), payload-hash confirmed.
-</div>
-
-<div class="mi-stats">
-  {% if site.data.masq_infra_hunts %}
-  <div class="mi-stat">
-    <div class="mi-stat-val">{{ site.data.masq_infra_hunts.meta.hunt_count }}</div>
-    <div class="mi-stat-lbl">Validated hunts</div>
-  </div>
-  <div class="mi-stat">
-    <div class="mi-stat-val">{{ site.data.masq_infra_hunts.meta.brands_targeted | size }}</div>
-    <div class="mi-stat-lbl">Brands targeted</div>
-  </div>
-  <div class="mi-stat">
-    <div class="mi-stat-val">{{ site.data.masq_infra_hunts.meta.confirmed_delivery_count }}</div>
-    <div class="mi-stat-lbl">Confirmed delivery</div>
-  </div>
-  {% endif %}
-  {% if site.data.masq_infra.meta.record_count %}
-  <div class="mi-stat">
-    <div class="mi-stat-val">{{ site.data.masq_infra.meta.record_count }}</div>
-    <div class="mi-stat-lbl">Pipeline records</div>
-  </div>
-  {% endif %}
-  {% if site.data.masq_infra.payload_summary %}
-  <div class="mi-stat">
-    <div class="mi-stat-val">{{ site.data.masq_infra.payload_summary.top_families | size }}</div>
-    <div class="mi-stat-lbl">Payload families</div>
-  </div>
-  {% endif %}
-  {% if site.data.masq_infra.campaigns %}
-  <div class="mi-stat">
-    <div class="mi-stat-val">{{ site.data.masq_infra.campaigns | size }}</div>
-    <div class="mi-stat-lbl">Pipeline campaigns</div>
-  </div>
-  {% endif %}
-</div>
-
-<!-- ── Framework ─────────────────────────────────────────────────────── -->
-{% include trend-investigation.html study="masq" guidance="detections" %}
-
-<section class="trend-route-framework" aria-labelledby="framework">
-<h2 id="framework">Detection Chokepoint Framework</h2>
-<p>Software impersonation brings visitors to a page or artifact presented as a trusted product. The documented installer routes reach the endpoint when the operating system starts the installer or evaluates submitted input. A lookalike sign-in form follows a different route: the browser submits data to a receiver, and any later account use requires separate identity evidence. The cards show observations across these routes.</p>
-
-<div class="mi-chain" role="list" aria-label="Software impersonation observation points">
-  <div class="mi-chain-stage mi-chain-stage--blind" role="listitem">
-    <span class="mi-chain-label">Brand context</span>
-    <span class="mi-chain-sub">Favicon and title pivots</span>
-    <span class="mi-tier-badge mi-tier-blind">CONTEXT</span>
-  </div>
-  <div class="mi-chain-stage mi-chain-stage--blind" role="listitem">
-    <span class="mi-chain-label">Domain registration</span>
-    <span class="mi-chain-sub">New domains in some cases</span>
-    <span class="mi-tier-badge mi-tier-blind">T1583.001 DOMAINS</span>
-  </div>
-  <div class="mi-chain-stage mi-chain-stage--blind" role="listitem">
-    <span class="mi-chain-label">Lure page build</span>
-    <span class="mi-chain-sub">Impersonated branding</span>
-    <span class="mi-tier-badge mi-tier-blind">T1036.005 MASQ</span>
-  </div>
-  <div class="mi-chain-stage mi-chain-stage--t1" role="listitem">
-    <span class="mi-chain-label">Payload staging</span>
-    <span class="mi-chain-sub">Separate hosting in some cases</span>
-    <span class="mi-tier-badge mi-tier-t1">T1608.001 STAGE</span>
-  </div>
-  <div class="mi-chain-stage mi-chain-stage--t1" role="listitem">
-    <span class="mi-chain-label">Delivery gate</span>
-    <span class="mi-chain-sub">JS click, UA filter, modal</span>
-    <span class="mi-tier-badge mi-tier-t1">WEB TELEMETRY</span>
-  </div>
-  <div class="mi-chain-stage mi-chain-stage--t3" role="listitem">
-    <span class="mi-chain-label">User execution</span>
-    <span class="mi-chain-sub">Endpoint execution route</span>
-    <span class="mi-tier-badge mi-tier-t3">T1204.002 EXEC</span>
-  </div>
-</div>
-
-<div class="mi-callout mi-callout--info">
-  <strong>Join delivery context to the affected resource.</strong> Domain registration, copied branding and favicon matches help scope exposure. Some cases use existing hosting, a delivery gate or a staged payload. Use DNS and proxy records to investigate those branches, then look for attributed process or file activity on the installer route and form or identity records on the credential route. A signed installer or lookalike visit alone leaves secondary execution and credential disclosure unresolved.
-</div>
-
-</section>
-
+{% include trend-study-assets.html navigation=true %}
+<noscript><style>.editorial-study :is(.study-series,.study-chart-hint) { display:none; }</style></noscript>
+{% assign hunts = site.data.masq_infra_hunts.meta %}
+<div class="study-layout editorial-study">
+  <header class="study-opening" id="overview">
+    <p class="study-breadcrumb"><a href="{{ '/trends/' | relative_url }}">Trends</a> / Infrastructure and incident research</p>
+    <div class="study-opening-grid">
+      <div>
+        <h1 id="research-brief-title">Software impersonation infrastructure</h1>
+        <p class="study-deck" id="research-brief" data-research-question="findings">A lookalike software page can send a visitor to a download, a clipboard instruction or a credential form. In the reported Armorsteal case, a genuine Chocolatey install ran alongside the staging of a separate unauthorized component.</p>
+        <p class="study-decision"><strong>For defenders</strong> Verify the download’s origin and follow the resulting activity on the endpoint or in identity logs. A familiar brand or valid signature leaves later behavior unresolved.</p>
+      </div>
+      <dl class="study-scope">
+        <div><dt>Infrastructure hunts</dt><dd>{{ hunts.hunt_count }} reviewed hunts · {{ hunts.date_range }}</dd></div>
+        <div><dt>Incident reporting</dt><dd>ThreatLabz’s Armorsteal analysis, September and early October 2026. Huntress’s counterfeit VPN investigation has a separate scope.</dd></div>
+        <div><dt>Historical records</dt><dd>Weekly domain snapshots and an independent IOC pipeline aggregate.</dd></div>
+      </dl>
+    </div>
+  </header>
+  {% include trend-study-navigation.html entries="distribution|Distribution and lures;reported-cases|Reported cases;framework|Software and identity boundaries;detections|Defensive strategy;research-evidence|Evidence and sources" %}
+  <article class="mi-page study-article" aria-label="Software impersonation research">
+    <section class="study-chapter" id="distribution" aria-labelledby="masq-distribution">
+      <h2 id="masq-distribution">A copied brand can lead to different kinds of delivery</h2>
+      <p class="study-lead" data-research-question="delivery">The archived hunts found lookalike installer pages, clipboard lures presented as install instructions, and lookalikes with limited delivery evidence. Two of the {{ hunts.hunt_count }} reviewed hunts recorded confirmed delivery artifacts. That count describes the hunt set and the evidence available there.</p>
+      <p class="study-prose">A copied favicon or page title can connect lookalikes for review. The archived brand and operator comparisons also record differences in delivery. Use the observed installer, browser handoff or form receiver to decide which records to request next. Shared hosting or branding alone leaves operator identity unresolved.</p>
 {% if site.data.masq_infra_hunts.infra_patterns.size > 0 %}
 <h3>Infrastructure Patterns Across Hunts</h3>
 {% assign max_pat = site.data.masq_infra_hunts.infra_patterns.first.hunt_count | default: 1 %}
 {% for pat in site.data.masq_infra_hunts.infra_patterns %}
-{% assign bar_w = pat.hunt_count | times: 200 | divided_by: max_pat %}
+{% assign bar_w = pat.hunt_count | times: 100.0 | divided_by: max_pat %}
 <div class="mi-bar-wrap">
   <span class="mi-bar-label">{{ pat.pattern }}</span>
-  <div class="mi-bar" style="width:{{ bar_w }}px"></div>
+  <div aria-hidden="true"><div class="mi-bar" style="width:{{ bar_w }}%"></div></div>
   <span class="mi-bar-count">{{ pat.hunt_count }}/{{ site.data.masq_infra_hunts.meta.hunt_count }}</span>
 </div>
 {% endfor %}
 {% endif %}
 
-<!-- ── Campaign overview ─────────────────────────────────────────────── -->
-<h2 id="campaigns">Active Campaigns (Hunt Intelligence)</h2>
+<details class="study-disclosure" data-preview-omit="archive">
+  <summary>Hunt notes, brand evidence and operator comparison</summary>
+  <div class="study-disclosure-body">
+<h2 id="campaigns">Archived hunt and brand findings</h2>
 <p>Validated hunts from the de-intel-pipeline. Each object passed schema, citation, and source-diversity validation before promotion to <code>hunts/</code>.</p>
 
 {% if site.data.masq_infra_hunts.campaigns.size > 0 %}
@@ -289,7 +178,7 @@ details[open] > summary { margin-bottom: 0.4rem; }
       <td><strong>{{ row.brand }}</strong></td>
       <td class="muted">{{ row.campaign_count }}</td>
       <td class="muted">{% for m in row.delivery_methods %}{{ m }}{% unless forloop.last %}; {% endunless %}{% endfor %}</td>
-      <td>{% if row.confirmed_delivery %}<span style="color:#22c55e">Yes</span>{% else %}<span class="muted">No</span>{% endif %}</td>
+      <td>{% if row.confirmed_delivery %}<span class="mi-confirmed">Yes</span>{% else %}<span class="muted">No</span>{% endif %}</td>
     </tr>
     {% endfor %}
   </tbody>
@@ -363,10 +252,10 @@ mshta https://download.version-516.com/claude</code></pre>
 
 <!-- ── Codex CLI ─────────────────────────────────────────────────────── -->
 <h2 id="codex">OpenAI Codex CLI - Domain Squatting</h2>
-<p>Multiple domains registered within weeks of the Codex CLI public launch (April 2026) squat the exact product name. No confirmed binary delivery - credential harvest and SEO poisoning targeting developers who search for install instructions instead of using <code>npm install -g @openai/codex</code>.</p>
+<p>The archived 2026 hunt found domains using the Codex CLI product name. One page exposed a sign-in route. The hunt did not establish credential submission, search-result manipulation, or binary delivery.</p>
 
 <div class="mi-callout mi-callout--warn">
-  <strong>Developer tool distribution shifts the attack surface.</strong> CLI tools distributed via npm/GitHub have no downloadable installer page - favicon hash pivots don't apply when Cloudflare bot-protects openai.com. Adversaries pivot to title-based and domain-pattern queries. Watch for ClickFix paste-to-run pages appearing on these domains - the Claude Code hunt found the same pattern on Cloudflare Pages sites with similar domain age profiles.
+  <strong>Verify which distribution channel a developer reached.</strong> A matching product name or page title is useful context. A separate Claude Code hunt observed paste-to-run pages. The Codex domain survey leaves that delivery route unconfirmed for its own cases.
 </div>
 
 <div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
@@ -375,7 +264,7 @@ mshta https://download.version-516.com/claude</code></pre>
   <tbody>
     <tr><td class="mono">codex-cli.org</td><td class="muted">Phishing-tagged; dormant empty HTML</td><td>Squats npm package name</td></tr>
     <tr><td class="mono">codexhub.click</td><td class="muted">Vietnamese Codex CLI page + /login</td><td>Credential harvest suspected</td></tr>
-    <tr><td class="mono">codexcli.homes</td><td class="muted">SSL cipher mismatch - conditional serving</td><td>Geo/IP gated content</td></tr>
+    <tr><td class="mono">codexcli.homes</td><td class="muted">TLS cipher mismatch at scan time</td><td>Conditional serving unverified</td></tr>
     <tr><td class="mono">codexcli.gr.com</td><td class="muted">404 at scan time</td><td>Dormant squat infrastructure</td></tr>
   </tbody>
 </table>
@@ -383,7 +272,7 @@ mshta https://download.version-516.com/claude</code></pre>
 
 <!-- ── LM Studio ───────────────────────────────────────────────────────── -->
 <h2 id="lmstudio">LM Studio - API Endpoint Impersonation</h2>
-<p><code>lmstudio.co.com</code> redirects to <code>www.api.lmstudio.co.com</code>, impersonating the LM Studio local API server (normally <code>localhost:1234</code>). No installer delivery - threat is prompt exfiltration or API key theft via a misconfigured client endpoint string.</p>
+<p><code>lmstudio.co.com</code> redirects to <code>www.api.lmstudio.co.com</code>, impersonating the LM Studio local API server (normally <code>localhost:1234</code>). The survey did not establish installer delivery. A client configured to use an untrusted endpoint could expose application data. The survey does not establish a disclosure.</p>
 
 <div class="mi-callout mi-callout--tip">
   <strong>The supply chain of developer tooling config.</strong> A domain at <code>api.lmstudio.co.com</code> is indistinguishable from a legitimate remote LM Studio endpoint in a config string. Watch for this pattern on Ollama (<code>localhost:11434</code>), Jan.ai, AnythingLLM. DNS was pulled by May 11, 2026 after community phishing reports.
@@ -421,7 +310,7 @@ mshta https://download.version-516.com/claude</code></pre>
 </div>
 
 <div class="mi-callout mi-callout--warn">
-  <strong>Two operators, same target demographic.</strong> Both campaigns impersonate AI developer tools released in 2025–2026. The EXE operator buys code signing certs and runs paid traffic. The ClickFix operator skips file download entirely and targets terminal-comfortable users. Your detection stack needs both paths: signed-binary-from-Downloads <em>and</em> unusual-parent → mshta/curl-from-terminal.
+  <strong>Two delivery patterns targeting developer-tool users.</strong> One hunt documented a signed installer and traffic-tracking parameters. The other documented clipboard instructions. Those observations support separate endpoint investigations. They leave the number of operators, attribution and paid traffic arrangements unresolved.
 </div>
 
 {% if site.data.masq_infra_hunts.ttp_summary.size > 0 %}
@@ -441,83 +330,71 @@ mshta https://download.version-516.com/claude</code></pre>
 </table>
 </div>
 {% endif %}
+  </div>
+</details>
 
-<!-- ── Pipeline aggregate data ───────────────────────────────────────── -->
-<h2 id="pipeline-data">Aggregate Pipeline Data</h2>
-<p>IOC-first pipeline records from confirmed payload reports and infrastructure hunts. Delivery chains shown only when URLScan captured the redirect sequence.</p>
+    </section>
+    <section class="study-chapter" id="reported-cases" aria-labelledby="masq-cases">
+      <h2 id="masq-cases">A genuine install can run alongside unauthorized activity</h2>
+      <p class="study-lead" data-research-question="downstream">ThreatLabz linked Chocolatey and Microsoft Activation Scripts lookalikes to Armorsteal. In the analyzed Chocolatey path, the genuine installer ran while a separate unauthorized component was staged. This finding applies to the reviewed sample. <a href="https://www.zscaler.com/blogs/security-research/seo-poisoning-campaign-delivers-new-armorsteal-malware">ThreatLabz’s sample analysis</a></p>
+      {% include trend-investigation.html study="masq" part="workbench" %}
+      <h3>A separate route through a credential form</h3>
+      <p class="study-prose">In October 2026, Huntress documented a WatchGuard VPN lookalike whose page offered a legitimate installer and used a separate credential collector. The investigation established the visit and page behavior. The investigated user’s submission remained unconfirmed. <a href="https://www.huntress.com/blog/fake-watchguard-vpn-credential-phishing">Huntress’s investigation</a></p>
+    </section>
+    <section class="study-chapter trend-route-framework" aria-labelledby="framework">
+<h2 id="framework">Where the routes cross different boundaries</h2>
+<p class="study-lead" data-research-question="boundaries">Software impersonation brings visitors to a page or artifact presented as a trusted product. The documented installer routes reach the endpoint when the operating system starts the installer or evaluates submitted input. A lookalike sign-in form follows a different route: the browser submits data to a receiver, and any later account use requires separate identity evidence. The cards show observations across these routes.</p>
 
-{% if site.data.masq_infra.payload_summary %}
-{% assign ps = site.data.masq_infra.payload_summary %}
-<h3>Payload Class Breakdown</h3>
-{% assign max_class = 1 %}
-{% assign cb = ps.class_breakdown %}
-{% for item in cb %}
-  {% if item[1] > max_class %}
-    {% assign max_class = item[1] %}
-  {% endif %}
-{% endfor %}
-{% assign classes = "stealer,c2,rmm,loader,unknown" | split: "," %}
-{% for cls in classes %}
-{% assign cls_count = cb[cls] | default: 0 %}
-{% assign bar_pct = cls_count | times: 100 | divided_by: max_class %}
-<div class="mi-bar-wrap">
-  <span class="mi-bar-label"><span class="mi-class-{{ cls }}">{{ cls }}</span></span>
-  <div class="mi-bar" style="width:{{ bar_pct | times: 3 }}px;opacity:.8"></div>
-  <span class="mi-bar-count">{{ cls_count }}</span>
+<div class="mi-chain" role="list" aria-label="Software impersonation observation points">
+  <div class="mi-chain-stage mi-chain-stage--blind" role="listitem">
+    <span class="mi-chain-label">Brand context</span>
+    <span class="mi-chain-sub">Favicon and title pivots</span>
+    <span class="mi-tier-badge mi-tier-blind">CONTEXT</span>
+  </div>
+  <div class="mi-chain-stage mi-chain-stage--blind" role="listitem">
+    <span class="mi-chain-label">Domain registration</span>
+    <span class="mi-chain-sub">New domains in some cases</span>
+    <span class="mi-tier-badge mi-tier-blind">T1583.001 DOMAINS</span>
+  </div>
+  <div class="mi-chain-stage mi-chain-stage--blind" role="listitem">
+    <span class="mi-chain-label">Lure page build</span>
+    <span class="mi-chain-sub">Impersonated branding</span>
+    <span class="mi-tier-badge mi-tier-blind">T1036.005 MASQ</span>
+  </div>
+  <div class="mi-chain-stage mi-chain-stage--t1" role="listitem">
+    <span class="mi-chain-label">Payload staging</span>
+    <span class="mi-chain-sub">Separate hosting in some cases</span>
+    <span class="mi-tier-badge mi-tier-t1">T1608.001 STAGE</span>
+  </div>
+  <div class="mi-chain-stage mi-chain-stage--t1" role="listitem">
+    <span class="mi-chain-label">Delivery gate</span>
+    <span class="mi-chain-sub">JS click, UA filter, modal</span>
+    <span class="mi-tier-badge mi-tier-t1">WEB TELEMETRY</span>
+  </div>
+  <div class="mi-chain-stage mi-chain-stage--t3" role="listitem">
+    <span class="mi-chain-label">User execution</span>
+    <span class="mi-chain-sub">Endpoint execution route</span>
+    <span class="mi-tier-badge mi-tier-t3">T1204.002 EXEC</span>
+  </div>
 </div>
-{% endfor %}
-{% endif %}
 
-{% assign records = site.data.masq_infra.records %}
-{% if records.size > 0 %}
-<h3>Confirmed Delivery Domains (sample)</h3>
-<div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
-<table class="mi-table">
-  <thead><tr><th>Domain</th><th>IP</th><th>Class</th><th>First seen</th></tr></thead>
-  <tbody>
-    {% assign sorted = records | sort: "last_seen" | reverse %}
-    {% for rec in sorted limit:15 %}
-    <tr>
-      <td class="mono">{{ rec.domain }}</td>
-      <td class="mono muted">{{ rec.ip | default: "-" }}</td>
-      <td><span class="mi-class-{{ rec.payload_class }}">{{ rec.payload_class }}</span></td>
-      <td class="muted">{{ rec.first_seen | date: "%Y-%m-%d" }}</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+<div class="mi-callout mi-callout--info">
+  <strong>Join delivery context to the affected resource.</strong> Domain registration, copied branding and favicon matches help scope exposure. Some cases use existing hosting, a delivery gate or a staged payload. Use DNS and proxy records to investigate those branches, then look for attributed process or file activity on the installer route and form or identity records on the credential route. A signed installer or lookalike visit alone leaves secondary execution and credential disclosure unresolved.
 </div>
-{% else %}
-<div class="mi-chain-notice">Pipeline records sparse or schema misaligned. Run collection pipeline or Streamlit review app to refresh <code>_data/masq_infra.json</code>.</div>
-{% endif %}
 
-{% assign fav_clusters = site.data.masq_infra.infrastructure_summary.favicon_clusters %}
-{% if fav_clusters.size > 0 %}
-<h3>Favicon Clusters</h3>
-<div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
-<table class="mi-table">
-  <thead><tr><th>Hash</th><th>Domains</th><th>Sample</th></tr></thead>
-  <tbody>
-    {% for fc in fav_clusters %}
-    <tr>
-      <td class="mono"><a href="https://www.shodan.io/search?query=http.favicon.hash:{{ fc.favicon_hash }}" target="_blank" rel="noopener">{{ fc.favicon_hash }}</a></td>
-      <td>{{ fc.count }}</td>
-      <td class="mono muted">{{ fc.sample_domain }}</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-</div>
-{% endif %}
-
-{% if site.data.masq_infra_history %}
-<h3>Weekly Volume</h3>
-<div id="mi-chart-volume"></div>
-<div id="mi-chart-lures"></div>
-{% endif %}
-
-<!-- ── Detections ────────────────────────────────────────────────────── -->
-<h2 id="detections">Detection Recommendations</h2>
+    </section>
+    <section class="study-chapter" id="detections" aria-labelledby="masq-strategy">
+      <h2 id="masq-strategy">Follow the action beyond the lookalike page</h2>
+      <ul class="study-prose" data-research-question="telemetry">
+        <li><strong>Trace the download or install.</strong> Join browser and download provenance to process starts, command lines and files written around the install. Check which process produced each secondary artifact.</li>
+        <li><strong>Scope credential exposure.</strong> Look for form submission or egress associated with the page. Investigate any later sign-in separately with identity records.</li>
+      </ul>
+      <p class="study-prose" data-research-question="actions">For prevention, check that users reach a verified distribution channel. For investigation, use the actual user action to choose endpoint or identity evidence. The workbench and artifact inventory identify the reviewed relationships and their evidence limits.</p>
+      {% include trend-investigation.html study="masq" part="artifacts" guidance="detections" %}
+<details class="study-disclosure" data-preview-omit="archive">
+  <summary>Technical detection guidance and published examples</summary>
+  <div class="study-disclosure-body">
+<h3>Candidate selectors and technical examples</h3>
 <p>The recommendations identify candidate observations along the reported routes. Endpoint selectors can carry across brand names when the observed behavior remains the same. Domain-specific matches help scope a known campaign. Validate both against local telemetry and benign activity.</p>
 
 <div class="det-rec">
@@ -720,9 +597,165 @@ cs-uri-query|contains:
 page.url:"/init/tracking.php" AND filename:*.exe</code></pre>
   </details>
 </div>
+  </div>
+</details>
 
-</div><!-- /.mi-page / .trends-content -->
-</div><!-- /.trends-layout -->
+    </section>
+    <section class="study-chapter" id="research-evidence" aria-labelledby="masq-evidence">
+      <h2 id="masq-evidence">What the infrastructure archive can establish</h2>
+      <p class="study-lead" data-research-question="unknowns">Hunt evidence can establish what a reported lookalike served or offered during its collection window. It leaves affected-user counts, later execution, and credential loss unresolved. The weekly snapshots, pipeline aggregate and case reports measure different populations.</p>
+      {% if site.data.masq_infra_history %}
+      <h3>How the archived domain counts and lure labels varied by week</h3>
+      {% assign history = site.data.masq_infra_history | sort %}
+      {% assign first_week = history | first %}
+      {% assign last_week = history | last %}
+      <p class="study-prose">The archive recorded {{ first_week[1].total_domains }} domains in week {{ first_week[0] }} and {{ last_week[1].total_domains }} in week {{ last_week[0] }}. The final snapshot left {{ last_week[1].lure_types.unknown }} domains unclassified by lure type. More collected domains do not establish more successful deliveries.</p>
+      <p class="study-chart-hint">Scroll charts horizontally or open the values table.</p>
+      <div class="study-series" tabindex="0" role="region" aria-label="Weekly domain counts chart"><div id="mi-chart-volume"></div></div>
+      <div class="study-series" tabindex="0" role="region" aria-label="Weekly lure classification chart"><div id="mi-chart-lures"></div></div>
+      <p class="study-caption">Masq Infra weekly snapshots. The first plot counts archived domains, and the second stacks counts for the six largest lure classes across the source weeks. The values table includes all lure classes.</p>
+      <details class="study-disclosure study-values">
+        <summary>Weekly domain counts and all lure classifications</summary>
+        <div class="study-disclosure-body">
+          <div class="trend-table-scroll" tabindex="0" role="region" aria-label="Weekly domain counts and lure classifications">
+            <table class="study-data-table">
+              <thead><tr><th scope="col">Week</th><th scope="col">Domains</th><th scope="col">Lure counts in the export</th></tr></thead>
+              <tbody>
+              {% for week in history %}
+                <tr><th scope="row">{{ week[0] }}</th><td>{{ week[1].total_domains }}</td><td>{% for lure in week[1].lure_types %}{{ lure[0] | replace: "_", " " | escape }} {{ lure[1] }}{% unless forloop.last %}, {% endunless %}{% endfor %}</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+      {% endif %}
+<details class="study-disclosure" data-preview-omit="archive">
+  <summary>Hunt and pipeline provenance, counts and supporting tables</summary>
+  <div class="study-disclosure-body">
+<p class="mi-meta">
+  Hunt data: de-intel-pipeline &nbsp;·&nbsp;
+  Pipeline records: {{ site.data.masq_infra.meta.record_count | default: "-" }}
+  {% if site.data.masq_infra_hunts %}
+  &nbsp;·&nbsp; {{ site.data.masq_infra_hunts.meta.hunt_count }} validated hunts
+  &nbsp;·&nbsp; {{ site.data.masq_infra_hunts.meta.date_range }}
+  {% endif %}
+  {% if site.data.masq_infra.meta.last_updated %}
+  &nbsp;·&nbsp; Aggregate updated: {{ site.data.masq_infra.meta.last_updated }}
+  {% endif %}
+</p>
+
+<div class="mi-methodology">
+<strong>Data:</strong> Validated de-intel-pipeline hunts (URLScan/sandbox-cited) + aggregate IOC pipeline (MalwareBazaar, ThreatFox, URLScan), payload-hash confirmed.
+</div>
+
+<div class="mi-stats">
+  {% if site.data.masq_infra_hunts %}
+  <div class="mi-stat">
+    <div class="mi-stat-val">{{ site.data.masq_infra_hunts.meta.hunt_count }}</div>
+    <div class="mi-stat-lbl">Validated hunts</div>
+  </div>
+  <div class="mi-stat">
+    <div class="mi-stat-val">{{ site.data.masq_infra_hunts.meta.brands_targeted | size }}</div>
+    <div class="mi-stat-lbl">Brands targeted</div>
+  </div>
+  <div class="mi-stat">
+    <div class="mi-stat-val">{{ site.data.masq_infra_hunts.meta.confirmed_delivery_count }}</div>
+    <div class="mi-stat-lbl">Confirmed delivery</div>
+  </div>
+  {% endif %}
+  {% if site.data.masq_infra.meta.record_count %}
+  <div class="mi-stat">
+    <div class="mi-stat-val">{{ site.data.masq_infra.meta.record_count }}</div>
+    <div class="mi-stat-lbl">Pipeline records</div>
+  </div>
+  {% endif %}
+  {% if site.data.masq_infra.payload_summary %}
+  <div class="mi-stat">
+    <div class="mi-stat-val">{{ site.data.masq_infra.payload_summary.top_families | size }}</div>
+    <div class="mi-stat-lbl">Payload families</div>
+  </div>
+  {% endif %}
+  {% if site.data.masq_infra.campaigns %}
+  <div class="mi-stat">
+    <div class="mi-stat-val">{{ site.data.masq_infra.campaigns | size }}</div>
+    <div class="mi-stat-lbl">Pipeline campaigns</div>
+  </div>
+  {% endif %}
+</div>
+
+<h2 id="pipeline-data">Aggregate Pipeline Data</h2>
+<p>IOC-first pipeline records from confirmed payload reports and infrastructure hunts. Delivery chains shown only when URLScan captured the redirect sequence.</p>
+
+{% if site.data.masq_infra.payload_summary %}
+{% assign ps = site.data.masq_infra.payload_summary %}
+<h3>Payload Class Breakdown</h3>
+{% assign max_class = 1 %}
+{% assign cb = ps.class_breakdown %}
+{% for item in cb %}
+  {% if item[1] > max_class %}
+    {% assign max_class = item[1] %}
+  {% endif %}
+{% endfor %}
+{% assign classes = "stealer,c2,rmm,loader,unknown" | split: "," %}
+{% for cls in classes %}
+{% assign cls_count = cb[cls] | default: 0 %}
+{% assign bar_pct = cls_count | times: 100 | divided_by: max_class %}
+<div class="mi-bar-wrap">
+  <span class="mi-bar-label"><span class="mi-class-{{ cls }}">{{ cls }}</span></span>
+  <div aria-hidden="true"><div class="mi-bar" style="width:{{ bar_pct }}%"></div></div>
+  <span class="mi-bar-count">{{ cls_count }}</span>
+</div>
+{% endfor %}
+{% endif %}
+
+{% assign records = site.data.masq_infra.records %}
+{% if records.size > 0 %}
+<h3>Confirmed Delivery Domains (sample)</h3>
+<div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
+<table class="mi-table">
+  <thead><tr><th>Domain</th><th>IP</th><th>Class</th><th>First seen</th></tr></thead>
+  <tbody>
+    {% assign sorted = records | sort: "last_seen" | reverse %}
+    {% for rec in sorted limit:15 %}
+    <tr>
+      <td class="mono">{{ rec.domain }}</td>
+      <td class="mono muted">{{ rec.ip | default: "-" }}</td>
+      <td><span class="mi-class-{{ rec.payload_class }}">{{ rec.payload_class }}</span></td>
+      <td class="muted">{{ rec.first_seen | date: "%Y-%m-%d" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="mi-chain-notice">Pipeline records sparse or schema misaligned. Run collection pipeline or Streamlit review app to refresh <code>_data/masq_infra.json</code>.</div>
+{% endif %}
+
+{% assign fav_clusters = site.data.masq_infra.infrastructure_summary.favicon_clusters %}
+{% if fav_clusters.size > 0 %}
+<h3>Favicon Clusters</h3>
+<div class="trend-table-scroll" tabindex="0" role="region" aria-label="Study data table">
+<table class="mi-table">
+  <thead><tr><th>Hash</th><th>Domains</th><th>Sample</th></tr></thead>
+  <tbody>
+    {% for fc in fav_clusters %}
+    <tr>
+      <td class="mono"><a href="https://www.shodan.io/search?query=http.favicon.hash:{{ fc.favicon_hash }}" target="_blank" rel="noopener">{{ fc.favicon_hash }}</a></td>
+      <td>{{ fc.count }}</td>
+      <td class="mono muted">{{ fc.sample_domain }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+  </div>
+</details>
+
+    </section>
+  </article>
+</div>
 
 {% if site.data.masq_infra_history %}
 <script>
@@ -734,24 +767,6 @@ page.url:"/init/tracking.php" AND filename:*.exe</code></pre>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/atom-one-dark.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
 <script>
-(function() {
-  var navLinks = document.querySelectorAll('.trends-sidebar a');
-  if (!navLinks.length) return;
-  var sections = Array.from(navLinks).map(function(l) {
-    return document.querySelector(l.getAttribute('href'));
-  }).filter(Boolean);
-  var observer = new IntersectionObserver(function(entries) {
-    entries.forEach(function(entry) {
-      if (entry.isIntersecting) {
-        navLinks.forEach(function(link) {
-          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
-        });
-      }
-    });
-  }, { rootMargin: '-20% 0px -70% 0px' });
-  sections.forEach(function(s) { observer.observe(s); });
-})();
-
 if (typeof hljs !== 'undefined') {
   document.querySelectorAll('.mi-payload-example code, .logic-block code').forEach(function(el) {
     var text = el.textContent || el.innerText;

@@ -1,0 +1,12 @@
+{% assign entries = include.entries | split: ";" %}
+<nav class="study-nav" id="trends-nav" aria-label="In this study" data-study-nav>
+  <details>
+    <summary>In this study</summary>
+    <ol>
+      {% for entry in entries %}
+      {% assign parts = entry | split: "|" %}
+      <li><a href="#{{ parts[0] | escape }}">{{ parts[1] | escape }}</a></li>
+      {% endfor %}
+    </ol>
+  </details>
+</nav>

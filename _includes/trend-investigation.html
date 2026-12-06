@@ -1,10 +1,10 @@
-{% assign cases = site.data.trend_tradecraft[include.study] %}
+{% assign cases = site.data.trend_tradecraft[include.study] %}{% unless include.part == 'artifacts' %}
 {% include lens-graph-styles.html %}
 <link rel="stylesheet" href="{{ '/assets/css/trend-research.css' | relative_url }}">
-<script type="module" src="{{ '/assets/js/trend-investigation.mjs' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/js/trend-investigation.mjs' | relative_url }}"></script>{% unless include.part == 'workbench' %}
 {% assign trend_brief = site.data.trend_briefs[include.study] %}
 {% include trend-research-brief.html brief=trend_brief %}
-{% if include.study == 'clickfix' %}{% include trend-case-comparison.html %}{% endif %}
+{% if include.study == 'clickfix' %}{% include trend-case-comparison.html %}{% endif %}{% endunless %}
 <section id="downstream-tradecraft" class="trend-section">
   <h2 class="cp-section-heading">Downstream Tradecraft Explorer</h2>
   <p>Reported, contextual and unresolved relationships retain their status as you select telemetry. The lenses show potential visibility. They contain no incident records.</p>
@@ -51,7 +51,7 @@
     </details>
   </article>
   {% endfor %}
-</section>
+</section>{% endunless %}{% unless include.part == 'workbench' %}
 <section id="detection-artifacts" class="cp-section-card trend-section">
   <h2 class="cp-section-heading">Detection artifact inventory</h2>
   <p>Catalog candidates retain their own predicates, providers and validation limits. Case-specific applicability remains unverified.</p>
@@ -78,4 +78,4 @@
   {% endfor %}
   {% unless has_candidates %}<p>Case relationships here have no assigned rule.</p>{% endunless %}
   {% if include.guidance %}<p><a href="#{{ include.guidance | escape }}">Detection guidance</a></p>{% endif %}
-</section>
+</section>{% endunless %}
