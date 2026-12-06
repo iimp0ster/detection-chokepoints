@@ -18,17 +18,17 @@
   /* ── Palette (matches project CSS vars) ─────────────────────────────── */
   var C = {
     bg:       'transparent',
-    grid:     'rgba(255,255,255,0.08)',
-    text:     '#8b949e',
-    label:    '#c9d1d9',
+    grid:     'var(--border)',
+    text:     'var(--text-muted)',
+    label:    'var(--text)',
     blue:     '#388bfd',
     red:      '#da3633',
-    yellow:   '#e3b341',
-    orange:   '#f0883e',
-    green:    '#3fb950',
-    purple:   '#bc8cff',
-    cyan:     '#39c5cf',
-    pink:     '#f778ba',
+    yellow:   'var(--cg-chart-yellow, #e3b341)',
+    orange:   'var(--cg-chart-orange, #f0883e)',
+    green:    'var(--cg-chart-green, #3fb950)',
+    purple:   'var(--cg-chart-purple, #bc8cff)',
+    cyan:     'var(--cg-chart-cyan, #39c5cf)',
+    pink:     'var(--cg-chart-pink, #f778ba)',
   };
 
   /* ── SVG helpers ─────────────────────────────────────────────────────── */
@@ -39,12 +39,12 @@
     return el;
   }
 
-  function makeSvg(w, h) {
+  function makeSvg(w, h, label) {
     return svgEl('svg', {
       viewBox: '0 0 ' + w + ' ' + h,
       width: '100%',
       role: 'img',
-      'aria-label': 'Chart',
+      'aria-label': label,
     });
   }
 
@@ -62,7 +62,7 @@
 
   /* ── Shared axes ─────────────────────────────────────────────────────── */
 
-  function drawAxes(svg, pad, W, H, yMax, labels, ySteps) {
+  function drawAxes(svg, pad, W, H, yMax, labels, ySteps, centerLabels) {
     // Grid lines + Y labels
     for (var i = 0; i <= ySteps; i++) {
       var val = Math.round((yMax / ySteps) * i);
@@ -76,7 +76,8 @@
     // X labels
     var chartW = W - pad.left - pad.right;
     labels.forEach(function (lbl, i) {
-      var x = pad.left + (i / (labels.length - 1)) * chartW;
+      var position = centerLabels ? (i + 0.5) / labels.length : i / (labels.length - 1);
+      var x = pad.left + position * chartW;
       svg.appendChild(text(x, H - pad.bottom + 16, lbl, { 'font-size': '10' }));
     });
     // Axes borders
@@ -146,15 +147,14 @@
 
     var W = 760, H = 240;
     var pad = { top: 20, right: 20, bottom: 40, left: 48 };
-    var svg = makeSvg(W, H);
-    svg.setAttribute('aria-label', 'Monthly malicious site volume');
+    var svg = makeSvg(W, H, 'Monthly classified ClickFix domain counts');
 
     var labels   = monthly.map(function (m) { return m.month.slice(5); });
     var counts   = monthly.map(function (m) { return m.n; });
     var yMax     = Math.max.apply(null, counts);
     var yMaxR    = Math.ceil(yMax / 100) * 100 || 100;
 
-    drawAxes(svg, pad, W, H, yMaxR, labels, 5);
+    drawAxes(svg, pad, W, H, yMaxR, labels, 5, true);
 
     var n       = monthly.length;
     var chartW  = W - pad.left - pad.right;
@@ -170,11 +170,11 @@
       var yMal = pad.top + chartH - hMal;
       svg.appendChild(svgEl('rect', {
         x: cx - barW / 2, y: yMal, width: barW, height: hMal,
-        fill: C.red, opacity: '0.8', rx: '2',
+        fill: C.red, rx: '2',
       }));
 
-      var html = '<strong style="color:#c9d1d9">' + m.month + '</strong><br>'
-               + '<span style="color:' + C.red + '">&#9646; ClickFix domains: ' + mal + '</span>';
+      var html = '<strong>' + m.month + '</strong><br>'
+               + 'ClickFix domains: ' + mal;
       hitZone(svg, cx, pad.top + chartH / 2, slotW, chartH, html);
     });
 
@@ -191,8 +191,7 @@
 
     var W = 760, H = 260;
     var pad = { top: 20, right: 20, bottom: 40, left: 52 };
-    var svg = makeSvg(W, H);
-    svg.setAttribute('aria-label', 'Cradle family monthly distribution');
+    var svg = makeSvg(W, H, 'Monthly counts for six classified delivery methods');
 
     var series = [
       { key: 'msiexec',   label: 'MSIExec',   color: C.red     },
@@ -247,9 +246,9 @@
           cx: xOf(i), cy: yOf(v), r: '3', fill: sr.color,
         }));
         var m = monthly[i];
-        var html = '<strong style="color:#c9d1d9">' + m.month + '</strong><br>'
-                 + '<span style="color:' + sr.color + '">&#9646; ' + sr.label + ': ' + v + '</span><br>'
-                 + '<span style="color:' + C.text + '">Domains: ' + m.n + '</span>';
+        var html = '<strong>' + m.month + '</strong><br>'
+                 + sr.label + ': ' + v + '<br>'
+                 + 'Domains: ' + m.n;
         hitZone(svg, xOf(i), yOf(v), 20, 20, html);
       });
     });
@@ -278,11 +277,10 @@
 
     var W = 760, H = 280;
     var pad = { top: 20, right: 20, bottom: 40, left: 52 };
-    var svg = makeSvg(W, H);
-    svg.setAttribute('aria-label', 'Evasion technique monthly trends');
+    var svg = makeSvg(W, H, 'Monthly classified command feature counts');
 
     var series = [
-      { key: 'no_url',  label: 'Inline (no URL)', color: C.red    },
+      { key: 'no_url',  label: 'No URL in text',  color: C.red    },
       { key: 'base64',  label: 'Base64 encoding', color: C.yellow },
       { key: 'hex_xor', label: 'Hex-XOR',         color: C.cyan   },
     ];
@@ -321,9 +319,9 @@
           cx: xOf(i), cy: yOf(v), r: '3', fill: sr.color,
         }));
         var m = monthly[i];
-        var html = '<strong style="color:#c9d1d9">' + m.month + '</strong><br>'
-                 + '<span style="color:' + sr.color + '">&#9646; ' + sr.label + ': ' + v + '</span><br>'
-                 + '<span style="color:' + C.text + '">Domains: ' + m.n + '</span>';
+        var html = '<strong>' + m.month + '</strong><br>'
+                 + sr.label + ': ' + v + '<br>'
+                 + 'Domains: ' + m.n;
         hitZone(svg, xOf(i), yOf(v), 20, 20, html);
       });
     });

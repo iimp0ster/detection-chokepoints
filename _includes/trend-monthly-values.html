@@ -1,0 +1,18 @@
+{% assign monthly_columns = include.columns | split: '|' %}
+<details class="study-disclosure">
+  <summary>{{ include.label | escape }}</summary>
+  <div class="study-disclosure-body study-table" role="region" aria-label="{{ include.label | escape }}" tabindex="0">
+    <table class="cg-table">
+      <thead><tr><th scope="col">Month</th>
+      {% for column in monthly_columns %}{% assign item = column | split: ':' %}<th scope="col">{{ item[1] | escape }}</th>{% endfor %}
+      </tr></thead>
+      <tbody>
+      {% for row in include.rows %}
+        <tr><th scope="row">{{ row.month | escape }}{% if row.month == include.partial_month %} (partial){% endif %}</th>
+        {% for column in monthly_columns %}{% assign item = column | split: ':' %}<td>{{ row[item[0]] | escape }}</td>{% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>
