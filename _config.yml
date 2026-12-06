@@ -77,3 +77,16 @@ exclude:
   - node_modules/
   - "*.gemspec"
   - ".github/"
+  - AGENTS.md
+  - CLAUDE.md
+  - PR_description.md
+  - docs/LEARNED.md
+  - docs/project-knowledge.md
+  - .agents/
+  - .claude/
+  - .cursor/
+  - drafts/
+  - review/
+  - _agentic_preview/
+  - restricted-rules/
+  - lab-config/
