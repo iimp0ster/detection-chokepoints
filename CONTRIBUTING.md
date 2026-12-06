@@ -289,6 +289,33 @@ Run `python scripts/check_publication_boundary.py` before committing. It checks 
 
 CI checks the tracked source and the production Jekyll artifact separately. Use `python scripts/verify_pages_release.py digest _site` after a local production build. The checks report categories and counts. Inspect the changed files locally and keep any sensitive findings out of PR comments and logs. An intentional public evidence exception requires an exact path, a reviewed digest or example fingerprints, and a reason in `scripts/publication-exceptions.json`.
 
+### Refresh the approved Agentic artifact digests
+
+The Pages verifier pins the compiled Agentic study page and its stylesheet in
+`APPROVED_AGENTIC_FILES` in `scripts/verify_pages_release.py`. Shared templates,
+navigation and metadata can change the rendered page. Review shared styles
+and workbench changes visually even when the two pinned files keep their bytes.
+
+1. Build the proposed revision in two separate clean LF checkouts using the
+   production dependencies and base URL. In each checkout run:
+
+   ```sh
+   python scripts/aggregate.py
+   JEKYLL_ENV=production bundle exec jekyll build --baseurl /detection-chokepoints
+   sha256sum _site/trends/agentic-offensive-frameworks/index.html _site/assets/css/agentic-study.css
+   ```
+
+2. Confirm both runs produce the same two hashes. Compare the compiled page and
+   stylesheet with the last approved projection. Review changes to the displayed
+   content, source links, evidence inspector and layout.
+3. For an intentional change to either output, include the rendered diff and both
+   hashes in the PR. Update only the affected digest entries and require
+   independent review of the exact revised head. Hygienic or unrelated changes
+   that leave the compiled bytes identical need no digest update.
+4. Run `python scripts/verify_pages_release.py digest _site` and the hosted
+   regression and link checks on the revised candidate. Keep the private-content
+   restrictions and owner release checks in place.
+
 ## What Not to Submit
 
 | Don't submit | Why |
