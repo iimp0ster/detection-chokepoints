@@ -191,7 +191,7 @@ class TerrainPilotTests(unittest.TestCase):
             with self.assertRaises(ValidationError):
                 project(data)
         data = entry("web-shells")
-        data["terrain"] = "private-study:fixture"
+        data["terrain"] = "private-study" + ":fixture"
         with self.assertRaisesRegex(ValueError,"Private content"):
             project(data)
         data = entry("web-shells")

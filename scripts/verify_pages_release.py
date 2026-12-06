@@ -1,7 +1,7 @@
 """Inspect Pages build bytes and verify release artifacts; retain the legacy signature verifier."""
 import argparse
 from datetime import datetime, timezone
-from hashlib import file_digest, sha256
+from hashlib import sha256
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -13,13 +13,17 @@ from tempfile import TemporaryDirectory
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
+if __package__:
+    from .check_publication_boundary import file_problem, load_policy, path_problem
+else:
+    from check_publication_boundary import file_problem, load_policy, path_problem
+
 
 class ReleaseError(ValueError):
     pass
 
 
 APPROVAL_FIELDS = {"repository", "revision", "site_sha256", "expires_at", "signature"}
-PRIVATE_ROOTS = {"_data", "review", "restricted-rules", "lab-config"}
 PRIVATE_TRENDS = {"assets/data/agentic-offensive-frameworks.json", "trends/agentic-offensive-frameworks"}
 
 
@@ -32,16 +36,17 @@ def site_manifest(root):
     if root.is_symlink() or not (root / "index.html").is_file():
         raise ReleaseError("site entry point is missing")
     files = {}
+    policy = load_policy()
     for path in sorted(root.rglob("*")):
-        relative = path.relative_to(root)
-        if (path.is_symlink() or relative.parts[0].lower() in PRIVATE_ROOTS
-                or any(part.lower().startswith(".env") for part in relative.parts)
-                or any(relative.as_posix().lower() == item or relative.as_posix().lower().startswith(item + "/")
-                       for item in PRIVATE_TRENDS)):
+        name = path.relative_to(root).as_posix()
+        if (path.is_symlink() or path_problem(name, "artifact")
+                or any(name.lower() == item or name.lower().startswith(item + "/") for item in PRIVATE_TRENDS)):
             raise ReleaseError("the built site contains a forbidden path or symlink")
         if path.is_file():
-            with path.open("rb") as stream:
-                files[relative.as_posix()] = file_digest(stream, "sha256").hexdigest()
+            data = path.read_bytes()
+            if problem := file_problem(name, data, "artifact", policy):
+                raise ReleaseError(f"the built site contains unapproved publication content ({problem})")
+            files[name] = sha256(data).hexdigest()
         elif not path.is_dir():
             raise ReleaseError("the built site contains a special file")
     return {"sha256": sha256(canonical(files)).hexdigest(), "files": files}

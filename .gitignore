@@ -22,6 +22,7 @@ cache/*
 .env
 .env.local
 .env.*
+!/.env.example
 
 # Cache dir is gitignored but the placeholder file is kept
 !cache/.gitkeep
@@ -38,7 +39,6 @@ __pycache__/
 
 # Local AI / assistant tooling (machine-specific; not part of the published site)
 .claude/
-.cursor/skills-cursor/
 
 # OS / editor noise
 .DS_Store
@@ -73,3 +73,16 @@ scripts/bulletproof_asns.yml
 /_data/catalog_lenses_generated.json
 /_data/catalog_terrain_generated.json
 /assets/catalog-rules/
+
+# Local development aids and unpublished working material
+/.agents/
+/.cursor/
+/AGENTS.md
+/CLAUDE.md
+/docs/LEARNED.md
+/docs/project-knowledge.md
+/PR_description.md
+/review/
+/_agentic_preview/
+/restricted-rules/
+/lab-config/

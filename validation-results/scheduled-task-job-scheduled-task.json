@@ -10,7 +10,6 @@
   "sensor": "Security",
   "event_count": 7,
   "telemetry_observed": true,
-  "draft_dir": "drafts/persistence/scheduled-task-job-scheduled-task",
   "source_capture_sha256": "15f06e440263aec096501e387025d7fb48b2e0f7e21c98d770f0491710a40d90",
   "tiers": [
     {

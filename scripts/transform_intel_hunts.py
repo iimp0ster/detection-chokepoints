@@ -6,7 +6,7 @@ _data/masq_infra_hunts.yml for the masq-infra trends page.
 
 Usage:
     python scripts/transform_intel_hunts.py
-    python scripts/transform_intel_hunts.py --input "C:/Users/Bob/de-intel-pipeline/hunts"
+    python scripts/transform_intel_hunts.py --input path/to/pipeline/hunts
     python scripts/transform_intel_hunts.py --input path/to/hunts --output _data/masq_infra_hunts.yml
 """
 

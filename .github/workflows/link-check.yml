@@ -21,6 +21,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Check public source
+        run: python scripts/check_publication_boundary.py
+
       - name: Install Python dependencies
         run: |
           pip install --require-hashes --only-binary=:all: -r scripts/requirements-pages.txt
@@ -38,6 +41,9 @@ jobs:
         run: bundle exec jekyll build --baseurl "/detection-chokepoints"
         env:
           JEKYLL_ENV: production
+
+      - name: Check public artifact
+        run: python scripts/verify_pages_release.py digest _site
 
       - name: Install HTMLProofer
         run: gem install html-proofer -v '~> 5.2'

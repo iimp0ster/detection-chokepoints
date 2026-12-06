@@ -283,6 +283,12 @@ logsource:
 
 ---
 
+## Check the publication boundary locally
+
+Run `python scripts/check_publication_boundary.py` before committing. It checks staged files and the rest of the index. To enable the same check for each commit in this clone, run `git config core.hooksPath .githooks`. If the clone already uses a hook manager, call the Python check from its pre-commit hook.
+
+CI checks the tracked source and the production Jekyll artifact separately. Use `python scripts/verify_pages_release.py digest _site` after a local production build. The checks report categories and counts. Inspect the changed files locally and keep any sensitive findings out of PR comments and logs. An intentional public evidence exception requires an exact path, a reviewed digest or example fingerprints, and a reason in `scripts/publication-exceptions.json`.
+
 ## What Not to Submit
 
 | Don't submit | Why |

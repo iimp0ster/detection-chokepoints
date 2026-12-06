@@ -1,0 +1,109 @@
+{
+  "source": {
+    "chokepoints/credential-access/browser-credential-theft.yml": {
+      "kind": "published path examples",
+      "sha256": "e4dd8dc24d4f9e7372fd8159e3fd77f822fb2ea076922935fca0a21137d1c4fb",
+      "reason": "Previously published technical path examples inside the scoped canonical research entry."
+    },
+    "chokepoints/credential-access/lsass-credential-dumping.yml": {
+      "kind": "published path examples",
+      "sha256": "0b526863b3e01e73cc506b1dccc0d087e9c43c9403ca118253cfed784039bae2",
+      "reason": "Previously published technical path examples inside the scoped canonical research entry."
+    },
+    "chokepoints/initial-access/clickfix-techniques.yml": {
+      "kind": "published path examples",
+      "sha256": "274a2e314aafd91ee93e4360bec8e472a1a9e849b72009c790b47d87feb0f6fd",
+      "reason": "Previously published technical path examples inside the scoped canonical research entry."
+    },
+    "chokepoints/initial-access/renamed-rmm-tools.yml": {
+      "kind": "published path examples",
+      "sha256": "5bd5786522852efb736569aebad01d8e7a1e6566f2c28f92cbe60c20c54d483f",
+      "reason": "Previously published technical path examples inside the scoped canonical research entry."
+    },
+    "chokepoints/persistence/web-shells.yml": {
+      "kind": "published path examples",
+      "sha256": "2d9e80219e47f1f34be530e2e29fd3dba55744ab11468fe76fedfd52fe4e0925",
+      "reason": "Previously published technical path examples inside the scoped canonical research entry."
+    },
+    "evidence/land-and-run/lab/chokepoint_evidence_deb12.tar.gz": {
+      "kind": "public evidence archive",
+      "sha256": "1c26e49528e94b28ba0feb92aa21ca71ed6137d8629e0f0281a93e5178a43783",
+      "reason": "Previously published sanitized SSH landing evidence cited by immutable upstream links. Source only."
+    },
+    "evidence/land-and-run/lab/chokepoint_evidence_rocky9.tar.gz": {
+      "kind": "public evidence archive",
+      "sha256": "4dcca3ca5772057f8b560aa50198e81d65113b2c2f18fb1f8cd9f1611979950f",
+      "reason": "Previously published sanitized SSH landing evidence cited by immutable upstream links. Source only."
+    }
+  },
+  "artifact": {
+    "chokepoints/browser-credential-theft/index.html": {
+      "kind": "published path examples",
+      "reason": "Previously published canonical path examples. The exact output path and counts of normalized example fingerprints are scoped to this page.",
+      "examples": {
+        "4dff57929a2d765977e069c16a716f614718fb6d76d9cea3800a5c8442de2db5": 5,
+        "875cc35da73510f91bea74d752218895911cc04e80e16d5c733f18ab182e16df": 1,
+        "8a7beeaee82b3f1822b8a90de50492776381859ca9870071ff2a92d2e5df180f": 1,
+        "9cb481663c264dbc1d12b265067fae25ed5f200b50e03442a61acd294bc70eec": 1
+      }
+    },
+    "chokepoints/clickfix-techniques/index.html": {
+      "kind": "published path examples",
+      "reason": "Previously published canonical path examples. The exact output path and counts of normalized example fingerprints are scoped to this page.",
+      "examples": {
+        "2cefd4973d7e52c0e3af30ee2f68cf4b0f4d36749fa1006df3037571766b1725": 1
+      }
+    },
+    "chokepoints/lsass-credential-dumping/index.html": {
+      "kind": "published path examples",
+      "reason": "Previously published canonical path examples. The exact output path and counts of normalized example fingerprints are scoped to this page.",
+      "examples": {
+        "490e18a8a1e5eaa5ca41e8ef0bca7c6b02110161ff173f29ba28dcf301102662": 1,
+        "a44ff46bd474a72a63c25224ce933434e8b4634e31d028bfe63b9eeb94c4db36": 1,
+        "de4107e799f2dbce38d7d77bb95a7570ba6a51103179f9433ab7cf3f5429a363": 1
+      }
+    },
+    "chokepoints/renamed-rmm-tools/index.html": {
+      "kind": "published path examples",
+      "reason": "Previously published canonical path examples. The exact output path and counts of normalized example fingerprints are scoped to this page.",
+      "examples": {
+        "433fd65799b8b804fc75a961c0db05199bb7215f41a39849f02a0467175658bc": 1,
+        "807ceb5eb3c3035046f5004fac8e03092eabdbc04510cdc1517e2b2744901a64": 4
+      }
+    },
+    "chokepoints/web-shells/index.html": {
+      "kind": "published path examples",
+      "reason": "Previously published canonical path examples. The exact output path and counts of normalized example fingerprints are scoped to this page.",
+      "examples": {
+        "19a357fb4b8f257aa668604cd70b7f004dd1773d0f098ab296c5de54f695b1ec": 1,
+        "2bc337b22b8a84608c79755cbc8339cba9edc696b61d7cfec5ebe4486d50278b": 1,
+        "6dce3564f5b7d660a94bece958e36f8e0760a787eed575ae444381e34e6390ba": 1
+      }
+    },
+    "index.html": {
+      "kind": "published path examples",
+      "reason": "Previously published canonical path examples. The exact output path and counts of normalized example fingerprints are scoped to this page.",
+      "examples": {
+        "13f831ed82986fb93aa3677faac53e4578b27f08f9d2425ee4e31b351979aa14": 1,
+        "15d8cf3c51aa4207694d9d8a4ef3ec964c59b2247c12cc23799273962f9ab1f0": 1,
+        "19a357fb4b8f257aa668604cd70b7f004dd1773d0f098ab296c5de54f695b1ec": 1,
+        "2800634a1ca98201465395d37a6418965dea7a8ee16540d16f0d6b7236cfe2e4": 1,
+        "2bc337b22b8a84608c79755cbc8339cba9edc696b61d7cfec5ebe4486d50278b": 1,
+        "428c178a003a9f6987342fb620f0cb684f7ac1c6aabc1bf0d95423f0b026cb26": 1,
+        "65dd15e64f5f109eb8bf44c60cb9e0e1c233593a4da728f9b66ac3e8d6103d3f": 1,
+        "702aa8573212ca9be24c75a2fbf532f8a339511a0378796a1e8dd4b717a75acc": 1,
+        "7616bf92e6aeb2d761057c912a76eec10bdc16303ece1e194d04b4b87c4f7f53": 1,
+        "807ceb5eb3c3035046f5004fac8e03092eabdbc04510cdc1517e2b2744901a64": 1,
+        "875cc35da73510f91bea74d752218895911cc04e80e16d5c733f18ab182e16df": 1,
+        "8961973b9145776ac179eadeab1dbbe7afa0dfd1845db329d5b48b9f94da157e": 2,
+        "934ed2ad7b24f0a2c2cca14c4ef6a0c4f7e452fa19a28b4ca78707f93773944c": 1,
+        "946f6f9457d5ee4d9e0c266c9c78427086c6c41e11d93afe43826cc03bc3d947": 1,
+        "b9217c1356d52f0934b59b33fa48a1b6e942cbcd9b1b1713ee4c3e7e40dc5a8c": 1,
+        "bc008a83b5537bafa182fc246d30830934653547e7392e1ea6b6152b05a15ae8": 1,
+        "c6ca9d169e0f8d71ee9ac91f0b9f5493df7f992349bc76bcc12a10faa3c6ffd1": 1,
+        "e1a5f49258c1cf01c09e41ab3984ba2615338ea84c805b910486c5d5c5eb6af6": 1,
+        "f6dbed350acc0a54c3662c7c0608b0e28625d11c266267d39e792b15e0f89a06": 1
+      }
+    }
+  }
+}
