@@ -51,6 +51,8 @@ REPOSITORY_REF = re.compile(r"(?i)github\.com[/:]([a-z0-9._-]+/[a-z0-9._-]+)")
 PRIVATE_REPO_DIGESTS = {
     "675de752cba1bfc3c31b6d096b66c9e711573097f17ae78d1e2f98cf3911bb37",
     "9d4aaeeaf3f53c8649a7997a0cc71ce865c3d5cda85b155ca193fabf6bba8ed3",
+    "9b886da833d5710867ce6dbdaab1d94bef28503ea24c4071a52b1757056ed56b",
+    "eb49d206291f9a1f4e14d88f2feab887a6533e654c239a7b9ef16414b1c50e7c",
 }
 PRIVATE_RECORD_MARKER = re.compile(r"\b(?:raw-event|private-study):[a-z0-9]", re.I)
 GENERATED_META = re.compile(rb'(<meta property="article:(?:published|modified)_time" content=")[^"]+')
