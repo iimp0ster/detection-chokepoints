@@ -37,6 +37,12 @@ permalink: /trends/
     </article>
     <div class="trends-entry-list">
       <article class="trends-entry">
+        <h3><a href="{{ '/trends/agentic-offensive-frameworks/' | relative_url }}">Agentic Offensive Frameworks</a></h3>
+        <p class="trends-entry-source">Indexed ARTEX observations on December 3–4, 2026 · separate published AWS, Linux and Azure cases</p>
+        <p>Four investigations trace cloud authorization, workload execution and independently supported resource effects. The available case timings leave AI acceleration unresolved.</p>
+        <p class="study-decision"><strong>Defensive focus</strong> Identify the initiating workload or principal and verify the operation at the affected resource.</p>
+      </article>
+      <article class="trends-entry">
         <h3><a href="{{ '/trends/masq-infra/' | relative_url }}">Software impersonation infrastructure</a></h3>
         <p class="trends-entry-source">Archived hunts · {{ masq.date_range }} · separate September and early October 2026 Armorsteal reporting</p>
         <p>Lookalike pages led to different delivery mechanisms. In the reported Armorsteal sample, a genuine installer ran alongside separate unauthorized staging.</p>

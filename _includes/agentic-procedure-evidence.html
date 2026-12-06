@@ -1,0 +1,22 @@
+<div data-trend-procedure>
+  <p><strong>Documented procedure</strong> {{ edge.procedure | escape }}</p>
+  <dl>
+    <dt>Platform operation</dt><dd>{{ edge.operationLabel | escape }}</dd>
+    <dt>Defensive fields</dt><dd>{{ edge.fields | escape }}</dd>
+    <dt>Correlation and prerequisites</dt><dd>{{ edge.correlation | escape }}</dd>
+    <dt>Detection and tuning</dt><dd>{{ edge.tuning | escape }}</dd>
+    {% if edge.mapping %}
+    <dt>Catalog scope</dt>
+    <dd><code>{{ edge.mapping.operation | escape }}</code> · <code>{{ edge.mapping.relationship | escape }}</code> · <code>{{ edge.mapping.placement | escape }}</code> · <code>{{ edge.mapping.claim | escape }}</code></dd>
+    {% endif %}
+    {% if edge.mapping.excludedArtifact %}
+    {% assign excluded = edge.mapping.excludedArtifact %}
+    <dt>Reviewed artifact considered</dt>
+    <dd><a href="https://github.com/iimp0ster/detection-chokepoints/blob/e60dd105a3be11220a84e1981103edd2301fd592/{{ excluded.path | escape }}">{{ excluded.id | escape }}</a> · <code>{{ excluded.nativeId | escape }}</code>
+      <p>{{ excluded.reason | escape }}</p>
+      <p>Reviewed predicate <code>{{ excluded.predicate | escape }}</code></p>
+    </dd>
+    {% endif %}
+  </dl>
+  <p><a href="{{ case.url | escape }}#{{ edge.sourceAnchor | escape }}">{{ case.source | escape }} · source section</a></p>
+</div>
