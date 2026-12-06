@@ -44,6 +44,7 @@ PLACEHOLDER = re.compile(r"(?i)^(?:your|example|replace|dummy|placeholder|redact
 MACHINE_PATH = re.compile(
     r"(?i)(?:\b[a-z]:[\\/]+users[\\/]+|(?<![\w.])/(?:home|users)/)([a-z0-9._-]+)"
 )
+PATH_SUFFIX = re.compile(r"(?:[\\/]+[a-zA-Z0-9._%{}~+=:-]+)*")
 PUBLIC_SYSTEM_USERS = {"public", "default", "defaultuser0", "defaultuser1"}
 REPOSITORY_REF = re.compile(r"(?i)github\.com[/:]([a-z0-9._-]+/[a-z0-9._-]+)")
 # Hashes identify private repository names without embedding them in the public policy.
@@ -88,6 +89,24 @@ def path_problem(name, surface):
     return None
 
 
+def machine_path_examples(value):
+    examples = Counter()
+    for match in MACHINE_PATH.finditer(value):
+        if match[1].lower() in PUBLIC_SYSTEM_USERS:
+            continue
+        suffix = PATH_SUFFIX.match(value, match.end())
+        example = re.sub(r"[\\/]+", "/", value[match.start():suffix.end()]).casefold()
+        examples[sha256(example.encode()).hexdigest()] += 1
+    return examples
+
+
+def approved_path_examples(policy, surface, name, data, examples):
+    if surface == "source":
+        return exception(policy, surface, name, "published path examples", data)
+    entry = policy["artifact"].get(name, {})
+    return entry.get("kind") == "published path examples" and entry.get("examples") == examples
+
+
 def file_problem(name, data, surface, policy):
     if problem := path_problem(name, surface):
         return problem
@@ -102,8 +121,8 @@ def file_problem(name, data, surface, policy):
             return "private repository reference"
     if PRIVATE_RECORD_MARKER.search(value):
         return "private record marker"
-    if (any(match[1].lower() not in PUBLIC_SYSTEM_USERS for match in MACHINE_PATH.finditer(value))
-            and not exception(policy, surface, name, "published path examples", data)):
+    examples = machine_path_examples(value)
+    if examples and not approved_path_examples(policy, surface, name, data, examples):
         return "machine path"
     return None
 

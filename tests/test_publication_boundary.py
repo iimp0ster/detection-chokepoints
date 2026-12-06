@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from scripts.check_publication_boundary import file_problem, policy_digest, staged_blobs
+from scripts.check_publication_boundary import file_problem, machine_path_examples, staged_blobs
 from scripts.verify_pages_release import ReleaseError, site_manifest
 
 
@@ -44,13 +44,14 @@ class PublicationBoundaryTests(unittest.TestCase):
         name = "chokepoints/demo/index.html"
         public_example = b"/home/" + b"example-user/file"
         self.policy["artifact"][name] = {
-            "kind": "published path examples", "sha256": policy_digest(name, public_example),
+            "kind": "published path examples", "examples": machine_path_examples(public_example.decode()),
         }
         self.assertIsNone(file_problem(name, public_example, "artifact", self.policy))
+        self.assertIsNone(file_problem(name, b"<p>" + public_example + b"</p>", "artifact", self.policy))
+        self.assertIsNotNone(file_problem(name, public_example + b"\n" + public_example, "artifact", self.policy))
         self.assertIsNotNone(file_problem(name, public_example, "source", self.policy))
         self.assertIsNotNone(file_problem(name, public_example + b"-elsewhere", "artifact", self.policy))
         credential = b"gh" + b"p_" + b"x" * 36
-        self.policy["artifact"][name]["sha256"] = policy_digest(name, public_example + b"\n" + credential)
         self.assertEqual(file_problem(name, public_example + b"\n" + credential, "artifact", self.policy), "credential pattern")
 
     def test_release_digest_cannot_bypass_content_check(self):

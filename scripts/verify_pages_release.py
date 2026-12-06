@@ -44,8 +44,8 @@ def site_manifest(root):
             raise ReleaseError("the built site contains a forbidden path or symlink")
         if path.is_file():
             data = path.read_bytes()
-            if file_problem(name, data, "artifact", policy):
-                raise ReleaseError("the built site contains unapproved publication content")
+            if problem := file_problem(name, data, "artifact", policy):
+                raise ReleaseError(f"the built site contains unapproved publication content ({problem})")
             files[name] = sha256(data).hexdigest()
         elif not path.is_dir():
             raise ReleaseError("the built site contains a special file")
