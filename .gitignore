@@ -73,3 +73,16 @@ scripts/bulletproof_asns.yml
 /_data/catalog_lenses_generated.json
 /_data/catalog_terrain_generated.json
 /assets/catalog-rules/
+
+# Local development aids and unpublished working material
+/.agents/
+/.cursor/
+/AGENTS.md
+/CLAUDE.md
+/docs/LEARNED.md
+/docs/project-knowledge.md
+/PR_description.md
+/review/
+/_agentic_preview/
+/restricted-rules/
+/lab-config/
