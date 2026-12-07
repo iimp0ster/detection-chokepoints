@@ -84,10 +84,15 @@ function mount(root) {
       renderInspector();
     }
   }
-  for (const [id, name] of new Map(edges.map(edge => [edge.surface, edge.surfaceLabel]))) {
+  const sources = new Map();
+  for (const edge of edges) {
+    if (!sources.has(edge.surface)) sources.set(edge.surface, edge.surfaceLabel);
+  }
+  for (const [id, name] of sources) {
     const label = element("label", "trend-lens-option");
     const control = element("input");
     control.type = "checkbox";
+    control.value = id;
     control.addEventListener("change", () => {
       if (control.checked) available.add(id);
       else available.delete(id);
