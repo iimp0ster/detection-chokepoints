@@ -259,5 +259,199 @@
         ]
       }
     }
+  },
+  "infostealers": {
+    "surfaces": {
+      "target-browser": [
+        "browser-targeting",
+        "browser-read"
+      ],
+      "package-data": [
+        "archive-staging"
+      ],
+      "verify-transfer": [
+        "transfer-attempt",
+        "transfer"
+      ],
+      "target-stores": [
+        "browser-read"
+      ],
+      "read-result": [
+        "secret-result"
+      ],
+      "shell-launch": [
+        "process-start",
+        "process-lineage"
+      ],
+      "panel-register": [
+        "registration"
+      ]
+    },
+    "checks": {
+      "target-browser": {
+        "question": "What would establish a successful browser-profile read?",
+        "answers": [
+          [
+            "A matched store-access result for the specific context.",
+            "Correct. Sample targeting behavior leaves individual read results unresolved."
+          ],
+          [
+            "A browser profile appeared in the inspected sample.",
+            "A listed target establishes intended or modeled access. Check an operation result for the specific victim."
+          ]
+        ]
+      },
+      "package-data": {
+        "question": "An archive exists on the endpoint. What remains open?",
+        "answers": [
+          [
+            "The archive format.",
+            "The local object can show its format and staging. Look elsewhere for the transfer result."
+          ],
+          [
+            "Whether the destination accepted its contents.",
+            "Correct. Match receiver or transfer evidence to the actual staged artifact."
+          ]
+        ]
+      },
+      "target-stores": {
+        "question": "How should you use a sample’s store-access capability?",
+        "answers": [
+          [
+            "As a lead to verify the operation and secret result.",
+            "Correct. Collect evidence of the specific access and result before claiming success."
+          ],
+          [
+            "As proof that a victim’s secrets were recovered.",
+            "The sample describes a capability. A per-victim outcome requires independent evidence."
+          ]
+        ]
+      },
+      "shell-launch": {
+        "question": "What can a reported shell start support?",
+        "answers": [
+          [
+            "Every later upload described in sample analysis.",
+            "Later sample behavior and reported incident execution have different scopes."
+          ],
+          [
+            "The observed endpoint interaction within that case.",
+            "Correct. Keep the operation in its incident and verify its descendants or effects separately."
+          ]
+        ]
+      },
+      "panel-register": {
+        "question": "What does a panel registration establish?",
+        "answers": [
+          [
+            "A registration at the control-plane boundary.",
+            "Correct. Any endpoint file read, transfer or subsequent use requires another observation."
+          ],
+          [
+            "A confirmed transfer from the endpoint.",
+            "Treat registration as a control-plane observation. Confirm transfer at its own boundary."
+          ]
+        ]
+      }
+    }
+  },
+  "identity-domination": {
+    "surfaces": {
+      "define-gpo": [
+        "policy-definition",
+        "directory-audit"
+      ],
+      "link-policy": [
+        "policy-linkage",
+        "directory-audit"
+      ],
+      "apply-policy": [
+        "policy-application"
+      ],
+      "observe-endpoint": [
+        "endpoint-state",
+        "file-integrity"
+      ],
+      "cloud-acceptance": [
+        "token-acceptance"
+      ],
+      "mailbox-correlation": [
+        "workload-action"
+      ],
+      "register-cloud-device": [
+        "device-registration",
+        "directory-audit"
+      ],
+      "mailbox-rule": [
+        "mailbox-rule"
+      ]
+    },
+    "checks": {
+      "define-gpo": {
+        "question": "Does a policy definition establish a change on a client?",
+        "answers": [
+          [
+            "Yes, the client has the defined policy state.",
+            "The definition is a directory observation. Check link, client application and resource state separately."
+          ],
+          [
+            "Client application and state still need evidence.",
+            "Correct. Verify the policy and endpoint reported by the client, then check the resulting state."
+          ]
+        ]
+      },
+      "apply-policy": {
+        "question": "Which observation supports application on a particular client?",
+        "answers": [
+          [
+            "That client’s application record matched to the policy.",
+            "Correct. Verify the actual resulting configuration or resource state separately."
+          ],
+          [
+            "The directory contains a policy with a similar name.",
+            "Names can recur. Match the precise applied policy and client."
+          ]
+        ]
+      },
+      "cloud-acceptance": {
+        "question": "How do you show which mailbox action followed a sign-in?",
+        "answers": [
+          [
+            "Compare the number of devices and sign-ins.",
+            "These measurements count different things. A specific action needs matching evidence."
+          ],
+          [
+            "Join the accepted identity session to a workload audit event.",
+            "Correct. Keep the identity decision and workload operation as separate observations."
+          ]
+        ]
+      },
+      "register-cloud-device": {
+        "question": "What does a directory device registration substantiate?",
+        "answers": [
+          [
+            "A device identity record in a directory.",
+            "Correct. Confirm issued credentials or application actions at their separate boundaries."
+          ],
+          [
+            "A mailbox action made by that device.",
+            "Registration supplies directory evidence. The specific mailbox effect needs a workload observation."
+          ]
+        ]
+      },
+      "mailbox-rule": {
+        "question": "What confirms a mailbox rule change?",
+        "answers": [
+          [
+            "The nearest identity-provider event in time.",
+            "Time proximity does not resolve the modified object or initiating session."
+          ],
+          [
+            "A workload record identifying the rule change and mailbox.",
+            "Correct. Verify the object result and preserve any limitation on session attribution."
+          ]
+        ]
+      }
+    }
   }
 }
