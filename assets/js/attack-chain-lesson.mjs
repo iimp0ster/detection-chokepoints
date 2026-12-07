@@ -131,7 +131,7 @@ export function learningController(root, lesson) {
   }
 
   function procedureSection(route, edge, record) {
-    const {relationship, procedure} = recordEvidence(route, edge, record, lesson);
+    const {rows, procedure} = recordEvidence(route, edge, record, lesson);
     const heading = element("p", "lesson-source", record.scope + " · " + record.case);
     const fields = procedure ? [
       ["Principal or process", procedure.principalOrProcess],
@@ -149,9 +149,8 @@ export function learningController(root, lesson) {
     const references = element("p", "lesson-source");
     references.append(link("#" + record.anchor, "Full evidence"), " · ", link(record.sourceUrl, "Original source " + record.source));
     if (record.locator) references.append(" · " + record.locator);
-    const part = section("Artifact and case evidence", heading);
-    if (!relationship) part.append(element("p", "lesson-limit", "This linked record supplies context. It has no mapping to the selected relationship."));
-    if ((edge.state !== "reported" || edge.requirement === "verification") && relationship) {
+    const part = section(rows.length ? "Artifact and case evidence" : "Linked record context", heading);
+    if (rows.length && (edge.state !== "reported" || edge.requirement === "verification")) {
       part.append(element("p", "lesson-limit", "The source record describes its own operation. See the selected interaction above for what remains open."));
     }
     part.append(fieldList(fields));
@@ -250,6 +249,11 @@ export function learningController(root, lesson) {
       ["Result or limit", edge.result, edge.state === "unresolved" ? "lesson-limit" : "lesson-effect"]
     ]);
     const overview = section("Selected interaction", judgment);
+    if (!mine(route, edge).rows.length) {
+      const context = element("p", "lesson-limit", "This linked record supplies context. It has no telemetry mapped to this interaction.");
+      context.dataset.lessonContext = "";
+      overview.append(context);
+    }
     if (mode === "learn") return [overview, guide(route, edge, choose)];
     const picker = artifactPicker(route, edge, record, refresh);
     if (mode === "telemetry") {

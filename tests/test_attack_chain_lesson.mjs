@@ -60,3 +60,20 @@ test("a comparator outside the cohort retains its accepted operator name", () =>
   const record = {subject: "silent-ransom", case: "fbi-pattern", source: "FBI-SRG"};
   assert.equal(reportLabel(record, new Map(), lessons.ransomware), "Silent Ransom Group · fbi-pattern (FBI-SRG)");
 });
+
+test("same-route authentication and denial records cannot support adjacent reported operations", () => {
+  const slug = "hypervisor-compromise";
+  const manifest = json("attack_chains/" + slug + "/manifest.json");
+  const edition = json("attack_chains/" + slug + "/editions/" + manifest.current + ".json");
+  for (const [routeId, edgeId, recordId] of [
+    ["proxmox-management", "console-request", "virt-proxmox-01-auth"],
+    ["esxi-native", "esxi-exec", "virt-esxi-02"]
+  ]) {
+    const route = terrain[slug].routes.find(item => item.id === routeId);
+    const edge = route.edges.find(item => item.id === edgeId);
+    const record = edition.records.find(item => item.id === recordId);
+    const evidence = recordEvidence(route, edge, record, lessons[slug]);
+    assert.ok(evidence.relationship);
+    assert.deepEqual(evidence.rows, [], recordId);
+  }
+});
