@@ -1,10 +1,29 @@
 {% assign latest = include.series.editions[include.series.manifest.current] %}
 {% assign historical = include.series.editions[include.series.manifest.sequence.first] %}
+{% assign terrain = site.data.attack_chain_terrain[include.series.manifest.study] %}
+{% if terrain %}
+{% include lens-graph-styles.html %}
+<link rel="stylesheet" href="{{ '/assets/css/attack-chain-terrain.css' | relative_url }}">
+<script type="module" src="{{ '/assets/js/attack-chain-terrain.mjs' | relative_url }}"></script>
+<header class="study-opening terrain-opening" id="overview">
+  <p class="study-breadcrumb"><a href="{{ '/attack-chains/' | relative_url }}">Attack Chains</a> / {{ include.editorial.title | escape }}</p>
+  <h1>{{ include.editorial.title | escape }}</h1>
+  <p class="study-deck">{{ terrain.opening | escape }}</p>
+</header>
+{% include trend-study-navigation.html entries="terrain-traversal|Terrain traversal;terrain-findings-heading|Defensive findings;research-history|Research history;compare-editions|Edition comparison;current-procedures|Procedure evidence;historical-archive|Historical archive" %}
+<article class="study-article" aria-label="Contemporary research">
+  {% include attack-chain-terrain.html terrain=terrain %}
+  {% include attack-chain-terrain-findings.html terrain=terrain %}
+  <details class="study-disclosure terrain-research">
+    <summary>Research history, comparison and sources</summary>
+    <div class="study-disclosure-body">
+{% else %}
 <header class="study-opening" id="overview">
   <p class="study-breadcrumb"><a href="{{ '/attack-chains/' | relative_url }}">Attack Chains</a> / {{ include.editorial.title | escape }}</p>
+{% endif %}
   <div class="study-opening-grid">
     <div>
-      <h1>{{ include.editorial.title | escape }}</h1>
+      {% if terrain %}<h2>Study scope</h2>{% else %}<h1>{{ include.editorial.title | escape }}</h1>{% endif %}
       <p class="study-deck">{{ include.editorial.finding | escape }}</p>
       <p class="study-decision"><strong>For defenders</strong> {{ include.editorial.defense | escape }}</p>
     </div>
@@ -15,9 +34,11 @@
       <div><dt>Historical research available</dt><dd><a href="#{{ include.editorial.historyAnchor | escape }}">{{ include.editorial.history | escape }}</a> · {{ historical.memberships | size }} recorded technique rows</dd></div>
     </dl>
   </div>
+{% unless terrain %}
 </header>
 {% include trend-study-navigation.html entries="research-findings|Research findings;research-history|Research history;compare-editions|Edition comparison;current-procedures|Procedure evidence;historical-archive|Historical archive" %}
 <article class="study-article" aria-label="Contemporary research">
+{% endunless %}
   <section class="study-chapter" aria-labelledby="research-findings">
     <h2 id="research-findings">What the evidence supports</h2>
     <div class="evolution-findings">
@@ -32,4 +53,8 @@
     <p><strong>Evidence limits</strong> {{ include.editorial.limits | escape }}</p>
   </section>
   {% include attack-chain-editions.html series=include.series archive=include.editorial.historyAnchor %}
+{% if terrain %}
+    </div>
+  </details>
+{% endif %}
 </article>

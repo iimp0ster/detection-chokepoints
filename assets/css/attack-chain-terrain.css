@@ -1,0 +1,106 @@
+html[data-theme="light"] body:has(.terrain-study) :is(.nav-logo span, .mobile-menu-brand > span) { color:#8b3f14 !important; text-shadow:none; }
+body:has(.terrain-study) .site-footer :is(.footer-inner, .footer-inner a) { color:var(--text-muted); }
+.terrain-study .terrain-route-label { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+.terrain-study .terrain-route-label select { max-width:100%; color:var(--text); background:var(--bg-card); padding:.45rem; border:1px solid var(--border); }
+.terrain-study .terrain-route-scope { margin:.55rem 0 .8rem; }
+.terrain-study .behavior-layout { grid-template-columns:minmax(0,1fr); min-width:0; }
+.terrain-study .terrain-inspector { min-width:0; overflow-wrap:anywhere; }
+.terrain-study .terrain-facts { display:grid; gap:.55rem; margin:.7rem 0; }
+.terrain-study .terrain-facts dt { font-weight:700; color:var(--text); }
+.terrain-study .terrain-facts dd { margin:0; }
+.terrain-study .lens-visibility-mark:empty { display:none; }
+.terrain-study .terrain-evidence-links { margin:.5rem 0; padding-inline-start:1.2rem; }
+.terrain-study .study-disclosure { margin-top:.75rem; }
+.terrain-study [hidden] { display:none !important; }
+.terrain-findings li { margin-block:.35rem; }
+.terrain-research { margin:1.1rem 0; min-width:0; }
+.terrain-research [id], .terrain-study [id] { scroll-margin-top:calc(var(--nav-h, 4rem) + .75rem); }
+
+.terrain-study {
+  --terrain-line:color-mix(in srgb,var(--text) 74%,var(--graph-bg));
+  --terrain-selected:#f6a76d;
+  margin-block:0 1rem;
+  padding:0;
+}
+[data-theme="light"] .terrain-study { --terrain-selected:#864110; }
+
+.terrain-study .behavior-connector {
+  stroke:var(--terrain-line);
+  stroke-width:2.4;
+}
+.terrain-study .behavior-connector.behavior-state-modeled { stroke-dasharray:7 5; }
+.terrain-study .behavior-connector.behavior-state-unresolved { stroke-dasharray:1 5; }
+.terrain-study .behavior-connector.behavior-path-active {
+  stroke:var(--terrain-selected);
+  stroke-width:3.5;
+}
+.terrain-study .behavior-arrow {
+  fill:var(--terrain-line);
+  stroke:var(--terrain-line);
+  stroke-width:.75;
+}
+.terrain-study .behavior-ports { display:none; }
+.terrain-study .behavior-label-leader { stroke:var(--terrain-line); }
+
+.terrain-study .terrain-boundary {
+  position:absolute;
+  border:1px solid var(--graph-outline);
+  border-radius:8px;
+  background:color-mix(in srgb,var(--graph-boundary) 8%,var(--graph-bg));
+  color:var(--text-muted);
+  padding:2px 6px;
+  font-size:.68rem;
+  font-weight:700;
+  pointer-events:none;
+}
+.terrain-study .behavior-node {
+  border:1px solid var(--graph-outline);
+  background:var(--graph-surface);
+}
+.terrain-study .behavior-node.behavior-node-on-path {
+  background:color-mix(in srgb,var(--terrain-selected) 10%,var(--graph-surface));
+}
+.terrain-study .behavior-node[aria-pressed="true"] { border-color:var(--terrain-selected); }
+.terrain-study .behavior-node-content small { color:var(--text-muted); }
+.terrain-study .behavior-icon { flex-basis:22px; width:22px; height:22px; }
+.terrain-study .behavior-icon svg { width:15px; height:15px; }
+.terrain-study .behavior-connector-copy { border:1px solid var(--graph-outline); }
+.terrain-study .behavior-connector-label[aria-pressed="true"] .behavior-connector-copy {
+  border-color:var(--terrain-selected);
+  background:color-mix(in srgb,var(--terrain-selected) 10%,var(--graph-bg));
+}
+.terrain-study .behavior-connector-label small {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:3px 4px;
+  color:var(--text-muted);
+}
+.terrain-study .behavior-relation-icon { display:none; }
+.terrain-study .terrain-role {
+  border:1px solid var(--graph-outline);
+  border-radius:3px;
+  padding:1px 3px;
+  text-transform:capitalize;
+}
+.terrain-study .terrain-legend { color:var(--text-muted); }
+.terrain-study .terrain-legend span::before { border-top-color:var(--terrain-line); }
+.terrain-study .terrain-diagram-controls summary {
+  width:fit-content;
+  padding:.25rem 0;
+  color:var(--text-muted);
+  cursor:pointer;
+}
+.terrain-study .terrain-diagram-controls[open] summary { margin-bottom:.4rem; }
+.terrain-study .terrain-inspector { border-top:1px solid var(--border); padding-top:.6rem; }
+.terrain-study .terrain-inspector .terrain-facts {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));
+}
+
+.terrain-study .terrain-horizontal .behavior-node {
+  display:grid;
+  align-content:center;
+  text-align:center;
+}
+.terrain-study .terrain-horizontal .behavior-icon { display:none; }
