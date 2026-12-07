@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 2,
+  "id": "2026-04-14",
+  "title": "AD & Identity Domination historical baseline",
+  "status": "Archived baseline",
+  "previous": null,
+  "publicationDate": null,
+  "reviewDate": null,
+  "observationWindow": "Common observation window unavailable",
+  "sourceScope": "12 references and 23 technique rows.",
+  "limitations": "Procedure records and an independently deduplicated incident count are unavailable.",
+  "datasetRevision": "015328b8b7a390c2be2a14c8b4ba965bc3957d29",
+  "datasetDigest": "920089c09982fd930eba37da9ef4bbfca4b3503676f763ec162fbe6309994b1c",
+  "reportReferences": 12,
+  "independentIncidents": null,
+  "procedures": null,
+  "population": [
+    {
+      "id": "apt29",
+      "name": "APT29 / Midnight Blizzard"
+    },
+    {
+      "id": "storm0501",
+      "name": "Storm-0501"
+    },
+    {
+      "id": "storm2372",
+      "name": "Storm-2372"
+    },
+    {
+      "id": "scattered",
+      "name": "Scattered Spider"
+    },
+    {
+      "id": "ransomware",
+      "name": "Ransomware Operators"
+    }
+  ],
+  "membershipCoverage": {
+    "subjects": [
+      "apt29",
+      "storm0501",
+      "storm2372",
+      "scattered",
+      "ransomware"
+    ],
+    "unit": "historical subjects"
+  },
+  "memberships": {
+    "T1078": {
+      "subjects": [
+        "apt29",
+        "storm0501",
+        "storm2372",
+        "scattered",
+        "ransomware"
+      ]
+    },
+    "T1078.004": {
+      "subjects": [
+        "apt29",
+        "storm0501",
+        "storm2372",
+        "scattered"
+      ]
+    },
+    "T1199": {
+      "subjects": [
+        "apt29",
+        "storm0501"
+      ]
+    },
+    "T1566": {
+      "subjects": [
+        "storm2372",
+        "scattered"
+      ]
+    },
+    "T1059": {
+      "subjects": [
+        "apt29",
+        "scattered"
+      ]
+    },
+    "T1110.001": {
+      "subjects": [
+        "apt29",
+        "storm0501",
+        "scattered"
+      ]
+    },
+    "T1110.003": {
+      "subjects": [
+        "apt29",
+        "storm0501",
+        "scattered",
+        "ransomware"
+      ]
+    },
+    "T1528": {
+      "subjects": [
+        "apt29",
+        "storm2372"
+      ]
+    },
+    "T1539": {
+      "subjects": [
+        "storm2372",
+        "scattered"
+      ]
+    },
+    "T1621": {
+      "subjects": [
+        "storm2372",
+        "scattered"
+      ]
+    },
+    "T1021.001": {
+      "subjects": [
+        "apt29",
+        "ransomware"
+      ]
+    },
+    "T1021.002": {
+      "subjects": [
+        "apt29",
+        "ransomware"
+      ]
+    },
+    "T1550.001": {
+      "subjects": [
+        "apt29",
+        "storm0501",
+        "storm2372"
+      ]
+    },
+    "T1570": {
+      "subjects": [
+        "apt29",
+        "ransomware"
+      ]
+    },
+    "T1069": {
+      "subjects": [
+        "storm0501",
+        "scattered"
+      ]
+    },
+    "T1082": {
+      "subjects": [
+        "apt29",
+        "ransomware"
+      ]
+    },
+    "T1087": {
+      "subjects": [
+        "storm0501",
+        "scattered"
+      ]
+    },
+    "T1482": {
+      "subjects": [
+        "scattered",
+        "ransomware"
+      ]
+    },
+    "T1114": {
+      "subjects": [
+        "apt29",
+        "storm2372"
+      ]
+    },
+    "T1041": {
+      "subjects": [
+        "apt29",
+        "scattered"
+      ]
+    },
+    "T1048": {
+      "subjects": [
+        "apt29",
+        "storm0501",
+        "scattered",
+        "ransomware"
+      ]
+    },
+    "T1567": {
+      "subjects": [
+        "storm0501",
+        "scattered",
+        "ransomware"
+      ]
+    },
+    "T1490": {
+      "subjects": [
+        "storm0501",
+        "ransomware"
+      ]
+    }
+  },
+  "techniques": {
+    "T1078": "Valid Accounts",
+    "T1078.004": "Cloud Accounts",
+    "T1199": "Trusted Relationship",
+    "T1566": "Phishing",
+    "T1059": "Command and Scripting Interpreter",
+    "T1110.001": "Password Guessing",
+    "T1110.003": "Password Spraying",
+    "T1528": "Steal Application Access Token",
+    "T1539": "Steal Web Session Cookie",
+    "T1621": "MFA Request Generation",
+    "T1021.001": "Remote Desktop Protocol",
+    "T1021.002": "SMB/Windows Admin Shares",
+    "T1550.001": "Application Access Token",
+    "T1570": "Lateral Tool Transfer",
+    "T1069": "Permission Groups Discovery",
+    "T1082": "System Information Discovery",
+    "T1087": "Account Discovery",
+    "T1482": "Domain Trust Discovery",
+    "T1114": "Email Collection",
+    "T1041": "Exfiltration Over C2 Channel",
+    "T1048": "Exfil Over Alternative Protocol",
+    "T1567": "Exfiltration Over Web Service",
+    "T1490": "Inhibit System Recovery"
+  },
+  "originalPage": "https://github.com/iimp0ster/detection-chokepoints/blob/015328b8b7a390c2be2a14c8b4ba965bc3957d29/attack-chains/identity-domination.md",
+  "datasetUrl": "https://github.com/iimp0ster/detection-chokepoints/blob/015328b8b7a390c2be2a14c8b4ba965bc3957d29/_data/identity_domination_ttp_overlap.yml"
+}

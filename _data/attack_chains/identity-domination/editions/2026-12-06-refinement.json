@@ -1,0 +1,888 @@
+{
+  "schemaVersion": 2,
+  "id": "2026-12-06-refinement",
+  "title": "AD & Identity Domination contemporary research",
+  "status": "Contemporary edition",
+  "previous": "2026-04-14",
+  "publicationDate": null,
+  "reviewDate": "2026-12-06",
+  "observationWindow": "April 2026 PAYLOAD incident and July–September 2026 M365 replay campaign",
+  "sourceScope": "Historical valid-account and cloud token membership provides context. The PAYLOAD policy route and cloud replay cohort are distinct observations. No same-tenant or hybrid trust chain connects them. Historical AD, cloud and broad operator groups lack comparable denominators. Keep cloud access and workload operations independent.",
+  "limitations": "Case, campaign, controlled observation and sample layers use different denominators. No measured technique prevalence or detector validation.",
+  "population": [
+    {
+      "id": "payload",
+      "name": "PAYLOAD case"
+    },
+    {
+      "id": "m365-replay",
+      "name": "Huntress M365 replay campaign"
+    }
+  ],
+  "membershipCoverage": null,
+  "independentIncidents": null,
+  "procedures": 13,
+  "reportReferences": 3,
+  "attackVersion": null,
+  "records": [
+    {
+      "id": "id-payload-01",
+      "anchor": "evidence-id-payload-01",
+      "subject": "payload",
+      "objective": "Authenticate through the organization's SSL VPN",
+      "case": "gert-payload-2026-04",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "April 2026",
+      "cohortEvidence": true,
+      "source": "GPO-GERT",
+      "sourceUrl": "https://securelist.com/tr/payload-ransomware-via-group-policy/121335/",
+      "locator": "Attack timeline, April 11; Initial access",
+      "operation": "Compromised valid domain identity and affected VPN. Authenticate through the organization's SSL VPN. Responder established account use and VPN entry. Original credential acquisition method unavailable. Source: Compromised identity. Bridge: VPN authentication. Sink: Network access session.",
+      "effect": "Responder attributes accepted VPN access. No verified credential-harvesting or privilege-escalation outcome from this operation.",
+      "visibility": "VPN visibility was insufficient to recover the credential source.",
+      "procedure": {
+        "principalOrProcess": "Compromised valid domain identity and affected VPN",
+        "platformOperation": "Authenticate through the organization's SSL VPN",
+        "argumentSummary": "Responder established account use and VPN entry. Original credential acquisition method unavailable.",
+        "source": "Compromised identity",
+        "bridge": "VPN authentication",
+        "sink": "Network access session",
+        "operationResult": "Responder attributes accepted VPN access.",
+        "independentOutcome": "No verified credential-harvesting or privilege-escalation outcome from this operation.",
+        "nativeTelemetry": [
+          {
+            "surface": "vpn-authentication",
+            "producerAndJoin": "VPN authentication result, principal and session, with identity-provider corroboration"
+          },
+          {
+            "surface": "identity-provenance",
+            "producerAndJoin": "Correlated endpoint, secret-store or identity-provider access records"
+          }
+        ],
+        "evidenceLimit": "VPN visibility was insufficient to recover the credential source.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-payload-01-operation",
+          "route": "onprem-policy",
+          "techniques": [
+            "T1078"
+          ],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "vpn-authentication",
+              "kind": "reported",
+              "note": "GERT reported a valid-account VPN entry. Native evidence: VPN authentication result, principal and session, with identity-provider corroboration."
+            },
+            {
+              "id": "identity-provenance",
+              "kind": "corroboration",
+              "note": "Require separate provider or credential provenance evidence. Native evidence: Correlated endpoint, secret-store or identity-provider access records."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-payload-01-privilege",
+      "anchor": "evidence-id-payload-01-privilege",
+      "subject": "payload",
+      "objective": "Establish the authority context for administration",
+      "case": "gert-payload-2026-04",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "April 2026",
+      "cohortEvidence": true,
+      "source": "GPO-GERT",
+      "sourceUrl": "https://securelist.com/tr/payload-ransomware-via-group-policy/121335/",
+      "locator": "Executive summary; privilege context before GPO operations",
+      "operation": "Actor in an Active Directory context with domain admin-equivalent authority. Establish the authority context for administration. Responder describes domain admin-equivalent control. Access-control changes or escalation mechanism unavailable. Source: Existing network access. Bridge: Unresolved privilege transition. Sink: Privileged directory context.",
+      "effect": "Privilege is reported as an observed starting condition for policy modification. Specific escalation and authorizing principal chain unresolved.",
+      "visibility": "Do not bridge authenticated VPN activity to a specific privilege escalation step.",
+      "procedure": {
+        "principalOrProcess": "Actor in an Active Directory context with domain admin-equivalent authority",
+        "platformOperation": "Establish the authority context for administration",
+        "argumentSummary": "Responder describes domain admin-equivalent control. Access-control changes or escalation mechanism unavailable.",
+        "source": "Existing network access",
+        "bridge": "Unresolved privilege transition",
+        "sink": "Privileged directory context",
+        "operationResult": "Privilege is reported as an observed starting condition for policy modification.",
+        "independentOutcome": "Specific escalation and authorizing principal chain unresolved.",
+        "nativeTelemetry": [
+          {
+            "surface": "directory-authority",
+            "producerAndJoin": "Directory privilege and role or group membership evidence"
+          },
+          {
+            "surface": "identity-provenance",
+            "producerAndJoin": "Correlated endpoint, secret-store or identity-provider access records"
+          }
+        ],
+        "evidenceLimit": "Do not bridge authenticated VPN activity to a specific privilege escalation step.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-payload-01-privilege-operation",
+          "route": "onprem-policy",
+          "techniques": [],
+          "contextTechniques": [
+            "T1078"
+          ],
+          "surfaces": [
+            {
+              "id": "directory-authority",
+              "kind": "reported",
+              "note": "Responder describes equivalent control. Native evidence: Directory privilege and role or group membership evidence."
+            },
+            {
+              "id": "identity-provenance",
+              "kind": "corroboration",
+              "note": "Verify privileges and how they were acquired independently. Native evidence: Correlated endpoint, secret-store or identity-provider access records."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-payload-02",
+      "anchor": "evidence-id-payload-02",
+      "subject": "payload",
+      "objective": "Create GPO definition and policy contents",
+      "case": "gert-payload-2026-04",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "April 2026",
+      "cohortEvidence": true,
+      "source": "GPO-GERT",
+      "sourceUrl": "https://securelist.com/tr/payload-ransomware-via-group-policy/121335/",
+      "locator": "Attack timeline, April 13; PAYLOAD GPO definition and settings",
+      "operation": "Reported privileged Active Directory author. Create GPO definition and policy contents. Responder describes a policy definition including extortion messaging and administrative account changes. Source: Privileged directory author. Bridge: GPO object and settings definition. Sink: Versioned Group Policy configuration.",
+      "effect": "Definition was reported present. Endpoint processing or state change is distinct.",
+      "visibility": "A definition can exist without a scope assignment.",
+      "procedure": {
+        "principalOrProcess": "Reported privileged Active Directory author",
+        "platformOperation": "Create GPO definition and policy contents",
+        "argumentSummary": "Responder describes a policy definition including extortion messaging and administrative account changes.",
+        "source": "Privileged directory author",
+        "bridge": "GPO object and settings definition",
+        "sink": "Versioned Group Policy configuration",
+        "operationResult": "Definition was reported present.",
+        "independentOutcome": "Endpoint processing or state change is distinct.",
+        "nativeTelemetry": [
+          {
+            "surface": "policy-definition",
+            "producerAndJoin": "Directory and Group Policy configuration evidence with object and version"
+          },
+          {
+            "surface": "directory-audit",
+            "producerAndJoin": "Tenant directory or domain controller change audit with object, actor and result"
+          }
+        ],
+        "evidenceLimit": "A definition can exist without a scope assignment.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-payload-02-operation",
+          "route": "onprem-policy",
+          "techniques": [],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "policy-definition",
+              "kind": "reported",
+              "note": "Responder reconstructed definition content. Native evidence: Directory and Group Policy configuration evidence with object and version."
+            },
+            {
+              "id": "directory-audit",
+              "kind": "potential",
+              "note": "Collect GPO identity, author and directory object-change audit. Native evidence: Tenant directory or domain controller change audit with object, actor and result."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-payload-02-link",
+      "anchor": "evidence-id-payload-02-link",
+      "subject": "payload",
+      "objective": "Assign policy scope using a directory GPO link",
+      "case": "gert-payload-2026-04",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "April 2026",
+      "cohortEvidence": true,
+      "source": "GPO-GERT",
+      "sourceUrl": "https://securelist.com/tr/payload-ransomware-via-group-policy/121335/",
+      "locator": "Attack timeline, April 13; domain-root linkage",
+      "operation": "Reported privileged Active Directory author. Assign policy scope using a directory GPO link. Responder reports domain-root linkage of the relevant object. Published discussion points to the gPLink attribute as an audit target. Source: Directory authority. Bridge: AD GPO link. Sink: Domain-root scope.",
+      "effect": "Responder reports a root-level link. No endpoint application is established by linkage alone.",
+      "visibility": "Directory audit prerequisites and raw 5136 for this specific operation are distinct.",
+      "procedure": {
+        "principalOrProcess": "Reported privileged Active Directory author",
+        "platformOperation": "Assign policy scope using a directory GPO link",
+        "argumentSummary": "Responder reports domain-root linkage of the relevant object. Published discussion points to the gPLink attribute as an audit target.",
+        "source": "Directory authority",
+        "bridge": "AD GPO link",
+        "sink": "Domain-root scope",
+        "operationResult": "Responder reports a root-level link.",
+        "independentOutcome": "No endpoint application is established by linkage alone.",
+        "nativeTelemetry": [
+          {
+            "surface": "policy-linkage",
+            "producerAndJoin": "Directory attribute and scope audit, including 5136 for gPLink where audited"
+          },
+          {
+            "surface": "directory-audit",
+            "producerAndJoin": "Tenant directory or domain controller change audit with object, actor and result"
+          }
+        ],
+        "evidenceLimit": "Directory audit prerequisites and raw 5136 for this specific operation are distinct.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-payload-02-link-operation",
+          "route": "onprem-policy",
+          "techniques": [],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "policy-linkage",
+              "kind": "reported",
+              "note": "GERT reports linkage at the domain root. Native evidence: Directory attribute and scope audit, including 5136 for gPLink where audited."
+            },
+            {
+              "id": "directory-audit",
+              "kind": "potential",
+              "note": "Use 5136 where configured to join target DN, gPLink, policy identity and actor. Native evidence: Tenant directory or domain controller change audit with object, actor and result."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-payload-02-content",
+      "anchor": "evidence-id-payload-02-content",
+      "subject": "payload",
+      "objective": "Stage policy-referenced content in SYSVOL",
+      "case": "gert-payload-2026-04",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "April 2026",
+      "cohortEvidence": true,
+      "source": "GPO-GERT",
+      "sourceUrl": "https://securelist.com/tr/payload-ransomware-via-group-policy/121335/",
+      "locator": "Attack timeline, April 13; SYSVOL staging; timer and artifacts discussion",
+      "operation": "Reported privileged directory-side actor. Stage policy-referenced content in SYSVOL. Responder reports note and image content at the policy store. Exact paths are not necessary for the evidence claim. Source: Administrative context. Bridge: SYSVOL file operation. Sink: Policy-referenced objects.",
+      "effect": "Content was present before later endpoint effects per responder. Client-side results depend on independent policy processing.",
+      "visibility": "A directory link or content write alone establishes neither policy application nor extortion-file placement on a host.",
+      "procedure": {
+        "principalOrProcess": "Reported privileged directory-side actor",
+        "platformOperation": "Stage policy-referenced content in SYSVOL",
+        "argumentSummary": "Responder reports note and image content at the policy store. Exact paths are not necessary for the evidence claim.",
+        "source": "Administrative context",
+        "bridge": "SYSVOL file operation",
+        "sink": "Policy-referenced objects",
+        "operationResult": "Content was present before later endpoint effects per responder.",
+        "independentOutcome": "Client-side results depend on independent policy processing.",
+        "nativeTelemetry": [
+          {
+            "surface": "policy-store",
+            "producerAndJoin": "SYSVOL file and version evidence alongside directory object identity"
+          },
+          {
+            "surface": "file-audit",
+            "producerAndJoin": "Windows filesystem audit with actor, object and result when configured"
+          }
+        ],
+        "evidenceLimit": "A directory link or content write alone establishes neither policy application nor extortion-file placement on a host.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-payload-02-content-operation",
+          "route": "onprem-policy",
+          "techniques": [],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "policy-store",
+              "kind": "reported",
+              "note": "Publisher cites SYSVOL artifacts and timeline. Native evidence: SYSVOL file and version evidence alongside directory object identity."
+            },
+            {
+              "id": "file-audit",
+              "kind": "potential",
+              "note": "Join native object auditing and policy/version identity when available. Native evidence: Windows filesystem audit with actor, object and result when configured."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-payload-02-apply",
+      "anchor": "evidence-id-payload-02-apply",
+      "subject": "payload",
+      "objective": "Apply computer-side policy on clients",
+      "case": "gert-payload-2026-04",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "April 2026",
+      "cohortEvidence": true,
+      "source": "GPO-GERT",
+      "sourceUrl": "https://securelist.com/tr/payload-ransomware-via-group-policy/121335/",
+      "locator": "The timing problem; Resultant Set of Policy and Group Policy History",
+      "operation": "Group Policy processing on affected Windows endpoints. Apply computer-side policy on clients. Responder distinguishes cached policy on April 13 from visible impact on April 14, with MFT and Group Policy History analysis. Source: Scoped GPO version. Bridge: Group Policy client-side processing. Sink: Affected endpoint policy state.",
+      "effect": "Responders reconstructed application after the initial cache period. Only reviewed endpoints are supported; actual resource effects require their own evidence.",
+      "visibility": "An inferred processing sequence does not establish all endpoints or other operations.",
+      "procedure": {
+        "principalOrProcess": "Group Policy processing on affected Windows endpoints",
+        "platformOperation": "Apply computer-side policy on clients",
+        "argumentSummary": "Responder distinguishes cached policy on April 13 from visible impact on April 14, with MFT and Group Policy History analysis.",
+        "source": "Scoped GPO version",
+        "bridge": "Group Policy client-side processing",
+        "sink": "Affected endpoint policy state",
+        "operationResult": "Responders reconstructed application after the initial cache period.",
+        "independentOutcome": "Only reviewed endpoints are supported; actual resource effects require their own evidence.",
+        "nativeTelemetry": [
+          {
+            "surface": "policy-application",
+            "producerAndJoin": "Group Policy operational records, Resultant Set of Policy and local history"
+          },
+          {
+            "surface": "endpoint-state",
+            "producerAndJoin": "Endpoint state or artifact readback matched to host and policy version"
+          }
+        ],
+        "evidenceLimit": "An inferred processing sequence does not establish all endpoints or other operations.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-payload-02-apply-operation",
+          "route": "onprem-policy",
+          "techniques": [],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "policy-application",
+              "kind": "reported",
+              "note": "GERT cites endpoint processing and policy-history artifacts. Native evidence: Group Policy operational records, Resultant Set of Policy and local history."
+            },
+            {
+              "id": "endpoint-state",
+              "kind": "corroboration",
+              "note": "Verify policy result on the same endpoint and version. Native evidence: Endpoint state or artifact readback matched to host and policy version."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-payload-02-effect",
+      "anchor": "evidence-id-payload-02-effect",
+      "subject": "payload",
+      "objective": "Observe extortion-related policy effects",
+      "case": "gert-payload-2026-04",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "April 2026",
+      "cohortEvidence": true,
+      "source": "GPO-GERT",
+      "sourceUrl": "https://securelist.com/tr/payload-ransomware-via-group-policy/121335/",
+      "locator": "The PAYLOAD GPO; resulting policy effects and timing discussion",
+      "operation": "Affected Windows endpoints and client policy extensions. Observe extortion-related policy effects. Resultant Set of Policy and endpoint evidence document targeted messaging, local file placements or account state changes in the responder scope. Source: Processed policy. Bridge: Client-side extension outcome. Sink: Endpoint configuration or file.",
+      "effect": "GERT reports visible endpoint effects. Neither encryption nor scope of all environment changes is inferred from those effects.",
+      "visibility": "Firewall policy described elsewhere in the case is outside the Defender Antivirus configuration catalog scope.",
+      "procedure": {
+        "principalOrProcess": "Affected Windows endpoints and client policy extensions",
+        "platformOperation": "Observe extortion-related policy effects",
+        "argumentSummary": "Resultant Set of Policy and endpoint evidence document targeted messaging, local file placements or account state changes in the responder scope.",
+        "source": "Processed policy",
+        "bridge": "Client-side extension outcome",
+        "sink": "Endpoint configuration or file",
+        "operationResult": "GERT reports visible endpoint effects.",
+        "independentOutcome": "Neither encryption nor scope of all environment changes is inferred from those effects.",
+        "nativeTelemetry": [
+          {
+            "surface": "endpoint-state",
+            "producerAndJoin": "Endpoint state or artifact readback matched to host and policy version"
+          },
+          {
+            "surface": "file-integrity",
+            "producerAndJoin": "Independent file content, identity and version evidence"
+          }
+        ],
+        "evidenceLimit": "Firewall policy described elsewhere in the case is outside the Defender Antivirus configuration catalog scope.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-payload-02-effect-operation",
+          "route": "onprem-policy",
+          "techniques": [],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "endpoint-state",
+              "kind": "reported",
+              "note": "Responder describes observable policy effects. Native evidence: Endpoint state or artifact readback matched to host and policy version."
+            },
+            {
+              "id": "file-integrity",
+              "kind": "corroboration",
+              "note": "Independently verify any separate file-encryption or destructive claim. Native evidence: Independent file content, identity and version evidence."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-replay-01",
+      "anchor": "evidence-id-replay-01",
+      "subject": "m365-replay",
+      "objective": "Use accepted cloud sign-ins with replayed authentication material",
+      "case": "hnt-m365-replay-campaign-2026",
+      "scope": "Publisher campaign observations",
+      "observationWindow": "July 14–September 22, 2026 publisher campaign window",
+      "cohortEvidence": false,
+      "source": "REPLAY-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/token-replay-spray",
+      "locator": "Background and Figure 2; July 14–September 22 window",
+      "operation": "Affected M365 tenants and publisher-attributed operator. Use accepted cloud sign-ins with replayed authentication material. Huntress reports 497 M365 sign-in events across 79 affected organizations. These are different units. Source: Previously captured session material. Bridge: Entra authentication acceptance. Sink: Cloud session.",
+      "effect": "Publisher reports successful sign-in activity with attributed replay. Directory and workload outcomes are separate reports.",
+      "visibility": "Replay attribution is from the publisher and does not turn each event into a unique tenant or incident.",
+      "procedure": {
+        "principalOrProcess": "Affected M365 tenants and publisher-attributed operator",
+        "platformOperation": "Use accepted cloud sign-ins with replayed authentication material",
+        "argumentSummary": "Huntress reports 497 M365 sign-in events across 79 affected organizations. These are different units.",
+        "source": "Previously captured session material",
+        "bridge": "Entra authentication acceptance",
+        "sink": "Cloud session",
+        "operationResult": "Publisher reports successful sign-in activity with attributed replay.",
+        "independentOutcome": "Directory and workload outcomes are separate reports.",
+        "nativeTelemetry": [
+          {
+            "surface": "token-acceptance",
+            "producerAndJoin": "Entra sign-in logs with principal, application, protocol and result"
+          },
+          {
+            "surface": "workload-action",
+            "producerAndJoin": "Exchange or equivalent resource audit with actor, operation, object and timestamp"
+          }
+        ],
+        "evidenceLimit": "Replay attribution is from the publisher and does not turn each event into a unique tenant or incident.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-replay-01-operation",
+          "route": "cloud-replay",
+          "techniques": [
+            "T1078.004",
+            "T1550.001"
+          ],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "token-acceptance",
+              "kind": "reported",
+              "note": "Use tenant authentication result and scoped publisher counts. Native evidence: Entra sign-in logs with principal, application, protocol and result."
+            },
+            {
+              "id": "workload-action",
+              "kind": "corroboration",
+              "note": "Match independent workload producer to identity and session. Native evidence: Exchange or equivalent resource audit with actor, operation, object and timestamp."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-replay-02",
+      "anchor": "evidence-id-replay-02",
+      "subject": "m365-replay",
+      "objective": "Register cloud device identities",
+      "case": "hnt-m365-replay-campaign-2026",
+      "scope": "Original campaign and selected case observations",
+      "observationWindow": "July 14–September 22, 2026 publisher campaign window",
+      "cohortEvidence": false,
+      "source": "REPLAY-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/token-replay-spray",
+      "locator": "Key Takeaways; Device Registration technique table and campaign evidence",
+      "operation": "Attributed operator in affected Entra tenants. Register cloud device identities. Huntress reports at least 48 unauthorized device registrations across affected environments. This is a device count. Source: Authenticated context. Bridge: Entra device registration service. Sink: Tenant device object.",
+      "effect": "Responder reported registered device identities. No PRT or workload action follows from the inventory count.",
+      "visibility": "Count applies to the publisher's evidence scope. It cannot be assigned to individual sessions without the join.",
+      "procedure": {
+        "principalOrProcess": "Attributed operator in affected Entra tenants",
+        "platformOperation": "Register cloud device identities",
+        "argumentSummary": "Huntress reports at least 48 unauthorized device registrations across affected environments. This is a device count.",
+        "source": "Authenticated context",
+        "bridge": "Entra device registration service",
+        "sink": "Tenant device object",
+        "operationResult": "Responder reported registered device identities.",
+        "independentOutcome": "No PRT or workload action follows from the inventory count.",
+        "nativeTelemetry": [
+          {
+            "surface": "device-registration",
+            "producerAndJoin": "Entra directory audit with actor, target device and result"
+          },
+          {
+            "surface": "directory-audit",
+            "producerAndJoin": "Tenant directory or domain controller change audit with object, actor and result"
+          }
+        ],
+        "evidenceLimit": "Count applies to the publisher's evidence scope. It cannot be assigned to individual sessions without the join.",
+        "catalogApplicability": {
+          "assessment": "direct",
+          "catalog": "aitm-device-prt-enrollment",
+          "coordinates": [
+            {
+              "relationship": "record",
+              "operation": "record",
+              "placement": "place-record",
+              "claim": "claim-record",
+              "observation": {
+                "route": "cloud-replay",
+                "surface": "device-registration"
+              }
+            }
+          ],
+          "detector": "No reviewed detector match is established from the campaign aggregate."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-replay-02-operation",
+          "route": "cloud-replay",
+          "techniques": [
+            "T1098.005"
+          ],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "device-registration",
+              "kind": "reported",
+              "note": "Huntress reports registered devices in tenant directories. Native evidence: Entra directory audit with actor, target device and result."
+            },
+            {
+              "id": "directory-audit",
+              "kind": "potential",
+              "note": "Join actor, tenant, operation and target device. Native evidence: Tenant directory or domain controller change audit with object, actor and result."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-replay-02-mfa",
+      "anchor": "evidence-id-replay-02-mfa",
+      "subject": "m365-replay",
+      "objective": "Remove existing authentication methods",
+      "case": "hnt-m365-replay-campaign-2026",
+      "scope": "Original campaign and selected case observations",
+      "observationWindow": "July 14–September 22, 2026 publisher campaign window",
+      "cohortEvidence": false,
+      "source": "REPLAY-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/token-replay-spray",
+      "locator": "Second wave; changed MFA settings and new authenticator",
+      "operation": "Attributed operator and affected users. Remove existing authentication methods. Huntress reports security method removals during a second wave. Complete per-account event joins were unavailable. Source: Authenticated principal. Bridge: Security-info registration service. Sink: Account authentication method inventory.",
+      "effect": "Responder reports existing authentication methods removed in observed activity. Re-registration and later sign-in are separate outcomes.",
+      "visibility": "Require before/after method evidence for the same account. No device registration or workload use can be attributed from removal alone.",
+      "procedure": {
+        "principalOrProcess": "Attributed operator and affected users",
+        "platformOperation": "Remove existing authentication methods",
+        "argumentSummary": "Huntress reports security method removals during a second wave. Complete per-account event joins were unavailable.",
+        "source": "Authenticated principal",
+        "bridge": "Security-info registration service",
+        "sink": "Account authentication method inventory",
+        "operationResult": "Responder reports existing authentication methods removed in observed activity.",
+        "independentOutcome": "Re-registration and later sign-in are separate outcomes.",
+        "nativeTelemetry": [
+          {
+            "surface": "key-state",
+            "producerAndJoin": "Entra registration audit and independently observed credential inventory"
+          },
+          {
+            "surface": "directory-audit",
+            "producerAndJoin": "Tenant directory or domain controller change audit with object, actor and result"
+          }
+        ],
+        "evidenceLimit": "Require before/after method evidence for the same account. No device registration or workload use can be attributed from removal alone.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-replay-02-mfa-operation",
+          "route": "cloud-replay",
+          "techniques": [],
+          "contextTechniques": [
+            "T1098.005"
+          ],
+          "surfaces": [
+            {
+              "id": "key-state",
+              "kind": "reported",
+              "note": "Huntress reports existing authentication methods removed. Native evidence: Entra authentication method audit and method inventory."
+            },
+            {
+              "id": "directory-audit",
+              "kind": "potential",
+              "note": "Collect target account, initiator, before/after method state and operation result. Native evidence: Tenant directory or domain controller change audit with object, actor and result."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-replay-02-mfa-add",
+      "anchor": "evidence-id-replay-02-mfa-add",
+      "subject": "m365-replay",
+      "objective": "Register a replacement authenticator",
+      "case": "hnt-m365-replay-campaign-2026",
+      "scope": "Original campaign and selected case observations",
+      "observationWindow": "July 14–September 22, 2026 publisher campaign window",
+      "cohortEvidence": false,
+      "source": "REPLAY-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/token-replay-spray",
+      "locator": "Second wave; changed MFA settings and new authenticator",
+      "operation": "Attributed operator and affected users. Register a replacement authenticator. Huntress reports later registration of a new authenticator in the second wave. Credential values and executable details are omitted. Source: Authenticated principal. Bridge: Account authentication registration service. Sink: New account authenticator.",
+      "effect": "Responder reports an added authenticator. Later acceptance and workload use remain separate.",
+      "visibility": "An authenticator registration supplies no device creation evidence. Keep distinct per-user activity and time joins.",
+      "procedure": {
+        "principalOrProcess": "Attributed operator and affected users",
+        "platformOperation": "Register a replacement authenticator",
+        "argumentSummary": "Huntress reports later registration of a new authenticator in the second wave. Credential values and executable details are omitted.",
+        "source": "Authenticated principal",
+        "bridge": "Account authentication registration service",
+        "sink": "New account authenticator",
+        "operationResult": "Responder reports an added authenticator.",
+        "independentOutcome": "Later acceptance and workload use remain separate.",
+        "nativeTelemetry": [
+          {
+            "surface": "authenticator-registration",
+            "producerAndJoin": "Entra registration audit and independently observed credential inventory"
+          },
+          {
+            "surface": "directory-audit",
+            "producerAndJoin": "Tenant directory or domain controller change audit with object, actor and result"
+          }
+        ],
+        "evidenceLimit": "An authenticator registration supplies no device creation evidence. Keep distinct per-user activity and time joins.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-replay-02-mfa-add-operation",
+          "route": "cloud-replay",
+          "techniques": [],
+          "contextTechniques": [
+            "T1098.005"
+          ],
+          "surfaces": [
+            {
+              "id": "authenticator-registration",
+              "kind": "reported",
+              "note": "Huntress reports new authenticator registrations. Native evidence: Entra authentication method audit with target account and credential result."
+            },
+            {
+              "id": "directory-audit",
+              "kind": "potential",
+              "note": "Collect target account, initiator, before/after method state and operation result. Native evidence: Tenant directory or domain controller change audit with object, actor and result."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-replay-02-inbox",
+      "anchor": "evidence-id-replay-02-inbox",
+      "subject": "m365-replay",
+      "objective": "Create hidden or filtering mailbox rules",
+      "case": "hnt-m365-replay-campaign-2026",
+      "scope": "Original campaign and selected case observations",
+      "observationWindow": "July 14–September 22, 2026 publisher campaign window",
+      "cohortEvidence": false,
+      "source": "REPLAY-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/token-replay-spray",
+      "locator": "Mailbox rule and different source-session discussion",
+      "operation": "Affected Microsoft 365 mailbox operator. Create hidden or filtering mailbox rules. Responder reports creation of rules moving selected messages. Scope is campaign observations rather than a single record linked to every sign-in. Source: Mailbox access context. Bridge: Exchange mailbox rule operation. Sink: Mailbox rule state.",
+      "effect": "Huntress reports rules present in affected mailboxes. Specific resulting read or financial effect remains unresolved.",
+      "visibility": "Rules and directory changes belong to different producers. The report describes different source sessions for some actions.",
+      "procedure": {
+        "principalOrProcess": "Affected Microsoft 365 mailbox operator",
+        "platformOperation": "Create hidden or filtering mailbox rules",
+        "argumentSummary": "Responder reports creation of rules moving selected messages. Scope is campaign observations rather than a single record linked to every sign-in.",
+        "source": "Mailbox access context",
+        "bridge": "Exchange mailbox rule operation",
+        "sink": "Mailbox rule state",
+        "operationResult": "Huntress reports rules present in affected mailboxes.",
+        "independentOutcome": "Specific resulting read or financial effect remains unresolved.",
+        "nativeTelemetry": [
+          {
+            "surface": "mailbox-rule",
+            "producerAndJoin": "Exchange mailbox audit and rule state, keyed to mailbox and rule identity"
+          },
+          {
+            "surface": "workload-action",
+            "producerAndJoin": "Exchange or equivalent resource audit with actor, operation, object and timestamp"
+          }
+        ],
+        "evidenceLimit": "Rules and directory changes belong to different producers. The report describes different source sessions for some actions.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-replay-02-inbox-operation",
+          "route": "cloud-replay",
+          "techniques": [],
+          "contextTechniques": [
+            "T1114"
+          ],
+          "surfaces": [
+            {
+              "id": "mailbox-rule",
+              "kind": "reported",
+              "note": "Huntress reports mailbox rule operations. Native evidence: Exchange mailbox audit and rule state, keyed to mailbox and rule identity."
+            },
+            {
+              "id": "workload-action",
+              "kind": "corroboration",
+              "note": "Require independent message audit to claim an actual read, forward or send. Native evidence: Exchange or equivalent resource audit with actor, operation, object and timestamp."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "id-replay-02-send",
+      "anchor": "evidence-id-replay-02-send",
+      "subject": "m365-replay",
+      "objective": "Send an outbound email",
+      "case": "hnt-m365-replay-campaign-2026",
+      "scope": "Original campaign and selected case observations",
+      "observationWindow": "July 14–September 22, 2026 publisher campaign window",
+      "cohortEvidence": false,
+      "source": "REPLAY-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/token-replay-spray",
+      "locator": "Key Takeaways and mailbox operations; one payroll-related email",
+      "operation": "Reported unauthorized Microsoft 365 account session. Send an outbound email. One case involved a payroll-related message to an outside contact. Contents and recipient identifiers are omitted. Source: Mailbox session. Bridge: Exchange outbound message operation. Sink: External addressed message.",
+      "effect": "Huntress reported the send in one case. Recipient read, payment or wider campaign-wide success is unverified.",
+      "visibility": "A send is neither proof of mail collection nor a join to every Entra directory operation.",
+      "procedure": {
+        "principalOrProcess": "Reported unauthorized Microsoft 365 account session",
+        "platformOperation": "Send an outbound email",
+        "argumentSummary": "One case involved a payroll-related message to an outside contact. Contents and recipient identifiers are omitted.",
+        "source": "Mailbox session",
+        "bridge": "Exchange outbound message operation",
+        "sink": "External addressed message",
+        "operationResult": "Huntress reported the send in one case.",
+        "independentOutcome": "Recipient read, payment or wider campaign-wide success is unverified.",
+        "nativeTelemetry": [
+          {
+            "surface": "workload-action",
+            "producerAndJoin": "Exchange or equivalent resource audit with actor, operation, object and timestamp"
+          },
+          {
+            "surface": "recipient-outcome",
+            "producerAndJoin": "Independently attributable recipient or downstream operation record"
+          }
+        ],
+        "evidenceLimit": "A send is neither proof of mail collection nor a join to every Entra directory operation.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "id-replay-02-send-operation",
+          "route": "cloud-replay",
+          "techniques": [],
+          "contextTechniques": [
+            "T1114"
+          ],
+          "surfaces": [
+            {
+              "id": "workload-action",
+              "kind": "reported",
+              "note": "Responder reports a separate outbound message action. Native evidence: Exchange or equivalent resource audit with actor, operation, object and timestamp."
+            },
+            {
+              "id": "recipient-outcome",
+              "kind": "corroboration",
+              "note": "Require independent receipt or downstream effect if claimed. Native evidence: Independently attributable recipient or downstream operation record."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "onprem-policy",
+      "anchor": "route-identity-domination-onprem-policy",
+      "label": "Directory policy to applied endpoint state",
+      "description": "Start with a principal authorized to change scoped directory policy. Correlate directory object and linkage, replicated policy content, endpoint processing and independent state. Policy assignment alone does not establish application."
+    },
+    {
+      "id": "cloud-replay",
+      "anchor": "route-identity-domination-cloud-replay",
+      "label": "Accepted cloud sign-in to resource effect",
+      "description": "Start with a usable session artifact and require acceptance by the identity service. Device enrollment and MFA changes are optional branches. Workload use is independently evidenced."
+    }
+  ],
+  "sourceIds": [
+    "GPO-GERT",
+    "REPLAY-HNT",
+    "GENT-CPR"
+  ],
+  "techniques": {
+    "T1078": {
+      "name": "Valid Accounts"
+    },
+    "T1078.004": {
+      "name": "Cloud Accounts"
+    },
+    "T1550.001": {
+      "name": "Application Access Token"
+    },
+    "T1114": {
+      "name": "Email Collection"
+    },
+    "T1098.005": {
+      "name": "Account Manipulation: Device Registration"
+    }
+  }
+}

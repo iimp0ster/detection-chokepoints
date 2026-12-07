@@ -41,7 +41,7 @@
 
     <div class="ttp-stage-label" aria-label="Stage: {{ phase.label }}">{{ phase.label }}</div>
 
-    <div class="ttp-stage-row">
+    <div class="ttp-stage-row" role="list">
       {% for tech in phase.techniques %}
       {% assign actor_list = tech.groups | join: "," %}
       {% assign is_universal = false %}

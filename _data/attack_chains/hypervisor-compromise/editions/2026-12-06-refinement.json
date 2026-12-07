@@ -1,0 +1,812 @@
+{
+  "schemaVersion": 2,
+  "id": "2026-12-06-refinement",
+  "title": "Hypervisor Compromise contemporary research",
+  "status": "Contemporary edition",
+  "previous": "2026-04-14",
+  "publicationDate": null,
+  "reviewDate": "2026-12-06",
+  "observationWindow": "October 2025 ESXi and August 2026 Proxmox incident pair, published November 2026",
+  "sourceScope": "The historical five-subject corpus already records valid accounts and impact. The newly extracted case pair shows direct host and Proxmox management placement, each with different corroboration. A later publication may describe an earlier incident. No fixed-cohort or temporal prevalence comparison is supported.",
+  "limitations": "Case, campaign, controlled observation and sample layers use different denominators. No measured technique prevalence or detector validation.",
+  "population": [
+    {
+      "id": "blacknevas",
+      "name": "BlackNevas"
+    },
+    {
+      "id": "gentlemen",
+      "name": "The Gentlemen"
+    }
+  ],
+  "membershipCoverage": null,
+  "independentIncidents": null,
+  "procedures": 12,
+  "reportReferences": 3,
+  "attackVersion": null,
+  "records": [
+    {
+      "id": "virt-esxi-01",
+      "anchor": "evidence-virt-esxi-01",
+      "subject": "blacknevas",
+      "objective": "Direct ESXi host SSH session authentication",
+      "case": "gert-esxi-blacknevas-2025-10",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "October 2025; cited host events October 18–19",
+      "cohortEvidence": true,
+      "source": "VIRT-GERT",
+      "sourceUrl": "https://securelist.com/virtualization-security-esxi-and-proxmox-ransomware-cases/121819/",
+      "locator": "Case #1; October 18–19 host record excerpt",
+      "operation": "Privileged account on the affected ESXi host. Direct ESXi host SSH session authentication. Host, privileged identity and chronological session context are described. Source addresses omitted. Source: Client and host credential. Bridge: ESXi SSH authentication. Sink: Privileged host session.",
+      "effect": "Responder reported an established privileged session. No proof of how the credential was acquired from this session event.",
+      "visibility": "No direct vCenter attribution or VM escape follows from a host login.",
+      "procedure": {
+        "principalOrProcess": "Privileged account on the affected ESXi host",
+        "platformOperation": "Direct ESXi host SSH session authentication",
+        "argumentSummary": "Host, privileged identity and chronological session context are described. Source addresses omitted.",
+        "source": "Client and host credential",
+        "bridge": "ESXi SSH authentication",
+        "sink": "Privileged host session",
+        "operationResult": "Responder reported an established privileged session.",
+        "independentOutcome": "No proof of how the credential was acquired from this session event.",
+        "nativeTelemetry": [
+          {
+            "surface": "host-authentication",
+            "producerAndJoin": "ESXi authentication/syslog and host identity"
+          },
+          {
+            "surface": "identity-provenance",
+            "producerAndJoin": "Correlated endpoint, secret-store or identity-provider access records"
+          }
+        ],
+        "evidenceLimit": "No direct vCenter attribution or VM escape follows from a host login.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "virt-esxi-01-operation",
+          "route": "esxi-native",
+          "techniques": [
+            "T1078"
+          ],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "host-authentication",
+              "kind": "reported",
+              "note": "Host SSH session is documented. Native evidence: ESXi authentication/syslog and host identity."
+            },
+            {
+              "id": "identity-provenance",
+              "kind": "corroboration",
+              "note": "Join monitoring or identity evidence to the authenticated principal before attributing acquisition. Native evidence: Correlated endpoint, secret-store or identity-provider access records."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virt-esxi-01-provenance",
+      "anchor": "evidence-virt-esxi-01-provenance",
+      "subject": "blacknevas",
+      "objective": "Identify a possible credential-bearing monitoring context",
+      "case": "gert-esxi-blacknevas-2025-10",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "October 2025; cited host events October 18–19",
+      "cohortEvidence": true,
+      "source": "VIRT-GERT",
+      "sourceUrl": "https://securelist.com/virtualization-security-esxi-and-proxmox-ransomware-cases/121819/",
+      "locator": "Case #1; monitoring infrastructure privilege discussion",
+      "operation": "PRTG monitoring platform and reported management identities. Identify a possible credential-bearing monitoring context. Publisher notes virtualization privileges and storage of reusable monitoring credentials as a risk factor. Source: Monitoring server. Bridge: Possible privileged credential access. Sink: Potential ESXi identity.",
+      "effect": "Available evidence supports the exposure hypothesis. No credential read, export or provenance chain established for this operation.",
+      "visibility": "Use this hypothesis as investigation context without asserting credential theft.",
+      "procedure": {
+        "principalOrProcess": "PRTG monitoring platform and reported management identities",
+        "platformOperation": "Identify a possible credential-bearing monitoring context",
+        "argumentSummary": "Publisher notes virtualization privileges and storage of reusable monitoring credentials as a risk factor.",
+        "source": "Monitoring server",
+        "bridge": "Possible privileged credential access",
+        "sink": "Potential ESXi identity",
+        "operationResult": "Available evidence supports the exposure hypothesis.",
+        "independentOutcome": "No credential read, export or provenance chain established for this operation.",
+        "nativeTelemetry": [
+          {
+            "surface": "identity-provenance",
+            "producerAndJoin": "Correlated endpoint, secret-store or identity-provider access records"
+          },
+          {
+            "surface": "host-authentication",
+            "producerAndJoin": "ESXi authentication/syslog and host identity"
+          }
+        ],
+        "evidenceLimit": "Use this hypothesis as investigation context without asserting credential theft.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "virt-esxi-01-provenance-operation",
+          "route": "esxi-native",
+          "techniques": [],
+          "contextTechniques": [
+            "T1552"
+          ],
+          "surfaces": [
+            {
+              "id": "identity-provenance",
+              "kind": "potential",
+              "note": "Collect monitoring-secret access and management identity logs where available. Native evidence: Correlated endpoint, secret-store or identity-provider access records."
+            },
+            {
+              "id": "host-authentication",
+              "kind": "corroboration",
+              "note": "Attribute the host session to the candidate principal and source. Native evidence: ESXi authentication/syslog and host identity."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virt-esxi-01-stage",
+      "anchor": "evidence-virt-esxi-01-stage",
+      "subject": "blacknevas",
+      "objective": "Host-file staging",
+      "case": "gert-esxi-blacknevas-2025-10",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "October 2025; cited host events October 18–19",
+      "cohortEvidence": true,
+      "source": "VIRT-GERT",
+      "sourceUrl": "https://securelist.com/virtualization-security-esxi-and-proxmox-ransomware-cases/121819/",
+      "locator": "Case #1; October 19 uploaded artifact in SSH session",
+      "operation": "Reported privileged host session. Host-file staging. Published chronology identifies upload before an attempted launch. No executable command or location retained. Source: Authenticated session. Bridge: Host file write. Sink: Staged file.",
+      "effect": "Responder reported a file appearing in the host session interval. Neither native execution nor datastore mutation is established by staging.",
+      "visibility": "Stage of the artifact does not settle effectiveness or attach an encryptor to every later resource effect.",
+      "procedure": {
+        "principalOrProcess": "Reported privileged host session",
+        "platformOperation": "Host-file staging",
+        "argumentSummary": "Published chronology identifies upload before an attempted launch. No executable command or location retained.",
+        "source": "Authenticated session",
+        "bridge": "Host file write",
+        "sink": "Staged file",
+        "operationResult": "Responder reported a file appearing in the host session interval.",
+        "independentOutcome": "Neither native execution nor datastore mutation is established by staging.",
+        "nativeTelemetry": [
+          {
+            "surface": "host-staging",
+            "producerAndJoin": "ESXi file observation joined to host, file and authenticated session"
+          },
+          {
+            "surface": "host-execution",
+            "producerAndJoin": "ESXi host shell or Proxmox node execution records with process and host identity"
+          }
+        ],
+        "evidenceLimit": "Stage of the artifact does not settle effectiveness or attach an encryptor to every later resource effect.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "virt-esxi-01-stage-operation",
+          "route": "esxi-native",
+          "techniques": [],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "host-staging",
+              "kind": "reported",
+              "note": "GERT records a staged host artifact. Native evidence: ESXi file observation joined to host, file and authenticated session."
+            },
+            {
+              "id": "host-execution",
+              "kind": "corroboration",
+              "note": "Require separate launch result and matching file identity. Native evidence: ESXi host shell or Proxmox node execution records with process and host identity."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virt-esxi-02",
+      "anchor": "evidence-virt-esxi-02",
+      "subject": "blacknevas",
+      "objective": "ESXi executable admission decision",
+      "case": "gert-esxi-blacknevas-2025-10",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "October 2025; cited host events October 18–19",
+      "cohortEvidence": true,
+      "source": "VIRT-GERT",
+      "sourceUrl": "https://securelist.com/virtualization-security-esxi-and-proxmox-ransomware-cases/121819/",
+      "locator": "Case #1; October 19 denied launch in host record excerpt",
+      "operation": "Reported privileged local host session. ESXi executable admission decision. Host rejected execution of a non-installed file under the existing placement policy. Source: Staged file. Bridge: ESXi execution admission control. Sink: Execution request outcome.",
+      "effect": "Initial launch was denied. No workload or storage effect follows from the denied launch.",
+      "visibility": "Denial and later execution are distinct. Admission control event is not EDR setting evidence.",
+      "procedure": {
+        "principalOrProcess": "Reported privileged local host session",
+        "platformOperation": "ESXi executable admission decision",
+        "argumentSummary": "Host rejected execution of a non-installed file under the existing placement policy.",
+        "source": "Staged file",
+        "bridge": "ESXi execution admission control",
+        "sink": "Execution request outcome",
+        "operationResult": "Initial launch was denied.",
+        "independentOutcome": "No workload or storage effect follows from the denied launch.",
+        "nativeTelemetry": [
+          {
+            "surface": "host-admission",
+            "producerAndJoin": "ESXi host-shell/system log with executable admission outcome"
+          },
+          {
+            "surface": "encryption-effect",
+            "producerAndJoin": "Storage/version or workload-side content evidence with independent outcome confirmation"
+          }
+        ],
+        "evidenceLimit": "Denial and later execution are distinct. Admission control event is not EDR setting evidence.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "virt-esxi-02-operation",
+          "route": "esxi-native",
+          "techniques": [],
+          "contextTechniques": [
+            "T1486"
+          ],
+          "surfaces": [
+            {
+              "id": "host-admission",
+              "kind": "reported",
+              "note": "The host log records denial. Native evidence: ESXi host-shell/system log with executable admission outcome."
+            },
+            {
+              "id": "encryption-effect",
+              "kind": "corroboration",
+              "note": "Outcome requires independent resource evidence. Native evidence: Storage/version or workload-side content evidence with independent outcome confirmation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virt-esxi-02-policy",
+      "anchor": "evidence-virt-esxi-02-policy",
+      "subject": "blacknevas",
+      "objective": "Change native host executable admission setting",
+      "case": "gert-esxi-blacknevas-2025-10",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "October 2025; cited host events October 18–19",
+      "cohortEvidence": true,
+      "source": "VIRT-GERT",
+      "sourceUrl": "https://securelist.com/virtualization-security-esxi-and-proxmox-ransomware-cases/121819/",
+      "locator": "Case #1; policy change between initial denial and later launch",
+      "operation": "Privileged ESXi account. Change native host executable admission setting. Responder reports change to ESXi's installed-software enforcement setting. No configuration command retained. Source: Host administration session. Bridge: ESXi advanced setting. Sink: Host execution policy.",
+      "effect": "Responder records a setting change after denial. Independent policy persistence and durability are unavailable.",
+      "visibility": "The existing EDR Bypass catalog entry scopes Defender Antivirus settings on managed Windows endpoints.",
+      "procedure": {
+        "principalOrProcess": "Privileged ESXi account",
+        "platformOperation": "Change native host executable admission setting",
+        "argumentSummary": "Responder reports change to ESXi's installed-software enforcement setting. No configuration command retained.",
+        "source": "Host administration session",
+        "bridge": "ESXi advanced setting",
+        "sink": "Host execution policy",
+        "operationResult": "Responder records a setting change after denial.",
+        "independentOutcome": "Independent policy persistence and durability are unavailable.",
+        "nativeTelemetry": [
+          {
+            "surface": "host-policy",
+            "producerAndJoin": "ESXi host configuration event with setting, host and actor"
+          },
+          {
+            "surface": "host-policy-state",
+            "producerAndJoin": "Independent host configuration readback"
+          }
+        ],
+        "evidenceLimit": "The existing EDR Bypass catalog entry scopes Defender Antivirus settings on managed Windows endpoints.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "virt-esxi-02-policy-operation",
+          "route": "esxi-native",
+          "techniques": [],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "host-policy",
+              "kind": "reported",
+              "note": "Chronology records host setting modification. Native evidence: ESXi host configuration event with setting, host and actor."
+            },
+            {
+              "id": "host-policy-state",
+              "kind": "corroboration",
+              "note": "Verify before/after values on the same host. Native evidence: Independent host configuration readback."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virt-esxi-02-exec",
+      "anchor": "evidence-virt-esxi-02-exec",
+      "subject": "blacknevas",
+      "objective": "Start the previously staged host program",
+      "case": "gert-esxi-blacknevas-2025-10",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "October 2025; cited host events October 18–19",
+      "cohortEvidence": true,
+      "source": "VIRT-GERT",
+      "sourceUrl": "https://securelist.com/virtualization-security-esxi-and-proxmox-ransomware-cases/121819/",
+      "locator": "Case #1; later host execution event",
+      "operation": "Privileged ESXi host process context. Start the previously staged host program. Later execution appears after policy change in host events. No executable invocation retained. Source: Staged host program. Bridge: ESXi process creation. Sink: Host execution.",
+      "effect": "Responder reports later execution on the host. No datastore/file effect or encryption confirmation follows from the launch record alone.",
+      "visibility": "Ordering does not assign particular virtual disk writes to this process.",
+      "procedure": {
+        "principalOrProcess": "Privileged ESXi host process context",
+        "platformOperation": "Start the previously staged host program",
+        "argumentSummary": "Later execution appears after policy change in host events. No executable invocation retained.",
+        "source": "Staged host program",
+        "bridge": "ESXi process creation",
+        "sink": "Host execution",
+        "operationResult": "Responder reports later execution on the host.",
+        "independentOutcome": "No datastore/file effect or encryption confirmation follows from the launch record alone.",
+        "nativeTelemetry": [
+          {
+            "surface": "host-execution",
+            "producerAndJoin": "ESXi host shell or Proxmox node execution records with process and host identity"
+          },
+          {
+            "surface": "encryption-effect",
+            "producerAndJoin": "Storage/version or workload-side content evidence with independent outcome confirmation"
+          }
+        ],
+        "evidenceLimit": "Ordering does not assign particular virtual disk writes to this process.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "virt-esxi-02-exec-operation",
+          "route": "esxi-native",
+          "techniques": [],
+          "contextTechniques": [
+            "T1486"
+          ],
+          "surfaces": [
+            {
+              "id": "host-execution",
+              "kind": "reported",
+              "note": "The host record documents later execution. Native evidence: ESXi host shell or Proxmox node execution records with process and host identity."
+            },
+            {
+              "id": "encryption-effect",
+              "kind": "corroboration",
+              "note": "Require an independently verified impact at the target storage, with an operation-to-resource join. Native evidence: Storage/version or workload-side content evidence with independent outcome confirmation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virt-esxi-effect-01",
+      "anchor": "evidence-virt-esxi-effect-01",
+      "subject": "blacknevas",
+      "objective": "Observe destructive modification of virtual disk data",
+      "case": "gert-blacknevas-2026-11-13-report",
+      "scope": "Separate published DFIR observation; incident overlap possible",
+      "observationWindow": "Ten-day engagement described in the November 13 report; precise observation dates not confirmed here",
+      "cohortEvidence": false,
+      "source": "ESXI-GERT",
+      "sourceUrl": "https://securelist.com/esxi-ransomware/121959/",
+      "locator": "Partial overwrite and what 2 KB actually implies; separate November 13 report",
+      "operation": "BlackNevas-associated case scoped to that publication. Observe destructive modification of virtual disk data. Publisher describes approximately the first 2 KB overwritten in assessed virtual-disk artifacts. Treat this as the publisher's forensic measurement. Source: Datastore virtual disk. Bridge: Independent storage forensic assessment. Sink: Affected virtual-disk bytes.",
+      "effect": "Responder reports an overwrite-like artifact outcome. Disk data changed at the assessed starting region. Encryption and full recovery state are unresolved.",
+      "visibility": "Possible overlap with the November 6 case. Do not count another independent incident or join this to the November 6 host process.",
+      "procedure": {
+        "principalOrProcess": "BlackNevas-associated case scoped to that publication",
+        "platformOperation": "Observe destructive modification of virtual disk data",
+        "argumentSummary": "Publisher describes approximately the first 2 KB overwritten in assessed virtual-disk artifacts. Treat this as the publisher's forensic measurement.",
+        "source": "Datastore virtual disk",
+        "bridge": "Independent storage forensic assessment",
+        "sink": "Affected virtual-disk bytes",
+        "operationResult": "Responder reports an overwrite-like artifact outcome.",
+        "independentOutcome": "Disk data changed at the assessed starting region. Encryption and full recovery state are unresolved.",
+        "nativeTelemetry": [
+          {
+            "surface": "datastore-overwrite",
+            "producerAndJoin": "Storage-side forensic observation with virtual disk identity, byte region and independent baseline"
+          },
+          {
+            "surface": "encryption-effect",
+            "producerAndJoin": "Storage/version or workload-side content evidence with independent outcome confirmation"
+          }
+        ],
+        "evidenceLimit": "Possible overlap with the November 6 case. Do not count another independent incident or join this to the November 6 host process.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "virt-esxi-effect-01-operation",
+          "route": "esxi-native",
+          "techniques": [],
+          "contextTechniques": [
+            "T1486"
+          ],
+          "surfaces": [
+            {
+              "id": "datastore-overwrite",
+              "kind": "reported",
+              "note": "Publisher describes virtual-disk forensic artifacts. Native evidence: Storage-side forensic observation with virtual disk identity, byte region and independent baseline."
+            },
+            {
+              "id": "encryption-effect",
+              "kind": "corroboration",
+              "note": "Distinguish overwriting, corruption and encryption using independent resource evidence. Native evidence: Storage/version or workload-side content evidence with independent outcome confirmation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virt-proxmox-01",
+      "anchor": "evidence-virt-proxmox-01",
+      "subject": "gentlemen",
+      "objective": "Acquire privileged credential context from exposed notes",
+      "case": "gert-proxmox-gentlemen-2026-08",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "August 2026",
+      "cohortEvidence": true,
+      "source": "VIRT-GERT",
+      "sourceUrl": "https://securelist.com/virtualization-security-esxi-and-proxmox-ransomware-cases/121819/",
+      "locator": "Case #2; administrative credentials on a compromised workstation",
+      "operation": "Threat actor attributed by GERT and affected administrator workstation. Acquire privileged credential context from exposed notes. Responder attributes discovery to stored administrative access details on the workstation. Exact object read and successful secret retrieval event unavailable. Source: Administrator workstation. Bridge: Stored note context. Sink: Potential management credentials.",
+      "effect": "Responder attributes the credential source. No independent per-file read or credential-to-session match in the public account.",
+      "visibility": "Authorization at the Proxmox service is recorded separately.",
+      "procedure": {
+        "principalOrProcess": "Threat actor attributed by GERT and affected administrator workstation",
+        "platformOperation": "Acquire privileged credential context from exposed notes",
+        "argumentSummary": "Responder attributes discovery to stored administrative access details on the workstation. Exact object read and successful secret retrieval event unavailable.",
+        "source": "Administrator workstation",
+        "bridge": "Stored note context",
+        "sink": "Potential management credentials",
+        "operationResult": "Responder attributes the credential source.",
+        "independentOutcome": "No independent per-file read or credential-to-session match in the public account.",
+        "nativeTelemetry": [
+          {
+            "surface": "identity-provenance",
+            "producerAndJoin": "Correlated endpoint, secret-store or identity-provider access records"
+          },
+          {
+            "surface": "management-authentication",
+            "producerAndJoin": "Proxmox management ingress, realm principal and session result"
+          }
+        ],
+        "evidenceLimit": "Authorization at the Proxmox service is recorded separately.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "virt-proxmox-01-operation",
+          "route": "proxmox-management",
+          "techniques": [],
+          "contextTechniques": [
+            "T1552"
+          ],
+          "surfaces": [
+            {
+              "id": "identity-provenance",
+              "kind": "reported",
+              "note": "The responder attributes the credential exposure as a route. Native evidence: Correlated endpoint, secret-store or identity-provider access records."
+            },
+            {
+              "id": "management-authentication",
+              "kind": "corroboration",
+              "note": "Independently match the management account and session. Native evidence: Proxmox management ingress, realm principal and session result."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virt-proxmox-01-auth",
+      "anchor": "evidence-virt-proxmox-01-auth",
+      "subject": "gentlemen",
+      "objective": "Use privileged Proxmox management identity",
+      "case": "gert-proxmox-gentlemen-2026-08",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "August 2026",
+      "cohortEvidence": true,
+      "source": "VIRT-GERT",
+      "sourceUrl": "https://securelist.com/virtualization-security-esxi-and-proxmox-ransomware-cases/121819/",
+      "locator": "Case #2; management identity and access-log excerpt",
+      "operation": "Privileged PAM-realm management principal. Use privileged Proxmox management identity. The case publishes request lines attributed to a privileged management principal. No complete login event or ticket lineage is published. Source: Compromised management account. Bridge: Proxmox management authentication context. Sink: Management session.",
+      "effect": "Responder reports management access and authenticated request attribution. Exact issuance and identity origin are unresolved.",
+      "visibility": "Principal attribution at the management surface leaves workload results independent.",
+      "procedure": {
+        "principalOrProcess": "Privileged PAM-realm management principal",
+        "platformOperation": "Use privileged Proxmox management identity",
+        "argumentSummary": "The case publishes request lines attributed to a privileged management principal. No complete login event or ticket lineage is published.",
+        "source": "Compromised management account",
+        "bridge": "Proxmox management authentication context",
+        "sink": "Management session",
+        "operationResult": "Responder reports management access and authenticated request attribution.",
+        "independentOutcome": "Exact issuance and identity origin are unresolved.",
+        "nativeTelemetry": [
+          {
+            "surface": "management-authentication",
+            "producerAndJoin": "Proxmox management ingress, realm principal and session result"
+          },
+          {
+            "surface": "identity-provenance",
+            "producerAndJoin": "Correlated endpoint, secret-store or identity-provider access records"
+          }
+        ],
+        "evidenceLimit": "Principal attribution at the management surface leaves workload results independent.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "virt-proxmox-01-auth-operation",
+          "route": "proxmox-management",
+          "techniques": [
+            "T1078"
+          ],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "management-authentication",
+              "kind": "reported",
+              "note": "GERT reports privileged management access; request excerpts show the caller. Native evidence: Proxmox management ingress, realm principal and session result."
+            },
+            {
+              "id": "identity-provenance",
+              "kind": "corroboration",
+              "note": "Join account history, access session and management authentication decision. Native evidence: Correlated endpoint, secret-store or identity-provider access records."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virt-proxmox-01-console",
+      "anchor": "evidence-virt-proxmox-01-console",
+      "subject": "gentlemen",
+      "objective": "Request node console over Proxmox management API",
+      "case": "gert-proxmox-gentlemen-2026-08",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "August 2026",
+      "cohortEvidence": true,
+      "source": "VIRT-GERT",
+      "sourceUrl": "https://securelist.com/virtualization-security-esxi-and-proxmox-ransomware-cases/121819/",
+      "locator": "Case #2; VNC WebSocket requests in Proxmox API access-log excerpt",
+      "operation": "Privileged management principal. Request node console over Proxmox management API. Read-only request-method summary: HTTP GET to the node VNC WebSocket resource. Tickets, ports and node identifiers omitted. Source: Authenticated management context. Bridge: Proxmox console endpoint. Sink: Node console request.",
+      "effect": "Request lines and responder-attributed console access were published. Native upgrade response and downstream process identities are unavailable.",
+      "visibility": "This is a hypervisor console, outside the authentication-relay catalog scope.",
+      "procedure": {
+        "principalOrProcess": "Privileged management principal",
+        "platformOperation": "Request node console over Proxmox management API",
+        "argumentSummary": "Read-only request-method summary: HTTP GET to the node VNC WebSocket resource. Tickets, ports and node identifiers omitted.",
+        "source": "Authenticated management context",
+        "bridge": "Proxmox console endpoint",
+        "sink": "Node console request",
+        "operationResult": "Request lines and responder-attributed console access were published.",
+        "independentOutcome": "Native upgrade response and downstream process identities are unavailable.",
+        "nativeTelemetry": [
+          {
+            "surface": "management-console",
+            "producerAndJoin": "Proxmox proxy access event, principal, target node and upgrade/session result"
+          },
+          {
+            "surface": "host-execution",
+            "producerAndJoin": "ESXi host shell or Proxmox node execution records with process and host identity"
+          }
+        ],
+        "evidenceLimit": "This is a hypervisor console, outside the authentication-relay catalog scope.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "virt-proxmox-01-console-operation",
+          "route": "proxmox-management",
+          "techniques": [],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "management-console",
+              "kind": "reported",
+              "note": "Case includes authenticated console request lines. Native evidence: Proxmox proxy access event, principal, target node and upgrade/session result."
+            },
+            {
+              "id": "host-execution",
+              "kind": "corroboration",
+              "note": "Join console session to a specific node process and execution result. Native evidence: ESXi host shell or Proxmox node execution records with process and host identity."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virt-proxmox-01-exec",
+      "anchor": "evidence-virt-proxmox-01-exec",
+      "subject": "gentlemen",
+      "objective": "Execute a program on affected cluster nodes",
+      "case": "gert-proxmox-gentlemen-2026-08",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "August 2026",
+      "cohortEvidence": true,
+      "source": "VIRT-GERT",
+      "sourceUrl": "https://securelist.com/virtualization-security-esxi-and-proxmox-ransomware-cases/121819/",
+      "locator": "Case #2; responder account of cluster-side execution",
+      "operation": "Actor in Proxmox cluster context. Execute a program on affected cluster nodes. Responder attributes execution in the cluster. Native process call, identities and arguments unavailable. Source: Privileged control context. Bridge: Node or cluster execution. Sink: Host program.",
+      "effect": "GERT reports execution within the cluster. No per-node run list or per-file impact attribution published.",
+      "visibility": "The report of host execution is not native confirmation of a particular file transformation.",
+      "procedure": {
+        "principalOrProcess": "Actor in Proxmox cluster context",
+        "platformOperation": "Execute a program on affected cluster nodes",
+        "argumentSummary": "Responder attributes execution in the cluster. Native process call, identities and arguments unavailable.",
+        "source": "Privileged control context",
+        "bridge": "Node or cluster execution",
+        "sink": "Host program",
+        "operationResult": "GERT reports execution within the cluster.",
+        "independentOutcome": "No per-node run list or per-file impact attribution published.",
+        "nativeTelemetry": [
+          {
+            "surface": "host-execution",
+            "producerAndJoin": "ESXi host shell or Proxmox node execution records with process and host identity"
+          },
+          {
+            "surface": "encryption-effect",
+            "producerAndJoin": "Storage/version or workload-side content evidence with independent outcome confirmation"
+          }
+        ],
+        "evidenceLimit": "The report of host execution is not native confirmation of a particular file transformation.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "virt-proxmox-01-exec-operation",
+          "route": "proxmox-management",
+          "techniques": [],
+          "contextTechniques": [
+            "T1486"
+          ],
+          "surfaces": [
+            {
+              "id": "host-execution",
+              "kind": "reported",
+              "note": "GERT attributes cluster-side execution. Native evidence: ESXi host shell or Proxmox node execution records with process and host identity."
+            },
+            {
+              "id": "encryption-effect",
+              "kind": "corroboration",
+              "note": "Require an independent datastore or workload readback and an operation-to-resource join. Native evidence: Storage/version or workload-side content evidence with independent outcome confirmation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "virt-proxmox-01-effect",
+      "anchor": "evidence-virt-proxmox-01-effect",
+      "subject": "gentlemen",
+      "objective": "Report cluster and workload impact",
+      "case": "gert-proxmox-gentlemen-2026-08",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "August 2026",
+      "cohortEvidence": true,
+      "source": "VIRT-GERT",
+      "sourceUrl": "https://securelist.com/virtualization-security-esxi-and-proxmox-ransomware-cases/121819/",
+      "locator": "Case #2; reported virtual environment encryption",
+      "operation": "Responder assessment of affected virtual environment. Report cluster and workload impact. The publisher describes encryption of the virtual environment. It does not expose per-resource integrity or storage operation records. Source: Affected cluster. Bridge: Responder impact assessment. Sink: Virtual workloads.",
+      "effect": "Impact is reported at environment scope. Per-workload datastore modifications and verified crypto effects remain unconfirmed.",
+      "visibility": "Keep attributed impact available for investigation without labeling it independent resource confirmation.",
+      "procedure": {
+        "principalOrProcess": "Responder assessment of affected virtual environment",
+        "platformOperation": "Report cluster and workload impact",
+        "argumentSummary": "The publisher describes encryption of the virtual environment. It does not expose per-resource integrity or storage operation records.",
+        "source": "Affected cluster",
+        "bridge": "Responder impact assessment",
+        "sink": "Virtual workloads",
+        "operationResult": "Impact is reported at environment scope.",
+        "independentOutcome": "Per-workload datastore modifications and verified crypto effects remain unconfirmed.",
+        "nativeTelemetry": [
+          {
+            "surface": "impact-report",
+            "producerAndJoin": "Responder impact assessment linked to affected environment"
+          },
+          {
+            "surface": "encryption-effect",
+            "producerAndJoin": "Storage/version or workload-side content evidence with independent outcome confirmation"
+          }
+        ],
+        "evidenceLimit": "Keep attributed impact available for investigation without labeling it independent resource confirmation.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "virt-proxmox-01-effect-operation",
+          "route": "proxmox-management",
+          "techniques": [],
+          "contextTechniques": [
+            "T1486"
+          ],
+          "surfaces": [
+            {
+              "id": "impact-report",
+              "kind": "reported",
+              "note": "The responder reports encryption at environment scope. Native evidence: Responder impact assessment linked to affected environment."
+            },
+            {
+              "id": "encryption-effect",
+              "kind": "corroboration",
+              "note": "Verify per-resource integrity outcome separately. Native evidence: Storage/version or workload-side content evidence with independent outcome confirmation."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "esxi-native",
+      "anchor": "route-hypervisor-compromise-esxi-native",
+      "label": "Direct ESXi host administration",
+      "description": "Start with host-accepted privileged access. Host-local authorization and native execution are required for this route. Management-plane access and storage outcome remain separate evidence."
+    },
+    {
+      "id": "proxmox-management",
+      "anchor": "route-hypervisor-compromise-proxmox-management",
+      "label": "Proxmox console-mediated work",
+      "description": "Start with accepted privileged management access. Console/session action, host-side process or management operation, and workload/storage effect each need corroboration."
+    }
+  ],
+  "sourceIds": [
+    "VIRT-GERT",
+    "ESXI-GERT",
+    "VECT-CPR"
+  ],
+  "techniques": {
+    "T1078": {
+      "name": "Valid Accounts"
+    },
+    "T1552": {
+      "name": "Unsecured Credentials"
+    },
+    "T1486": {
+      "name": "Data Encrypted for Impact"
+    },
+    "T1490": {
+      "name": "Inhibit System Recovery"
+    }
+  }
+}

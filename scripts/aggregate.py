@@ -282,6 +282,15 @@ if __name__ == "__main__":
     from terrain_pilot.model import load_catalog
 
     terrain = load_catalog()
+    from validate_campaign_routes import check_ransomware
+
+    check_ransomware(terrain)
+    from validate_attack_chain_editions import validate_editions
+
+    validate_editions(Path(DATA_DIR) / "attack_chains", terrain)
+    from validate_catalog_research import validate_catalog_research
+
+    validate_catalog_research(Path(DATA_DIR), terrain)
     if terrain.keys() != {e["_slug"] for e in entries} | {"container-escape-variations"}:
         raise ValueError("Terrain inventory differs from catalog permalinks")
     editorial = yaml.safe_load((Path(DATA_DIR) / "practitioner_revisions.yml").read_bytes())

@@ -1,0 +1,213 @@
+{% assign series = include.series %}
+{% assign current_id = series.manifest.current %}
+{% assign published_id = series.manifest.published %}
+{% assign current_edition = series.editions[current_id] %}
+{% assign published_edition = series.editions[published_id] %}
+{% assign first_id = series.manifest.comparison.defaultPair.earlier %}
+{% assign second_id = series.manifest.comparison.defaultPair.later %}
+{% assign first_edition = series.editions[first_id] %}
+{% assign second_edition = series.editions[second_id] %}
+{% assign comparison_techniques = series.manifest.comparison.techniques %}
+<section class="study-chapter evolution" aria-labelledby="research-history" data-evolution data-model="{{ series | jsonify | escape }}">
+  <h2 id="research-history">Research history</h2>
+  <p>Published edition <a href="#edition-{{ published_id | escape }}">{{ published_edition.title | escape }}</a>.{% if current_id != published_id %} Current research <a href="#edition-{{ current_id | escape }}">{{ current_edition.title | escape }}</a>.{% endif %}</p>
+  <div class="evolution-controls" data-interactive hidden>
+    <label>Jump to edition summary <select data-reading>
+      {% for id in series.manifest.sequence %}<option value="{{ id | escape }}"{% if id == current_id %} selected{% endif %}>{{ series.editions[id].title | escape }}</option>{% endfor %}
+    </select></label>
+  </div>
+  <div class="evolution-editions">
+    {% for id in series.manifest.sequence %}
+    {% assign edition = series.editions[id] %}
+    <section id="edition-{{ edition.id | escape }}" class="cp-section-card">
+      <h3 tabindex="-1"><a href="#edition-{{ edition.id | escape }}">{{ edition.title | escape }}</a></h3>
+      <p><strong>{{ edition.status | escape }}</strong> · {{ edition.observationWindow | escape }}</p>
+      {% if edition.publicationDate %}
+      <p>Published <time datetime="{{ edition.publicationDate | escape }}">{{ edition.publicationDate | date: "%B %-d, %Y" }}</time>.</p>
+      {% endif %}
+      <p>{{ edition.sourceScope | escape }}</p>
+      <p>{% for subject in edition.population %}{{ subject.name | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+      <p>{{ edition.limitations | escape }}</p>
+      {% if edition.id == series.manifest.sequence.first %}
+      <p><strong>Historical edition.</strong> Universal prerequisites and coverage claims in the original narrative are superseded.</p>
+      {% if include.archive %}<p><a href="#{{ include.archive | escape }}">Historical narrative and complete actor and technique overlap</a></p>{% endif %}
+      {% endif %}
+      <ul>
+        {% if edition.originalPage %}<li><a href="{{ edition.originalPage | escape }}">Original narrative and convergence matrix</a></li>{% endif %}
+        {% if edition.datasetUrl %}<li><a href="{{ edition.datasetUrl | escape }}">Exact historical overlap YAML</a></li>{% endif %}
+        {% if edition.techniqueInventory %}<li><a href="{{ edition.techniqueInventory.url | escape }}">{{ edition.techniqueInventory.label | escape }} ({{ edition.techniqueInventory.rows }} rows)</a></li>{% endif %}
+        {% if edition.records %}<li><a href="#current-procedures">Procedural evidence and modeled routes</a></li>{% endif %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+
+  <h3 id="compare-editions">Tradecraft evolution explorer</h3>
+  <p>{{ comparison_techniques.size }} selected comparison techniques. Historical editions link to their complete inventories above.</p>
+  <div class="evolution-controls" data-interactive hidden>
+    <label>Earlier edition <select data-earlier>
+      {% for id in series.manifest.sequence %}<option value="{{ id | escape }}"{% if id == first_id %} selected{% endif %}>{{ series.editions[id].title | escape }}</option>{% endfor %}
+    </select></label>
+    <label>Later edition <select data-later>
+      {% for id in series.manifest.sequence %}<option value="{{ id | escape }}"{% if id == second_id %} selected{% endif %}>{{ series.editions[id].title | escape }}</option>{% endfor %}
+    </select></label>
+    <label>Comparison mode <select data-mode><option value="rolling">Rolling ecosystem</option><option value="fixed">Fixed cohort</option></select></label>
+    <label>Subject <select data-subject><option value="">All subjects</option></select></label>
+    <label>Technique <select data-technique><option value="">All selected techniques</option>
+      {% for id in comparison_techniques %}
+        {% assign label = id %}
+        {% for edition_id in series.manifest.sequence %}
+          {% assign entry = series.editions[edition_id] %}
+          {% assign membership = entry.memberships[id] %}
+          {% assign technique = entry.techniques[id] %}
+          {% if membership.name %}{% assign label = membership.name %}{% break %}{% endif %}
+          {% if technique.name %}{% assign label = technique.name %}{% break %}{% endif %}
+        {% endfor %}
+        <option value="{{ id | escape }}">{{ id | escape }} · {{ label | escape }}</option>
+      {% endfor %}
+    </select></label>
+  </div>
+  <p data-comparison-message role="status">
+    {% for pair in series.manifest.comparison.pairs %}
+      {% if pair.earlier == first_id and pair.later == second_id %}{{ pair.modes.rolling.note | escape }}{% break %}{% endif %}
+    {% endfor %}
+  </p>
+  <div class="evolution-comparison" data-comparison-matrix>
+    <table class="study-data-table" role="table" aria-label="Selected technique comparison">
+      <thead><tr><th scope="col">Technique</th><th scope="col" data-edition-heading>{{ first_edition.title | escape }}</th><th scope="col" data-edition-heading>{{ second_edition.title | escape }}</th></tr></thead>
+      <tbody data-comparison-rows>
+      {% assign defaults = first_id | append: ',' | append: second_id | split: ',' %}
+      {% for technique_id in comparison_techniques %}
+        {% assign first_membership = first_edition.memberships[technique_id] %}
+        {% assign second_technique = second_edition.techniques[technique_id] %}
+        <tr data-technique-row="{{ technique_id | escape }}">
+          <th scope="row">{{ first_membership.name | default: second_technique.name | default: technique_id | escape }} · {{ technique_id | escape }}</th>
+          {% for id in defaults %}
+            {% assign edition = series.editions[id] %}
+            {% assign membership = edition.memberships[technique_id] %}
+            {% assign technique = edition.techniques[technique_id] %}
+            <td><span class="evolution-cell-label" aria-hidden="true">{{ edition.title | escape }}</span>
+              {% if membership and edition.membershipCoverage %}
+                <p>{{ membership.subjects.size }}/{{ edition.membershipCoverage.subjects.size }} {{ edition.membershipCoverage.unit | escape }}</p>
+              {% elsif technique %}
+                <p>{{ technique.observed | escape }}</p>
+                <p>{{ technique.status | escape }}</p>
+              {% else %}
+                <p>Membership or procedure evidence is unassessed in this inventory.</p>
+              {% endif %}
+              {% if edition.records %}
+              <ul>
+                {% for record in edition.records %}
+                  {% for relationship in record.relationships %}
+                    {% if relationship.techniques contains technique_id %}
+                      <li><a href="#{{ record.anchor | escape }}">{{ record.id | escape }}</a></li>
+                      {% break %}
+                    {% endif %}
+                  {% endfor %}
+                {% endfor %}
+              </ul>
+              {% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="current-procedures">Procedural evidence and alternative routes</h3>
+  <p>Filter the evidence attached to a specific relationship. Each entry distinguishes reported observations, potential visibility, required corroboration and reviewed detector applicability.</p>
+  <div class="evolution-controls" data-interactive hidden>
+    <label>Route <select data-route><option value="">All routes</option>
+      {% assign rendered_routes = '|' %}
+      {% for id in series.manifest.sequence %}
+        {% for route in series.editions[id].routes %}
+          {% assign key = route.id | prepend: '|' | append: '|' %}
+          {% unless rendered_routes contains key %}
+            <option value="{{ route.id | escape }}">{{ route.label | escape }}</option>
+            {% assign rendered_routes = rendered_routes | append: route.id | append: '|' %}
+          {% endunless %}
+        {% endfor %}
+      {% endfor %}
+    </select></label>
+    <label>Observation surface <select data-surface><option value="">All observation surfaces</option>
+      {% for surface in series.manifest.surfaces %}<option value="{{ surface.id | escape }}">{{ surface.label | escape }}</option>{% endfor %}
+    </select></label>
+    <label>Evidence type <select data-evidence-kind><option value="">All evidence types</option>
+      <option value="reported">Reported observation</option>
+      <option value="potential">Potential visibility</option>
+      <option value="corroboration">Required corroboration</option>
+      <option value="reviewed-detector">Reviewed detector applicability</option>
+    </select></label>
+  </div>
+  <p data-procedure-message role="status"></p>
+  <ol class="evolution-routes">
+    {% for id in series.manifest.sequence %}
+      {% for route in series.editions[id].routes %}
+      <li id="{{ route.anchor | escape }}" data-route-description="{{ id | escape }}:{{ route.id | escape }}" data-route-id="{{ route.id | escape }}">
+        <a href="#{{ route.anchor | escape }}">{{ route.label | escape }}</a> · {{ route.description | escape }}
+      </li>
+      {% endfor %}
+    {% endfor %}
+  </ol>
+  <div class="evolution-procedures">
+  {% for id in series.manifest.sequence %}
+    {% assign edition = series.editions[id] %}
+    {% for record in edition.records %}
+    <details class="study-disclosure" id="{{ record.anchor | escape }}" data-evidence-id="{{ record.id | escape }}">
+      <summary>{{ record.id | escape }} · {{ record.objective | escape }}</summary>
+      <div class="study-disclosure-body">
+        {% assign structured_shown = false %}
+        <p>{{ edition.title | escape }} · {{ record.scope | escape }} · {{ record.case | escape }} · <a href="#{{ record.anchor | escape }}">Link to evidence</a></p>
+        <ul class="evolution-relationships">
+          {% for relationship in record.relationships %}
+          {% assign procedure = relationship.procedure %}
+          {% if procedure == nil and record.relationships.size == 1 %}{% assign procedure = record.procedure %}{% endif %}
+          {% if procedure %}{% assign structured_shown = true %}{% endif %}
+          {% assign route_data = edition.routes | where: 'id', relationship.route | first %}
+          <li data-evidence-relationship="{{ forloop.index0 }}">
+            {% if route_data %}<strong><a href="#{{ route_data.anchor | escape }}">{{ route_data.label | escape }}</a></strong>
+            {% else %}<strong>Execution route unassigned</strong>{% endif %}
+            {% if procedure %}{% include attack-chain-procedure.html procedure=procedure %}{% endif %}
+            <ul>
+              {% for item in relationship.surfaces %}
+                {% assign surface = series.manifest.surfaces | where: 'id', item.id | first %}
+                {% case item.kind %}
+                  {% when 'reported' %}{% assign evidence_label = 'Reported observation' %}
+                  {% when 'potential' %}{% assign evidence_label = 'Potential visibility' %}
+                  {% when 'corroboration' %}{% assign evidence_label = 'Required corroboration' %}
+                  {% when 'reviewed-detector' %}{% assign evidence_label = 'Reviewed detector applicability' %}
+                {% endcase %}
+                <li data-evidence-surface="{{ item.id | escape }}" data-evidence-kind="{{ item.kind | escape }}">
+                  {% assign note = item.note %}
+                  {% assign native = procedure.nativeTelemetry | where: 'surface', item.id | first %}
+                  {% if native %}
+                    {% assign suffix = ' Native evidence: ' | append: native.producerAndJoin | append: '.' %}
+                    {% assign note = note | remove: suffix %}
+                  {% endif %}
+                  <strong>{{ evidence_label }} · {{ surface.label | escape }}</strong> {{ note | escape }}
+                  {% if native %}<p><strong>Native telemetry</strong> {{ native.producerAndJoin | escape }}</p>{% endif %}
+                  {% if item.catalog %}<a href="{{ '/chokepoints/' | append: item.catalog | append: '/' | relative_url }}#{{ item.placement | escape }}">Catalog placement</a>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </li>
+          {% endfor %}
+        </ul>
+        {% unless structured_shown %}
+        <div data-legacy-case-context>
+        <h4>Case context</h4>
+        <dl>
+          <dt>Operation</dt><dd>{{ record.operation | escape }}</dd>
+          <dt>Reported result</dt><dd>{{ record.effect | escape }}</dd>
+          <dt>Visibility and limitations</dt><dd>{{ record.visibility | escape }}</dd>
+        </dl>
+        </div>
+        {% endunless %}
+        <p>Original source <a href="{{ record.sourceUrl | escape }}">{{ record.source | escape }}</a>{% if record.locator %} · {{ record.locator | escape }}{% endif %}</p>
+      </div>
+    </details>
+    {% endfor %}
+  {% endfor %}
+  </div>
+</section>

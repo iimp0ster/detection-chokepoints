@@ -2,6 +2,20 @@
 layout: default
 ---
 
+{% assign edition_slug = page.url | remove_first: '/attack-chains/' | remove: '/' %}
+{% assign series = site.data.attack_chains[edition_slug] %}
+{% assign editorial = site.data.attack_chain_editorial.studies[edition_slug] %}
+{% if series and editorial %}
+{% include trend-study-assets.html navigation=true %}
+<link rel="stylesheet" href="{{ '/assets/css/attack-chain-editions.css' | relative_url }}">
+<script type="module" src="{{ '/assets/js/attack-chain-editions.mjs' | relative_url }}"></script>
+<div class="study-layout editorial-study">
+  {% include attack-chain-study-opening.html series=series editorial=editorial %}
+  <details class="study-disclosure evolution-archive" id="historical-archive">
+    <summary>Historical edition · Superseded fixed-chain interpretation</summary>
+    <div class="study-disclosure-body">
+      <p>This archive preserves the original narrative, actor matrix and full technique inventory. Its universal-prerequisite and detector-coverage statements are superseded by the contemporary scoped findings.</p>
+{% endif %}
 <div class="ac-page-wrap">
 
 <header class="ac-detail-hero">
@@ -20,7 +34,7 @@ layout: default
       {% endif %}
     </div>
 
-    <h1 class="ac-detail-title">{{ page.title }}</h1>
+    {% if series and editorial %}<h2 class="ac-detail-title">{{ page.title }}</h2>{% else %}<h1 class="ac-detail-title">{{ page.title }}</h1>{% endif %}
     {% if page.subtitle %}<p class="ac-detail-subtitle">{{ page.subtitle }}</p>{% endif %}
 
     <div class="ac-insight ac-insight--hero" role="note">
@@ -192,6 +206,11 @@ layout: default
 </div>
 
 </div><!-- /.ac-page-wrap -->
+{% if series and editorial %}
+    </div>
+  </details>
+</div>
+{% endif %}
 
 {% if page.stages %}
 {% if page.show_ttp_overlap %}

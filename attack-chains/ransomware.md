@@ -1,135 +1,93 @@
 ---
-layout: attack-chain
+layout: default
 title: Ransomware Attack Chain
-subtitle: "The chokepoint sequence every ransomware operator must follow."
-last_updated: 2026-04-12
+description: "Compare ransomware objectives, reported technique reuse and evidence across scoped campaign routes."
 permalink: /attack-chains/ransomware/
-show_ttp_overlap: true
-ttp_data_key: ransomware_ttp_overlap
-
-stages:
-  - id: initial_access
-    label: Initial Access
-    detection_status: detected
-    attacker_action: "Phishing / exposed VPN / RMM abuse"
-    systems: "Endpoint · Email GW · VPN"
-    detection_signals:
-      - "Browser download of renamed/masqueraded binary (missing or mismatched signature)"
-      - "RDP/VPN login from new geo-location or ASN"
-      - "Email attachment execution from user Downloads folder"
-      - "Legitimate RMM tool (AnyDesk, ConnectWise, TeamViewer) installed outside of IT workflow"
-    chokepoint_links:
-      - label: "Renamed RMM Tools"
-        slug: "renamed-rmm-tools"
-      - label: "ClickFix Techniques"
-        slug: "clickfix-techniques"
-  - id: credential_access
-    label: Credential Access
-    detection_status: detected
-    attacker_action: "LSASS dump / credential harvest"
-    systems: "DC · Endpoint"
-    detection_signals:
-      - "LSASS process access by non-system process (Sysmon EID 10)"
-      - "SAM/SECURITY registry hive read outside of system tools"
-      - "rundll32.exe loading comsvcs.dll with MiniDump export"
-      - "esentutl.exe copying browser credential databases"
-  - id: lateral_movement
-    label: Lateral Movement
-    detection_status: exploited
-    attacker_action: "PsExec / RDP / WMI"
-    systems: "Domain · Servers"
-    detection_signals:
-      - "Network logon Type 3 + service creation across multiple hosts in short window"
-      - "IPC$ share access followed by ADMIN$ write"
-      - "Unusual admin account authenticating to 5+ hosts within 30 minutes"
-      - "PsExec service installation (PSEXESVC) on remote host"
-    chokepoint_links:
-      - label: "Remote Execution Tools"
-        slug: "remote-execution-tools"
-  - id: defense_evasion
-    label: Defense Evasion
-    detection_status: detected
-    attacker_action: "Kill AV/EDR · Safe-mode boot · Stop backups"
-    systems: "All hosts"
-    detection_signals:
-      - "Multiple security/backup services stopped in rapid succession"
-      - "EDR kill tool execution (Backstab, PowerTool, GMER, Terminator)"
-      - "bcdedit.exe with safeboot argument"
-      - "PowerShell Set-MpPreference DisableRealtimeMonitoring / DisableAntiSpyware"
-      - "Veeam, VSS, or SQL service termination"
-    chokepoint_links:
-      - label: "Ransomware Service Manipulation"
-        slug: "ransomware-service-manipulation"
-  - id: impact
-    label: Impact
-    mitre_tactic: "TA0040"
-    mitre_techniques:
-      - id: "T1486"
-        name: "Data Encrypted for Impact"
-      - id: "T1490"
-        name: "Inhibit System Recovery"
-      - id: "T1567.002"
-        name: "Exfiltration to Cloud Storage"
-    detection_status: exploited
-    attacker_action: "Exfil data · VSS delete · File encrypt"
-    systems: "All file servers · Cloud storage"
-    detection_signals:
-      - "vssadmin delete shadows / wmic shadowcopy delete / PowerShell Get-WmiObject Win32_Shadowcopy | Remove-WmiObject"
-      - "Mass file modifications with high-entropy output (bulk file rename)"
-      - "Ransom note .txt/.html creation across multiple directories"
-      - "WinSCP / RClone / FileZilla outbound to cloud storage (Mega, attacker infrastructure)"
-
-actors:
-  - name: BlackBasta
-    status: Inactive
-    initial_access: "QakBot phishing / Teams social engineering / exploit acquisition (zero-days purchased within days of disclosure)"
-    credential_access: "Mimikatz LSASS dump + ZeroLogon / NoPac / PrintNightmare CVE exploitation"
-    lateral_movement: "PsExec + Cobalt Strike beacon (custom 'Coba PROXY' C2 infrastructure)"
-    defense_evasion: "Backstab EDR kill + PowerShell Defender disable (DisableAntiSpyware) + bcdedit safeboot"
-    impact: "vssadmin delete shadows + ChaCha20/RSA-4096 file encrypt (.basta extension)"
-  - name: LockBit 3.0
-    status: Disrupted
-    initial_access: "Stolen RDP creds / exposed RMM / valid accounts"
-    credential_access: "LSASS dump + SAM hive export"
-    lateral_movement: "PsExec + Cobalt Strike + GPO mass-deploy"
-    defense_evasion: "Comprehensive service kill list (50+ services) + registry modification"
-    impact: "WMI shadow copy delete + fastest-in-class encrypt (LockBit 3.0 / Black)"
-  - name: Akira
-    status: Active
-    initial_access: "VPN compromise (no MFA) / SonicWall exploitation / Veeam CVE-2024-40711"
-    credential_access: "Mimikatz + LaZagne + esentutl browser credential theft + comsvcs.dll LSASS MiniDump"
-    lateral_movement: "RDP + SSH + AnyDesk / RustDesk / MobaXterm"
-    defense_evasion: "PowerTool + Terminator BYOVD + Zemana AntiMalware driver EDR kill"
-    impact: "PowerShell WMI shadow delete + Akira / Akira_v2 (Rust) / Megazord encrypt"
-  - name: Alphv/BlackCat
-    status: Defunct
-    initial_access: "Stolen creds / Eamfo infostealer (Veeam credential theft) / exposed web services"
-    credential_access: "Eamfo Veeam credential theft + LSASS dump"
-    lateral_movement: "PsExec + RDP + WMI"
-    defense_evasion: "Multi-vendor EDR termination + reg.exe registry modification + bcdedit safeboot"
-    impact: "vssadmin delete shadows + vim-cmd snapshot.removeall (ESXi) + cross-platform Rust encrypt"
-  - name: Play
-    status: Active
-    initial_access: "N-day exploits (FortiOS, Exchange ProxyNotShell/OWASSRF)"
-    credential_access: "Mimikatz LSASS dump"
-    lateral_movement: "PsExec + WMI + Grixba custom infostealer"
-    defense_evasion: "GMER + IOBit + Process Hacker + PowerTool"
-    impact: "Custom .NET VSS Copying Tool + PlayCrypt selective file encrypt"
-
-chokepoints:
-  initial_access: "User executes payload OR exposed service is network-reachable"
-  credential_access: "Elevated process reads memory/registry containing credential material"
-  lateral_movement: "Valid admin credentials + network path open (445 / 3389 / 135)"
-  defense_evasion: "SYSTEM-level process with service stop/delete permission"
-  impact: "File system write access + encryption library loaded"
-
 ---
 
-## Research Methodology
+{% assign editions = site.data.attack_chains.ransomware %}
+{% assign latest_id = editions.manifest.current %}
+{% assign latest = editions.editions[latest_id] %}
+{% assign campaign = site.data.ransomware_campaign %}
+{% assign corpus = site.data.ransomware_campaign_corpus %}
+{% assign overlap = site.data[campaign.overlap] %}
+{% include trend-study-assets.html navigation=true %}
+{% include lens-graph-styles.html %}
+<link rel="stylesheet" href="{{ '/assets/css/campaign-routes.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/attack-chain-editions.css' | relative_url }}">
+<script type="module" src="{{ '/assets/js/attack-chain-editions.mjs' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/js/campaign-routes.mjs' | relative_url }}"></script>
 
-Source: [Kitsune](https://github.com/christina23/kitsune) pipeline over [ORKL](https://orkl.eu/) + vendor reports - 260 procedures / 36 reports / 5 actors. Convergent techniques only.
-
-## Related Attack Chains
-
-- [Infostealers]({{ '/attack-chains/infostealers/' | relative_url }}) - Often precedes ransomware via IABs
-- [AiTM / Phishing Kits]({{ '/attack-chains/aitm/' | relative_url }}) - AiTM-compromised accounts sold to ransomware IABs
+<div class="study-layout editorial-study campaign-study">
+  <header class="study-opening" id="overview">
+    <p class="study-breadcrumb"><a href="{{ '/attack-chains/' | relative_url }}">Attack Chains</a> / Ransomware</p>
+    <div class="study-opening-grid">
+      <div>
+        <h1>Ransomware attack routes</h1>
+        <p class="study-deck">A network file service can apply file changes while the encryptor runs elsewhere. Responders attributed that route in Akira and Qilin. Each case still needs evidence at the affected resource.</p>
+        <p class="study-decision"><strong>For defenders</strong> Start with the affected file, service or data scope. Correlate the operation with the workload or session and seek independent proof of the result.</p>
+      </div>
+      <dl class="study-scope">
+        <div><dt>December research scope</dt><dd>{{ latest.population.size }} subjects and {{ latest.reconstructions }} reconstructions. The edition includes {{ latest.procedures }} procedures across the core cases and comparison material.</dd></div>
+        <div><dt>Observation window</dt><dd>{{ latest.observationWindow | escape }}</dd></div>
+        <div><dt>Modeled scope</dt><dd>Local storage, a writable share, external data delivery and a demand. Existing access can precede the route.</dd></div>
+      </dl>
+    </div>
+  </header>
+  {% include trend-study-navigation.html entries="research-findings|Research findings;research-history|Research history;compare-editions|Edition comparison;documented-convergence|Documented behaviors;research-methodology|Corpus and scope;modeled-routes|Routes and reuse;reported-relationships|Historical procedures;defensive-strategy|Defensive strategy;supporting-evidence|Sources and records" %}
+  <article class="study-article" aria-label="Ransomware research">
+    {% include ransomware-research-story.html %}
+    {% include attack-chain-editions.html series=editions archive="historical-archive" %}
+    {% include ransomware-research-convergence.html %}
+    {% include ransomware-research-defensive.html series=editions %}
+    <section class="study-chapter" aria-labelledby="research-methodology">
+      <h2 id="research-methodology">What the corpus documents</h2>
+      <p class="study-lead">Command and scripting interpreters, recovery inhibition and encryption for impact appear for all five subjects in the archived comparison. This measures documented reuse across the corpus. Individual incidents may follow different paths.</p>
+      <p class="study-prose">The original <a href="https://github.com/christina23/kitsune">Kitsune extraction</a> used <a href="https://orkl.eu/">ORKL</a> and vendor reporting. The source register preserves extractor names and available dates. Some report titles have more than one source identifier. The corpus provides procedure evidence and has no common incident denominator.</p>
+    </section>
+    <section class="study-chapter" aria-labelledby="modeled-routes">
+      <h2 id="modeled-routes">Compare routes by objective</h2>
+      <p class="study-prose">The same kinds of file changes can start from a local workload or an existing writable share. An acquired copy can predate an observed disclosure route. Service stops, credential access, preparation and lateral movement can help explain how an incident developed.</p>
+      {% include campaign-explorer.html model=campaign corpus=corpus overlap=overlap %}
+    </section>
+    <section class="study-chapter" aria-labelledby="reported-relationships">
+      <h2 id="reported-relationships">Reported procedures and their limits</h2>
+      <ul>
+      {% for item in campaign.evidence %}
+        {% assign record = corpus.procedures | where: "id", item[1].procedure | first %}
+        <li id="{{ item[0] | escape }}">{{ item[1].summary | escape }} <a href="#procedure-{{ record.id | escape }}">Procedure {{ record.id | escape }}</a></li>
+      {% endfor %}
+      </ul>
+      <p class="study-prose">Separate procedures can involve different victims, affiliates or samples. The record leaves process ancestry and cross-report incident links unresolved.</p>
+    </section>
+    <section class="study-chapter" aria-labelledby="defensive-strategy">
+      <h2 id="defensive-strategy">Prioritize by evidence and impact</h2>
+      <div class="trend-table-scroll" tabindex="0" role="region" aria-label="Detection prioritization dimensions">
+      <table class="study-data-table">
+        <thead><tr><th scope="col">Dimension</th><th scope="col">Use in this study</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Observed reuse</th><td>Use documented subject counts to decide what to review first. Unknown memberships remain unknown.</td></tr>
+          <tr><th scope="row">Required interaction and alternatives</th><td>Compare the named objective and starting conditions. A process-side view of local changes can miss file-server mutations from an existing session.</td></tr>
+          <tr><th scope="row">Visibility and sufficiency</th><td>Correlate file or resource identity to the workload or session. Add readback or destination evidence for a stronger result. The Explorer models potential visibility.</td></tr>
+          <tr><th scope="row">Detector applicability</th><td>The reviewed service-state candidate applies to a narrow transition predicate. File outcome, recovery, and transfer boundaries have gaps. Follow the canonical placement for its inputs and limits.</td></tr>
+          <tr><th scope="row">Validation</th><td>Campaign-level detection performance is unmeasured. Local validation requires representative benign operations and independently confirmed outcomes.</td></tr>
+          <tr><th scope="row">Potential impact</th><td>Prioritize verified changes to critical files, recovery resources or protected data. Demand claims and tool observations alone leave impact open.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <details class="study-disclosure">
+        <summary>Context from the original practitioner guide</summary>
+        <div class="study-disclosure-body">
+          <p>Correlate unusual support-tool sessions with an approved ticket and identified operator. Use authentication and endpoint records to verify remote reachability and the requested work. Credential-process access is an investigation lead and can lack completed read evidence. A cluster of stop events provides service disruption context. Validate backup viability with the recovery provider and confirm the affected data independently.</p>
+          <p>Related catalog context includes <a href="{{ '/chokepoints/renamed-rmm-tools/' | relative_url }}">Renamed RMM Tools</a>, <a href="{{ '/chokepoints/clickfix-techniques/' | relative_url }}">ClickFix Techniques</a>, <a href="{{ '/chokepoints/remote-execution-tools/' | relative_url }}">Remote Execution Tools</a> and <a href="{{ '/chokepoints/ransomware-service-manipulation/' | relative_url }}">Ransomware Service Manipulation</a>.</p>
+        </div>
+      </details>
+    </section>
+    <section class="study-chapter" aria-labelledby="supporting-evidence">
+      <h2 id="supporting-evidence">Supporting evidence and source register</h2>
+      {% include campaign-sources.html corpus=corpus overlap=overlap %}
+      <h3 id="related-attack-chains">Related attack chains</h3>
+      <p><a href="{{ '/attack-chains/infostealers/' | relative_url }}">Infostealers</a> and <a href="{{ '/attack-chains/aitm/' | relative_url }}">AiTM / Phishing Kits</a> describe possible upstream ecosystems. A specific handoff needs its own evidence.</p>
+    </section>
+  </article>
+</div>

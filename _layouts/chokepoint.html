@@ -365,6 +365,32 @@ details.variant-item[open] .variant-chevron { transform: rotate(90deg); }
   line-height: 1.55;
 }
 
+.catalog-recent-research .variant-header { color: var(--text); }
+.catalog-recent-research .variant-item[open] { overflow: visible; }
+.catalog-recent-research .variant-body {
+  color: var(--text);
+  font-size: .9rem;
+  line-height: 1.65;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.catalog-recent-research .research-takeaway {
+  margin: 0 0 .9rem;
+  padding: .65rem .8rem;
+  border-inline-start: 3px solid var(--border-strong);
+  background: var(--bg-card);
+}
+.catalog-recent-research .research-takeaway strong { display: block; margin-block-end: .2rem; }
+.catalog-recent-research .research-fields { display: grid; gap: .65rem; margin-block: .85rem; }
+.catalog-recent-research .research-fields dt { font-weight: 700; }
+.catalog-recent-research .research-fields dd { margin-inline-start: 0; }
+.catalog-recent-research .research-fields dd + dd { margin-block-start: .25rem; }
+.catalog-recent-research .research-references { border-top: 1px solid var(--border); padding-block-start: .65rem; }
+.catalog-recent-research .research-references p + p { margin-block-start: .4rem; }
+.catalog-recent-research :is(a,summary):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+[data-theme="light"] .catalog-recent-research :is(h2,a,code) { color: var(--accent-dark) !important; }
+[data-theme="light"] .catalog-recent-research .variant-chevron { color: var(--text-muted); }
+
 .variant-source-link {
   display: inline-flex;
   align-items: center;
@@ -1231,6 +1257,7 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
   {% endif %}
 
   {% include defensive-coverage.html slug=page.slug %}
+  {% include catalog-recent-research.html slug=page.slug terrain=terrain %}
   {% if cp.PreventionSummary or cp.PreventionOpportunities %}
   <section class="cp-section-card" id="prevention">
     <div class="cp-section-heading-row">

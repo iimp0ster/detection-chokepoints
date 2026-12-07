@@ -1,0 +1,2379 @@
+{
+  "subjects": {
+    "blackbasta": {
+      "extractorAttribution": "Black Basta",
+      "reports": 7,
+      "procedures": 55
+    },
+    "lockbit3": {
+      "extractorAttribution": "Bitwise Spider",
+      "reports": 7,
+      "procedures": 54
+    },
+    "akira": {
+      "extractorAttribution": "Akira",
+      "reports": 7,
+      "procedures": 57
+    },
+    "blackcat": {
+      "extractorAttribution": "ALPHV",
+      "reports": 8,
+      "procedures": 50
+    },
+    "play": {
+      "extractorAttribution": "Balloonfly",
+      "reports": 7,
+      "procedures": 44
+    }
+  },
+  "sources": {
+    "blackbasta-local-01": {
+      "title": "Local PDF cited in the original export",
+      "identifier": "blackbasta-local-01",
+      "kind": "local-citation",
+      "published": null
+    },
+    "blackbasta-local-02": {
+      "title": "Local PDF cited in the original export",
+      "identifier": "blackbasta-local-02",
+      "kind": "local-citation",
+      "published": null
+    },
+    "blackbasta-web-03": {
+      "title": "black basta ransomware what you need to know",
+      "identifier": "https://blog.qualys.com/vulnerabilities-threat-research/2024/09/19/black-basta-ransomware-what-you-need-to-know",
+      "kind": "publisher",
+      "published": "2024-09-19",
+      "url": "https://blog.qualys.com/vulnerabilities-threat-research/2024/09/19/black-basta-ransomware-what-you-need-to-know"
+    },
+    "blackbasta-web-04": {
+      "title": "threat assessment black basta ransomware",
+      "identifier": "https://unit42.paloaltonetworks.com/threat-assessment-black-basta-ransomware/",
+      "kind": "publisher",
+      "published": null,
+      "url": "https://unit42.paloaltonetworks.com/threat-assessment-black-basta-ransomware/"
+    },
+    "blackbasta-web-05": {
+      "title": "aa24 131a",
+      "identifier": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-131a",
+      "kind": "publisher",
+      "published": null,
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-131a"
+    },
+    "blackbasta-web-06": {
+      "title": "black basta technical analysis",
+      "identifier": "https://www.kroll.com/en/publications/cyber/black-basta-technical-analysis",
+      "kind": "publisher",
+      "published": null,
+      "url": "https://www.kroll.com/en/publications/cyber/black-basta-technical-analysis"
+    },
+    "orkl-38d48be2-7157-4c84-8bdb-e3951b4cffbe": {
+      "title": "2022-11-03 - Black Basta Ransomware - Attacks Deploy Custom EDR Evasion Tools Tied to FIN7 Threat Actor",
+      "identifier": "38d48be2-7157-4c84-8bdb-e3951b4cffbe",
+      "kind": "orkl",
+      "published": "2022-11-03"
+    },
+    "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e": {
+      "title": "#StopRansomware: LockBit 3.0",
+      "identifier": "04b75f75-8883-41b6-b0ab-934ddcde0e5e",
+      "kind": "orkl",
+      "published": null
+    },
+    "orkl-3df1707d-d415-4523-a8ba-102fe646d88c": {
+      "title": "2022-05-06 - Ransomware- LockBit 3.0 Starts Using in Cyberattacks",
+      "identifier": "3df1707d-d415-4523-a8ba-102fe646d88c",
+      "kind": "orkl",
+      "published": "2022-05-06"
+    },
+    "orkl-553fdeac-af39-4e2f-87c1-c36a837fffe6": {
+      "title": "2022-08-19 - Back in Black- Unlocking a LockBit 3.0 Ransomware Attack",
+      "identifier": "553fdeac-af39-4e2f-87c1-c36a837fffe6",
+      "kind": "orkl",
+      "published": "2022-08-19"
+    },
+    "orkl-68c42720-7fdb-4dea-92f4-62a7f59c679f": {
+      "title": "2022-04-06 - Lockbit 3.0- Another Upgrade to World’s Most Active Ransomware",
+      "identifier": "68c42720-7fdb-4dea-92f4-62a7f59c679f",
+      "kind": "orkl",
+      "published": "2022-04-06"
+    },
+    "orkl-6b218052-c2f8-4b0e-894e-3a1c0b1857bd": {
+      "title": "2022-09-22 - Quick Overview of Leaked LockBit 3.0 (Black) builder program",
+      "identifier": "6b218052-c2f8-4b0e-894e-3a1c0b1857bd",
+      "kind": "orkl",
+      "published": "2022-09-22"
+    },
+    "orkl-9652f91d-7475-4497-9e1c-a340bf564e41": {
+      "title": "2022-07-21 - LockBit 3.0 Update - Unpicking the Ransomware’s Latest Anti-Analysis and Evasion Techniques",
+      "identifier": "9652f91d-7475-4497-9e1c-a340bf564e41",
+      "kind": "orkl",
+      "published": "2022-07-21"
+    },
+    "orkl-b1babdb2-c02b-46bc-9892-22a3169c50e3": {
+      "title": "2022-07-05 - Lockbit 3.0 – Ransomware Group Launches New Version",
+      "identifier": "b1babdb2-c02b-46bc-9892-22a3169c50e3",
+      "kind": "orkl",
+      "published": "2022-07-05"
+    },
+    "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097": {
+      "title": "Akira Ransomware: The Evolution of a Major Threat",
+      "identifier": "169f24e2-4f92-47bf-9cef-18e3fb9e1097",
+      "kind": "orkl",
+      "published": null
+    },
+    "orkl-37a560dc-edd0-4c01-b25a-c2d758df167f": {
+      "title": "Are Akira Ransomware's Crypto-Locking Malware Days Numbered?",
+      "identifier": "37a560dc-edd0-4c01-b25a-c2d758df167f",
+      "kind": "orkl",
+      "published": null
+    },
+    "orkl-45ddedfb-a93a-4523-9261-aada6353f3a3": {
+      "title": "Akira ransomware continues to evolve",
+      "identifier": "45ddedfb-a93a-4523-9261-aada6353f3a3",
+      "kind": "orkl",
+      "published": null
+    },
+    "orkl-e73ff80f-ff22-4625-a300-93d8e85dd5c9": {
+      "title": "Weaponising VMs to bypass EDR – Akira ransomware",
+      "identifier": "e73ff80f-ff22-4625-a300-93d8e85dd5c9",
+      "kind": "orkl",
+      "published": null
+    },
+    "orkl-f78309a6-aca1-4868-964c-9e9249d82f64": {
+      "title": "Akira’s Play with Linux",
+      "identifier": "f78309a6-aca1-4868-964c-9e9249d82f64",
+      "kind": "orkl",
+      "published": null
+    },
+    "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5": {
+      "title": "#StopRansomware: Akira Ransomware",
+      "identifier": "f8fac330-177d-40a4-bb12-0b1cf39f31d5",
+      "kind": "orkl",
+      "published": null
+    },
+    "orkl-fac971f5-e497-4cd4-854d-473bf536f138": {
+      "title": "2023-05-09 - Akira Ransomware is “bringin’ 1988 back”",
+      "identifier": "fac971f5-e497-4cd4-854d-473bf536f138",
+      "kind": "orkl",
+      "published": "2023-05-09"
+    },
+    "orkl-08001523-fcfe-47c3-a2c6-7075cecb34c3": {
+      "title": "2022-09-22 - ALPHV-BlackCat ransomware family becoming more dangerous",
+      "identifier": "08001523-fcfe-47c3-a2c6-7075cecb34c3",
+      "kind": "orkl",
+      "published": "2022-09-22"
+    },
+    "orkl-11723749-d4a1-41a0-bd4e-3f13d8bad092": {
+      "title": "2022-01-28 - Who Wrote the ALPHV-BlackCat Ransomware Strain-",
+      "identifier": "11723749-d4a1-41a0-bd4e-3f13d8bad092",
+      "kind": "orkl",
+      "published": "2022-01-28"
+    },
+    "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e": {
+      "title": "2022-07-18 - A Deep Dive Into ALPHV-BlackCat Ransomware",
+      "identifier": "2fb20e66-005f-4c9e-836d-3094ce61d91e",
+      "kind": "orkl",
+      "published": "2022-07-18"
+    },
+    "orkl-3a0cbbd3-84bc-4865-8618-1b7f04daa945": {
+      "title": "BlackCat/ALPHV ransomware asks $5 million to unlock Austrian state",
+      "identifier": "3a0cbbd3-84bc-4865-8618-1b7f04daa945",
+      "kind": "orkl",
+      "published": null
+    },
+    "orkl-8231fd27-e1ee-41bc-85fb-4502f624cc2f": {
+      "title": "2022-01-26 - ALPHV (BlackCat) Ransomware",
+      "identifier": "8231fd27-e1ee-41bc-85fb-4502f624cc2f",
+      "kind": "orkl",
+      "published": "2022-01-26"
+    },
+    "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9": {
+      "title": "BlackCat Ransomware (ALPHV)",
+      "identifier": "c87216ec-eb96-4aa9-9450-b069fdde84f9",
+      "kind": "orkl",
+      "published": null
+    },
+    "orkl-dd95ffb3-8372-45f5-91cc-b73e0333c424": {
+      "title": "ALPHV/BlackCat ransomware family becoming more dangerous",
+      "identifier": "dd95ffb3-8372-45f5-91cc-b73e0333c424",
+      "kind": "orkl",
+      "published": null
+    },
+    "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a": {
+      "title": "2022-01-26 - ALPHV ransomware gang analysis",
+      "identifier": "e4124f0a-2e2e-4a12-8cda-c52f4185877a",
+      "kind": "orkl",
+      "published": "2022-01-26"
+    },
+    "orkl-350735ca-6988-4482-8096-39be700ad201": {
+      "title": "Play Ransomware Group Using New Custom Data-Gathering Tools",
+      "identifier": "350735ca-6988-4482-8096-39be700ad201",
+      "kind": "orkl",
+      "published": null
+    },
+    "orkl-36b9eff6-32ac-439e-8aec-38c9d5496a90": {
+      "title": "2023-01-04 - Rackspace confirms Play ransomware was behind recent cyberattack",
+      "identifier": "36b9eff6-32ac-439e-8aec-38c9d5496a90",
+      "kind": "orkl",
+      "published": "2023-01-04"
+    },
+    "orkl-5589ca1d-656c-4722-bd50-e5a705cc4b5f": {
+      "title": "2023-01-04 - An In-Depth Look at PLAY Ransomware",
+      "identifier": "5589ca1d-656c-4722-bd50-e5a705cc4b5f",
+      "kind": "orkl",
+      "published": "2023-01-04"
+    },
+    "orkl-5f838cfb-2e54-49f9-a218-6f2cb2d3b72f": {
+      "title": "2022-12-22 - Ransomware Roundup – Play Ransomware",
+      "identifier": "5f838cfb-2e54-49f9-a218-6f2cb2d3b72f",
+      "kind": "orkl",
+      "published": "2022-12-22"
+    },
+    "orkl-a57ae797-0280-432c-8914-1640c3c0a6e0": {
+      "title": "2022-09-06 - Play Ransomware's Attack Playbook Similar to that of Hive, Nokoyawa",
+      "identifier": "a57ae797-0280-432c-8914-1640c3c0a6e0",
+      "kind": "orkl",
+      "published": "2022-09-06"
+    },
+    "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc": {
+      "title": "PLAY Ransomware",
+      "identifier": "db0c7f68-b500-416d-a941-8ee65a9497cc",
+      "kind": "orkl",
+      "published": null
+    },
+    "orkl-f694af0a-1c19-4bab-acf1-548db890b046": {
+      "title": "2023-04-19 - Play Ransomware Group Using New Custom Data-Gathering Tools",
+      "identifier": "f694af0a-1c19-4bab-acf1-548db890b046",
+      "kind": "orkl",
+      "published": "2023-04-19"
+    }
+  },
+  "procedures": [
+    {
+      "id": "blackbasta-p001",
+      "subject": "blackbasta",
+      "technique": "T1003",
+      "sources": [
+        "blackbasta-web-03"
+      ]
+    },
+    {
+      "id": "blackbasta-p002",
+      "subject": "blackbasta",
+      "technique": "T1018",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p003",
+      "subject": "blackbasta",
+      "technique": "T1020",
+      "sources": [
+        "blackbasta-web-03"
+      ]
+    },
+    {
+      "id": "blackbasta-p004",
+      "subject": "blackbasta",
+      "technique": "T1021",
+      "sources": [
+        "blackbasta-web-03"
+      ]
+    },
+    {
+      "id": "blackbasta-p005",
+      "subject": "blackbasta",
+      "technique": "T1021",
+      "sources": [
+        "blackbasta-web-04"
+      ]
+    },
+    {
+      "id": "blackbasta-p006",
+      "subject": "blackbasta",
+      "technique": "T1027",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p007",
+      "subject": "blackbasta",
+      "technique": "T1027.006",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p008",
+      "subject": "blackbasta",
+      "technique": "T1027.006",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p009",
+      "subject": "blackbasta",
+      "technique": "T1036",
+      "sources": [
+        "blackbasta-web-05"
+      ]
+    },
+    {
+      "id": "blackbasta-p010",
+      "subject": "blackbasta",
+      "technique": "T1049",
+      "sources": [
+        "blackbasta-web-06"
+      ]
+    },
+    {
+      "id": "blackbasta-p011",
+      "subject": "blackbasta",
+      "technique": "T1053.005",
+      "sources": [
+        "orkl-38d48be2-7157-4c84-8bdb-e3951b4cffbe"
+      ]
+    },
+    {
+      "id": "blackbasta-p012",
+      "subject": "blackbasta",
+      "technique": "T1055",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p013",
+      "subject": "blackbasta",
+      "technique": "T1055.012",
+      "sources": [
+        "orkl-38d48be2-7157-4c84-8bdb-e3951b4cffbe"
+      ]
+    },
+    {
+      "id": "blackbasta-p014",
+      "subject": "blackbasta",
+      "technique": "T1059.001",
+      "sources": [
+        "blackbasta-web-05",
+        "blackbasta-web-03"
+      ]
+    },
+    {
+      "id": "blackbasta-p015",
+      "subject": "blackbasta",
+      "technique": "T1059.005",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p016",
+      "subject": "blackbasta",
+      "technique": "T1059.007",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p017",
+      "subject": "blackbasta",
+      "technique": "T1068",
+      "sources": [
+        "blackbasta-web-05"
+      ]
+    },
+    {
+      "id": "blackbasta-p018",
+      "subject": "blackbasta",
+      "technique": "T1069.001",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p019",
+      "subject": "blackbasta",
+      "technique": "T1071.001",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p020",
+      "subject": "blackbasta",
+      "technique": "T1082",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p021",
+      "subject": "blackbasta",
+      "technique": "T1090",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p022",
+      "subject": "blackbasta",
+      "technique": "T1105",
+      "sources": [
+        "blackbasta-web-03"
+      ]
+    },
+    {
+      "id": "blackbasta-p023",
+      "subject": "blackbasta",
+      "technique": "T1112",
+      "sources": [
+        "blackbasta-web-04"
+      ]
+    },
+    {
+      "id": "blackbasta-p024",
+      "subject": "blackbasta",
+      "technique": "T1140",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p025",
+      "subject": "blackbasta",
+      "technique": "T1190",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p026",
+      "subject": "blackbasta",
+      "technique": "T1204",
+      "sources": [
+        "blackbasta-web-05"
+      ]
+    },
+    {
+      "id": "blackbasta-p027",
+      "subject": "blackbasta",
+      "technique": "T1204.001",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p028",
+      "subject": "blackbasta",
+      "technique": "T1204.002",
+      "sources": [
+        "blackbasta-web-06",
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p029",
+      "subject": "blackbasta",
+      "technique": "T1204.002",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p030",
+      "subject": "blackbasta",
+      "technique": "T1204.002",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p031",
+      "subject": "blackbasta",
+      "technique": "T1218.010",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p032",
+      "subject": "blackbasta",
+      "technique": "T1219",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p033",
+      "subject": "blackbasta",
+      "technique": "T1219",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p034",
+      "subject": "blackbasta",
+      "technique": "T1482",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p035",
+      "subject": "blackbasta",
+      "technique": "T1486",
+      "sources": [
+        "blackbasta-web-05",
+        "blackbasta-web-03",
+        "blackbasta-web-04"
+      ]
+    },
+    {
+      "id": "blackbasta-p036",
+      "subject": "blackbasta",
+      "technique": "T1490",
+      "sources": [
+        "blackbasta-web-05",
+        "blackbasta-web-03",
+        "blackbasta-web-04"
+      ]
+    },
+    {
+      "id": "blackbasta-p037",
+      "subject": "blackbasta",
+      "technique": "T1491.001",
+      "sources": [
+        "blackbasta-web-04"
+      ]
+    },
+    {
+      "id": "blackbasta-p038",
+      "subject": "blackbasta",
+      "technique": "T1497",
+      "sources": [
+        "blackbasta-web-04"
+      ]
+    },
+    {
+      "id": "blackbasta-p039",
+      "subject": "blackbasta",
+      "technique": "T1547.001",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p040",
+      "subject": "blackbasta",
+      "technique": "T1562.001",
+      "sources": [
+        "blackbasta-web-05"
+      ]
+    },
+    {
+      "id": "blackbasta-p041",
+      "subject": "blackbasta",
+      "technique": "T1562.001",
+      "sources": [
+        "blackbasta-web-03"
+      ]
+    },
+    {
+      "id": "blackbasta-p042",
+      "subject": "blackbasta",
+      "technique": "T1562.009",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p043",
+      "subject": "blackbasta",
+      "technique": "T1562.009",
+      "sources": [
+        "blackbasta-web-03"
+      ]
+    },
+    {
+      "id": "blackbasta-p044",
+      "subject": "blackbasta",
+      "technique": "T1566",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p045",
+      "subject": "blackbasta",
+      "technique": "T1566",
+      "sources": [
+        "blackbasta-web-05"
+      ]
+    },
+    {
+      "id": "blackbasta-p046",
+      "subject": "blackbasta",
+      "technique": "T1566",
+      "sources": [
+        "blackbasta-web-04"
+      ]
+    },
+    {
+      "id": "blackbasta-p047",
+      "subject": "blackbasta",
+      "technique": "T1566.001",
+      "sources": [
+        "orkl-38d48be2-7157-4c84-8bdb-e3951b4cffbe"
+      ]
+    },
+    {
+      "id": "blackbasta-p048",
+      "subject": "blackbasta",
+      "technique": "T1566.001",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p049",
+      "subject": "blackbasta",
+      "technique": "T1566.001",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p050",
+      "subject": "blackbasta",
+      "technique": "T1566.003",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p051",
+      "subject": "blackbasta",
+      "technique": "T1566.004",
+      "sources": [
+        "blackbasta-web-05"
+      ]
+    },
+    {
+      "id": "blackbasta-p052",
+      "subject": "blackbasta",
+      "technique": "T1569.002",
+      "sources": [
+        "blackbasta-local-01"
+      ]
+    },
+    {
+      "id": "blackbasta-p053",
+      "subject": "blackbasta",
+      "technique": "T1574.002",
+      "sources": [
+        "orkl-38d48be2-7157-4c84-8bdb-e3951b4cffbe"
+      ]
+    },
+    {
+      "id": "blackbasta-p054",
+      "subject": "blackbasta",
+      "technique": "T1588.006",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "blackbasta-p055",
+      "subject": "blackbasta",
+      "technique": "T1589.002",
+      "sources": [
+        "blackbasta-local-02"
+      ]
+    },
+    {
+      "id": "lockbit3-p001",
+      "subject": "lockbit3",
+      "technique": "T1003.001",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p002",
+      "subject": "lockbit3",
+      "technique": "T1003.001",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p003",
+      "subject": "lockbit3",
+      "technique": "T1021.001",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p004",
+      "subject": "lockbit3",
+      "technique": "T1027",
+      "sources": [
+        "orkl-6b218052-c2f8-4b0e-894e-3a1c0b1857bd"
+      ]
+    },
+    {
+      "id": "lockbit3-p005",
+      "subject": "lockbit3",
+      "technique": "T1027",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p006",
+      "subject": "lockbit3",
+      "technique": "T1041",
+      "sources": [
+        "orkl-6b218052-c2f8-4b0e-894e-3a1c0b1857bd"
+      ]
+    },
+    {
+      "id": "lockbit3-p007",
+      "subject": "lockbit3",
+      "technique": "T1046",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p008",
+      "subject": "lockbit3",
+      "technique": "T1047",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p009",
+      "subject": "lockbit3",
+      "technique": "T1055",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p010",
+      "subject": "lockbit3",
+      "technique": "T1057",
+      "sources": [
+        "orkl-6b218052-c2f8-4b0e-894e-3a1c0b1857bd"
+      ]
+    },
+    {
+      "id": "lockbit3-p011",
+      "subject": "lockbit3",
+      "technique": "T1059.001",
+      "sources": [
+        "orkl-553fdeac-af39-4e2f-87c1-c36a837fffe6"
+      ]
+    },
+    {
+      "id": "lockbit3-p012",
+      "subject": "lockbit3",
+      "technique": "T1059.003",
+      "sources": [
+        "orkl-553fdeac-af39-4e2f-87c1-c36a837fffe6"
+      ]
+    },
+    {
+      "id": "lockbit3-p013",
+      "subject": "lockbit3",
+      "technique": "T1070",
+      "sources": [
+        "orkl-b1babdb2-c02b-46bc-9892-22a3169c50e3"
+      ]
+    },
+    {
+      "id": "lockbit3-p014",
+      "subject": "lockbit3",
+      "technique": "T1070.001",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p015",
+      "subject": "lockbit3",
+      "technique": "T1070.004",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p016",
+      "subject": "lockbit3",
+      "technique": "T1071",
+      "sources": [
+        "orkl-b1babdb2-c02b-46bc-9892-22a3169c50e3"
+      ]
+    },
+    {
+      "id": "lockbit3-p017",
+      "subject": "lockbit3",
+      "technique": "T1071.002",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p018",
+      "subject": "lockbit3",
+      "technique": "T1078",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p019",
+      "subject": "lockbit3",
+      "technique": "T1078.001",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p020",
+      "subject": "lockbit3",
+      "technique": "T1078.002",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p021",
+      "subject": "lockbit3",
+      "technique": "T1082",
+      "sources": [
+        "orkl-b1babdb2-c02b-46bc-9892-22a3169c50e3",
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p022",
+      "subject": "lockbit3",
+      "technique": "T1083",
+      "sources": [
+        "orkl-6b218052-c2f8-4b0e-894e-3a1c0b1857bd"
+      ]
+    },
+    {
+      "id": "lockbit3-p023",
+      "subject": "lockbit3",
+      "technique": "T1083",
+      "sources": [
+        "orkl-b1babdb2-c02b-46bc-9892-22a3169c50e3"
+      ]
+    },
+    {
+      "id": "lockbit3-p024",
+      "subject": "lockbit3",
+      "technique": "T1112",
+      "sources": [
+        "orkl-b1babdb2-c02b-46bc-9892-22a3169c50e3"
+      ]
+    },
+    {
+      "id": "lockbit3-p025",
+      "subject": "lockbit3",
+      "technique": "T1119",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p026",
+      "subject": "lockbit3",
+      "technique": "T1133",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p027",
+      "subject": "lockbit3",
+      "technique": "T1189",
+      "sources": [
+        "orkl-553fdeac-af39-4e2f-87c1-c36a837fffe6"
+      ]
+    },
+    {
+      "id": "lockbit3-p028",
+      "subject": "lockbit3",
+      "technique": "T1204",
+      "sources": [
+        "orkl-b1babdb2-c02b-46bc-9892-22a3169c50e3"
+      ]
+    },
+    {
+      "id": "lockbit3-p029",
+      "subject": "lockbit3",
+      "technique": "T1218.003",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p030",
+      "subject": "lockbit3",
+      "technique": "T1406.002",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p031",
+      "subject": "lockbit3",
+      "technique": "T1480.001",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p032",
+      "subject": "lockbit3",
+      "technique": "T1485",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41",
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p033",
+      "subject": "lockbit3",
+      "technique": "T1486",
+      "sources": [
+        "orkl-68c42720-7fdb-4dea-92f4-62a7f59c679f"
+      ]
+    },
+    {
+      "id": "lockbit3-p034",
+      "subject": "lockbit3",
+      "technique": "T1486",
+      "sources": [
+        "orkl-6b218052-c2f8-4b0e-894e-3a1c0b1857bd"
+      ]
+    },
+    {
+      "id": "lockbit3-p035",
+      "subject": "lockbit3",
+      "technique": "T1486",
+      "sources": [
+        "orkl-3df1707d-d415-4523-a8ba-102fe646d88c",
+        "orkl-b1babdb2-c02b-46bc-9892-22a3169c50e3"
+      ]
+    },
+    {
+      "id": "lockbit3-p036",
+      "subject": "lockbit3",
+      "technique": "T1489",
+      "sources": [
+        "orkl-6b218052-c2f8-4b0e-894e-3a1c0b1857bd"
+      ]
+    },
+    {
+      "id": "lockbit3-p037",
+      "subject": "lockbit3",
+      "technique": "T1489",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p038",
+      "subject": "lockbit3",
+      "technique": "T1490",
+      "sources": [
+        "orkl-68c42720-7fdb-4dea-92f4-62a7f59c679f"
+      ]
+    },
+    {
+      "id": "lockbit3-p039",
+      "subject": "lockbit3",
+      "technique": "T1490",
+      "sources": [
+        "orkl-6b218052-c2f8-4b0e-894e-3a1c0b1857bd"
+      ]
+    },
+    {
+      "id": "lockbit3-p040",
+      "subject": "lockbit3",
+      "technique": "T1490",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p041",
+      "subject": "lockbit3",
+      "technique": "T1490",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p042",
+      "subject": "lockbit3",
+      "technique": "T1491.001",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p043",
+      "subject": "lockbit3",
+      "technique": "T1497",
+      "sources": [
+        "orkl-b1babdb2-c02b-46bc-9892-22a3169c50e3"
+      ]
+    },
+    {
+      "id": "lockbit3-p044",
+      "subject": "lockbit3",
+      "technique": "T1543.003",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p045",
+      "subject": "lockbit3",
+      "technique": "T1547",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p046",
+      "subject": "lockbit3",
+      "technique": "T1547.001",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p047",
+      "subject": "lockbit3",
+      "technique": "T1548.002",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "lockbit3-p048",
+      "subject": "lockbit3",
+      "technique": "T1569.002",
+      "sources": [
+        "orkl-553fdeac-af39-4e2f-87c1-c36a837fffe6"
+      ]
+    },
+    {
+      "id": "lockbit3-p049",
+      "subject": "lockbit3",
+      "technique": "T1572",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p050",
+      "subject": "lockbit3",
+      "technique": "T1573.002",
+      "sources": [
+        "orkl-6b218052-c2f8-4b0e-894e-3a1c0b1857bd"
+      ]
+    },
+    {
+      "id": "lockbit3-p051",
+      "subject": "lockbit3",
+      "technique": "T1588.001",
+      "sources": [
+        "orkl-6b218052-c2f8-4b0e-894e-3a1c0b1857bd"
+      ]
+    },
+    {
+      "id": "lockbit3-p052",
+      "subject": "lockbit3",
+      "technique": "T1614.001",
+      "sources": [
+        "orkl-68c42720-7fdb-4dea-92f4-62a7f59c679f"
+      ]
+    },
+    {
+      "id": "lockbit3-p053",
+      "subject": "lockbit3",
+      "technique": "T1614.001",
+      "sources": [
+        "orkl-04b75f75-8883-41b6-b0ab-934ddcde0e5e"
+      ]
+    },
+    {
+      "id": "lockbit3-p054",
+      "subject": "lockbit3",
+      "technique": "T1622",
+      "sources": [
+        "orkl-9652f91d-7475-4497-9e1c-a340bf564e41"
+      ]
+    },
+    {
+      "id": "akira-p001",
+      "subject": "akira",
+      "technique": "T1003",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p002",
+      "subject": "akira",
+      "technique": "T1003",
+      "sources": [
+        "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5"
+      ]
+    },
+    {
+      "id": "akira-p003",
+      "subject": "akira",
+      "technique": "T1003.001",
+      "sources": [
+        "orkl-fac971f5-e497-4cd4-854d-473bf536f138"
+      ]
+    },
+    {
+      "id": "akira-p004",
+      "subject": "akira",
+      "technique": "T1003.001",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p005",
+      "subject": "akira",
+      "technique": "T1003.001",
+      "sources": [
+        "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5"
+      ]
+    },
+    {
+      "id": "akira-p006",
+      "subject": "akira",
+      "technique": "T1003.001",
+      "sources": [
+        "orkl-45ddedfb-a93a-4523-9261-aada6353f3a3"
+      ]
+    },
+    {
+      "id": "akira-p007",
+      "subject": "akira",
+      "technique": "T1003.002",
+      "sources": [
+        "orkl-fac971f5-e497-4cd4-854d-473bf536f138"
+      ]
+    },
+    {
+      "id": "akira-p008",
+      "subject": "akira",
+      "technique": "T1003.006",
+      "sources": [
+        "orkl-45ddedfb-a93a-4523-9261-aada6353f3a3"
+      ]
+    },
+    {
+      "id": "akira-p009",
+      "subject": "akira",
+      "technique": "T1016",
+      "sources": [
+        "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5"
+      ]
+    },
+    {
+      "id": "akira-p010",
+      "subject": "akira",
+      "technique": "T1016",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p011",
+      "subject": "akira",
+      "technique": "T1018",
+      "sources": [
+        "orkl-fac971f5-e497-4cd4-854d-473bf536f138"
+      ]
+    },
+    {
+      "id": "akira-p012",
+      "subject": "akira",
+      "technique": "T1018",
+      "sources": [
+        "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5"
+      ]
+    },
+    {
+      "id": "akira-p013",
+      "subject": "akira",
+      "technique": "T1018",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p014",
+      "subject": "akira",
+      "technique": "T1021.001",
+      "sources": [
+        "orkl-45ddedfb-a93a-4523-9261-aada6353f3a3",
+        "orkl-fac971f5-e497-4cd4-854d-473bf536f138"
+      ]
+    },
+    {
+      "id": "akira-p015",
+      "subject": "akira",
+      "technique": "T1021.004",
+      "sources": [
+        "orkl-45ddedfb-a93a-4523-9261-aada6353f3a3"
+      ]
+    },
+    {
+      "id": "akira-p016",
+      "subject": "akira",
+      "technique": "T1046",
+      "sources": [
+        "orkl-e73ff80f-ff22-4625-a300-93d8e85dd5c9"
+      ]
+    },
+    {
+      "id": "akira-p017",
+      "subject": "akira",
+      "technique": "T1048",
+      "sources": [
+        "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5"
+      ]
+    },
+    {
+      "id": "akira-p018",
+      "subject": "akira",
+      "technique": "T1048",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p019",
+      "subject": "akira",
+      "technique": "T1048.002",
+      "sources": [
+        "orkl-e73ff80f-ff22-4625-a300-93d8e85dd5c9"
+      ]
+    },
+    {
+      "id": "akira-p020",
+      "subject": "akira",
+      "technique": "T1053.005",
+      "sources": [
+        "orkl-e73ff80f-ff22-4625-a300-93d8e85dd5c9"
+      ]
+    },
+    {
+      "id": "akira-p021",
+      "subject": "akira",
+      "technique": "T1053.005",
+      "sources": [
+        "orkl-fac971f5-e497-4cd4-854d-473bf536f138"
+      ]
+    },
+    {
+      "id": "akira-p022",
+      "subject": "akira",
+      "technique": "T1057",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p023",
+      "subject": "akira",
+      "technique": "T1059",
+      "sources": [
+        "orkl-f78309a6-aca1-4868-964c-9e9249d82f64"
+      ]
+    },
+    {
+      "id": "akira-p024",
+      "subject": "akira",
+      "technique": "T1059.001",
+      "sources": [
+        "orkl-45ddedfb-a93a-4523-9261-aada6353f3a3"
+      ]
+    },
+    {
+      "id": "akira-p025",
+      "subject": "akira",
+      "technique": "T1068",
+      "sources": [
+        "orkl-e73ff80f-ff22-4625-a300-93d8e85dd5c9"
+      ]
+    },
+    {
+      "id": "akira-p026",
+      "subject": "akira",
+      "technique": "T1069.001",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p027",
+      "subject": "akira",
+      "technique": "T1069.002",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p028",
+      "subject": "akira",
+      "technique": "T1082",
+      "sources": [
+        "orkl-fac971f5-e497-4cd4-854d-473bf536f138",
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p029",
+      "subject": "akira",
+      "technique": "T1083",
+      "sources": [
+        "orkl-f78309a6-aca1-4868-964c-9e9249d82f64"
+      ]
+    },
+    {
+      "id": "akira-p030",
+      "subject": "akira",
+      "technique": "T1083",
+      "sources": [
+        "orkl-fac971f5-e497-4cd4-854d-473bf536f138"
+      ]
+    },
+    {
+      "id": "akira-p031",
+      "subject": "akira",
+      "technique": "T1087",
+      "sources": [
+        "orkl-fac971f5-e497-4cd4-854d-473bf536f138"
+      ]
+    },
+    {
+      "id": "akira-p032",
+      "subject": "akira",
+      "technique": "T1087.002",
+      "sources": [
+        "orkl-e73ff80f-ff22-4625-a300-93d8e85dd5c9"
+      ]
+    },
+    {
+      "id": "akira-p033",
+      "subject": "akira",
+      "technique": "T1090",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p034",
+      "subject": "akira",
+      "technique": "T1090.001",
+      "sources": [
+        "orkl-e73ff80f-ff22-4625-a300-93d8e85dd5c9"
+      ]
+    },
+    {
+      "id": "akira-p035",
+      "subject": "akira",
+      "technique": "T1098",
+      "sources": [
+        "orkl-45ddedfb-a93a-4523-9261-aada6353f3a3"
+      ]
+    },
+    {
+      "id": "akira-p036",
+      "subject": "akira",
+      "technique": "T1105",
+      "sources": [
+        "orkl-fac971f5-e497-4cd4-854d-473bf536f138"
+      ]
+    },
+    {
+      "id": "akira-p037",
+      "subject": "akira",
+      "technique": "T1133",
+      "sources": [
+        "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5"
+      ]
+    },
+    {
+      "id": "akira-p038",
+      "subject": "akira",
+      "technique": "T1140",
+      "sources": [
+        "orkl-f78309a6-aca1-4868-964c-9e9249d82f64"
+      ]
+    },
+    {
+      "id": "akira-p039",
+      "subject": "akira",
+      "technique": "T1219",
+      "sources": [
+        "orkl-fac971f5-e497-4cd4-854d-473bf536f138"
+      ]
+    },
+    {
+      "id": "akira-p040",
+      "subject": "akira",
+      "technique": "T1219",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p041",
+      "subject": "akira",
+      "technique": "T1482",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p042",
+      "subject": "akira",
+      "technique": "T1482",
+      "sources": [
+        "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5"
+      ]
+    },
+    {
+      "id": "akira-p043",
+      "subject": "akira",
+      "technique": "T1486",
+      "sources": [
+        "orkl-37a560dc-edd0-4c01-b25a-c2d758df167f",
+        "orkl-e73ff80f-ff22-4625-a300-93d8e85dd5c9"
+      ]
+    },
+    {
+      "id": "akira-p044",
+      "subject": "akira",
+      "technique": "T1486",
+      "sources": [
+        "orkl-45ddedfb-a93a-4523-9261-aada6353f3a3"
+      ]
+    },
+    {
+      "id": "akira-p045",
+      "subject": "akira",
+      "technique": "T1486",
+      "sources": [
+        "orkl-f78309a6-aca1-4868-964c-9e9249d82f64"
+      ]
+    },
+    {
+      "id": "akira-p046",
+      "subject": "akira",
+      "technique": "T1486",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p047",
+      "subject": "akira",
+      "technique": "T1486",
+      "sources": [
+        "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5"
+      ]
+    },
+    {
+      "id": "akira-p048",
+      "subject": "akira",
+      "technique": "T1490",
+      "sources": [
+        "orkl-45ddedfb-a93a-4523-9261-aada6353f3a3"
+      ]
+    },
+    {
+      "id": "akira-p049",
+      "subject": "akira",
+      "technique": "T1537",
+      "sources": [
+        "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5"
+      ]
+    },
+    {
+      "id": "akira-p050",
+      "subject": "akira",
+      "technique": "T1537",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p051",
+      "subject": "akira",
+      "technique": "T1560.001",
+      "sources": [
+        "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5",
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p052",
+      "subject": "akira",
+      "technique": "T1562.001",
+      "sources": [
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p053",
+      "subject": "akira",
+      "technique": "T1562.001",
+      "sources": [
+        "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5"
+      ]
+    },
+    {
+      "id": "akira-p054",
+      "subject": "akira",
+      "technique": "T1562.001",
+      "sources": [
+        "orkl-fac971f5-e497-4cd4-854d-473bf536f138"
+      ]
+    },
+    {
+      "id": "akira-p055",
+      "subject": "akira",
+      "technique": "T1567.002",
+      "sources": [
+        "orkl-f8fac330-177d-40a4-bb12-0b1cf39f31d5",
+        "orkl-169f24e2-4f92-47bf-9cef-18e3fb9e1097"
+      ]
+    },
+    {
+      "id": "akira-p056",
+      "subject": "akira",
+      "technique": "T1569",
+      "sources": [
+        "orkl-fac971f5-e497-4cd4-854d-473bf536f138"
+      ]
+    },
+    {
+      "id": "akira-p057",
+      "subject": "akira",
+      "technique": "T1587.001",
+      "sources": [
+        "orkl-37a560dc-edd0-4c01-b25a-c2d758df167f"
+      ]
+    },
+    {
+      "id": "blackcat-p001",
+      "subject": "blackcat",
+      "technique": "T1020",
+      "sources": [
+        "orkl-dd95ffb3-8372-45f5-91cc-b73e0333c424"
+      ]
+    },
+    {
+      "id": "blackcat-p002",
+      "subject": "blackcat",
+      "technique": "T1021",
+      "sources": [
+        "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e"
+      ]
+    },
+    {
+      "id": "blackcat-p003",
+      "subject": "blackcat",
+      "technique": "T1021.002",
+      "sources": [
+        "orkl-8231fd27-e1ee-41bc-85fb-4502f624cc2f",
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p004",
+      "subject": "blackcat",
+      "technique": "T1047",
+      "sources": [
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a"
+      ]
+    },
+    {
+      "id": "blackcat-p005",
+      "subject": "blackcat",
+      "technique": "T1049",
+      "sources": [
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a"
+      ]
+    },
+    {
+      "id": "blackcat-p006",
+      "subject": "blackcat",
+      "technique": "T1057",
+      "sources": [
+        "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e"
+      ]
+    },
+    {
+      "id": "blackcat-p007",
+      "subject": "blackcat",
+      "technique": "T1059.001",
+      "sources": [
+        "orkl-8231fd27-e1ee-41bc-85fb-4502f624cc2f",
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p008",
+      "subject": "blackcat",
+      "technique": "T1059.003",
+      "sources": [
+        "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e",
+        "orkl-8231fd27-e1ee-41bc-85fb-4502f624cc2f",
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a",
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p009",
+      "subject": "blackcat",
+      "technique": "T1070.001",
+      "sources": [
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p010",
+      "subject": "blackcat",
+      "technique": "T1070.001",
+      "sources": [
+        "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e",
+        "orkl-8231fd27-e1ee-41bc-85fb-4502f624cc2f"
+      ]
+    },
+    {
+      "id": "blackcat-p011",
+      "subject": "blackcat",
+      "technique": "T1078",
+      "sources": [
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p012",
+      "subject": "blackcat",
+      "technique": "T1078",
+      "sources": [
+        "orkl-08001523-fcfe-47c3-a2c6-7075cecb34c3",
+        "orkl-dd95ffb3-8372-45f5-91cc-b73e0333c424"
+      ]
+    },
+    {
+      "id": "blackcat-p013",
+      "subject": "blackcat",
+      "technique": "T1082",
+      "sources": [
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a",
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p014",
+      "subject": "blackcat",
+      "technique": "T1082",
+      "sources": [
+        "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e"
+      ]
+    },
+    {
+      "id": "blackcat-p015",
+      "subject": "blackcat",
+      "technique": "T1083",
+      "sources": [
+        "orkl-08001523-fcfe-47c3-a2c6-7075cecb34c3",
+        "orkl-dd95ffb3-8372-45f5-91cc-b73e0333c424"
+      ]
+    },
+    {
+      "id": "blackcat-p016",
+      "subject": "blackcat",
+      "technique": "T1083",
+      "sources": [
+        "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e"
+      ]
+    },
+    {
+      "id": "blackcat-p017",
+      "subject": "blackcat",
+      "technique": "T1105",
+      "sources": [
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a"
+      ]
+    },
+    {
+      "id": "blackcat-p018",
+      "subject": "blackcat",
+      "technique": "T1112",
+      "sources": [
+        "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e",
+        "orkl-8231fd27-e1ee-41bc-85fb-4502f624cc2f",
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a"
+      ]
+    },
+    {
+      "id": "blackcat-p019",
+      "subject": "blackcat",
+      "technique": "T1112",
+      "sources": [
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p020",
+      "subject": "blackcat",
+      "technique": "T1129",
+      "sources": [
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a"
+      ]
+    },
+    {
+      "id": "blackcat-p021",
+      "subject": "blackcat",
+      "technique": "T1134",
+      "sources": [
+        "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e"
+      ]
+    },
+    {
+      "id": "blackcat-p022",
+      "subject": "blackcat",
+      "technique": "T1135",
+      "sources": [
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p023",
+      "subject": "blackcat",
+      "technique": "T1218.003",
+      "sources": [
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a"
+      ]
+    },
+    {
+      "id": "blackcat-p024",
+      "subject": "blackcat",
+      "technique": "T1485",
+      "sources": [
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a"
+      ]
+    },
+    {
+      "id": "blackcat-p025",
+      "subject": "blackcat",
+      "technique": "T1485",
+      "sources": [
+        "orkl-dd95ffb3-8372-45f5-91cc-b73e0333c424"
+      ]
+    },
+    {
+      "id": "blackcat-p026",
+      "subject": "blackcat",
+      "technique": "T1486",
+      "sources": [
+        "orkl-8231fd27-e1ee-41bc-85fb-4502f624cc2f",
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a"
+      ]
+    },
+    {
+      "id": "blackcat-p027",
+      "subject": "blackcat",
+      "technique": "T1486",
+      "sources": [
+        "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e",
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p028",
+      "subject": "blackcat",
+      "technique": "T1486",
+      "sources": [
+        "orkl-08001523-fcfe-47c3-a2c6-7075cecb34c3",
+        "orkl-dd95ffb3-8372-45f5-91cc-b73e0333c424"
+      ]
+    },
+    {
+      "id": "blackcat-p029",
+      "subject": "blackcat",
+      "technique": "T1486",
+      "sources": [
+        "orkl-3a0cbbd3-84bc-4865-8618-1b7f04daa945"
+      ]
+    },
+    {
+      "id": "blackcat-p030",
+      "subject": "blackcat",
+      "technique": "T1489",
+      "sources": [
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p031",
+      "subject": "blackcat",
+      "technique": "T1489",
+      "sources": [
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a"
+      ]
+    },
+    {
+      "id": "blackcat-p032",
+      "subject": "blackcat",
+      "technique": "T1489",
+      "sources": [
+        "orkl-8231fd27-e1ee-41bc-85fb-4502f624cc2f"
+      ]
+    },
+    {
+      "id": "blackcat-p033",
+      "subject": "blackcat",
+      "technique": "T1490",
+      "sources": [
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a"
+      ]
+    },
+    {
+      "id": "blackcat-p034",
+      "subject": "blackcat",
+      "technique": "T1490",
+      "sources": [
+        "orkl-3a0cbbd3-84bc-4865-8618-1b7f04daa945"
+      ]
+    },
+    {
+      "id": "blackcat-p035",
+      "subject": "blackcat",
+      "technique": "T1490",
+      "sources": [
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p036",
+      "subject": "blackcat",
+      "technique": "T1490",
+      "sources": [
+        "orkl-8231fd27-e1ee-41bc-85fb-4502f624cc2f"
+      ]
+    },
+    {
+      "id": "blackcat-p037",
+      "subject": "blackcat",
+      "technique": "T1490",
+      "sources": [
+        "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e"
+      ]
+    },
+    {
+      "id": "blackcat-p038",
+      "subject": "blackcat",
+      "technique": "T1496",
+      "sources": [
+        "orkl-11723749-d4a1-41a0-bd4e-3f13d8bad092"
+      ]
+    },
+    {
+      "id": "blackcat-p039",
+      "subject": "blackcat",
+      "technique": "T1543.003",
+      "sources": [
+        "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e"
+      ]
+    },
+    {
+      "id": "blackcat-p040",
+      "subject": "blackcat",
+      "technique": "T1548.002",
+      "sources": [
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p041",
+      "subject": "blackcat",
+      "technique": "T1548.002",
+      "sources": [
+        "orkl-2fb20e66-005f-4c9e-836d-3094ce61d91e"
+      ]
+    },
+    {
+      "id": "blackcat-p042",
+      "subject": "blackcat",
+      "technique": "T1548.002",
+      "sources": [
+        "orkl-8231fd27-e1ee-41bc-85fb-4502f624cc2f"
+      ]
+    },
+    {
+      "id": "blackcat-p043",
+      "subject": "blackcat",
+      "technique": "T1555",
+      "sources": [
+        "orkl-08001523-fcfe-47c3-a2c6-7075cecb34c3",
+        "orkl-dd95ffb3-8372-45f5-91cc-b73e0333c424"
+      ]
+    },
+    {
+      "id": "blackcat-p044",
+      "subject": "blackcat",
+      "technique": "T1562.001",
+      "sources": [
+        "orkl-8231fd27-e1ee-41bc-85fb-4502f624cc2f",
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p045",
+      "subject": "blackcat",
+      "technique": "T1562.009",
+      "sources": [
+        "orkl-08001523-fcfe-47c3-a2c6-7075cecb34c3",
+        "orkl-dd95ffb3-8372-45f5-91cc-b73e0333c424"
+      ]
+    },
+    {
+      "id": "blackcat-p046",
+      "subject": "blackcat",
+      "technique": "T1567",
+      "sources": [
+        "orkl-08001523-fcfe-47c3-a2c6-7075cecb34c3"
+      ]
+    },
+    {
+      "id": "blackcat-p047",
+      "subject": "blackcat",
+      "technique": "T1567",
+      "sources": [
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a"
+      ]
+    },
+    {
+      "id": "blackcat-p048",
+      "subject": "blackcat",
+      "technique": "T1569.002",
+      "sources": [
+        "orkl-e4124f0a-2e2e-4a12-8cda-c52f4185877a",
+        "orkl-c87216ec-eb96-4aa9-9450-b069fdde84f9"
+      ]
+    },
+    {
+      "id": "blackcat-p049",
+      "subject": "blackcat",
+      "technique": "T1587.001",
+      "sources": [
+        "orkl-11723749-d4a1-41a0-bd4e-3f13d8bad092"
+      ]
+    },
+    {
+      "id": "blackcat-p050",
+      "subject": "blackcat",
+      "technique": "T1608",
+      "sources": [
+        "orkl-11723749-d4a1-41a0-bd4e-3f13d8bad092"
+      ]
+    },
+    {
+      "id": "play-p001",
+      "subject": "play",
+      "technique": "T1003.001",
+      "sources": [
+        "orkl-5589ca1d-656c-4722-bd50-e5a705cc4b5f"
+      ]
+    },
+    {
+      "id": "play-p002",
+      "subject": "play",
+      "technique": "T1006",
+      "sources": [
+        "orkl-350735ca-6988-4482-8096-39be700ad201"
+      ]
+    },
+    {
+      "id": "play-p003",
+      "subject": "play",
+      "technique": "T1012",
+      "sources": [
+        "orkl-350735ca-6988-4482-8096-39be700ad201",
+        "orkl-f694af0a-1c19-4bab-acf1-548db890b046"
+      ]
+    },
+    {
+      "id": "play-p004",
+      "subject": "play",
+      "technique": "T1018",
+      "sources": [
+        "orkl-350735ca-6988-4482-8096-39be700ad201"
+      ]
+    },
+    {
+      "id": "play-p005",
+      "subject": "play",
+      "technique": "T1021.001",
+      "sources": [
+        "orkl-5589ca1d-656c-4722-bd50-e5a705cc4b5f"
+      ]
+    },
+    {
+      "id": "play-p006",
+      "subject": "play",
+      "technique": "T1021.001",
+      "sources": [
+        "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc"
+      ]
+    },
+    {
+      "id": "play-p007",
+      "subject": "play",
+      "technique": "T1021.002",
+      "sources": [
+        "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc"
+      ]
+    },
+    {
+      "id": "play-p008",
+      "subject": "play",
+      "technique": "T1021.006",
+      "sources": [
+        "orkl-f694af0a-1c19-4bab-acf1-548db890b046"
+      ]
+    },
+    {
+      "id": "play-p009",
+      "subject": "play",
+      "technique": "T1027",
+      "sources": [
+        "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc"
+      ]
+    },
+    {
+      "id": "play-p010",
+      "subject": "play",
+      "technique": "T1027.007",
+      "sources": [
+        "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc"
+      ]
+    },
+    {
+      "id": "play-p011",
+      "subject": "play",
+      "technique": "T1047",
+      "sources": [
+        "orkl-350735ca-6988-4482-8096-39be700ad201",
+        "orkl-f694af0a-1c19-4bab-acf1-548db890b046"
+      ]
+    },
+    {
+      "id": "play-p012",
+      "subject": "play",
+      "technique": "T1047",
+      "sources": [
+        "orkl-a57ae797-0280-432c-8914-1640c3c0a6e0"
+      ]
+    },
+    {
+      "id": "play-p013",
+      "subject": "play",
+      "technique": "T1048",
+      "sources": [
+        "orkl-350735ca-6988-4482-8096-39be700ad201",
+        "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc",
+        "orkl-5589ca1d-656c-4722-bd50-e5a705cc4b5f"
+      ]
+    },
+    {
+      "id": "play-p014",
+      "subject": "play",
+      "technique": "T1053.005",
+      "sources": [
+        "orkl-a57ae797-0280-432c-8914-1640c3c0a6e0"
+      ]
+    },
+    {
+      "id": "play-p015",
+      "subject": "play",
+      "technique": "T1059.001",
+      "sources": [
+        "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc",
+        "orkl-a57ae797-0280-432c-8914-1640c3c0a6e0",
+        "orkl-5589ca1d-656c-4722-bd50-e5a705cc4b5f"
+      ]
+    },
+    {
+      "id": "play-p016",
+      "subject": "play",
+      "technique": "T1059.003",
+      "sources": [
+        "orkl-a57ae797-0280-432c-8914-1640c3c0a6e0"
+      ]
+    },
+    {
+      "id": "play-p017",
+      "subject": "play",
+      "technique": "T1068",
+      "sources": [
+        "orkl-36b9eff6-32ac-439e-8aec-38c9d5496a90"
+      ]
+    },
+    {
+      "id": "play-p018",
+      "subject": "play",
+      "technique": "T1070.001",
+      "sources": [
+        "orkl-350735ca-6988-4482-8096-39be700ad201",
+        "orkl-f694af0a-1c19-4bab-acf1-548db890b046"
+      ]
+    },
+    {
+      "id": "play-p019",
+      "subject": "play",
+      "technique": "T1070.001",
+      "sources": [
+        "orkl-5589ca1d-656c-4722-bd50-e5a705cc4b5f"
+      ]
+    },
+    {
+      "id": "play-p020",
+      "subject": "play",
+      "technique": "T1078",
+      "sources": [
+        "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc"
+      ]
+    },
+    {
+      "id": "play-p021",
+      "subject": "play",
+      "technique": "T1083",
+      "sources": [
+        "orkl-5f838cfb-2e54-49f9-a218-6f2cb2d3b72f"
+      ]
+    },
+    {
+      "id": "play-p022",
+      "subject": "play",
+      "technique": "T1083",
+      "sources": [
+        "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc"
+      ]
+    },
+    {
+      "id": "play-p023",
+      "subject": "play",
+      "technique": "T1087",
+      "sources": [
+        "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc"
+      ]
+    },
+    {
+      "id": "play-p024",
+      "subject": "play",
+      "technique": "T1087.002",
+      "sources": [
+        "orkl-350735ca-6988-4482-8096-39be700ad201"
+      ]
+    },
+    {
+      "id": "play-p025",
+      "subject": "play",
+      "technique": "T1098",
+      "sources": [
+        "orkl-a57ae797-0280-432c-8914-1640c3c0a6e0"
+      ]
+    },
+    {
+      "id": "play-p026",
+      "subject": "play",
+      "technique": "T1105",
+      "sources": [
+        "orkl-5f838cfb-2e54-49f9-a218-6f2cb2d3b72f"
+      ]
+    },
+    {
+      "id": "play-p027",
+      "subject": "play",
+      "technique": "T1133",
+      "sources": [
+        "orkl-a57ae797-0280-432c-8914-1640c3c0a6e0"
+      ]
+    },
+    {
+      "id": "play-p028",
+      "subject": "play",
+      "technique": "T1135",
+      "sources": [
+        "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc"
+      ]
+    },
+    {
+      "id": "play-p029",
+      "subject": "play",
+      "technique": "T1190",
+      "sources": [
+        "orkl-5589ca1d-656c-4722-bd50-e5a705cc4b5f"
+      ]
+    },
+    {
+      "id": "play-p030",
+      "subject": "play",
+      "technique": "T1190",
+      "sources": [
+        "orkl-36b9eff6-32ac-439e-8aec-38c9d5496a90"
+      ]
+    },
+    {
+      "id": "play-p031",
+      "subject": "play",
+      "technique": "T1190",
+      "sources": [
+        "orkl-f694af0a-1c19-4bab-acf1-548db890b046"
+      ]
+    },
+    {
+      "id": "play-p032",
+      "subject": "play",
+      "technique": "T1190",
+      "sources": [
+        "orkl-5589ca1d-656c-4722-bd50-e5a705cc4b5f"
+      ]
+    },
+    {
+      "id": "play-p033",
+      "subject": "play",
+      "technique": "T1219",
+      "sources": [
+        "orkl-36b9eff6-32ac-439e-8aec-38c9d5496a90"
+      ]
+    },
+    {
+      "id": "play-p034",
+      "subject": "play",
+      "technique": "T1219",
+      "sources": [
+        "orkl-36b9eff6-32ac-439e-8aec-38c9d5496a90"
+      ]
+    },
+    {
+      "id": "play-p035",
+      "subject": "play",
+      "technique": "T1219",
+      "sources": [
+        "orkl-36b9eff6-32ac-439e-8aec-38c9d5496a90"
+      ]
+    },
+    {
+      "id": "play-p036",
+      "subject": "play",
+      "technique": "T1486",
+      "sources": [
+        "orkl-350735ca-6988-4482-8096-39be700ad201",
+        "orkl-f694af0a-1c19-4bab-acf1-548db890b046",
+        "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc",
+        "orkl-5f838cfb-2e54-49f9-a218-6f2cb2d3b72f"
+      ]
+    },
+    {
+      "id": "play-p037",
+      "subject": "play",
+      "technique": "T1490",
+      "sources": [
+        "orkl-f694af0a-1c19-4bab-acf1-548db890b046"
+      ]
+    },
+    {
+      "id": "play-p038",
+      "subject": "play",
+      "technique": "T1518.001",
+      "sources": [
+        "orkl-f694af0a-1c19-4bab-acf1-548db890b046"
+      ]
+    },
+    {
+      "id": "play-p039",
+      "subject": "play",
+      "technique": "T1543",
+      "sources": [
+        "orkl-db0c7f68-b500-416d-a941-8ee65a9497cc"
+      ]
+    },
+    {
+      "id": "play-p040",
+      "subject": "play",
+      "technique": "T1560.001",
+      "sources": [
+        "orkl-350735ca-6988-4482-8096-39be700ad201",
+        "orkl-f694af0a-1c19-4bab-acf1-548db890b046",
+        "orkl-5589ca1d-656c-4722-bd50-e5a705cc4b5f"
+      ]
+    },
+    {
+      "id": "play-p041",
+      "subject": "play",
+      "technique": "T1562.001",
+      "sources": [
+        "orkl-5589ca1d-656c-4722-bd50-e5a705cc4b5f"
+      ]
+    },
+    {
+      "id": "play-p042",
+      "subject": "play",
+      "technique": "T1569.002",
+      "sources": [
+        "orkl-a57ae797-0280-432c-8914-1640c3c0a6e0",
+        "orkl-5589ca1d-656c-4722-bd50-e5a705cc4b5f"
+      ]
+    },
+    {
+      "id": "play-p043",
+      "subject": "play",
+      "technique": "T1570",
+      "sources": [
+        "orkl-5589ca1d-656c-4722-bd50-e5a705cc4b5f"
+      ]
+    },
+    {
+      "id": "play-p044",
+      "subject": "play",
+      "technique": "T1572",
+      "sources": [
+        "orkl-350735ca-6988-4482-8096-39be700ad201",
+        "orkl-f694af0a-1c19-4bab-acf1-548db890b046"
+      ]
+    }
+  ]
+}

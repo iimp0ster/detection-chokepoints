@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "study": "identity-domination",
+  "permalink": "/attack-chains/identity-domination/",
+  "current": "2026-12-06-refinement",
+  "published": "2026-12-06-refinement",
+  "sequence": [
+    "2026-04-14",
+    "2026-12-06-refinement"
+  ],
+  "comparison": {
+    "defaultPair": {
+      "earlier": "2026-04-14",
+      "later": "2026-12-06-refinement"
+    },
+    "techniques": [
+      "T1078",
+      "T1078.004",
+      "T1550.001",
+      "T1114",
+      "T1098.005"
+    ],
+    "pairs": [
+      {
+        "earlier": "2026-04-14",
+        "later": "2026-12-06-refinement",
+        "modes": {
+          "fixed": {
+            "eligibility": "unavailable",
+            "note": "Historical and contemporary observation coverage and methods do not support a fixed-cohort comparison."
+          },
+          "rolling": {
+            "eligibility": "qualitative",
+            "note": "Historical valid-account and cloud token membership provides context. The PAYLOAD policy route and cloud replay cohort are distinct observations. No same-tenant or hybrid trust chain connects them. Historical AD, cloud and broad operator groups lack comparable denominators. Keep cloud access and workload operations independent."
+          }
+        }
+      }
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "device-registration",
+      "label": "Device registration"
+    },
+    {
+      "id": "directory-audit",
+      "label": "Directory audit"
+    },
+    {
+      "id": "directory-authority",
+      "label": "Directory authority"
+    },
+    {
+      "id": "endpoint-state",
+      "label": "Endpoint state"
+    },
+    {
+      "id": "file-audit",
+      "label": "File audit"
+    },
+    {
+      "id": "file-integrity",
+      "label": "File integrity"
+    },
+    {
+      "id": "identity-provenance",
+      "label": "Identity provenance"
+    },
+    {
+      "id": "key-state",
+      "label": "Key state"
+    },
+    {
+      "id": "mailbox-rule",
+      "label": "Mailbox rule"
+    },
+    {
+      "id": "policy-application",
+      "label": "Policy application"
+    },
+    {
+      "id": "policy-definition",
+      "label": "Policy definition"
+    },
+    {
+      "id": "policy-linkage",
+      "label": "Policy linkage"
+    },
+    {
+      "id": "policy-store",
+      "label": "Policy store"
+    },
+    {
+      "id": "recipient-outcome",
+      "label": "Recipient outcome"
+    },
+    {
+      "id": "token-acceptance",
+      "label": "Token acceptance"
+    },
+    {
+      "id": "vpn-authentication",
+      "label": "Vpn authentication"
+    },
+    {
+      "id": "workload-action",
+      "label": "Workload action"
+    },
+    {
+      "id": "authenticator-registration",
+      "label": "Authenticator registration"
+    }
+  ]
+}

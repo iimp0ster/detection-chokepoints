@@ -1,0 +1,614 @@
+{
+  "schemaVersion": 2,
+  "id": "2026-12-06-refinement",
+  "title": "AiTM / Phishing Kits contemporary research",
+  "status": "Contemporary edition",
+  "previous": "2026-04-14",
+  "publicationDate": null,
+  "reviewDate": "2026-12-06",
+  "observationWindow": "April–July 2026 device-code campaign and separate August 18 Knight Office investigation",
+  "sourceScope": "Historical T1557 and T1528 distinguish interception and token acquisition at matrix level. The newer Knight Office and device-authorization observations separate issuance, replay and persistence. Tycoon2FA is a mechanism comparator with unresolved baseline overlap. Current records do not support a fixed-cohort change.",
+  "limitations": "Case, campaign, controlled observation and sample layers use different denominators. No measured technique prevalence or detector validation.",
+  "population": [
+    {
+      "id": "knight-office",
+      "name": "Knight Office"
+    },
+    {
+      "id": "device-code",
+      "name": "Device Code Phishing"
+    }
+  ],
+  "membershipCoverage": null,
+  "independentIncidents": null,
+  "procedures": 8,
+  "reportReferences": 3,
+  "attackVersion": null,
+  "records": [
+    {
+      "id": "aitm-knight-01",
+      "anchor": "evidence-aitm-knight-01",
+      "subject": "knight-office",
+      "objective": "Relayed authentication and attributed session capture",
+      "case": "hnt-knight-office-2026-08-18",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "August 18, 2026 investigation",
+      "cohortEvidence": true,
+      "source": "KNI-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/inside-knight-office-m365-aitm-attack",
+      "locator": "Initial August 18 investigation; Key Takeaways; separate device-code reconstruction",
+      "operation": "Huntress attributes the relay and console to the Knight Office operator. Relayed authentication and attributed session capture. Lure and redirect chain identified. The client-facing transport and upstream request identity are unavailable. Source: User browser. Bridge: Attributed relay and operator console. Sink: Session material.",
+      "effect": "Responder attributed capture to the kit. No independently published per-session relay trace.",
+      "visibility": "The later device-code demonstration is separate. Captured material, successful identity acceptance, and resource use have distinct evidence.",
+      "procedure": {
+        "principalOrProcess": "Huntress attributes the relay and console to the Knight Office operator",
+        "platformOperation": "Relayed authentication and attributed session capture",
+        "argumentSummary": "Lure and redirect chain identified. The client-facing transport and upstream request identity are unavailable.",
+        "source": "User browser",
+        "bridge": "Attributed relay and operator console",
+        "sink": "Session material",
+        "operationResult": "Responder attributed capture to the kit.",
+        "independentOutcome": "No independently published per-session relay trace.",
+        "nativeTelemetry": [
+          {
+            "surface": "relay-attribution",
+            "producerAndJoin": "Publisher attribution and correlated authentication/session chronology"
+          },
+          {
+            "surface": "relay-transport",
+            "producerAndJoin": "Client-edge session and upstream provider request with separate trace identifiers"
+          }
+        ],
+        "evidenceLimit": "The later device-code demonstration is separate. Captured material, successful identity acceptance, and resource use have distinct evidence.",
+        "catalogApplicability": {
+          "assessment": "unresolved",
+          "catalog": "aitm-websocket-relay",
+          "coordinates": [
+            {
+              "relationship": "ws",
+              "operation": "ws",
+              "placement": "place-ws",
+              "claim": "claim-ws"
+            },
+            {
+              "relationship": "http",
+              "operation": "http",
+              "placement": "place-http",
+              "claim": "claim-http"
+            },
+            {
+              "relationship": "forward",
+              "operation": "forward",
+              "placement": "place-forward",
+              "claim": "claim-forward"
+            }
+          ],
+          "detector": "No case-level reviewed protocol detector applicability is established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "aitm-knight-01-operation",
+          "route": "relay-session",
+          "techniques": [
+            "T1557"
+          ],
+          "contextTechniques": [
+            "T1539"
+          ],
+          "surfaces": [
+            {
+              "id": "relay-attribution",
+              "kind": "reported",
+              "note": "Responder attributes session capture to the relay. Native evidence: Publisher attribution and correlated authentication/session chronology."
+            },
+            {
+              "id": "relay-transport",
+              "kind": "corroboration",
+              "note": "Require client transport and upstream provider request before identifying WebSocket or HTTP placement. Native evidence: Client-edge session and upstream provider request with separate trace identifiers."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aitm-knight-02",
+      "anchor": "evidence-aitm-knight-02",
+      "subject": "knight-office",
+      "objective": "OAuth authentication attempt",
+      "case": "hnt-knight-office-2026-08-18",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "August 18, 2026 investigation",
+      "cohortEvidence": true,
+      "source": "KNI-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/inside-knight-office-m365-aitm-attack",
+      "locator": "Login attempts and persistence; two failures and the missing NGC key",
+      "operation": "Operator using a replayed session. OAuth authentication attempt. Two unsuccessful attempts reported. Required key was unavailable at the time. Source: Replayed session. Bridge: Entra token authentication. Sink: Identity decision.",
+      "effect": "Both attempts failed. No successful resource or directory outcome follows from these two requests.",
+      "visibility": "The case later reports a successful sign-in using a different authentication state.",
+      "procedure": {
+        "principalOrProcess": "Operator using a replayed session",
+        "platformOperation": "OAuth authentication attempt",
+        "argumentSummary": "Two unsuccessful attempts reported. Required key was unavailable at the time.",
+        "source": "Replayed session",
+        "bridge": "Entra token authentication",
+        "sink": "Identity decision",
+        "operationResult": "Both attempts failed.",
+        "independentOutcome": "No successful resource or directory outcome follows from these two requests.",
+        "nativeTelemetry": [
+          {
+            "surface": "token-request",
+            "producerAndJoin": "Entra sign-in logs with tenant, user, result and correlation identity"
+          },
+          {
+            "surface": "token-acceptance",
+            "producerAndJoin": "Entra sign-in logs with principal, application, protocol and result"
+          }
+        ],
+        "evidenceLimit": "The case later reports a successful sign-in using a different authentication state.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "aitm-knight-02-operation",
+          "route": "directory-persistence",
+          "techniques": [],
+          "contextTechniques": [
+            "T1078.004"
+          ],
+          "surfaces": [
+            {
+              "id": "token-request",
+              "kind": "reported",
+              "note": "Huntress describes the two requests and rejection. Native evidence: Entra sign-in logs with tenant, user, result and correlation identity."
+            },
+            {
+              "id": "token-acceptance",
+              "kind": "corroboration",
+              "note": "Verify a separate accepted result before asserting token acceptance. Native evidence: Entra sign-in logs with principal, application, protocol and result."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aitm-knight-02-device",
+      "anchor": "evidence-aitm-knight-02-device",
+      "subject": "knight-office",
+      "objective": "Entra device registration",
+      "case": "hnt-knight-office-2026-08-18",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "August 18, 2026 investigation",
+      "cohortEvidence": true,
+      "source": "KNI-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/inside-knight-office-m365-aitm-attack",
+      "locator": "Login attempts and persistence; completed unauthorized device registration",
+      "operation": "Actor-controlled host and account in the affected tenant. Entra device registration. Reported registration; device creation flow and PRT fields unavailable. Source: Actor-controlled host. Bridge: Entra registration service. Sink: Tenant device identity.",
+      "effect": "Responder reported a completed registration. Unauthorized device identity reported in the tenant.",
+      "visibility": "The report does not establish a particular account-setup interface, PRT issuance or workload use.",
+      "procedure": {
+        "principalOrProcess": "Actor-controlled host and account in the affected tenant",
+        "platformOperation": "Entra device registration",
+        "argumentSummary": "Reported registration; device creation flow and PRT fields unavailable.",
+        "source": "Actor-controlled host",
+        "bridge": "Entra registration service",
+        "sink": "Tenant device identity",
+        "operationResult": "Responder reported a completed registration.",
+        "independentOutcome": "Unauthorized device identity reported in the tenant.",
+        "nativeTelemetry": [
+          {
+            "surface": "device-registration",
+            "producerAndJoin": "Entra directory audit with actor, target device and result"
+          },
+          {
+            "surface": "directory-audit",
+            "producerAndJoin": "Tenant directory or domain controller change audit with object, actor and result"
+          }
+        ],
+        "evidenceLimit": "The report does not establish a particular account-setup interface, PRT issuance or workload use.",
+        "catalogApplicability": {
+          "assessment": "direct",
+          "catalog": "aitm-device-prt-enrollment",
+          "coordinates": [
+            {
+              "relationship": "record",
+              "operation": "record",
+              "placement": "place-record",
+              "claim": "claim-record",
+              "observation": {
+                "route": "directory-persistence",
+                "surface": "device-registration"
+              }
+            }
+          ],
+          "detector": "No reviewed detector match is established from the case."
+        }
+      },
+      "relationships": [
+        {
+          "id": "aitm-knight-02-device-operation",
+          "route": "directory-persistence",
+          "techniques": [
+            "T1098.005"
+          ],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "device-registration",
+              "kind": "reported",
+              "note": "Huntress reports completed registration. Native evidence: Entra directory audit with actor, target device and result."
+            },
+            {
+              "id": "directory-audit",
+              "kind": "potential",
+              "note": "Collect tenant, actor, activity ID, and target device identity. Native evidence: Tenant directory or domain controller change audit with object, actor and result."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aitm-knight-02-key",
+      "anchor": "evidence-aitm-knight-02-key",
+      "subject": "knight-office",
+      "objective": "Windows Hello for Business key credential association",
+      "case": "hnt-knight-office-2026-08-18",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "August 18, 2026 investigation",
+      "cohortEvidence": true,
+      "source": "KNI-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/inside-knight-office-m365-aitm-attack",
+      "locator": "Login attempts and persistence; WHfB credential association",
+      "operation": "Attacker-controlled account context. Windows Hello for Business key credential association. Credential type and reported user-agent association, with native request body unavailable. Source: Account and device context. Bridge: Entra authentication registration. Sink: Account key credential.",
+      "effect": "Responder reported a bound key credential. Directory credential association reported; independent workload effect unavailable.",
+      "visibility": "A user-agent is context. Do not infer privilege or validate a key binding from that string alone.",
+      "procedure": {
+        "principalOrProcess": "Attacker-controlled account context",
+        "platformOperation": "Windows Hello for Business key credential association",
+        "argumentSummary": "Credential type and reported user-agent association, with native request body unavailable.",
+        "source": "Account and device context",
+        "bridge": "Entra authentication registration",
+        "sink": "Account key credential",
+        "operationResult": "Responder reported a bound key credential.",
+        "independentOutcome": "Directory credential association reported; independent workload effect unavailable.",
+        "nativeTelemetry": [
+          {
+            "surface": "key-state",
+            "producerAndJoin": "Entra registration audit and independently observed credential inventory"
+          },
+          {
+            "surface": "directory-audit",
+            "producerAndJoin": "Tenant directory or domain controller change audit with object, actor and result"
+          }
+        ],
+        "evidenceLimit": "A user-agent is context. Do not infer privilege or validate a key binding from that string alone.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "aitm-knight-02-key-operation",
+          "route": "directory-persistence",
+          "techniques": [],
+          "contextTechniques": [
+            "T1098.005"
+          ],
+          "surfaces": [
+            {
+              "id": "key-state",
+              "kind": "reported",
+              "note": "Huntress reports association of a WHfB key. Native evidence: Entra registration audit and independently observed credential inventory."
+            },
+            {
+              "id": "directory-audit",
+              "kind": "potential",
+              "note": "Collect target account, device, initiator, outcome and credential identity. Native evidence: Tenant directory or domain controller change audit with object, actor and result."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aitm-knight-02-signin",
+      "anchor": "evidence-aitm-knight-02-signin",
+      "subject": "knight-office",
+      "objective": "Successful Entra sign-in using WHfB",
+      "case": "hnt-knight-office-2026-08-18",
+      "scope": "Responder-attributed incident",
+      "observationWindow": "August 18, 2026 investigation",
+      "cohortEvidence": true,
+      "source": "KNI-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/inside-knight-office-m365-aitm-attack",
+      "locator": "Login attempts and persistence; later successful WHfB sign-in",
+      "operation": "Reported unauthorized actor and affected cloud account. Successful Entra sign-in using WHfB. Reported passwordless method. No raw sign-in join to a protected application request was published. Source: Account and registered credential. Bridge: Entra sign-in service. Sink: Authenticated cloud session.",
+      "effect": "Later sign-in succeeded according to responders. A protected resource action remains unresolved.",
+      "visibility": "Chronology supports ordering. It does not supply a complete credential-to-session-to-resource join.",
+      "procedure": {
+        "principalOrProcess": "Reported unauthorized actor and affected cloud account",
+        "platformOperation": "Successful Entra sign-in using WHfB",
+        "argumentSummary": "Reported passwordless method. No raw sign-in join to a protected application request was published.",
+        "source": "Account and registered credential",
+        "bridge": "Entra sign-in service",
+        "sink": "Authenticated cloud session",
+        "operationResult": "Later sign-in succeeded according to responders.",
+        "independentOutcome": "A protected resource action remains unresolved.",
+        "nativeTelemetry": [
+          {
+            "surface": "token-acceptance",
+            "producerAndJoin": "Entra sign-in logs with principal, application, protocol and result"
+          },
+          {
+            "surface": "workload-action",
+            "producerAndJoin": "Exchange or equivalent resource audit with actor, operation, object and timestamp"
+          }
+        ],
+        "evidenceLimit": "Chronology supports ordering. It does not supply a complete credential-to-session-to-resource join.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "aitm-knight-02-signin-operation",
+          "route": "directory-persistence",
+          "techniques": [
+            "T1078.004"
+          ],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "token-acceptance",
+              "kind": "reported",
+              "note": "Publisher reports a later successful sign-in. Native evidence: Entra sign-in logs with principal, application, protocol and result."
+            },
+            {
+              "id": "workload-action",
+              "kind": "corroboration",
+              "note": "Require application-side action and target resource for a use claim. Native evidence: Exchange or equivalent resource audit with actor, operation, object and timestamp."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aitm-device-01",
+      "anchor": "evidence-aitm-device-01",
+      "subject": "device-code",
+      "objective": "Successful cloud sign-in on device-code-associated activity",
+      "case": "hnt-device-code-2026-campaign",
+      "scope": "Publisher campaign observations",
+      "observationWindow": "April 13–July 27, 2026; July count measured July 3–27",
+      "cohortEvidence": false,
+      "source": "DEV-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/device-code-phishing-evolving-threats",
+      "locator": "April campaign analysis and July 3–27 observations",
+      "operation": "Huntress monitored identities and Microsoft 365 sign-in service. Successful cloud sign-in on device-code-associated activity. Publisher reports 26 critical-severity incidents spanning 23 identities in the July 3–27 provider-linked subset. Source: Monitored account. Bridge: Microsoft identity service. Sink: Accepted authentication.",
+      "effect": "Success was reported for the analyzed sign-in patterns. The subset measures incidents and identities as separate units.",
+      "visibility": "The published aggregate cannot bind every instance to the same acquisition mechanism, client, or workload outcome.",
+      "procedure": {
+        "principalOrProcess": "Huntress monitored identities and Microsoft 365 sign-in service",
+        "platformOperation": "Successful cloud sign-in on device-code-associated activity",
+        "argumentSummary": "Publisher reports 26 critical-severity incidents spanning 23 identities in the July 3–27 provider-linked subset.",
+        "source": "Monitored account",
+        "bridge": "Microsoft identity service",
+        "sink": "Accepted authentication",
+        "operationResult": "Success was reported for the analyzed sign-in patterns.",
+        "independentOutcome": "The subset measures incidents and identities as separate units.",
+        "nativeTelemetry": [
+          {
+            "surface": "token-acceptance",
+            "producerAndJoin": "Entra sign-in logs with principal, application, protocol and result"
+          },
+          {
+            "surface": "workload-action",
+            "producerAndJoin": "Exchange or equivalent resource audit with actor, operation, object and timestamp"
+          }
+        ],
+        "evidenceLimit": "The published aggregate cannot bind every instance to the same acquisition mechanism, client, or workload outcome.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "aitm-device-01-operation",
+          "route": "device-authorization",
+          "techniques": [
+            "T1078.004"
+          ],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "token-acceptance",
+              "kind": "reported",
+              "note": "Publisher observed successful sign-ins in the campaign. Native evidence: Entra sign-in logs with principal, application, protocol and result."
+            },
+            {
+              "id": "workload-action",
+              "kind": "corroboration",
+              "note": "Collect protected resource operation independently. Native evidence: Exchange or equivalent resource audit with actor, operation, object and timestamp."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aitm-device-01-grant",
+      "anchor": "evidence-aitm-device-01-grant",
+      "subject": "device-code",
+      "objective": "Approve a pending OAuth device grant",
+      "case": "hnt-device-code-2026-campaign",
+      "scope": "Publisher campaign observations",
+      "observationWindow": "April 13–July 27, 2026; July count measured July 3–27",
+      "cohortEvidence": false,
+      "source": "DEV-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/device-code-phishing-evolving-threats",
+      "locator": "Mechanism discussion and recommendations; use of legitimate Microsoft authentication flow",
+      "operation": "User and OAuth public client in the publisher's mechanism model. Approve a pending OAuth device grant. The report describes a mechanism involving a Microsoft authentication flow. Individual grant and approving session identifiers were unavailable. Source: Authorization decision. Bridge: OAuth device-grant approval. Sink: Pending grant approval state.",
+      "effect": "No native per-grant approval receipt was published. Successful issuance and resource use remain distinct.",
+      "visibility": "Modeled operation based on the campaign mechanism. This row cannot confirm an individual approval.",
+      "procedure": {
+        "principalOrProcess": "User and OAuth public client in the publisher's mechanism model",
+        "platformOperation": "Approve a pending OAuth device grant",
+        "argumentSummary": "The report describes a mechanism involving a Microsoft authentication flow. Individual grant and approving session identifiers were unavailable.",
+        "source": "Authorization decision",
+        "bridge": "OAuth device-grant approval",
+        "sink": "Pending grant approval state",
+        "operationResult": "No native per-grant approval receipt was published.",
+        "independentOutcome": "Successful issuance and resource use remain distinct.",
+        "nativeTelemetry": [
+          {
+            "surface": "grant-approval",
+            "producerAndJoin": "Authorization server approval record with grant and specific approving identity"
+          }
+        ],
+        "evidenceLimit": "Modeled operation based on the campaign mechanism. This row cannot confirm an individual approval.",
+        "catalogApplicability": {
+          "assessment": "contextual",
+          "catalog": "oauth-device-code-phishing",
+          "coordinates": [
+            {
+              "relationship": "same",
+              "operation": "same",
+              "placement": "place-same",
+              "claim": "claim-same"
+            },
+            {
+              "relationship": "separate",
+              "operation": "separate",
+              "placement": "place-separate",
+              "claim": "claim-separate"
+            },
+            {
+              "relationship": "issue",
+              "operation": "issue",
+              "placement": "place-issue",
+              "claim": "claim-issue"
+            }
+          ],
+          "detector": "No case-level reviewed detector applicability is established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "aitm-device-01-grant-operation",
+          "route": "device-authorization",
+          "techniques": [],
+          "contextTechniques": [
+            "T1528"
+          ],
+          "surfaces": [
+            {
+              "id": "grant-approval",
+              "kind": "potential",
+              "note": "Approval of a specific pending grant is a distinct observation. Native evidence: Authorization server approval record with grant and specific approving identity."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aitm-device-01-grant-issuance",
+      "anchor": "evidence-aitm-device-01-grant-issuance",
+      "subject": "device-code",
+      "objective": "Issue a token for an approved device grant",
+      "case": "hnt-device-code-2026-campaign",
+      "scope": "Publisher campaign observations",
+      "observationWindow": "April 13–July 27, 2026; July count measured July 3–27",
+      "cohortEvidence": false,
+      "source": "DEV-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/device-code-phishing-evolving-threats",
+      "locator": "Mechanism discussion and recommendations; use of legitimate Microsoft authentication flow",
+      "operation": "User and OAuth public client in the publisher's mechanism model. Issue a token for an approved device grant. RFC 8628 models a successful token result for the client. Matching grant and client response were unavailable in the case report. Source: Authorization decision. Bridge: OAuth authorization server token decision. Sink: Client token result.",
+      "effect": "No native per-grant issuance receipt was published. Protected resource use is unresolved.",
+      "visibility": "Client identity and accepted token issuance need a separate match. Reported aggregate sign-in success cannot fill that gap.",
+      "procedure": {
+        "principalOrProcess": "User and OAuth public client in the publisher's mechanism model",
+        "platformOperation": "Issue a token for an approved device grant",
+        "argumentSummary": "RFC 8628 models a successful token result for the client. Matching grant and client response were unavailable in the case report.",
+        "source": "Authorization decision",
+        "bridge": "OAuth authorization server token decision",
+        "sink": "Client token result",
+        "operationResult": "No native per-grant issuance receipt was published.",
+        "independentOutcome": "Protected resource use is unresolved.",
+        "nativeTelemetry": [
+          {
+            "surface": "grant-issuance",
+            "producerAndJoin": "Authorization server result and client/grant identity"
+          }
+        ],
+        "evidenceLimit": "Client identity and accepted token issuance need a separate match. Reported aggregate sign-in success cannot fill that gap.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "aitm-device-01-grant-issuance-operation",
+          "route": "device-authorization",
+          "techniques": [],
+          "contextTechniques": [
+            "T1528"
+          ],
+          "surfaces": [
+            {
+              "id": "grant-issuance",
+              "kind": "corroboration",
+              "note": "Tie the client and grant to token response using provider-side evidence. Native evidence: Authorization server result and client/grant identity."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "relay-session",
+      "anchor": "route-aitm-relay-session",
+      "label": "Acquire and reuse a relayed session",
+      "description": "Begin at an interactive authentication session. A relay-shaped route requires a usable captured session and subsequent acceptance by the identity provider. Directory changes and resource activity are distinct optional outcomes."
+    },
+    {
+      "id": "device-authorization",
+      "anchor": "route-aitm-device-authorization",
+      "label": "Acquire access through device authorization",
+      "description": "An approval in the legitimate authorization flow can establish application access. Tie issuance and replay to the target identity and client. A reverse proxy is unnecessary on this modeled route."
+    },
+    {
+      "id": "directory-persistence",
+      "anchor": "route-aitm-directory-persistence",
+      "label": "Device and credential persistence",
+      "description": "Start from an existing usable identity session. Device enrollment, registration and key credential association are distinct operations; successful authentication has separate telemetry."
+    }
+  ],
+  "sourceIds": [
+    "KNI-HNT",
+    "DEV-HNT",
+    "TYC-MS"
+  ],
+  "techniques": {
+    "T1557": {
+      "name": "Adversary-in-the-Middle"
+    },
+    "T1528": {
+      "name": "Steal Application Access Token"
+    },
+    "T1539": {
+      "name": "Steal Web Session Cookie"
+    },
+    "T1078.004": {
+      "name": "Cloud Accounts"
+    },
+    "T1098.005": {
+      "name": "Account Manipulation: Device Registration"
+    }
+  }
+}

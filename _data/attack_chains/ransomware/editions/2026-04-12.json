@@ -1,0 +1,125 @@
+{
+  "id": "2026-04-12",
+  "title": "April 2026 baseline",
+  "status": "Historical baseline",
+  "schemaVersion": 2,
+  "previous": null,
+  "publicationDate": null,
+  "reviewDate": "2026-04-12",
+  "observationWindow": "Common incident window unavailable",
+  "datasetRevision": "015328b8b7a390c2be2a14c8b4ba965bc3957d29",
+  "datasetDigest": "7a6fa23bf4582be8b9437390bb194b089b04e7ef45b5661919f73a2985364559",
+  "population": [
+    {
+      "id": "blackbasta",
+      "name": "BlackBasta"
+    },
+    {
+      "id": "lockbit3",
+      "name": "LockBit 3.0"
+    },
+    {
+      "id": "akira",
+      "name": "Akira"
+    },
+    {
+      "id": "blackcat",
+      "name": "Alphv/BlackCat"
+    },
+    {
+      "id": "play",
+      "name": "Play"
+    }
+  ],
+  "reportReferences": 36,
+  "procedures": 260,
+  "independentIncidents": null,
+  "attackVersion": null,
+  "sourceScope": "Kitsune extraction from ORKL and publisher reports. The 36 source identifiers can include duplicate underlying reporting.",
+  "inclusion": "Membership as frozen in the five-group research matrix.",
+  "limitations": "The archived stage wording describes a prior interpretation. The scoped route model below supersedes universal prerequisites.",
+  "memberships": {
+    "T1059": {
+      "name": "Command & Scripting Interpreter",
+      "subjects": [
+        "blackbasta",
+        "lockbit3",
+        "akira",
+        "blackcat",
+        "play"
+      ]
+    },
+    "T1569.002": {
+      "name": "Service Execution (PsExec)",
+      "subjects": [
+        "blackbasta",
+        "lockbit3",
+        "blackcat",
+        "play"
+      ]
+    },
+    "T1562.001": {
+      "name": "Disable/Modify Security Tools",
+      "subjects": [
+        "blackbasta",
+        "akira",
+        "blackcat",
+        "play"
+      ]
+    },
+    "T1003.001": {
+      "name": "OS Credential Dumping: LSASS",
+      "subjects": [
+        "akira",
+        "play",
+        "lockbit3"
+      ]
+    },
+    "T1490": {
+      "name": "Inhibit System Recovery",
+      "subjects": [
+        "blackbasta",
+        "lockbit3",
+        "akira",
+        "blackcat",
+        "play"
+      ]
+    },
+    "T1486": {
+      "name": "Data Encrypted for Impact",
+      "subjects": [
+        "blackbasta",
+        "lockbit3",
+        "akira",
+        "blackcat",
+        "play"
+      ]
+    },
+    "T1489": {
+      "name": "Service Stop",
+      "subjects": [
+        "lockbit3",
+        "blackcat"
+      ]
+    }
+  },
+  "routeValidation": "Modeled; detector efficacy unmeasured",
+  "originalPage": "https://github.com/iimp0ster/detection-chokepoints/blob/015328b8b7a390c2be2a14c8b4ba965bc3957d29/attack-chains/ransomware.md",
+  "datasetUrl": "https://raw.githubusercontent.com/iimp0ster/detection-chokepoints/015328b8b7a390c2be2a14c8b4ba965bc3957d29/_data/ransomware_ttp_overlap.yml",
+  "membershipCoverage": {
+    "subjects": [
+      "blackbasta",
+      "lockbit3",
+      "akira",
+      "blackcat",
+      "play"
+    ],
+    "unit": "documented subjects",
+    "scope": "The curated historical overlap file"
+  },
+  "techniqueInventory": {
+    "url": "#ttp-overlap-title",
+    "rows": 46,
+    "label": "Complete historical actor and technique overlap"
+  }
+}

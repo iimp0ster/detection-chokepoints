@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 2,
+  "study": "aitm",
+  "permalink": "/attack-chains/aitm/",
+  "current": "2026-12-06-refinement",
+  "published": "2026-12-06-refinement",
+  "sequence": [
+    "2026-04-14",
+    "2026-12-06-refinement"
+  ],
+  "comparison": {
+    "defaultPair": {
+      "earlier": "2026-04-14",
+      "later": "2026-12-06-refinement"
+    },
+    "techniques": [
+      "T1557",
+      "T1528",
+      "T1539",
+      "T1078.004",
+      "T1098.005"
+    ],
+    "pairs": [
+      {
+        "earlier": "2026-04-14",
+        "later": "2026-12-06-refinement",
+        "modes": {
+          "fixed": {
+            "eligibility": "unavailable",
+            "note": "Historical and contemporary observation coverage and methods do not support a fixed-cohort comparison."
+          },
+          "rolling": {
+            "eligibility": "qualitative",
+            "note": "Historical T1557 and T1528 distinguish interception and token acquisition at matrix level. The newer Knight Office and device-authorization observations separate issuance, replay and persistence. Tycoon2FA is a mechanism comparator with unresolved baseline overlap. Current records do not support a fixed-cohort change."
+          }
+        }
+      }
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "device-registration",
+      "label": "Device registration"
+    },
+    {
+      "id": "directory-audit",
+      "label": "Directory audit"
+    },
+    {
+      "id": "grant-approval",
+      "label": "Grant approval"
+    },
+    {
+      "id": "grant-issuance",
+      "label": "Grant issuance"
+    },
+    {
+      "id": "key-state",
+      "label": "Key state"
+    },
+    {
+      "id": "relay-attribution",
+      "label": "Relay attribution"
+    },
+    {
+      "id": "relay-transport",
+      "label": "Relay transport"
+    },
+    {
+      "id": "token-acceptance",
+      "label": "Token acceptance"
+    },
+    {
+      "id": "token-request",
+      "label": "Token request"
+    },
+    {
+      "id": "workload-action",
+      "label": "Workload action"
+    }
+  ]
+}

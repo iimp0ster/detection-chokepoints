@@ -1,0 +1,761 @@
+{
+  "schemaVersion": 2,
+  "id": "2026-12-06-refinement",
+  "title": "Infostealers contemporary research",
+  "status": "Contemporary edition",
+  "previous": "2026-04-13",
+  "publicationDate": null,
+  "reviewDate": "2026-12-06",
+  "observationWindow": "April–May 2026 Vidar samples, September MacSync samples, October Stadia controlled observation",
+  "sourceScope": "Historical browser-store access and cookie theft membership is archived. Vidar and StealC-related context share names with the historical population but use different campaign and controlled assessment units. The macOS sample supports a qualitative platform comparison. No actor-level temporal rate.",
+  "limitations": "Case, campaign, controlled observation and sample layers use different denominators. No measured technique prevalence or detector validation.",
+  "population": [
+    {
+      "id": "vidar",
+      "name": "Vidar"
+    },
+    {
+      "id": "macsync",
+      "name": "MacSync"
+    },
+    {
+      "id": "stadia",
+      "name": "Stadia / StealC comparator"
+    }
+  ],
+  "membershipCoverage": null,
+  "independentIncidents": null,
+  "procedures": 11,
+  "reportReferences": 4,
+  "attackVersion": null,
+  "records": [
+    {
+      "id": "steal-vidar-01",
+      "anchor": "evidence-steal-vidar-01",
+      "subject": "vidar",
+      "objective": "User-context launch and loader execution",
+      "case": "u42-vidar-april-2026-campaign-analysis",
+      "scope": "Campaign-linked sample analysis",
+      "observationWindow": "April 15–May 5, 2026 sample timeline",
+      "cohortEvidence": false,
+      "source": "VID-U42",
+      "sourceUrl": "https://unit42.paloaltonetworks.com/vidar-stealer-xmrig-miner-campaign-analysis/",
+      "locator": "Attack Timeline and Figure 1; delivery and execution chain",
+      "operation": "Windows loader in campaign-linked sample analysis. User-context launch and loader execution. Software-themed delivery and loader execution are described. No universal command line across the sample set is established. Source: User session. Bridge: Windows process creation. Sink: Loader process.",
+      "effect": "Technical analysis reports loader execution. Stealer process start is treated as a separate operation.",
+      "visibility": "43 samples are artifacts in the publisher's campaign analysis. The count does not measure endpoint infection.",
+      "procedure": {
+        "principalOrProcess": "Windows loader in campaign-linked sample analysis",
+        "platformOperation": "User-context launch and loader execution",
+        "argumentSummary": "Software-themed delivery and loader execution are described. No universal command line across the sample set is established.",
+        "source": "User session",
+        "bridge": "Windows process creation",
+        "sink": "Loader process",
+        "operationResult": "Technical analysis reports loader execution.",
+        "independentOutcome": "Stealer process start is treated as a separate operation.",
+        "nativeTelemetry": [
+          {
+            "surface": "process-start",
+            "producerAndJoin": "Endpoint process creation and actor/file identity, using native OS or EDR event records"
+          },
+          {
+            "surface": "process-lineage",
+            "producerAndJoin": "Endpoint process ancestry with stable process and parent instance identifiers"
+          }
+        ],
+        "evidenceLimit": "43 samples are artifacts in the publisher's campaign analysis. The count does not measure endpoint infection.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "steal-vidar-01-operation",
+          "route": "windows-collection",
+          "techniques": [
+            "T1204"
+          ],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "process-start",
+              "kind": "reported",
+              "note": "Unit 42 describes loader execution. Native evidence: Endpoint process creation and actor/file identity, using native OS or EDR event records."
+            },
+            {
+              "id": "process-lineage",
+              "kind": "potential",
+              "note": "Require endpoint process IDs and parent identifiers for incident attribution. Native evidence: Endpoint process ancestry with stable process and parent instance identifiers."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steal-vidar-01-payload",
+      "anchor": "evidence-steal-vidar-01-payload",
+      "subject": "vidar",
+      "objective": "Stealer application process creation",
+      "case": "u42-vidar-april-2026-campaign-analysis",
+      "scope": "Campaign-linked sample analysis",
+      "observationWindow": "April 15–May 5, 2026 sample timeline",
+      "cohortEvidence": false,
+      "source": "VID-U42",
+      "sourceUrl": "https://unit42.paloaltonetworks.com/vidar-stealer-xmrig-miner-campaign-analysis/",
+      "locator": "Infection chain; stealer and miner payload branches",
+      "operation": "Analyzed Windows loader. Stealer application process creation. The published analysis describes a staged Windows executable launched from a temporary directory. Preserve execution shape without commands or live artifact identifiers. Source: Loader context. Bridge: Windows process start. Sink: Vidar process.",
+      "effect": "Publisher reports separate stealer execution. No collection, transfer, or identity-use outcome inferred from process start.",
+      "visibility": "The miner is another branch. Do not collapse either process with browser access.",
+      "procedure": {
+        "principalOrProcess": "Analyzed Windows loader",
+        "platformOperation": "Stealer application process creation",
+        "argumentSummary": "The published analysis describes a staged Windows executable launched from a temporary directory. Preserve execution shape without commands or live artifact identifiers.",
+        "source": "Loader context",
+        "bridge": "Windows process start",
+        "sink": "Vidar process",
+        "operationResult": "Publisher reports separate stealer execution.",
+        "independentOutcome": "No collection, transfer, or identity-use outcome inferred from process start.",
+        "nativeTelemetry": [
+          {
+            "surface": "process-start",
+            "producerAndJoin": "Endpoint process creation and actor/file identity, using native OS or EDR event records"
+          },
+          {
+            "surface": "process-lineage",
+            "producerAndJoin": "Endpoint process ancestry with stable process and parent instance identifiers"
+          }
+        ],
+        "evidenceLimit": "The miner is another branch. Do not collapse either process with browser access.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "steal-vidar-01-payload-operation",
+          "route": "windows-collection",
+          "techniques": [],
+          "contextTechniques": [
+            "T1204"
+          ],
+          "surfaces": [
+            {
+              "id": "process-start",
+              "kind": "reported",
+              "note": "The analysis describes the separate stealer launch. Native evidence: Endpoint process creation and actor/file identity, using native OS or EDR event records."
+            },
+            {
+              "id": "process-lineage",
+              "kind": "potential",
+              "note": "Collect process instance and source executable identity. Native evidence: Endpoint process ancestry with stable process and parent instance identifiers."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steal-vidar-02",
+      "anchor": "evidence-steal-vidar-02",
+      "subject": "vidar",
+      "objective": "Target browser stores and collect browser-related data",
+      "case": "u42-vidar-april-2026-campaign-analysis",
+      "scope": "Campaign-linked sample analysis",
+      "observationWindow": "April 15–May 5, 2026 sample timeline",
+      "cohortEvidence": false,
+      "source": "VID-U42",
+      "sourceUrl": "https://unit42.paloaltonetworks.com/vidar-stealer-xmrig-miner-campaign-analysis/",
+      "locator": "Infection chain; Vidar stealer stage and browser target discussion",
+      "operation": "Vidar process in publisher sample analysis. Target browser stores and collect browser-related data. Browser credential stores, cookies and wallet data are the named target classes. No canonical Windows Chrome live/copy read trace was published. Source: Browser-related local data. Bridge: Sample collection logic. Sink: Collector data.",
+      "effect": "Publisher describes browser-data collection behavior in the sample analysis. Successful per-store read and plaintext recovery by profile remain unresolved.",
+      "visibility": "Sample capability and reported targeting cannot be used as realized browser secret access at each victim.",
+      "procedure": {
+        "principalOrProcess": "Vidar process in publisher sample analysis",
+        "platformOperation": "Target browser stores and collect browser-related data",
+        "argumentSummary": "Browser credential stores, cookies and wallet data are the named target classes. No canonical Windows Chrome live/copy read trace was published.",
+        "source": "Browser-related local data",
+        "bridge": "Sample collection logic",
+        "sink": "Collector data",
+        "operationResult": "Publisher describes browser-data collection behavior in the sample analysis.",
+        "independentOutcome": "Successful per-store read and plaintext recovery by profile remain unresolved.",
+        "nativeTelemetry": [
+          {
+            "surface": "browser-targeting",
+            "producerAndJoin": "Sample analysis; corroborate victim realization with profile-scoped file observations"
+          },
+          {
+            "surface": "browser-read",
+            "producerAndJoin": "Platform-specific file access with successful read, actor and resolved browser profile"
+          },
+          {
+            "surface": "secret-result",
+            "producerAndJoin": "Secret-store or browser authorization and retrieval result with actor/profile linkage"
+          }
+        ],
+        "evidenceLimit": "Sample capability and reported targeting cannot be used as realized browser secret access at each victim.",
+        "catalogApplicability": {
+          "assessment": "contextual",
+          "catalog": "browser-credential-theft",
+          "coordinates": [
+            {
+              "relationship": "live",
+              "operation": "live",
+              "placement": "place-live",
+              "claim": "claim-live"
+            },
+            {
+              "relationship": "copy",
+              "operation": "copy",
+              "placement": "place-copy",
+              "claim": "claim-copy"
+            }
+          ],
+          "detector": "No reviewed case-level detector applicability is established from the analyzed targeting."
+        }
+      },
+      "relationships": [
+        {
+          "id": "steal-vidar-02-operation",
+          "route": "windows-collection",
+          "techniques": [],
+          "contextTechniques": [
+            "T1555.003",
+            "T1539"
+          ],
+          "surfaces": [
+            {
+              "id": "browser-targeting",
+              "kind": "reported",
+              "note": "Browser credential stores and cookies are described sample targets. Native evidence: Sample analysis; corroborate victim realization with profile-scoped file observations."
+            },
+            {
+              "id": "browser-read",
+              "kind": "corroboration",
+              "note": "Require actor, profile, canonical file identity and successful read for the catalog claim. Native evidence: Platform-specific file access with successful read, actor and resolved browser profile."
+            },
+            {
+              "id": "secret-result",
+              "kind": "corroboration",
+              "note": "Require independent outcome from the relevant browser protection or secret store. Native evidence: Secret-store or browser authorization and retrieval result with actor/profile linkage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steal-vidar-02-archive",
+      "anchor": "evidence-steal-vidar-02-archive",
+      "subject": "vidar",
+      "objective": "Package collected material into a ZIP archive",
+      "case": "u42-vidar-april-2026-campaign-analysis",
+      "scope": "Campaign-linked sample analysis",
+      "observationWindow": "April 15–May 5, 2026 sample timeline",
+      "cohortEvidence": false,
+      "source": "VID-U42",
+      "sourceUrl": "https://unit42.paloaltonetworks.com/vidar-stealer-xmrig-miner-campaign-analysis/",
+      "locator": "Infection chain; archive packaging for transport",
+      "operation": "Vidar collector in sample analysis. Package collected material into a ZIP archive. Archive format reported; per-entry provenance and plaintext contents unavailable. Source: Collected data described by publisher. Bridge: Archive packaging. Sink: Local staged ZIP.",
+      "effect": "Publisher describes archive formation as the staging step. Recipient acceptance or confirmed delivered bytes remain unresolved.",
+      "visibility": "Local output cannot satisfy a network transfer claim.",
+      "procedure": {
+        "principalOrProcess": "Vidar collector in sample analysis",
+        "platformOperation": "Package collected material into a ZIP archive",
+        "argumentSummary": "Archive format reported; per-entry provenance and plaintext contents unavailable.",
+        "source": "Collected data described by publisher",
+        "bridge": "Archive packaging",
+        "sink": "Local staged ZIP",
+        "operationResult": "Publisher describes archive formation as the staging step.",
+        "independentOutcome": "Recipient acceptance or confirmed delivered bytes remain unresolved.",
+        "nativeTelemetry": [
+          {
+            "surface": "archive-staging",
+            "producerAndJoin": "Endpoint filesystem output with file identity, process and creation result"
+          },
+          {
+            "surface": "transfer",
+            "producerAndJoin": "Matching artifact identity and accepted bytes or independent recipient receipt"
+          }
+        ],
+        "evidenceLimit": "Local output cannot satisfy a network transfer claim.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "steal-vidar-02-archive-operation",
+          "route": "windows-collection",
+          "techniques": [],
+          "contextTechniques": [
+            "T1041"
+          ],
+          "surfaces": [
+            {
+              "id": "archive-staging",
+              "kind": "reported",
+              "note": "Unit 42 describes ZIP packaging. Native evidence: Endpoint filesystem output with file identity, process and creation result."
+            },
+            {
+              "id": "transfer",
+              "kind": "corroboration",
+              "note": "Require matching transmitted artifact and accepted bytes at a transfer producer. Native evidence: Matching artifact identity and accepted bytes or independent recipient receipt."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steal-vidar-02-transfer",
+      "anchor": "evidence-steal-vidar-02-transfer",
+      "subject": "vidar",
+      "objective": "Expected archive transport to remote destination",
+      "case": "u42-vidar-april-2026-campaign-analysis",
+      "scope": "Campaign-linked sample analysis",
+      "observationWindow": "April 15–May 5, 2026 sample timeline",
+      "cohortEvidence": false,
+      "source": "VID-U42",
+      "sourceUrl": "https://unit42.paloaltonetworks.com/vidar-stealer-xmrig-miner-campaign-analysis/",
+      "locator": "Infection chain; stated archive destination",
+      "operation": "Analyzed Vidar collector. Expected archive transport to remote destination. The publisher describes a destination and encrypted transport. This record omits network identifiers and executable details. Source: Staged ZIP. Bridge: Network transport. Sink: Intended remote recipient.",
+      "effect": "The public account describes the intended exfiltration destination. No independently published receipt, case-level confirmed delivery or later use.",
+      "visibility": "Destination, connection and accepted archive are distinct conditions.",
+      "procedure": {
+        "principalOrProcess": "Analyzed Vidar collector",
+        "platformOperation": "Expected archive transport to remote destination",
+        "argumentSummary": "The publisher describes a destination and encrypted transport. This record omits network identifiers and executable details.",
+        "source": "Staged ZIP",
+        "bridge": "Network transport",
+        "sink": "Intended remote recipient",
+        "operationResult": "The public account describes the intended exfiltration destination.",
+        "independentOutcome": "No independently published receipt, case-level confirmed delivery or later use.",
+        "nativeTelemetry": [
+          {
+            "surface": "transfer-attempt",
+            "producerAndJoin": "Process-to-egress and transport transaction context"
+          },
+          {
+            "surface": "transfer",
+            "producerAndJoin": "Matching artifact identity and accepted bytes or independent recipient receipt"
+          }
+        ],
+        "evidenceLimit": "Destination, connection and accepted archive are distinct conditions.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "steal-vidar-02-transfer-operation",
+          "route": "windows-collection",
+          "techniques": [],
+          "contextTechniques": [
+            "T1041"
+          ],
+          "surfaces": [
+            {
+              "id": "transfer-attempt",
+              "kind": "potential",
+              "note": "Egress flow and process correlation could establish an attempt. Native evidence: Process-to-egress and transport transaction context."
+            },
+            {
+              "id": "transfer",
+              "kind": "corroboration",
+              "note": "Require accepted transfer result or directly attributable recipient evidence. Native evidence: Matching artifact identity and accepted bytes or independent recipient receipt."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steal-mac-01",
+      "anchor": "evidence-steal-mac-01",
+      "subject": "macsync",
+      "objective": "Check supplied local credential through the macOS authentication API",
+      "case": "gert-macsync-september-2026-sample",
+      "scope": "Sample analysis",
+      "observationWindow": "September 2026 sample analysis",
+      "cohortEvidence": false,
+      "source": "MAC-GERT",
+      "sourceUrl": "https://securelist.com/macsync-new-version/121383/",
+      "locator": "Stealer module, PAM validation section",
+      "operation": "MacSync sample in the September Kaspersky analysis. Check supplied local credential through the macOS authentication API. Reported PAM-based check. Credential value, victim-side status and underlying account policy are unavailable. Source: Entered local credential. Bridge: Pluggable Authentication Modules. Sink: Local credential result.",
+      "effect": "Publisher describes validation logic in the sample. Successful authentication for a particular victim is unavailable.",
+      "visibility": "Static analysis provides capability. Credential checking leaves browser-secret retrieval unresolved.",
+      "procedure": {
+        "principalOrProcess": "MacSync sample in the September Kaspersky analysis",
+        "platformOperation": "Check supplied local credential through the macOS authentication API",
+        "argumentSummary": "Reported PAM-based check. Credential value, victim-side status and underlying account policy are unavailable.",
+        "source": "Entered local credential",
+        "bridge": "Pluggable Authentication Modules",
+        "sink": "Local credential result",
+        "operationResult": "Publisher describes validation logic in the sample.",
+        "independentOutcome": "Successful authentication for a particular victim is unavailable.",
+        "nativeTelemetry": [
+          {
+            "surface": "local-authentication",
+            "producerAndJoin": "Native OS authentication result and target principal"
+          }
+        ],
+        "evidenceLimit": "Static analysis provides capability. Credential checking leaves browser-secret retrieval unresolved.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "steal-mac-01-operation",
+          "route": "macos-collection",
+          "techniques": [],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "local-authentication",
+              "kind": "potential",
+              "note": "Require observed authentication outcome and principal from independent macOS evidence. Native evidence: Native OS authentication result and target principal."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steal-mac-01-store",
+      "anchor": "evidence-steal-mac-01-store",
+      "subject": "macsync",
+      "objective": "Target macOS browser and keychain-related material",
+      "case": "gert-macsync-september-2026-sample",
+      "scope": "Sample analysis",
+      "observationWindow": "September 2026 sample analysis",
+      "cohortEvidence": false,
+      "source": "MAC-GERT",
+      "sourceUrl": "https://securelist.com/macsync-new-version/121383/",
+      "locator": "Stealer module, data categories and helper branch discussion",
+      "operation": "MacSync analyzed sample. Target macOS browser and keychain-related material. Named target classes include browser history, cookies, saved logins and local keychain files. The discussed helper was absent or disabled in analyzed samples. Source: Mac browser or keychain store. Bridge: Collection and secret-store interfaces. Sink: Potentially gathered bytes.",
+      "effect": "Publisher reports sample targeting logic. No proven keychain retrieval result or protection bypass for a victim.",
+      "visibility": "Do not apply the Windows cookie-store detector or promote code in an unavailable helper.",
+      "procedure": {
+        "principalOrProcess": "MacSync analyzed sample",
+        "platformOperation": "Target macOS browser and keychain-related material",
+        "argumentSummary": "Named target classes include browser history, cookies, saved logins and local keychain files. The discussed helper was absent or disabled in analyzed samples.",
+        "source": "Mac browser or keychain store",
+        "bridge": "Collection and secret-store interfaces",
+        "sink": "Potentially gathered bytes",
+        "operationResult": "Publisher reports sample targeting logic.",
+        "independentOutcome": "No proven keychain retrieval result or protection bypass for a victim.",
+        "nativeTelemetry": [
+          {
+            "surface": "browser-read",
+            "producerAndJoin": "Platform-specific file access with successful read, actor and resolved browser profile"
+          },
+          {
+            "surface": "secret-result",
+            "producerAndJoin": "Secret-store or browser authorization and retrieval result with actor/profile linkage"
+          }
+        ],
+        "evidenceLimit": "Do not apply the Windows cookie-store detector or promote code in an unavailable helper.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "steal-mac-01-store-operation",
+          "route": "macos-collection",
+          "techniques": [],
+          "contextTechniques": [
+            "T1555.003",
+            "T1539"
+          ],
+          "surfaces": [
+            {
+              "id": "browser-read",
+              "kind": "potential",
+              "note": "Collect macOS file access with process and profile; Windows Chrome catalog scope does not apply. Native evidence: Platform-specific file access with successful read, actor and resolved browser profile."
+            },
+            {
+              "id": "secret-result",
+              "kind": "corroboration",
+              "note": "Require an authorization and retrieval outcome, distinct from file copy. Native evidence: Secret-store or browser authorization and retrieval result with actor/profile linkage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steal-mac-hnt-01",
+      "anchor": "evidence-steal-mac-hnt-01",
+      "subject": "macsync",
+      "objective": "Launch a local shell stage after a web lure",
+      "case": "hnt-macsync-july-2026",
+      "scope": "Original responder observation",
+      "observationWindow": "July 2026 customer case",
+      "cohortEvidence": false,
+      "source": "MAC-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/fake-claude-macsync",
+      "locator": "Sponsored search results; first-stage execution recovered in Elastic telemetry",
+      "operation": "User-initiated shell context on a Huntress customer Mac. Launch a local shell stage after a web lure. Endpoint telemetry recorded a shell/download operation. Full command and server details are omitted. Source: User and browser journey. Bridge: macOS process execution and network request. Sink: Local shell stage.",
+      "effect": "Original Huntress response recovered evidence of an initial stage. Later behavior described from analysis remains separate from this victim's outcome.",
+      "visibility": "The device was shut down. Do not assume completion of later sample stages.",
+      "procedure": {
+        "principalOrProcess": "User-initiated shell context on a Huntress customer Mac",
+        "platformOperation": "Launch a local shell stage after a web lure",
+        "argumentSummary": "Endpoint telemetry recorded a shell/download operation. Full command and server details are omitted.",
+        "source": "User and browser journey",
+        "bridge": "macOS process execution and network request",
+        "sink": "Local shell stage",
+        "operationResult": "Original Huntress response recovered evidence of an initial stage.",
+        "independentOutcome": "Later behavior described from analysis remains separate from this victim's outcome.",
+        "nativeTelemetry": [
+          {
+            "surface": "process-start",
+            "producerAndJoin": "Endpoint process creation and actor/file identity, using native OS or EDR event records"
+          },
+          {
+            "surface": "process-lineage",
+            "producerAndJoin": "Endpoint process ancestry with stable process and parent instance identifiers"
+          }
+        ],
+        "evidenceLimit": "The device was shut down. Do not assume completion of later sample stages.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "steal-mac-hnt-01-operation",
+          "route": "macos-collection",
+          "techniques": [
+            "T1204"
+          ],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "process-start",
+              "kind": "reported",
+              "note": "Huntress reports original endpoint telemetry for the first stage. Native evidence: Endpoint process creation and actor/file identity, using native OS or EDR event records."
+            },
+            {
+              "id": "process-lineage",
+              "kind": "potential",
+              "note": "Privately correlate process instance with browser and client ingress. Native evidence: Endpoint process ancestry with stable process and parent instance identifiers."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steal-mac-hnt-02",
+      "anchor": "evidence-steal-mac-hnt-02",
+      "subject": "macsync",
+      "objective": "Stage collection output in a local archive",
+      "case": "hnt-macsync-2026-reconstruction",
+      "scope": "Publisher reconstruction",
+      "observationWindow": "Analysis published August 17, 2026",
+      "cohortEvidence": false,
+      "source": "MAC-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/fake-claude-macsync",
+      "locator": "Reverse engineering MacSync; decoded stage's exfiltration function",
+      "operation": "MacSync sample separately reconstructed by Huntress. Stage collection output in a local archive. Huntress's sample analysis describes archive preparation. Original victim-side creation and per-file provenance were unavailable. Source: Analyzed collection output. Bridge: Sample archive packaging logic. Sink: Potential local staged archive.",
+      "effect": "Packaging behavior is described in the publisher's analysis. No network result follows from a local archive.",
+      "visibility": "The controlled reconstruction and the July customer observation are distinct scopes.",
+      "procedure": {
+        "principalOrProcess": "MacSync sample separately reconstructed by Huntress",
+        "platformOperation": "Stage collection output in a local archive",
+        "argumentSummary": "Huntress's sample analysis describes archive preparation. Original victim-side creation and per-file provenance were unavailable.",
+        "source": "Analyzed collection output",
+        "bridge": "Sample archive packaging logic",
+        "sink": "Potential local staged archive",
+        "operationResult": "Packaging behavior is described in the publisher's analysis.",
+        "independentOutcome": "No network result follows from a local archive.",
+        "nativeTelemetry": [
+          {
+            "surface": "archive-staging",
+            "producerAndJoin": "Endpoint filesystem output with file identity, process and creation result"
+          }
+        ],
+        "evidenceLimit": "The controlled reconstruction and the July customer observation are distinct scopes.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "steal-mac-hnt-02-operation",
+          "route": "macos-collection",
+          "techniques": [],
+          "contextTechniques": [
+            "T1041"
+          ],
+          "surfaces": [
+            {
+              "id": "archive-staging",
+              "kind": "potential",
+              "note": "Analyst reconstruction describes the stage. Native evidence: Endpoint filesystem output with file identity, process and creation result."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steal-mac-hnt-02-transfer",
+      "anchor": "evidence-steal-mac-hnt-02-transfer",
+      "subject": "macsync",
+      "objective": "Attempt outbound archive transfer",
+      "case": "hnt-macsync-2026-reconstruction",
+      "scope": "Publisher reconstruction",
+      "observationWindow": "Analysis published August 17, 2026",
+      "cohortEvidence": false,
+      "source": "MAC-HNT",
+      "sourceUrl": "https://www.huntress.com/blog/fake-claude-macsync",
+      "locator": "Reverse engineering MacSync; decoded stage's exfiltration function",
+      "operation": "MacSync sample separately reconstructed by Huntress. Attempt outbound archive transfer. Huntress describes an upload function in the reconstructed sample. Request templates and destinations are omitted. Source: Analyzed collection output. Bridge: Sample outbound transport logic. Sink: Intended remote sink.",
+      "effect": "Upload capability is described. Native receipt for July victim activity was unavailable. Transfer completion and later use remain unverified.",
+      "visibility": "Join the archived object to accepted transmitted bytes or an independent recipient record.",
+      "procedure": {
+        "principalOrProcess": "MacSync sample separately reconstructed by Huntress",
+        "platformOperation": "Attempt outbound archive transfer",
+        "argumentSummary": "Huntress describes an upload function in the reconstructed sample. Request templates and destinations are omitted.",
+        "source": "Analyzed collection output",
+        "bridge": "Sample outbound transport logic",
+        "sink": "Intended remote sink",
+        "operationResult": "Upload capability is described. Native receipt for July victim activity was unavailable.",
+        "independentOutcome": "Transfer completion and later use remain unverified.",
+        "nativeTelemetry": [
+          {
+            "surface": "transfer",
+            "producerAndJoin": "Matching artifact identity and accepted bytes or independent recipient receipt"
+          }
+        ],
+        "evidenceLimit": "Join the archived object to accepted transmitted bytes or an independent recipient record.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "steal-mac-hnt-02-transfer-operation",
+          "route": "macos-collection",
+          "techniques": [],
+          "contextTechniques": [
+            "T1041"
+          ],
+          "surfaces": [
+            {
+              "id": "transfer",
+              "kind": "corroboration",
+              "note": "Require a matching network completion or recipient record for the victim case. Native evidence: Matching artifact identity and accepted bytes or independent recipient receipt."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steal-stadia-01",
+      "anchor": "evidence-steal-stadia-01",
+      "subject": "stadia",
+      "objective": "Register a controlled endpoint in the operator panel",
+      "case": "varonis-stadia-1-1-2-controlled",
+      "scope": "Controlled publisher observation",
+      "observationWindow": "Publisher-controlled observation reported October 22, 2026",
+      "cohortEvidence": false,
+      "source": "STA-VAR",
+      "sourceUrl": "https://www.varonis.com/blog/stealc-returns",
+      "locator": "Inside the panel; screenshot of controlled host registration",
+      "operation": "Varonis test host and Stadia version 1.1.2. Register a controlled endpoint in the operator panel. Agent and panel version 1.1.2 reported. The host was a publisher-controlled observation. Source: Publisher-controlled test agent. Bridge: Application registration. Sink: Operator panel inventory.",
+      "effect": "A test host appeared in the inventory. This supports only the registration outcome in the test.",
+      "visibility": "StealC code lineage does not establish current victim attribution or identity reuse.",
+      "procedure": {
+        "principalOrProcess": "Varonis test host and Stadia version 1.1.2",
+        "platformOperation": "Register a controlled endpoint in the operator panel",
+        "argumentSummary": "Agent and panel version 1.1.2 reported. The host was a publisher-controlled observation.",
+        "source": "Publisher-controlled test agent",
+        "bridge": "Application registration",
+        "sink": "Operator panel inventory",
+        "operationResult": "A test host appeared in the inventory.",
+        "independentOutcome": "This supports only the registration outcome in the test.",
+        "nativeTelemetry": [
+          {
+            "surface": "registration",
+            "producerAndJoin": "Application-side endpoint registration or inventory record"
+          },
+          {
+            "surface": "transfer",
+            "producerAndJoin": "Matching artifact identity and accepted bytes or independent recipient receipt"
+          }
+        ],
+        "evidenceLimit": "StealC code lineage does not establish current victim attribution or identity reuse.",
+        "catalogApplicability": {
+          "assessment": "unassigned",
+          "detector": "No case-level reviewed detector applicability established."
+        }
+      },
+      "relationships": [
+        {
+          "id": "steal-stadia-01-operation",
+          "route": "tooling-handoff",
+          "techniques": [],
+          "contextTechniques": [],
+          "surfaces": [
+            {
+              "id": "registration",
+              "kind": "reported",
+              "note": "Varonis directly observed panel registration. Native evidence: Application-side endpoint registration or inventory record."
+            },
+            {
+              "id": "transfer",
+              "kind": "corroboration",
+              "note": "A registration exchange does not prove transfer of collected artifacts. Native evidence: Matching artifact identity and accepted bytes or independent recipient receipt."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "windows-collection",
+      "anchor": "route-infostealers-windows-collection",
+      "label": "Staged Windows collection",
+      "description": "A supported route starts with user-launched software, followed by process execution and local data-store access. Observing collection does not establish decryption, transfer, or later account use."
+    },
+    {
+      "id": "macos-collection",
+      "anchor": "route-infostealers-macos-collection",
+      "label": "macOS user-context collection",
+      "description": "Scoped reads and authentication evidence differ by platform and secret store. Sample target inventories describe capability; vault and browser decryption outcomes require operation evidence."
+    },
+    {
+      "id": "tooling-handoff",
+      "anchor": "route-infostealers-tooling-handoff",
+      "label": "Optional managed collection and transfer",
+      "description": "A control-plane connection can expose task or session metadata. Correlate individual collection results and transfer independently before attributing downstream use."
+    }
+  ],
+  "sourceIds": [
+    "VID-U42",
+    "MAC-GERT",
+    "STA-VAR",
+    "MAC-HNT"
+  ],
+  "techniques": {
+    "T1204": {
+      "name": "User Execution"
+    },
+    "T1555.003": {
+      "name": "Credentials from Web Browsers"
+    },
+    "T1539": {
+      "name": "Steal Web Session Cookie"
+    },
+    "T1041": {
+      "name": "Exfiltration Over C2 Channel"
+    }
+  }
+}

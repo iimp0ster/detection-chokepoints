@@ -1,0 +1,107 @@
+{
+  "order": [
+    "ransomware",
+    "aitm",
+    "infostealers",
+    "hypervisor-compromise",
+    "identity-domination"
+  ],
+  "studies": {
+    "ransomware": {
+      "title": "Ransomware",
+      "finding": "Encryption, data delivery and extortion can take different routes. Akira and Qilin reporting attributes some file changes to a network file service while execution took place elsewhere.",
+      "defense": "Start with the affected resource. Correlate the file operation to the initiating session and independently verify the effect.",
+      "scope": "Four subjects and seven reconstructions, with separately scoped case and comparator observations.",
+      "history": "April 2026 ransomware research",
+      "historyAnchor": "historical-archive"
+    },
+    "aitm": {
+      "title": "AiTM and phishing kits",
+      "finding": "A relayed session, an approved device grant and a registered device are different observations. The Knight Office case separates rejected replay from directory registration and a later successful sign-in.",
+      "defense": "Join identity acceptance to directory changes and protected application activity using tenant, principal, device and session evidence.",
+      "scope": "Knight Office incident reporting and a separate device-code campaign. Tycoon2FA supplies comparative context.",
+      "history": "April 2026 AiTM and phishing kit research",
+      "historyAnchor": "historical-archive",
+      "differences": [
+        {
+          "title": "Relay captures and acceptance decisions",
+          "text": "Responders attributed Knight Office session capture to a relay. Two replay attempts failed before later successful Windows Hello for Business authentication.",
+          "evidence": "aitm-knight-02"
+        },
+        {
+          "title": "Device authorization is a distinct route",
+          "text": "The reported device-code campaign supports sign-in observations. Its specific grant approval and issuance transactions remain modeled.",
+          "evidence": "aitm-device-01-grant-issuance"
+        }
+      ],
+      "telemetry": "Use separate identity-provider results for authentication and device grants, Entra audit for registration and key state, and application audit for protected resource operations.",
+      "limits": "The relay transport is unresolved. A sign-in or registered device cannot establish token issuance, resource access or a rate across the historical corpus."
+    },
+    "infostealers": {
+      "title": "Infostealers",
+      "finding": "Loader execution, browser-store targeting, local archive staging and accepted transfer require different evidence. Windows and macOS research places each observation at different platform surfaces.",
+      "defense": "Correlate the process, profile and successful read. Verify secret retrieval, egress and later identity use separately.",
+      "scope": "Unit 42's Vidar campaign-linked analysis, an observed first stage in a Huntress MacSync case and separately scoped sample and controlled research.",
+      "history": "April 2026 infostealer research",
+      "historyAnchor": "historical-archive",
+      "differences": [
+        {
+          "title": "Windows collection and local archive staging",
+          "text": "Vidar sample analysis identifies browser targets and ZIP packaging. A published outcome for a specific Chrome profile read or a confirmed delivery is unavailable.",
+          "evidence": "steal-vidar-02-archive"
+        },
+        {
+          "title": "macOS collection and upload capability",
+          "text": "The observed MacSync shell start and the reconstructed upload path have different evidence scopes. The customer case does not establish transfer completion.",
+          "evidence": "steal-mac-hnt-02-transfer"
+        }
+      ],
+      "telemetry": "Join process and profile identity to platform-native file and secret-store events. Confirm accepted transfer at the network or recipient surface.",
+      "limits": "The 43 Vidar samples describe the publisher's sample coverage. Controlled and reconstructed activity supplies no victim or sector denominator."
+    },
+    "hypervisor-compromise": {
+      "title": "Hypervisor compromise",
+      "finding": "ESXi host admission and Proxmox console access expose different operations. A reported host execution leaves datastore modification and per-workload outcome to independent evidence.",
+      "defense": "Collect management and host audit independently and preserve datastore or workload evidence at the affected resource.",
+      "scope": "Kaspersky responder cases involving ESXi in October 2025 and Proxmox in August 2026, with a potentially overlapping BlackNevas report.",
+      "history": "April 2026 hypervisor compromise research",
+      "historyAnchor": "historical-archive",
+      "differences": [
+        {
+          "title": "ESXi host admission precedes process execution",
+          "text": "The responder separated a denied launch, execution-policy change and later host activity. Virtual disk artifacts in a later publication remain a separate evidentiary observation.",
+          "evidence": "virt-esxi-02-exec"
+        },
+        {
+          "title": "Proxmox management console route",
+          "text": "Privileged console requests and cluster activity were reported. The console log does not by itself attribute a host process or file transformation.",
+          "evidence": "virt-proxmox-01-console"
+        }
+      ],
+      "telemetry": "Collect realm principal and node for management ingress, admission result and process identity at the host, and independent storage or workload state.",
+      "limits": "The later BlackNevas report may describe overlapping evidence. Reported Proxmox impact lacks per-workload integrity and native operation joins."
+    },
+    "identity-domination": {
+      "title": "AD and identity domination",
+      "finding": "A linked policy and an accepted cloud sign-in are starting points for separate investigations. Endpoint application, directory persistence and mailbox operations each need evidence at their own resource.",
+      "defense": "Join directory objects to policy application on the affected endpoint. Correlate cloud identities to directory and workload records separately.",
+      "scope": "The April PAYLOAD directory policy case and a separate July to September Microsoft 365 replay campaign.",
+      "history": "April 2026 AD and identity research",
+      "historyAnchor": "historical-archive",
+      "differences": [
+        {
+          "title": "Policy definition, linkage and applied settings",
+          "text": "PAYLOAD policy was cached before endpoint processing. Linkage and SYSVOL content precede the reported visible effects.",
+          "evidence": "id-payload-02-apply"
+        },
+        {
+          "title": "Cloud acceptance, persistence and mailbox use",
+          "text": "Huntress reports device registration, account method changes, mailbox rules and one outbound send. These operations have different resource producers.",
+          "evidence": "id-replay-02-send"
+        }
+      ],
+      "telemetry": "Collect directory object and scope changes, policy version and client processing, Entra decisions and state changes, and independent Exchange workload audit.",
+      "limits": "The cloud campaign counts 497 sign-in events across 79 organizations and at least 48 device registrations. Those units cannot establish a policy-to-cloud chain or conversion rate."
+    }
+  }
+}

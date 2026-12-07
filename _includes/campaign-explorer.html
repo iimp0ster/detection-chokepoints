@@ -1,0 +1,134 @@
+{% assign model = include.model %}
+{% assign corpus = include.corpus %}
+{% assign matrix = include.overlap %}
+<div class="campaign-workbench cp-section-card behavior-workbench trend-investigation lens-graph-workbench" data-campaign-model="{{ model | jsonify | escape }}">
+  <div data-campaign-controls hidden>
+    <div class="campaign-controls" id="ttp-view-toggle">
+      <label>Perspective
+        <select data-campaign-view>
+          <option value="route">Attack routes</option>
+          <option value="overlap">Subject and technique overlap</option>
+          <option value="telemetry">Telemetry coverage</option>
+          <option value="strategy">Detection strategy</option>
+        </select>
+      </label>
+      <label>Objective
+        <select data-campaign-objective>
+          {% for objective in model.objectives %}<option value="{{ objective.id | escape }}"{% if objective.id == "encrypt" %} selected{% endif %}>{{ objective.label | escape }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Route <select data-campaign-route></select></label>
+    </div>
+    <p data-campaign-scope></p>
+    <fieldset class="campaign-sources" data-campaign-lenses hidden>
+      <legend>Available telemetry</legend>
+      {% for source in model.telemetry %}
+      <label><input type="checkbox" value="{{ source[0] | escape }}"> {{ source[1] | escape }}</label>
+      {% endfor %}
+    </fieldset>
+    <div class="campaign-coverage" data-campaign-coverage hidden></div>
+  </div>
+
+  <div id="ttp-graph-view" class="behavior-layout" data-campaign-graph hidden>
+    <div class="behavior-graph" id="ttp-graph-svg-wrap">
+      <span id="ttp-gz-in" class="campaign-fragment"></span><span id="ttp-gz-out" class="campaign-fragment"></span><span id="ttp-gz-reset" class="campaign-fragment"></span>
+      <div id="ttp-graph-svg">{% include lens-graph-canvas.html reveal=true legend="C1 Reviewed catalog candidate with scoped applicability · B1 Boundary with an unassigned detector" %}</div>
+    </div>
+    <aside class="behavior-inspector" aria-label="Campaign evidence inspector">
+      <h3 tabindex="-1" data-campaign-heading>Campaign evidence</h3>
+      <div data-campaign-inspector></div>
+      <p role="status" class="sr-only" data-campaign-status></p>
+    </aside>
+  </div>
+
+  <details id="ttp-grid-view" class="study-disclosure" data-campaign-overlap>
+    <summary id="ttp-overlap-title"><span id="historical-archive">Historical edition · Complete subject and technique overlap</span></summary>
+    <div class="study-disclosure-body">
+      <p>Historical reuse within the April 2026 corpus. The fixed-chain interpretation and universal coverage claims in the original narrative are superseded.</p>
+      <p>Rows show documented membership for the selected ransomware subjects, reviewed through {{ model.corpusCutoff | escape }}. Unknown means the published comparison does not document that subject for this technique. The filter changes the denominator for the table. Route requirements stay the same.</p>
+      <fieldset class="campaign-actors" data-campaign-actors hidden>
+        <legend>Compare subjects</legend>
+        {% for actor in matrix.groups %}<label><input type="checkbox" value="{{ actor.id | escape }}" checked> {{ actor.name | escape }}</label>{% endfor %}
+        <span id="ttp-graph-clear"><button type="button" id="ttp-clear">Reset to all subjects</button></span>
+      </fieldset>
+      <p role="status" data-campaign-count></p>
+      <div class="trend-table-scroll" role="region" aria-label="Published technique overlap" tabindex="0">
+        <table class="study-data-table campaign-matrix">
+          <thead><tr><th scope="col">Technique</th><th scope="col">Documented subjects</th>{% for actor in matrix.groups %}<th scope="col" data-overlap-subject="{{ actor.id | escape }}">{{ actor.name | escape }}</th>{% endfor %}</tr></thead>
+          <tbody>
+          {% for phase in matrix.phases %}
+            {% for row in phase.techniques %}
+            <tr data-overlap-row>
+              <th scope="row">{{ row.id | escape }} {{ row.name | escape }}<small>{{ phase.label | escape }}</small></th>
+              <td data-overlap-count>{{ row.groups.size }} of {{ matrix.groups.size }}</td>
+              {% for actor in matrix.groups %}
+                {% if row.groups contains actor.id %}
+                  {% assign references = corpus.procedures | where: "subject", actor.id | where: "technique", row.id %}
+                  <td data-overlap-subject="{{ actor.id | escape }}" data-documented="true">
+                    {% if references.size > 0 %}Documented{% for procedure in references %} <a href="#procedure-{{ procedure.id | escape }}">{{ procedure.id | escape }}</a>{% endfor %}
+                    {% else %}Aggregate membership{% endif %}
+                  </td>
+                {% else %}
+                  <td data-overlap-subject="{{ actor.id | escape }}" data-documented="false">Unknown</td>
+                {% endif %}
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <details class="study-disclosure" data-campaign-reference open>
+    <summary>Route assumptions and relationship reference</summary>
+    <div class="study-disclosure-body campaign-reference">
+      <h3>Modeled alternatives</h3>
+      <ul>
+      {% for route in model.routes %}
+        {% assign objective = model.objectives | where: "id", route.objective | first %}
+        <li id="campaign-route-{{ route.id | escape }}">
+          <strong>{{ objective.label | escape }} · {{ route.label | escape }}</strong>
+          <p>{{ route.starting | escape }}</p>
+          <ol>{% for id in route.steps %}{% assign edge = model.relationships | where: "id", id | first %}<li><a href="#campaign-relationship-{{ id | escape }}">{{ edge.label | escape }}</a></li>{% endfor %}</ol>
+          {% for handoff in route.handoffs %}{% assign resource = model.nodes | where: "id", handoff.resource | first %}<p>Resource handoff: {{ resource.name | escape }}.</p>{% endfor %}
+        </li>
+      {% endfor %}
+      </ul>
+      <h3>Relationship evidence and catalog placement</h3>
+      <ul>
+      {% for edge in model.relationships %}
+        {% assign source = model.nodes | where: "id", edge.from | first %}
+        {% assign sink = model.nodes | where: "id", edge.to | first %}
+        {% assign operation = model.operations | where: "id", edge.operation | first %}
+        <li id="campaign-relationship-{{ edge.id | escape }}">
+          <strong>{{ source.name | escape }} → {{ edge.label | escape }} → {{ sink.name | escape }}</strong>
+          <p>{{ operation.platform | escape }}. {{ operation.boundary | escape }}.</p>
+          {% if model.context contains edge.id %}<p>Optional investigation context{% if edge.state == "reported" %} · reported extraction{% endif %}.</p>{% endif %}
+          {% if edge.evidence %}<p><a href="#{{ edge.evidence | escape }}" data-campaign-report>See reported procedure</a></p>{% endif %}
+          {% if edge.direct.size > 0 %}<p>Direct observations: {% for id in edge.direct %}{{ model.telemetry[id] | escape }}{% unless forloop.last %}; {% endunless %}{% endfor %}.</p>{% else %}<p>Direct telemetry coverage is unresolved.</p>{% endif %}
+          {% if edge.support.size > 0 %}<p>Corroboration: {% for id in edge.support %}{{ model.telemetry[id] | escape }}{% unless forloop.last %}; {% endunless %}{% endfor %}.</p>{% endif %}
+          <p>{{ edge.limit | escape }}</p>
+          <div data-campaign-placement>
+          {% if edge.catalog %}
+            {% assign catalog = site.data.catalog_terrain_generated[edge.catalog.entry] %}
+            {% assign relation = catalog.relationships[edge.catalog.relationship] %}
+            <p><a href="{{ '/chokepoints/' | append: edge.catalog.entry | append: '/' | relative_url }}#{{ edge.catalog.placement | escape }}">{{ catalog.title | escape }} · {{ relation.placement.claim | escape }}</a></p>
+            {% if edge.catalog.artifact %}
+              {% assign artifact = catalog.artifacts[edge.catalog.artifact] %}
+              {% assign binding = catalog.reviewedBindings | where: "relationship", edge.catalog.relationship | where: "claim", edge.catalog.claim | where: "artifact", edge.catalog.artifact | first %}
+              <p>Reviewed candidate <code>{{ artifact.path | escape }}</code>. {{ binding.coverage | escape }} {{ binding.externalCorrelation | escape }} Campaign applicability and performance are unverified.</p>
+            {% else %}
+              <p>No campaign detector assigned at this boundary.</p>
+            {% endif %}
+          {% else %}
+            <p>No reviewed catalog placement for this relationship.</p>
+          {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+      </ul>
+    </div>
+  </details>
+</div>

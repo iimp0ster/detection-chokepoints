@@ -287,7 +287,7 @@ function renderComponent(component, graphWidth, mobile, options, renderedNodes, 
   const svg = vector('svg', {viewBox: `0 0 ${graphWidth} ${height}`, width: graphWidth, height, 'aria-hidden': 'true'})
   const defs = vector('defs', {})
   const id = `${namespace}-${component.edges[0].index}`
-  for (const state of ['reported', 'contextual', 'unresolved']) {
+  for (const state of new Set(['reported', 'contextual', 'unresolved', ...component.edges.map(edge => edge.state)])) {
     const marker = vector('marker', {id: `arrow-${id}-${state}`, markerWidth: 8, markerHeight: 8, refX: 6, refY: 4, orient: 'auto', markerUnits: 'userSpaceOnUse'})
     marker.append(vector('path', {d: 'M1 1L6 4L1 7', class: `behavior-arrow behavior-state-${state}`}))
     defs.append(marker)

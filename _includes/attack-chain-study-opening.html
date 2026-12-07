@@ -1,0 +1,35 @@
+{% assign latest = include.series.editions[include.series.manifest.current] %}
+{% assign historical = include.series.editions[include.series.manifest.sequence.first] %}
+<header class="study-opening" id="overview">
+  <p class="study-breadcrumb"><a href="{{ '/attack-chains/' | relative_url }}">Attack Chains</a> / {{ include.editorial.title | escape }}</p>
+  <div class="study-opening-grid">
+    <div>
+      <h1>{{ include.editorial.title | escape }}</h1>
+      <p class="study-deck">{{ include.editorial.finding | escape }}</p>
+      <p class="study-decision"><strong>For defenders</strong> {{ include.editorial.defense | escape }}</p>
+    </div>
+    <dl class="study-scope">
+      <div><dt>Current research edition</dt><dd><a href="#edition-{{ latest.id | escape }}">{{ latest.title | escape }}</a></dd></div>
+      <div><dt>Source population</dt><dd>{{ include.editorial.scope | escape }}</dd></div>
+      <div><dt>Observation scope</dt><dd>{{ latest.observationWindow | escape }}</dd></div>
+      <div><dt>Historical research available</dt><dd><a href="#{{ include.editorial.historyAnchor | escape }}">{{ include.editorial.history | escape }}</a> · {{ historical.memberships | size }} recorded technique rows</dd></div>
+    </dl>
+  </div>
+</header>
+{% include trend-study-navigation.html entries="research-findings|Research findings;research-history|Research history;compare-editions|Edition comparison;current-procedures|Procedure evidence;historical-archive|Historical archive" %}
+<article class="study-article" aria-label="Contemporary research">
+  <section class="study-chapter" aria-labelledby="research-findings">
+    <h2 id="research-findings">What the evidence supports</h2>
+    <div class="evolution-findings">
+      {% for difference in include.editorial.differences %}
+      <section class="cp-section-card">
+        <h3><a href="#evidence-{{ difference.evidence | escape }}">{{ difference.title | escape }}</a></h3>
+        <p>{{ difference.text | escape }}</p>
+      </section>
+      {% endfor %}
+    </div>
+    <p><strong>Observation surfaces</strong> {{ include.editorial.telemetry | escape }}</p>
+    <p><strong>Evidence limits</strong> {{ include.editorial.limits | escape }}</p>
+  </section>
+  {% include attack-chain-editions.html series=include.series archive=include.editorial.historyAnchor %}
+</article>

@@ -1,0 +1,989 @@
+{
+  "id": "2026-12-06-candidate",
+  "title": "December 2026 research",
+  "status": "Contemporary edition",
+  "previous": "2026-04-12",
+  "schemaVersion": 2,
+  "publicationDate": null,
+  "reviewDate": "2026-12-06",
+  "attackVersion": null,
+  "observationWindow": "Published in 2026; core incident windows vary and include 2025 activity.",
+  "sourceScope": "Seven original-investigator reconstructions across four subjects. Cross-publisher identity is unresolved for one reconstruction.",
+  "inclusion": "Discrete original investigator evidence with a scoped technique or outcome. Older incidents and samples are separately labeled.",
+  "datasetDigest": "16259de4a26f71b1aaf2cfaff09775301040a7973b7ce1b02761ce0ceff09850",
+  "reportReferences": null,
+  "independentIncidents": null,
+  "reconstructions": 7,
+  "procedures": 21,
+  "population": [
+    {
+      "id": "akira",
+      "name": "Akira"
+    },
+    {
+      "id": "qilin",
+      "name": "Qilin"
+    },
+    {
+      "id": "gentlemen",
+      "name": "The Gentlemen"
+    },
+    {
+      "id": "inc",
+      "name": "INC Ransom"
+    }
+  ],
+  "limitations": "Published source density and extraction differences make quantitative temporal change unassessable.",
+  "routes": [
+    {
+      "id": "local-encryption",
+      "label": "Local file encryption",
+      "description": "Modeled route. Files are mutated by a workload using local file access. Encryption requires an independently supported effect.",
+      "anchor": "route-local-encryption"
+    },
+    {
+      "id": "remote-file-encryption",
+      "label": "Network file-service modification",
+      "description": "Modeled route. A source sends a file-service request and the destination authorizes and applies a write. The Akira and Qilin routes are responder-attributed; native transaction and independent integrity records were unavailable for review.",
+      "anchor": "route-remote-file-encryption"
+    },
+    {
+      "id": "remote-execution",
+      "label": "Workload execution at the destination",
+      "description": "Modeled route. A remote control or policy interface reaches the target. Confirm destination execution and independently verify subsequent work.",
+      "anchor": "route-remote-execution"
+    },
+    {
+      "id": "recovery-inhibition",
+      "label": "Recovery interference",
+      "description": "Modeled route. Assess effective changes to recoverable objects. An administrative request can fail and encryption can use other routes.",
+      "anchor": "route-recovery-inhibition"
+    },
+    {
+      "id": "protection-state",
+      "label": "Protection and service state",
+      "description": "Modeled route. Correlate the state change and its cause. Loss of protection can follow boot mode or local control. An incompatible sensor can be absent throughout.",
+      "anchor": "route-protection-state"
+    },
+    {
+      "id": "theft-extortion",
+      "label": "Theft-based extortion",
+      "description": "Modeled route. Separate collection, transfer, demand and disclosure. The FBI documents an extortion pattern without reliance on encryption.",
+      "anchor": "route-theft-extortion"
+    },
+    {
+      "id": "credential-access",
+      "label": "Local credential access",
+      "description": "Modeled route. Existing authorization can precede the case. Confirm object access or credential evidence before mapping a local dumping route.",
+      "anchor": "route-credential-access"
+    }
+  ],
+  "records": [
+    {
+      "id": "ak-web-01",
+      "case": "srm-webcam",
+      "subject": "akira",
+      "scope": "Comparator or sample",
+      "objective": "Data encryption. Operator reachable on Windows network.",
+      "operation": "Windows server, protected by EDR, received a password-protected archive containing the encryptor. This preceded the shift in execution location.",
+      "effect": "EDR quarantined the archive before extraction and deployment.",
+      "visibility": "Endpoint quarantine proves blocked artifact deployment on this host. It gives no prediction for other execution locations. SRM-AKIRA, attempted Windows deployment.",
+      "source": "SRM-AKIRA",
+      "sourceUrl": "https://www.s-rminform.com/latest-thinking/camera-off-akira-deploys-ransomware-via-webcam",
+      "anchor": "evidence-ak-web-01",
+      "cohortEvidence": false,
+      "relationships": [
+        {
+          "route": "local-encryption",
+          "techniques": [],
+          "surfaces": [
+            {
+              "id": "endpoint",
+              "kind": "reported",
+              "note": "The protected server's EDR quarantined the archive. This is a blocked deployment, with no execution established."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ak-web-02",
+      "case": "srm-webcam",
+      "subject": "akira",
+      "scope": "Comparator or sample",
+      "objective": "Data encryption. Unmanaged lightweight Linux webcam with network reachability to impacted server.",
+      "operation": "S-RM attributed Linux locker execution to an unmanaged webcam and SMB traffic to the impacted server. The webcam, file service and target files are the modeled source, bridge and sink.",
+      "effect": "S-RM reported encryption of network files. The public account lacks a per-file transaction and an independent integrity trace.",
+      "visibility": "Candidate destination Detailed File Share, object audit and independent integrity evidence. The article gives no session principal, per-file write trace or receiving process ancestry. SRM-AKIRA, “Pivoting to a webcam.”",
+      "source": "SRM-AKIRA",
+      "sourceUrl": "https://www.s-rminform.com/latest-thinking/camera-off-akira-deploys-ransomware-via-webcam",
+      "anchor": "evidence-ak-web-02",
+      "cohortEvidence": false,
+      "relationships": [
+        {
+          "route": "remote-file-encryption",
+          "techniques": [
+            "T1486"
+          ],
+          "surfaces": [
+            {
+              "id": "file-service",
+              "kind": "potential",
+              "note": "The responder attributed the route to SMB. Detailed File Share audit is a candidate observation surface."
+            },
+            {
+              "id": "file-service",
+              "kind": "corroboration",
+              "note": "Native transactions are required to join the session, authorization decision and requested operation."
+            },
+            {
+              "id": "storage",
+              "kind": "corroboration",
+              "note": "Independent destination file state is required to verify the outcome at file level."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ak-boot-01",
+      "case": "hnt-2026-08",
+      "subject": "akira",
+      "scope": "Candidate incident",
+      "objective": "Impair defenses. An operator with access to a Windows host.",
+      "operation": "Boot-configuration change and restart entered Safe Mode with Networking. Boot telemetry preceded failed Defender service start.",
+      "effect": "Kernel-Boot 27 and Kernel-General 12 establish boot mode. Defender 3002 records a failed start for real-time protection.",
+      "visibility": "Correlate boot and service health and retain an out-of-band timeline. Scoped EDR state is distinct from a direct security policy change. HUNT-AKIRA-BOOT, “The Safe Mode Play.”",
+      "source": "HUNT-AKIRA-BOOT",
+      "sourceUrl": "https://www.huntress.com/blog/akira-hits-safe-mode-ransomware-rebooting-around-edr",
+      "anchor": "evidence-ak-boot-01",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "protection-state",
+          "techniques": [
+            "T1562.001"
+          ],
+          "surfaces": [
+            {
+              "id": "endpoint",
+              "kind": "reported",
+              "note": "Kernel boot events record Safe Mode with Networking."
+            },
+            {
+              "id": "service",
+              "kind": "reported",
+              "note": "Defender logged the real-time protection start failure."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ak-boot-02",
+      "case": "hnt-2026-08",
+      "subject": "akira",
+      "scope": "Candidate incident",
+      "objective": "Attempt encryption after the sensor gap opened.",
+      "operation": "The Akira process started at 06:34:29 UTC. Child activity and System 26 memory errors followed in the same interval. Defender later detected the binary.",
+      "effect": "Quarantine succeeded at 08:12:28 UTC after the 08:10:38 UTC normal reboot. Responder treats unsuccessful encryption as probable.",
+      "visibility": "Product verdict and cleanup events establish quarantine. The memory errors are a reported explanation, with no independent causal experiment or complete per-file outcome. HUNT-AKIRA-BOOT, “The Self-Own,” Figure 6.",
+      "source": "HUNT-AKIRA-BOOT",
+      "sourceUrl": "https://www.huntress.com/blog/akira-hits-safe-mode-ransomware-rebooting-around-edr",
+      "anchor": "evidence-ak-boot-02",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "local-encryption",
+          "techniques": [],
+          "surfaces": [
+            {
+              "id": "endpoint",
+              "kind": "reported",
+              "note": "Process start, memory errors, and later quarantine were reported."
+            },
+            {
+              "id": "storage",
+              "kind": "corroboration",
+              "note": "Per-file evidence would resolve whether encryption succeeded."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ak-post-01",
+      "case": "hnt-2026-09",
+      "subject": "akira",
+      "scope": "Candidate incident",
+      "objective": "Defense impairment after recorded RDP access.",
+      "operation": "Windows Event Logs and Bitdefender console evidence precede SCM 7036 stops for four Bitdefender services.",
+      "effect": "Effective service state changed to stopped.",
+      "visibility": "Exact catalog relationship is ransomware-service-manipulation → configuration_change/status → place-status → claim-status. The reviewed Research artifact is scoped to the state event. Cause, complete protection state and detector firing in this case remain unmeasured. HUNT-AKIRA-POST, “The Investigation.”",
+      "source": "HUNT-AKIRA-POST",
+      "sourceUrl": "https://www.huntress.com/blog/mapping-akira-ransomware-attack",
+      "anchor": "evidence-ak-post-01",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "protection-state",
+          "techniques": [
+            "T1562.001",
+            "T1489"
+          ],
+          "surfaces": [
+            {
+              "id": "service",
+              "kind": "reported",
+              "note": "SCM 7036 documents four stopped Bitdefender services."
+            },
+            {
+              "id": "service",
+              "kind": "reviewed-detector",
+              "note": "Reviewed SCM state predicate covers the status event. Detector firing and protection impact remain unmeasured.",
+              "catalog": "ransomware-service-manipulation",
+              "placement": "place-status"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ak-post-02",
+      "case": "hnt-2026-09",
+      "subject": "akira",
+      "scope": "Candidate incident",
+      "objective": "Possible local credential collection. Start after control of a Windows endpoint.",
+      "operation": "Responder found execution of ProcDump after service stops.",
+      "effect": "Responder assessed LSASS dumping as plausible.",
+      "visibility": "Process execution and temporal order alone establish neither LSASS access nor dump success. Catalog LSASS fresh access is context. HUNT-AKIRA-POST, “The Investigation.”",
+      "source": "HUNT-AKIRA-POST",
+      "sourceUrl": "https://www.huntress.com/blog/mapping-akira-ransomware-attack",
+      "anchor": "evidence-ak-post-02",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "credential-access",
+          "techniques": [
+            "T1003.001"
+          ],
+          "surfaces": [
+            {
+              "id": "endpoint",
+              "kind": "reported",
+              "note": "The responder found ProcDump execution."
+            },
+            {
+              "id": "endpoint",
+              "kind": "corroboration",
+              "note": "A handle or object-access record is needed to substantiate LSASS access."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ak-post-03",
+      "case": "hnt-2026-09",
+      "subject": "akira",
+      "scope": "Candidate incident",
+      "objective": "Data encryption and separately recovery interference.",
+      "operation": "Reconstructed Registry/Shellbag artifacts and Akira log aligned with target folder activity. A concurrent PowerShell operation removed volume shadow copies per Huntress.",
+      "effect": "Responder found an impacted organization and evidence of locker execution.",
+      "visibility": "Correlate reported locker target with actual file effects and restoration inventory. No recorded locker command line or proven parent for the recovery operation. HUNT-AKIRA-POST, “Background” and “The Investigation.”",
+      "source": "HUNT-AKIRA-POST",
+      "sourceUrl": "https://www.huntress.com/blog/mapping-akira-ransomware-attack",
+      "anchor": "evidence-ak-post-03",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "local-encryption",
+          "techniques": [],
+          "surfaces": [
+            {
+              "id": "endpoint",
+              "kind": "reported",
+              "note": "Registry, Shellbag and locker log artifacts support local execution."
+            },
+            {
+              "id": "storage",
+              "kind": "corroboration",
+              "note": "Correlate the reported target to file effects."
+            }
+          ]
+        },
+        {
+          "route": "recovery-inhibition",
+          "techniques": [
+            "T1059",
+            "T1490"
+          ],
+          "surfaces": [
+            {
+              "id": "endpoint",
+              "kind": "reported",
+              "note": "A concurrent PowerShell operation was reported."
+            },
+            {
+              "id": "recovery",
+              "kind": "reported",
+              "note": "The responder reported volume shadow-copy removal."
+            },
+            {
+              "id": "recovery",
+              "kind": "corroboration",
+              "note": "Recovery inventory can corroborate affected recovery objects."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qi-sample-01",
+      "case": "arete-sample",
+      "subject": "qilin",
+      "scope": "Comparator or sample",
+      "objective": "Preparation in an authorized Windows sample-analysis environment.",
+      "operation": "Arete observed a configured list of services and processes the encryptor can stop before encryption. Its argument table documents distinct switches to omit each action.",
+      "effect": "A configurable preparation branch exists in the sample.",
+      "visibility": "SCM requests and state need separate records. Scope ransomware-service-manipulation as candidate context. No per-incident execution, success or detector result derives from sample configuration. ARETE-QILIN, argument table and “Stop Services and Processes.”",
+      "source": "ARETE-QILIN",
+      "sourceUrl": "https://areteir.com/resources/malware-spotlight-qilin-ransomware",
+      "anchor": "evidence-qi-sample-01",
+      "cohortEvidence": false,
+      "relationships": [
+        {
+          "route": "protection-state",
+          "techniques": [
+            "T1489"
+          ],
+          "surfaces": [
+            {
+              "id": "service",
+              "kind": "potential",
+              "note": "Sample controls can omit process or service stopping. SCM would show requests or state transitions in an incident."
+            },
+            {
+              "id": "service",
+              "kind": "corroboration",
+              "note": "Independent effective service state is required to verify the result."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qi-sample-02",
+      "case": "arete-sample",
+      "subject": "qilin",
+      "scope": "Comparator or sample",
+      "objective": "Recovery interference and concealment.",
+      "operation": "Separate capabilities attempt volume-shadow-copy deletion and Windows log clearing. Target selection uses local and network scope controls.",
+      "effect": "Sample behavior per Arete. A simulated mode is documented without file modification.",
+      "visibility": "Confirm recovery-object state, audit clear events, and file integrity separately. No universal service-stop or recovery prerequisite is established. ARETE-QILIN, Technical Analysis and argument table.",
+      "source": "ARETE-QILIN",
+      "sourceUrl": "https://areteir.com/resources/malware-spotlight-qilin-ransomware",
+      "anchor": "evidence-qi-sample-02",
+      "cohortEvidence": false,
+      "relationships": [
+        {
+          "route": "recovery-inhibition",
+          "techniques": [],
+          "surfaces": [
+            {
+              "id": "recovery",
+              "kind": "potential",
+              "note": "Sample analysis describes attempted recovery interference."
+            },
+            {
+              "id": "recovery",
+              "kind": "corroboration",
+              "note": "Independent recovery state would establish the outcome."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qi-power-01",
+      "case": "cpr-power",
+      "subject": "qilin",
+      "scope": "Candidate incident",
+      "objective": "Data encryption after existing enterprise access.",
+      "operation": "Check Point attributed remote encryption to SMB administrative shares after activity on the file and backup servers.",
+      "effect": "Responder reported a reboot that interrupted local encryption, while the backup-server run continued and reportedly affected VM, branch-server and application files.",
+      "visibility": "Check Point described endpoint and forensic artifacts. Native share transactions and independent destination integrity evidence remain unavailable. Figure 8 and the prose disagree on calendar dates. CPR-QILIN pp. 25–28.",
+      "source": "CPR-QILIN",
+      "sourceUrl": "https://research.checkpoint.com/2026/cyber-security-report-2026/",
+      "anchor": "evidence-qi-power-01",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "local-encryption",
+          "techniques": [
+            "T1486"
+          ],
+          "surfaces": [
+            {
+              "id": "endpoint",
+              "kind": "potential",
+              "note": "The responder described a reboot interrupting local encryption. Host lifecycle telemetry could verify the timing."
+            },
+            {
+              "id": "storage",
+              "kind": "corroboration",
+              "note": "Independent destination file integrity remains unavailable."
+            }
+          ]
+        },
+        {
+          "route": "remote-file-encryption",
+          "techniques": [
+            "T1486"
+          ],
+          "surfaces": [
+            {
+              "id": "file-service",
+              "kind": "potential",
+              "note": "Check Point attributed remote activity to SMB administrative shares."
+            },
+            {
+              "id": "file-service",
+              "kind": "corroboration",
+              "note": "Native share transactions are unavailable in the reviewed account."
+            },
+            {
+              "id": "storage",
+              "kind": "corroboration",
+              "note": "Independent destination integrity evidence is unavailable."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qi-power-02",
+      "case": "cpr-power",
+      "subject": "qilin",
+      "scope": "Candidate incident",
+      "objective": "Data transfer and recovery interference as separate objectives.",
+      "operation": "Check Point places MEGAsync transfer and backup-server tampering before encryptor deployment. The study uses relative order because the calendar labels conflict.",
+      "effect": "Reported transfer and backup changes.",
+      "visibility": "Retain transfer destination provenance and before/after recovery evidence. The release's Figure 8 and prose calendar labels differ, and no timing derivation uses them. CPR-QILIN Figure 8 and case sections.",
+      "source": "CPR-QILIN",
+      "sourceUrl": "https://research.checkpoint.com/2026/cyber-security-report-2026/",
+      "anchor": "evidence-qi-power-02",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "recovery-inhibition",
+          "techniques": [
+            "T1490"
+          ],
+          "surfaces": [
+            {
+              "id": "recovery",
+              "kind": "potential",
+              "note": "The responder reported backup tampering before encryption. The native recovery records were unavailable for review."
+            },
+            {
+              "id": "recovery",
+              "kind": "corroboration",
+              "note": "Match before and after recovery state."
+            }
+          ]
+        },
+        {
+          "route": "theft-extortion",
+          "techniques": [],
+          "surfaces": [
+            {
+              "id": "transfer",
+              "kind": "potential",
+              "note": "The timeline attributes transfer to MEGAsync."
+            },
+            {
+              "id": "transfer",
+              "kind": "corroboration",
+              "note": "Verify receipt and the destination's provenance independently."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ge-cpr-01",
+      "case": "cpr-gent",
+      "subject": "gentlemen",
+      "scope": "Candidate incident",
+      "objective": "Expand execution after verified control of a domain controller with Domain Admin-level privileges.",
+      "operation": "From the controller, Cobalt Strike payloads were written to remote administrative shares and executed via RPC. Check Point reports repeated execution artifacts across hosts.",
+      "effect": "Reported remote execution. The initial access vector is unresolved.",
+      "visibility": "Use share writes, service or RPC request, and destination workload evidence as separate observations. Exact remote-execution-tools registration or activation placement stays conditional on native producer evidence. CPR-GENT, “Remote Execution and Early Discovery.”",
+      "source": "CPR-GENT",
+      "sourceUrl": "https://research.checkpoint.com/2026/dfir-report-the-gentlemen/",
+      "anchor": "evidence-ge-cpr-01",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "remote-execution",
+          "techniques": [
+            "T1569.002"
+          ],
+          "surfaces": [
+            {
+              "id": "endpoint",
+              "kind": "reported",
+              "note": "Check Point reported execution artifacts at multiple destinations."
+            },
+            {
+              "id": "file-service",
+              "kind": "potential",
+              "note": "Administrative-share staging could be observed through destination audit."
+            },
+            {
+              "id": "service",
+              "kind": "corroboration",
+              "note": "Identify the native activation or registration producer before mapping a catalog predicate."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ge-cpr-02",
+      "case": "cpr-gent",
+      "subject": "gentlemen",
+      "scope": "Candidate incident",
+      "objective": "Data encryption on domain-joined systems.",
+      "operation": "Check Point reports Group Policy distribution, execution at policy refresh and near-simultaneous encryption. Controller policy → policy distribution → domain-joined destinations.",
+      "effect": "Observed incident outcome in the publisher reconstruction.",
+      "visibility": "Use GPO modification, refresh and destination process/file observations. Do not infer the exact built-in flag, task XML or process lineage. CPR-GENT, “Impact.”",
+      "source": "CPR-GENT",
+      "sourceUrl": "https://research.checkpoint.com/2026/dfir-report-the-gentlemen/",
+      "anchor": "evidence-ge-cpr-02",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "remote-execution",
+          "techniques": [
+            "T1569.002"
+          ],
+          "surfaces": [
+            {
+              "id": "policy",
+              "kind": "potential",
+              "note": "The responder described Group Policy distribution at refresh. Policy modification and delivery are candidate observations."
+            },
+            {
+              "id": "endpoint",
+              "kind": "corroboration",
+              "note": "Confirm the destination process and execution lineage separately."
+            },
+            {
+              "id": "storage",
+              "kind": "corroboration",
+              "note": "Destination file evidence would corroborate the stated encryption result."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ge-sample-01",
+      "case": "ms-sample",
+      "subject": "gentlemen",
+      "scope": "Comparator or sample",
+      "objective": "Data encryption capability under a valid build-specific execution context.",
+      "operation": "Sample supports local volumes under SYSTEM and a share branch using session access, separately or with child processes for each branch.",
+      "effect": "Binary analysis of branches.",
+      "visibility": "Join execution token and process lineage for local behavior, and authorized destination file operations for network behavior. These branches do not establish use in the Check Point or Huntress cases. MS-GENT, “Command-line argument processing” and “File encryption.”",
+      "source": "MS-GENT",
+      "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/05/28/the-gentlemen-ransomware-dissecting-a-self-propagating-go-encryptor/",
+      "anchor": "evidence-ge-sample-01",
+      "cohortEvidence": false,
+      "relationships": [
+        {
+          "route": "remote-file-encryption",
+          "techniques": [],
+          "surfaces": [
+            {
+              "id": "identity",
+              "kind": "potential",
+              "note": "The sample has a share branch using session access."
+            },
+            {
+              "id": "file-service",
+              "kind": "corroboration",
+              "note": "Candidate destination operations would establish network behavior in an incident."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ge-sample-02",
+      "case": "ms-sample",
+      "subject": "gentlemen",
+      "scope": "Comparator or sample",
+      "objective": "Expand execution when propagation is selected and prerequisites exist.",
+      "operation": "Microsoft identifies distinct deployment mechanisms and separate remote execution attempts.",
+      "effect": "Sample code and analysis, independent of operator-selected mechanisms reported elsewhere.",
+      "visibility": "Distinct route telemetry. File copy, task registration, service activation and successful destination execution each need evidence. MS-GENT, “Phase 5: Payload deployment.”",
+      "source": "MS-GENT",
+      "sourceUrl": "https://www.microsoft.com/en-us/security/blog/2026/05/28/the-gentlemen-ransomware-dissecting-a-self-propagating-go-encryptor/",
+      "anchor": "evidence-ge-sample-02",
+      "cohortEvidence": false,
+      "relationships": [
+        {
+          "route": "remote-execution",
+          "techniques": [],
+          "surfaces": [
+            {
+              "id": "task",
+              "kind": "potential",
+              "note": "One candidate producer for sample-described deployment behavior."
+            },
+            {
+              "id": "endpoint",
+              "kind": "corroboration",
+              "note": "Destination execution evidence is needed to establish an actual outcome."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ge-hnt-01",
+      "case": "hnt-2026-04",
+      "subject": "gentlemen",
+      "scope": "Candidate incident",
+      "objective": "Attempt then achieve local encryption on a Windows organization.",
+      "operation": "First local attempt followed a compromised-account RDP session. Later, the encryptor selected from NETLOGON ran as SYSTEM through Configuration Manager Client.",
+      "effect": "Defender detection with failed remediation (1118), encrypted files and ransom note.",
+      "visibility": "This report identifies a destination process and principal. The initiating distribution mechanism and its identity remain unresolved. This is not proof of GPO, RPC or the implant's self-propagation. HUNT-GENT, “A shipping and transportation org incident,” Figure 1.",
+      "source": "HUNT-GENT",
+      "sourceUrl": "https://www.huntress.com/blog/the-gentlemen-ransomware-defense-evasion-ttps",
+      "anchor": "evidence-ge-hnt-01",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "local-encryption",
+          "techniques": [
+            "T1486"
+          ],
+          "surfaces": [
+            {
+              "id": "endpoint",
+              "kind": "reported",
+              "note": "Defender logged detection and failed remediation."
+            },
+            {
+              "id": "storage",
+              "kind": "potential",
+              "note": "Responder reported encrypted files and a ransom note."
+            }
+          ]
+        },
+        {
+          "route": "remote-execution",
+          "techniques": [],
+          "surfaces": [
+            {
+              "id": "endpoint",
+              "kind": "reported",
+              "note": "Huntress identifies the destination Configuration Manager process."
+            },
+            {
+              "id": "identity",
+              "kind": "corroboration",
+              "note": "The execution principal was reported as SYSTEM. Session or identity records are needed to attribute the initiating operator."
+            },
+            {
+              "id": "policy",
+              "kind": "corroboration",
+              "note": "If testing the Group Policy hypothesis, verify delivery independently. The initiating distribution mechanism is unresolved."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ge-hnt-02",
+      "case": "hnt-2026-05",
+      "subject": "gentlemen",
+      "scope": "Candidate incident",
+      "objective": "Encryption attempts and impairment.",
+      "operation": "Defender identified an early encryptor attempt. Surviving Windows and PowerShell logs documented selected event-log clears and commands aimed at disabling Defender and adding exclusions. Repeating task artifacts included action-launch failures.",
+      "effect": "Report describes May 15 file encryption and surviving failed task-launch records.",
+      "visibility": "Defender requests, effective protection state, different task execution outcomes and file changes require separate corroboration. Exact time of task registration and causal link to encryption unresolved. HUNT-GENT, “May attack targets a construction company.”",
+      "source": "HUNT-GENT",
+      "sourceUrl": "https://www.huntress.com/blog/the-gentlemen-ransomware-defense-evasion-ttps",
+      "anchor": "evidence-ge-hnt-02",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "local-encryption",
+          "techniques": [],
+          "surfaces": [
+            {
+              "id": "storage",
+              "kind": "potential",
+              "note": "Huntress reports file encryption."
+            },
+            {
+              "id": "storage",
+              "kind": "corroboration",
+              "note": "Independently assess affected file state."
+            }
+          ]
+        },
+        {
+          "route": "protection-state",
+          "techniques": [
+            "T1059",
+            "T1562.001"
+          ],
+          "surfaces": [
+            {
+              "id": "endpoint",
+              "kind": "reported",
+              "note": "Surviving PowerShell and Windows logs support the reported requests."
+            },
+            {
+              "id": "service",
+              "kind": "corroboration",
+              "note": "Effective protection state needs separate confirmation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inc-hnt-01",
+      "case": "hnt-2026-08-inc",
+      "subject": "inc",
+      "scope": "Candidate incident",
+      "objective": "Expand execution from already compromised identity context.",
+      "operation": "Huntress observed additional task registration on several endpoints and reported remote temporary tasks used for execution. An AnyDesk deployment is also reported.",
+      "effect": "Task-mediated destination execution reported. Initial access unavailable.",
+      "visibility": "Task Scheduler registration/action and destination process events are separate. Canonical scheduled-task registration binding applies only to its declared predicates. Broker involvement is a hypothesis. HUNT-INC, “The next attack phase.”",
+      "source": "HUNT-INC",
+      "sourceUrl": "https://www.huntress.com/blog/two-inc-ransom-notes",
+      "anchor": "evidence-inc-hnt-01",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "remote-execution",
+          "techniques": [
+            "T1569.002"
+          ],
+          "surfaces": [
+            {
+              "id": "task",
+              "kind": "reported",
+              "note": "Huntress described temporary tasks and additional registrations."
+            },
+            {
+              "id": "endpoint",
+              "kind": "corroboration",
+              "note": "Join registrations to action and destination process evidence."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inc-hnt-02",
+      "case": "hnt-2026-08-inc",
+      "subject": "inc",
+      "scope": "Candidate incident",
+      "objective": "Impair defenses and deploy encryptor.",
+      "operation": "Responder ties a loader to a vulnerable kernel-driver service on a domain controller; later case evidence includes INC deployment and two differing ransom notes.",
+      "effect": "The organization was impacted across at least 175 endpoints. The gap between early and later activity was 17 days.",
+      "visibility": "Driver load, protection degradation and encrypted-file effect must be established independently. The second note claims collection, and the claim does not prove external transfer or disclosure. HUNT-INC, Background and “The next attack phase.”",
+      "source": "HUNT-INC",
+      "sourceUrl": "https://www.huntress.com/blog/two-inc-ransom-notes",
+      "anchor": "evidence-inc-hnt-02",
+      "cohortEvidence": true,
+      "relationships": [
+        {
+          "route": "protection-state",
+          "techniques": [
+            "T1562.001"
+          ],
+          "surfaces": [
+            {
+              "id": "service",
+              "kind": "potential",
+              "note": "Huntress attributed loader activity to a driver service."
+            },
+            {
+              "id": "service",
+              "kind": "corroboration",
+              "note": "Determine whether the protective service was affected."
+            }
+          ]
+        },
+        {
+          "route": "theft-extortion",
+          "techniques": [],
+          "surfaces": [
+            {
+              "id": "transfer",
+              "kind": "corroboration",
+              "note": "The note's collection claim requires independent transfer and destination records."
+            }
+          ]
+        },
+        {
+          "route": null,
+          "techniques": [
+            "T1486"
+          ],
+          "surfaces": [
+            {
+              "id": "storage",
+              "kind": "corroboration",
+              "note": "Deployment and impact were described without a verified file-level effect or execution route."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sp-ncc-01",
+      "case": "ncc-safepay",
+      "subject": "safepay",
+      "scope": "Comparator or sample",
+      "objective": "Data encryption from compromised Windows access.",
+      "operation": "NCC reconstructs batch-driven interaction with file shares and servers and subsequent encryptor use. It reports successful RDP connections in the incident.",
+      "effect": "Publisher reports encryption.",
+      "visibility": "Locate execution host and successful write semantics before assigning the network file-service route. An accessed share or successful RDP session does not by itself bind the encryptor's destination. NCC-SAFEPAY, Discovery, Lateral Movement and Impact.",
+      "source": "NCC-SAFEPAY",
+      "sourceUrl": "https://www.nccgroup.com/research/weak-passwords-led-to-safepay-ransomware-yet-again/",
+      "anchor": "evidence-sp-ncc-01",
+      "cohortEvidence": false,
+      "relationships": [
+        {
+          "route": "remote-file-encryption",
+          "techniques": [],
+          "surfaces": [
+            {
+              "id": "file-service",
+              "kind": "potential",
+              "note": "NCC reports interaction with shares; execution placement is unresolved."
+            },
+            {
+              "id": "storage",
+              "kind": "corroboration",
+              "note": "Verify successful remote write and file effects separately."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ext-srg-01",
+      "case": "fbi-pattern",
+      "subject": "silent-ransom",
+      "scope": "Comparator or sample",
+      "objective": "Theft-based extortion.",
+      "operation": "FBI describes data theft followed by a demand with a threat to publish or sell. It says the group operates without relying on file encryption.",
+      "effect": "Attributed operating pattern from multiple investigations.",
+      "visibility": "Preserve collection, external transfer and demand as distinct evidence. Actual disclosure requires independent evidence, and the advisory does not give a case denominator. FBI-SRG, Summary and TTPs.",
+      "source": "FBI-SRG",
+      "sourceUrl": "https://www.ic3.gov/CSA/2026/260526.pdf",
+      "anchor": "evidence-ext-srg-01",
+      "cohortEvidence": false,
+      "relationships": [
+        {
+          "route": "theft-extortion",
+          "techniques": [],
+          "surfaces": [
+            {
+              "id": "transfer",
+              "kind": "potential",
+              "note": "The advisory describes a pattern of theft and demand."
+            },
+            {
+              "id": "transfer",
+              "kind": "corroboration",
+              "note": "Independent source and destination evidence would establish transfer and distinguish disclosure."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "techniques": {
+    "T1059": {
+      "observed": "PowerShell activity in separate Akira and Gentlemen reconstructions.",
+      "status": "Persistent documentation"
+    },
+    "T1490": {
+      "observed": "Recovery interference was documented for Akira and Qilin at different resources.",
+      "status": "Persistent documentation"
+    },
+    "T1486": {
+      "observed": "Responders reported encryption on local and network file routes. Native SMB transaction and independent integrity evidence were unavailable for review. INC describes deployment and impact with weaker file-level detail.",
+      "status": "Changed observation surface"
+    },
+    "T1569.002": {
+      "observed": "RPC, Group Policy and task pathways are documented. Membership in the original PsExec row is unestablished.",
+      "status": "Not comparable"
+    },
+    "T1562.001": {
+      "observed": "Boot-driven sensor loss, stopped services, Defender commands and a driver service need distinct evidence.",
+      "status": "Not comparable"
+    },
+    "T1003.001": {
+      "observed": "ProcDump activity was reported without evidence of completed LSASS access in the selected case.",
+      "status": "Not comparable"
+    },
+    "T1489": {
+      "observed": "SCM recorded stopped Bitdefender services. Qilin preparation is supported as a sample capability.",
+      "status": "Changed observation surface"
+    }
+  },
+  "routeValidation": "Modeled; detector efficacy unmeasured",
+  "changes": [
+    {
+      "title": "The file effect and encryptor can sit on different hosts",
+      "disposition": "Expand telemetry",
+      "text": "S-RM attributed the webcam-to-share route in Akira and Check Point attributed network-share effects in Qilin. Collect destination file-state evidence and pair it with the file-service session or source workload.",
+      "evidence": [
+        "ak-web-02",
+        "qi-power-01"
+      ]
+    },
+    {
+      "title": "Separate control requests from state and impact",
+      "disposition": "Validate a proposed coverage improvement",
+      "text": "Akira SCM evidence records stopped services. Qilin sample preparation has a configurable branch. The reviewed service-state mapping covers its event predicate.",
+      "evidence": [
+        "ak-post-01",
+        "qi-sample-01"
+      ]
+    },
+    {
+      "title": "Privileges can predate a reconstruction",
+      "disposition": "Improve correlation",
+      "text": "The Gentlemen case starts with established privileged control. The INC time gap leaves the origin of access open.",
+      "evidence": [
+        "ge-cpr-01",
+        "inc-hnt-02"
+      ]
+    },
+    {
+      "title": "An extortion demand can follow theft alone",
+      "disposition": "Investigate an alternative route",
+      "text": "Unit 42 reported encryption in 78% of its selected 2025 extortion cases, from 92% in 2024. The FBI separately describes theft-based extortion.",
+      "evidence": [
+        "ext-srg-01"
+      ]
+    }
+  ],
+  "calendarQualification": "In Check Point's Qilin case, Figure 8 and the prose use conflicting calendar labels. The evidence inspector uses relative event ordering.",
+  "membershipCoverage": null
+}

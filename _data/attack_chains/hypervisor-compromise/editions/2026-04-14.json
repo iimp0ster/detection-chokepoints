@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 2,
+  "id": "2026-04-14",
+  "title": "Hypervisor Compromise historical baseline",
+  "status": "Archived baseline",
+  "previous": null,
+  "publicationDate": null,
+  "reviewDate": null,
+  "observationWindow": "Common observation window unavailable",
+  "sourceScope": "12 references and 22 technique rows.",
+  "limitations": "Procedure records and an independently deduplicated incident count are unavailable.",
+  "datasetRevision": "015328b8b7a390c2be2a14c8b4ba965bc3957d29",
+  "datasetDigest": "0c5e0ac8e6866408612de4b87381965a5ae1da106b8c8440678c9581e2587b7f",
+  "reportReferences": 12,
+  "independentIncidents": null,
+  "procedures": null,
+  "population": [
+    {
+      "id": "brick",
+      "name": "BRICKSTORM / UNC5221"
+    },
+    {
+      "id": "unc3886",
+      "name": "UNC3886"
+    },
+    {
+      "id": "unc3944",
+      "name": "UNC3944 / Scattered Spider"
+    },
+    {
+      "id": "play",
+      "name": "Play Ransomware"
+    },
+    {
+      "id": "alphv",
+      "name": "Alphv / BlackCat"
+    }
+  ],
+  "membershipCoverage": {
+    "subjects": [
+      "brick",
+      "unc3886",
+      "unc3944",
+      "play",
+      "alphv"
+    ],
+    "unit": "historical subjects"
+  },
+  "memberships": {
+    "T1078": {
+      "subjects": [
+        "brick",
+        "unc3886",
+        "unc3944",
+        "play"
+      ]
+    },
+    "T1078.003": {
+      "subjects": [
+        "unc3886",
+        "play"
+      ]
+    },
+    "T1133": {
+      "subjects": [
+        "unc3886",
+        "play"
+      ]
+    },
+    "T1190": {
+      "subjects": [
+        "brick",
+        "unc3886",
+        "unc3944",
+        "play"
+      ]
+    },
+    "T1059": {
+      "subjects": [
+        "brick",
+        "unc3944",
+        "play"
+      ]
+    },
+    "T1552": {
+      "subjects": [
+        "unc3886",
+        "play"
+      ]
+    },
+    "T1543": {
+      "subjects": [
+        "brick",
+        "unc3886"
+      ]
+    },
+    "T1021": {
+      "subjects": [
+        "brick",
+        "play"
+      ]
+    },
+    "T1021.001": {
+      "subjects": [
+        "brick",
+        "unc3944"
+      ]
+    },
+    "T1021.006": {
+      "subjects": [
+        "brick",
+        "unc3944"
+      ]
+    },
+    "T1027": {
+      "subjects": [
+        "brick",
+        "play"
+      ]
+    },
+    "T1036.005": {
+      "subjects": [
+        "brick",
+        "unc3886",
+        "unc3944"
+      ]
+    },
+    "T1070": {
+      "subjects": [
+        "brick",
+        "unc3886"
+      ]
+    },
+    "T1562.001": {
+      "subjects": [
+        "brick",
+        "unc3886",
+        "play"
+      ]
+    },
+    "T1083": {
+      "subjects": [
+        "brick",
+        "unc3886"
+      ]
+    },
+    "T1041": {
+      "subjects": [
+        "unc3944",
+        "play",
+        "alphv"
+      ]
+    },
+    "T1048": {
+      "subjects": [
+        "unc3944",
+        "play"
+      ]
+    },
+    "T1071": {
+      "subjects": [
+        "brick",
+        "play"
+      ]
+    },
+    "T1071.001": {
+      "subjects": [
+        "brick",
+        "unc3886"
+      ]
+    },
+    "T1105": {
+      "subjects": [
+        "brick",
+        "unc3886"
+      ]
+    },
+    "T1486": {
+      "subjects": [
+        "unc3944",
+        "play",
+        "alphv"
+      ]
+    },
+    "T1490": {
+      "subjects": [
+        "unc3944",
+        "alphv"
+      ]
+    }
+  },
+  "techniques": {
+    "T1078": "Valid Accounts",
+    "T1078.003": "Local Accounts",
+    "T1133": "External Remote Services",
+    "T1190": "Exploit Public-Facing Application",
+    "T1059": "Command and Scripting Interpreter",
+    "T1552": "Unsecured Credentials",
+    "T1543": "Create or Modify System Process",
+    "T1021": "Remote Services",
+    "T1021.001": "Remote Desktop Protocol",
+    "T1021.006": "Windows Remote Management",
+    "T1027": "Obfuscated Files or Information",
+    "T1036.005": "Match Legitimate Name or Location",
+    "T1070": "Indicator Removal",
+    "T1562.001": "Disable or Modify Tools",
+    "T1083": "File and Directory Discovery",
+    "T1041": "Exfiltration Over C2 Channel",
+    "T1048": "Exfil Over Alternative Protocol",
+    "T1071": "Application Layer Protocol",
+    "T1071.001": "Web Protocols",
+    "T1105": "Ingress Tool Transfer",
+    "T1486": "Data Encrypted for Impact",
+    "T1490": "Inhibit System Recovery"
+  },
+  "originalPage": "https://github.com/iimp0ster/detection-chokepoints/blob/015328b8b7a390c2be2a14c8b4ba965bc3957d29/attack-chains/hypervisor-compromise.md",
+  "datasetUrl": "https://github.com/iimp0ster/detection-chokepoints/blob/015328b8b7a390c2be2a14c8b4ba965bc3957d29/_data/hypervisor_ttp_overlap.yml"
+}
