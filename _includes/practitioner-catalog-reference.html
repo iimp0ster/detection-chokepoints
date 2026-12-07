@@ -2,23 +2,26 @@
 {% assign relation = model.relationships[include.mapping.relationship] %}
 {% assign projected = model.edges | where: 'id', include.mapping.relationship | first %}
 {% assign placement = projected.placement %}
-{% if projected and placement.id == include.mapping.placement and placement.claimId == include.mapping.claim %}
+{% assign expected_claim = include.mapping.claim | default: include.claim %}
+{% if projected and placement.id == include.mapping.placement and placement.claimId == expected_claim %}
 <dl class="lesson-fields">
   <div><dt>Catalog relationship and claim</dt><dd><a href="{{ '/chokepoints/' | append: include.catalog | append: '/#' | append: placement.id | relative_url }}">{{ relation.bridge | escape }}</a> · {{ placement.claim | escape }}</dd></div>
-  {% if include.assessment == "direct" %}
+  {% if include.assessment == "direct" or include.assessment == "candidate" %}
   <div><dt>Correlation</dt><dd>{{ placement.correlation | escape }}</dd></div>
   <div><dt>Catalog validation</dt><dd>{{ placement.validationLabel | escape }}</dd></div>
   {% endif %}
 </dl>
-{% if include.assessment == "direct" %}
+{% if include.assessment == "direct" or include.assessment == "candidate" %}
 {% for binding in placement.contracts %}
+{% if include.assessment == "direct" or include.candidates contains binding.artifact %}
 {% assign artifact = model.artifacts[binding.artifact] %}
 <dl class="lesson-fields">
-  <div><dt>Reviewed catalog artifact</dt><dd><a href="https://github.com/iimp0ster/detection-chokepoints/blob/{{ artifact.revision | escape }}/{{ artifact.path | escape }}">{{ artifact.profile | escape }} · {{ artifact.path | split: '/' | last | escape }}</a></dd></div>
+  <div><dt>{% if include.assessment == "candidate" %}Reviewed catalog candidate{% else %}Reviewed catalog artifact{% endif %}</dt><dd><a href="https://github.com/iimp0ster/detection-chokepoints/blob/{{ artifact.revision | escape }}/{{ artifact.path | escape }}">{{ artifact.profile | escape }} · {{ artifact.path | split: '/' | last | escape }}</a></dd></div>
   <div><dt>Producer and fields</dt><dd>{{ binding.provider | escape }} · {{ binding.fields | join: ', ' | escape }}</dd></div>
   <div><dt>Predicate scope</dt><dd>{{ binding.coverage | escape }}</dd></div>
   <div><dt>Deployment prerequisites</dt><dd>{{ binding.prerequisite | escape }}</dd></div>
 </dl>
+{% endif %}
 {% endfor %}
 {% endif %}
 {% endif %}

@@ -1,0 +1,177 @@
+{
+  "cases": {
+    "romulus": {
+      "objective": "Trace the reported user-session handoff to later installer and loader activity.",
+      "starting": "A reported browser lure reaches a Windows user session.",
+      "scopeAnchor": "case-comparison",
+      "scope": "The archive counts observed domains and classifications. Endpoint execution and data effects come from incident evidence.",
+      "action": "Confirm the originating user session before triaging installer or file activity."
+    },
+    "errtraffic": {
+      "objective": "Separate reported module mapping from an injection result.",
+      "starting": "User-context execution is reported after an impersonated web experience.",
+      "scopeAnchor": "case-comparison",
+      "scope": "Version and lure observations from the historical archive have a separate scope from the responder's case.",
+      "action": "Preserve image-load and target process evidence before attributing later runtime effects."
+    },
+    "armorsteal": {
+      "objective": "Distinguish a genuine installation from the secondary sample behavior.",
+      "starting": "Two lookalike lures were described. The analyzed installer branch has its own scope.",
+      "scopeAnchor": "campaigns",
+      "scope": "Archived hunt objects are leads. The ThreatLabz analysis supports sample actions in its scope.",
+      "action": "Verify software origin and compare process and file behavior with the approved installer baseline."
+    },
+    "watchguard-lookalike": {
+      "objective": "Assess whether a reported lookalike visit progressed to account exposure.",
+      "starting": "The responder documented a visit and reviewed the landing page.",
+      "scopeAnchor": "reported-cases",
+      "scope": "The Huntress case is separate from Armorsteal and the archived infrastructure corpus.",
+      "action": "Use a verified VPN distribution channel. Investigate browser, identity and resource observations as separate evidence."
+    },
+    "decoy-evidence": {
+      "objective": "Determine which production evidence could corroborate a recorded boundary interaction.",
+      "starting": "The observed service is a decoy. A production device is a separate evidence source.",
+      "scopeAnchor": "latest-export",
+      "scope": "Compare raw rows within the stated export cap, partial days and severity filters. Alert counts describe the observed collection.",
+      "action": "Check the affected asset and patch state before investigating production requests, identities and resource changes."
+    },
+    "a01": {
+      "objective": "Assess the confidentiality risk of a log-query operation.",
+      "starting": "The source identifies a long-term-key cluster separately from Cognito activity.",
+      "scopeAnchor": "exposure",
+      "scope": "The indexed framework population and the AWS request records have separate denominators and attribution.",
+      "action": "Review log-query permissions and investigate results or delivery using independent evidence."
+    },
+    "a02": {
+      "objective": "Distinguish identity issuance and each downstream authorization result.",
+      "starting": "The reported example involves self-service identity registration and a scoped role session.",
+      "scopeAnchor": "exposure",
+      "scope": "The example describes one reported sequence. It leaves per-action agent control and general permissions unresolved.",
+      "action": "Audit permitted role grants and evaluate actual request decisions before attributing resource access."
+    },
+    "a03": {
+      "objective": "Scope workload execution, data access and independent peer effects.",
+      "starting": "The responder reports an affected Linux workload. Database and peer operations require distinct joins.",
+      "scopeAnchor": "timing",
+      "scope": "The console association is contextual. It does not establish per-action autonomy or explain all similar intrusions.",
+      "action": "Examine the original workload, database session and peer-specific resource audit. Restrict unnecessary trust and reachability."
+    },
+    "a04": {
+      "objective": "Separate two cloud principals' control-plane requests and their resource effects.",
+      "starting": "The source reports compromised principals and existing Azure grants.",
+      "scopeAnchor": "timing",
+      "scope": "Follow each principal and requested resource. Observed timing and token overlap do not measure AI acceleration.",
+      "action": "Review principal grants and resource protections. Correlate activity results to independent resource state and data-plane logs."
+    }
+  },
+  "observations": {
+    "chocolatey-lure-lookalike-to-chocolatey-lure-instructions": {
+      "operation": "Browser navigation",
+      "result": "The reviewed campaign described instructions on a lookalike page.",
+      "fields": "Browser session, visited origin, referrer, timestamp",
+      "correlation": "Join the browsing session to a later user or endpoint action only where the identifiers support it."
+    },
+    "activation-lure-lookalike-to-activation-lure-instructions": {
+      "operation": "Browser navigation",
+      "result": "A separate activation-themed lure was reported.",
+      "fields": "Browser session, origin and observed download provenance",
+      "correlation": "Maintain separate source and case identities for the lures."
+    },
+    "installer-installer-to-installer-genuine": {
+      "operation": "Windows installer invocation",
+      "result": "The analyzed branch invoked genuine software installation.",
+      "fields": "Installer process instance, package identity, signer and installer result",
+      "correlation": "Match the initiating process and package to local installation evidence. Check secondary activity independently."
+    },
+    "installer-installer-to-installer-archive": {
+      "operation": "Local file staging",
+      "result": "The analyzed sample staged a separate archive.",
+      "fields": "File path or stable identity, operation result, process instance and host",
+      "correlation": "Join the archive creation to its own writing process. Confirm later reads and execution independently."
+    },
+    "task-task-to-task-python": {
+      "operation": "Scheduled launch",
+      "result": "Sample analysis describes the scheduled task's launch relationship.",
+      "fields": "Task identity, action result, process instance and target host",
+      "correlation": "Separate the task definition, action start and resulting process. No complete native parent identifiers were published."
+    },
+    "task-python-to-task-disclosure": {
+      "operation": "Independent outcome verification",
+      "result": "A specific victim data transfer remains unresolved.",
+      "fields": "Process-to-socket association, time window, data scope and destination receipt",
+      "correlation": "Correlate a particular source and destination. HTTPS tasking alone leaves data disclosure unresolved."
+    },
+    "lure-clipboard-to-lure-session-msi": {
+      "operation": "Browser-to-user-session handoff",
+      "result": "The report describes a user action and a retrieved installer package.",
+      "fields": "Browser session, package provenance, host, user and process-start time",
+      "correlation": "Connect the visit or package fetch to the actual user-session operation. Archive classification alone cannot make that join."
+    },
+    "execution-shell-to-execution-helpers": {
+      "operation": "Endpoint execution ordering",
+      "result": "Responder chronology links a reported shell invocation to later installer activity.",
+      "fields": "Host, process instance, user session, time, parent process instance if present",
+      "correlation": "Use stable process instances to assert ancestry. The chronology is a separate observation."
+    },
+    "installer-msi-to-installer-scripts": {
+      "operation": "Installer custom-action execution",
+      "result": "The responder reconstructed script activity in the installer workflow.",
+      "fields": "Package identity, installer action, action result, process or script trace",
+      "correlation": "Distinguish installer content from an observed script runtime or independently logged child."
+    },
+    "delivery-legion-to-delivery-delivery": {
+      "operation": "Secondary file delivery",
+      "result": "The responder reported a later loader delivery.",
+      "fields": "Process-attributed egress, transfer result, file identity and host",
+      "correlation": "Join egress and file arrival by process and resource. Independently verify execution."
+    },
+    "outcome-warden-to-outcome-theft": {
+      "operation": "Independent data-outcome verification",
+      "result": "The report leaves specific stolen records and credentials unresolved.",
+      "fields": "Object access results, recipient evidence and subsequent authentication",
+      "correlation": "Attribute each outcome to a specific object, user or session before expanding the incident scope."
+    },
+    "module-shell-to-module-signed": {
+      "operation": "Execution ordering",
+      "result": "The report links additional script stages to activity involving a signed runtime.",
+      "fields": "Session, host, image identity, time and process instance",
+      "correlation": "Distinguish ordered sightings from lineage. Inspect the specific signed process instance."
+    },
+    "module-signed-to-module-dll": {
+      "operation": "Image mapping",
+      "result": "An unexpected module was reported in the analyzed signed process.",
+      "fields": "Native image-load producer, process instance and image path; use catalog fields for its reviewed predicates",
+      "correlation": "Match the image and module identity to the same process. Apply any candidate at its declared predicate only."
+    },
+    "injection-runtime-to-injection-target": {
+      "operation": "Cross-process activity",
+      "result": "The source reports injection into a specific target.",
+      "fields": "Initiating and target process instances, operation type and result",
+      "correlation": "Corroborate target-side runtime. Image loading does not establish an injection outcome."
+    },
+    "decoy-request": {
+      "operation": "Inbound request observation",
+      "result": "Decoy records document a reported category and its collection scope.",
+      "fields": "Observation source, time, request category, target label and archive window",
+      "correlation": "Compare windows with the same collection and severity criteria. Treat independent production audit separately."
+    },
+    "production-effect": {
+      "operation": "Independent production evidence",
+      "result": "Production-side compromise or impact remains unresolved.",
+      "fields": "Controlled device identity, request correlation ID if present, principal, operation result and resource state",
+      "correlation": "Join the actual device's application or identity record to a native outcome. Use a separate incident denominator."
+    },
+    "lookalike-visit": {
+      "operation": "Browser visit and observed page behavior",
+      "result": "Huntress documented the visit and reviewed a page with a credential collector and a genuine installer offer.",
+      "fields": "Browser session, visit timestamp and independently observed form egress or package provenance",
+      "correlation": "Separate a visit, a form submission and the installer outcome. The reported visit establishes the first."
+    },
+    "identity-effect": {
+      "operation": "Independent identity or workload outcome",
+      "result": "The investigated user's submission and subsequent account activity were unconfirmed.",
+      "fields": "Attributable form egress, identity principal, sign-in result, session and workload action",
+      "correlation": "Join to the affected account if evidence exists. Do not assign an identity result to a browser visit alone."
+    }
+  }
+}

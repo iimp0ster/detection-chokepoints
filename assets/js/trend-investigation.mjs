@@ -52,7 +52,7 @@ function mount(root) {
       element("p", "", visibility.label + ". " + selection.limit));
     const reference = root.querySelector('[id="case-' + study.id + '-' + selection.id + '"]');
     const link = reference?.querySelector("[data-trend-catalog]");
-    const procedure = reference?.querySelector("[data-trend-procedure]");
+    const practitioner = reference?.querySelector("[data-trend-practitioner]");
     const placement = inspectorSection("Catalog and detector placement",
       element("p", "", selection.mapping?.limit || "Placement unassigned for this relationship."));
     if (link) placement.append(link.cloneNode(true));
@@ -60,8 +60,7 @@ function mount(root) {
       inspectorSection("Source → bridge → sink",
         element("p", "", byKey.get("node:" + selection.from).name + " → " + selection.label + " → " + byKey.get("node:" + selection.to).name),
         element("p", "", "Source status · " + selection.state)),
-      supports, placement);
-    if (procedure) inspector.append(procedure.cloneNode(true));
+      supports, placement, ...(practitioner ? [practitioner.cloneNode(true)] : []));
     status.textContent = label + ". " + selection.state + ". " + visibility.label;
   }
 
