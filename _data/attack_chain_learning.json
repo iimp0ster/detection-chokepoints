@@ -1,0 +1,97 @@
+{
+  "ransomware": {
+    "relationshipRoutes": {
+      "share-encrypt": "remote-file-encryption",
+      "local-encrypt": "local-encryption",
+      "existing-copy": "theft-extortion",
+      "preparation": "protection-state"
+    },
+    "surfaces": {
+      "share-write": [
+        "file-service"
+      ],
+      "verify-share-encryption": [
+        "storage"
+      ],
+      "local-write": [
+        "endpoint"
+      ],
+      "verify-local-encryption": [
+        "storage"
+      ],
+      "send-copy": [
+        "transfer"
+      ],
+      "state-stop": [
+        "service"
+      ]
+    },
+    "checks": {
+      "share-write": {
+        "question": "What can a share access check establish on its own?",
+        "answers": [
+          [
+            "The file was encrypted.",
+            "A share check describes access. Correlate the specific file operation and verify the resulting state."
+          ],
+          [
+            "A session requested access to the target.",
+            "Correct. Use the file server records to identify the request and verify the resulting file state separately."
+          ]
+        ]
+      },
+      "verify-share-encryption": {
+        "question": "Which evidence can confirm the effect on the file?",
+        "answers": [
+          [
+            "Independent evidence of the resulting file state.",
+            "Correct. Compare the affected object or version with its prior state."
+          ],
+          [
+            "A process start on a different endpoint.",
+            "A process start can help with attribution. The resulting file state needs separate evidence."
+          ]
+        ]
+      },
+      "local-write": {
+        "question": "Does a related endpoint process observation establish a local file modification?",
+        "answers": [
+          [
+            "Yes, if the process started before the alert.",
+            "Time order can guide an investigation. It leaves the process-to-file relationship open."
+          ],
+          [
+            "No. Match the process to the specific file operation.",
+            "Correct. Even a confirmed write leaves the exact content effect to separate verification."
+          ]
+        ]
+      },
+      "send-copy": {
+        "question": "What would support a delivery claim?",
+        "answers": [
+          [
+            "An independently attributable receipt at the destination.",
+            "Correct. Join a destination record to the affected material and sending context."
+          ],
+          [
+            "The presence of a local copy.",
+            "A local copy supports a starting condition. Receipt requires its own evidence."
+          ]
+        ]
+      },
+      "state-stop": {
+        "question": "What does a stopped-service record resolve?",
+        "answers": [
+          [
+            "The initiating request and all later effects.",
+            "The state transition and its initiator need separate evidence. The stop does not establish encryption."
+          ],
+          [
+            "The service state at the observed time.",
+            "Correct. Correlate the request separately and verify any later effect at its resource."
+          ]
+        ]
+      }
+    }
+  }
+}

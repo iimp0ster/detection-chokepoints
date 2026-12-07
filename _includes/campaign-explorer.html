@@ -1,44 +1,14 @@
 {% assign model = include.model %}
 {% assign corpus = include.corpus %}
 {% assign matrix = include.overlap %}
-<div class="campaign-workbench cp-section-card behavior-workbench trend-investigation lens-graph-workbench" data-campaign-model="{{ model | jsonify | escape }}">
-  <div data-campaign-controls hidden>
-    <div class="campaign-controls" id="ttp-view-toggle">
-      <label>Perspective
-        <select data-campaign-view>
-          <option value="route">Attack routes</option>
-          <option value="overlap">Subject and technique overlap</option>
-          <option value="telemetry">Telemetry coverage</option>
-          <option value="strategy">Detection strategy</option>
-        </select>
-      </label>
-      <label>Objective
-        <select data-campaign-objective>
-          {% for objective in model.objectives %}<option value="{{ objective.id | escape }}"{% if objective.id == "encrypt" %} selected{% endif %}>{{ objective.label | escape }}</option>{% endfor %}
-        </select>
-      </label>
-      <label>Route <select data-campaign-route></select></label>
+<div class="campaign-workbench" data-campaign-archive>
+  <div id="ttp-view-toggle">
+    <div id="ttp-graph-view">
+      <div id="ttp-graph-svg-wrap">
+        <span id="ttp-gz-in" class="campaign-fragment"></span><span id="ttp-gz-out" class="campaign-fragment"></span><span id="ttp-gz-reset" class="campaign-fragment"></span>
+        <p id="ttp-graph-svg"><a href="#terrain-traversal">Open the interactive terrain lesson</a></p>
+      </div>
     </div>
-    <p data-campaign-scope></p>
-    <fieldset class="campaign-sources" data-campaign-lenses hidden>
-      <legend>Available telemetry</legend>
-      {% for source in model.telemetry %}
-      <label><input type="checkbox" value="{{ source[0] | escape }}"> {{ source[1] | escape }}</label>
-      {% endfor %}
-    </fieldset>
-    <div class="campaign-coverage" data-campaign-coverage hidden></div>
-  </div>
-
-  <div id="ttp-graph-view" class="behavior-layout" data-campaign-graph hidden>
-    <div class="behavior-graph" id="ttp-graph-svg-wrap">
-      <span id="ttp-gz-in" class="campaign-fragment"></span><span id="ttp-gz-out" class="campaign-fragment"></span><span id="ttp-gz-reset" class="campaign-fragment"></span>
-      <div id="ttp-graph-svg">{% include lens-graph-canvas.html reveal=true legend="C1 Reviewed catalog candidate with scoped applicability · B1 Boundary with an unassigned detector" %}</div>
-    </div>
-    <aside class="behavior-inspector" aria-label="Campaign evidence inspector">
-      <h3 tabindex="-1" data-campaign-heading>Campaign evidence</h3>
-      <div data-campaign-inspector></div>
-      <p role="status" class="sr-only" data-campaign-status></p>
-    </aside>
   </div>
 
   <details id="ttp-grid-view" class="study-disclosure" data-campaign-overlap>
@@ -81,7 +51,7 @@
     </div>
   </details>
 
-  <details class="study-disclosure" data-campaign-reference open>
+  <details class="study-disclosure" data-campaign-reference>
     <summary>Route assumptions and relationship reference</summary>
     <div class="study-disclosure-body campaign-reference">
       <h3>Modeled alternatives</h3>

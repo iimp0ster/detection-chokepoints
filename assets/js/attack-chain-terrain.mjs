@@ -1,5 +1,6 @@
 import {element} from "./behavior-graph.mjs";
 import {createLensGraph, projectTrace} from "./lens-graph.mjs";
+import {learningController} from "./attack-chain-lesson.mjs";
 
 // These labels group entities on an existing platform without joining evidence.
 const boundaries = {
@@ -43,6 +44,7 @@ function mount(root) {
   const data = JSON.parse(root.dataset.terrainStudy);
   const find = selector => root.querySelector(selector);
   const chooser = find("[data-terrain-route]");
+  const lesson = root.dataset.learning ? learningController(root, JSON.parse(root.dataset.learning)) : null;
   const heading = find("[data-terrain-inspector-title]");
   const body = find("[data-terrain-inspector]");
   const status = find("[data-terrain-status]");
@@ -50,6 +52,7 @@ function mount(root) {
   let selection = "edge:" + route.edges[0].id;
   const describe = key => {
     const edge = route.edges.find(item => "edge:" + item.id === key);
+    if (lesson) return lesson.describe(route, edge);
     return {visibility: "contextual", mark: "", label: edge ? edge.requirement + " · " + edge.state : "Terrain entity"};
   };
 
@@ -71,9 +74,16 @@ function mount(root) {
     selection = key;
     const edge = route.edges.find(item => "edge:" + item.id === key);
     if (edge) {
-      const template = find('template[data-terrain-detail="' + route.id + '/' + edge.id + '"]');
       heading.textContent = edge.label;
-      body.replaceChildren(template.content.cloneNode(true));
+      if (lesson) {
+        body.replaceChildren(...lesson.render(route, edge, choose, restore => {
+          choose(selection);
+          body.querySelector(restore)?.focus({preventScroll: true});
+        }));
+      } else {
+        const template = find('template[data-terrain-detail="' + route.id + '/' + edge.id + '"]');
+        body.replaceChildren(template.content.cloneNode(true));
+      }
       status.textContent = edge.label + ". " + edge.requirement + ". " + edge.state + ".";
     } else {
       const node = route.nodes.find(item => "node:" + item.id === key);
@@ -95,19 +105,23 @@ function mount(root) {
     if (moveFocus) heading.focus();
   }
 
-  function render() {
-    route = data.routes.find(item => item.id === chooser.value);
-    find("[data-terrain-objective]").textContent = route.objective + ".";
-    find("[data-terrain-starting]").textContent = route.starting;
-    find("[data-terrain-limit]").textContent = route.limitation;
-    selection = "edge:" + route.edges[0].id;
+  function render(preferred = "") {
+    const selected = data.routes.find(item => item.id === chooser.value);
+    route = lesson ? lesson.scope(selected, preferred) : selected;
+    find("[data-terrain-objective]").textContent = selected.objective + ".";
+    find("[data-terrain-starting]").textContent = selected.starting;
+    find("[data-terrain-limit]").textContent = selected.limitation;
+    const valid = route.edges.some(edge => "edge:" + edge.id === selection
+      || "node:" + edge.from === selection || "node:" + edge.to === selection);
+    if (!valid) selection = "edge:" + route.edges[0].id;
     graph.replace(routeProjection(route));
     choose(selection);
   }
 
   find("[data-terrain-controls]").hidden = false;
   find("[data-terrain-canvas]").hidden = false;
-  chooser.addEventListener("change", render);
+  chooser.addEventListener("change", () => render(find("[data-terrain-report]")?.value));
+  lesson?.listen(render, () => choose(selection));
   find("[data-inspector-jump]").addEventListener("click", () => heading.focus());
   render();
 }

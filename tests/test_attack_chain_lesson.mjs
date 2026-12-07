@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {test} from "node:test";
+import {lensProjection, recordEvidence, reportKey, routeRecords} from "../assets/js/attack-chain-lesson.mjs";
+
+const json = path => JSON.parse(readFileSync(new URL("../_data/" + path, import.meta.url)));
+const terrain = json("attack_chain_terrain.json");
+const lessons = json("attack_chain_learning.json");
+
+test("lesson surfaces resolve within accepted records and relationships", () => {
+  for (const [slug, lesson] of Object.entries(lessons)) {
+    const location = "attack_chains/" + slug + "/";
+    const manifest = json(location + "manifest.json");
+    const edition = json(location + "editions/" + manifest.current + ".json");
+    const records = new Map(edition.records.map(record => [record.id, record]));
+    for (const route of terrain[slug].routes) {
+      assert.ok(route.edges.some(edge => lesson.checks[edge.id]), route.id);
+      for (const edge of route.edges) {
+        const rows = routeRecords(edge, records, "").flatMap(record => recordEvidence(route, edge, record, lesson).rows);
+        assert.ok(Array.isArray(lesson.surfaces[edge.id]), edge.id);
+        assert.deepEqual(new Set(rows.map(row => row.id)), new Set(lesson.surfaces[edge.id]), slug + "/" + edge.id);
+      }
+    }
+  }
+});
+
+test("report selection includes source as well as case and never pulls an adjacent record", () => {
+  const first = {id: "a", source: "publisher-a", case: "same"};
+  const second = {id: "b", source: "publisher-b", case: "same"};
+  const records = new Map([[first.id, first], [second.id, second]]);
+  assert.deepEqual(routeRecords({evidence: ["a", "b"]}, records, reportKey(first)), [first]);
+  assert.deepEqual(routeRecords({evidence: ["b"]}, records, reportKey(first)), []);
+});
+
+test("an unresolved effect and reviewed detector cannot become direct visibility", () => {
+  const effect = lensProjection([
+    {id: "storage", kind: "reported", note: "An observation with an unresolved join."},
+    {id: "candidate", kind: "reviewed-detector", note: "Scope only."}
+  ], {requirement: "verification", state: "unresolved"});
+  assert.deepEqual(effect.evidence.direct, {});
+  assert.deepEqual(Object.keys(effect.evidence.outcome), ["storage"]);
+  assert.ok(!JSON.stringify(effect).includes("candidate"));
+});
+
+test("the independently assessed storage surface lives on the outcome check", () => {
+  const manifest = json("attack_chains/ransomware/manifest.json");
+  const edition = json("attack_chains/ransomware/editions/" + manifest.current + ".json");
+  const record = edition.records.find(item => item.id === "qi-power-01");
+  const route = terrain.ransomware.routes.find(item => item.id === "share-encrypt");
+  for (const [index, id] of ["file-service", "storage"].entries()) {
+    const result = recordEvidence(route, route.edges[index], record, lessons.ransomware);
+    assert.ok(result.rows.length);
+    assert.ok(result.rows.every(row => row.id === id));
+    assert.equal(result.relationship.route, "remote-file-encryption");
+  }
+});

@@ -104,3 +104,90 @@ body:has(.terrain-study) .site-footer :is(.footer-inner, .footer-inner a) { colo
   text-align:center;
 }
 .terrain-study .terrain-horizontal .behavior-icon { display:none; }
+
+/* Lesson controls and annotations sit around the shared canvas. */
+.chain-learning {
+  --lesson-terrain:#aac0ff;
+  --lesson-telemetry:#78d4c9;
+  --lesson-limit:#eeb879;
+  --lesson-effect:#ec9a9a;
+  --graph-boundary:var(--lesson-terrain);
+}
+[data-theme="light"] .chain-learning {
+  --lesson-terrain:#344f91;
+  --lesson-telemetry:#13655d;
+  --lesson-limit:#77470d;
+  --lesson-effect:#902e39;
+}
+.chain-learning .lesson-modes {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.35rem;
+  padding-block:.3rem .8rem;
+  border-bottom:1px solid var(--border);
+}
+.chain-learning .lesson-modes button {
+  min-height:2.75rem;
+  padding:.45rem .75rem;
+  border:1px solid var(--border);
+  border-radius:5px;
+  color:var(--text-muted);
+  background:var(--bg-card);
+  cursor:pointer;
+}
+.chain-learning .lesson-modes button[aria-pressed="true"] {
+  color:var(--terrain-selected);
+  border-color:var(--terrain-selected);
+  background:color-mix(in srgb,var(--terrain-selected) 10%,var(--graph-bg));
+}
+.lesson-scope {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+  gap:.5rem 1rem;
+  margin-top:.8rem;
+}
+.chain-learning .lesson-scope label,
+.chain-learning .lesson-artifact-label { display:grid; gap:.25rem; align-content:start; min-width:0; }
+.chain-learning :is(.lesson-scope,.lesson-artifact-label) select { width:100%; min-height:2.75rem; }
+.chain-learning .terrain-boundary,
+.chain-learning .behavior-node-content small { color:var(--lesson-terrain); }
+.chain-learning .behavior-type-outcome .behavior-icon { color:var(--lesson-effect); }
+.chain-learning [data-terrain-inspector-title] {
+  border-inline-start:3px solid var(--terrain-selected);
+  color:var(--terrain-selected);
+  padding-inline-start:.65rem;
+}
+.chain-learning [data-terrain-inspector] {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);
+  gap:.8rem 1.1rem;
+  align-items:start;
+}
+.chain-learning .lesson-part {
+  min-width:0;
+  padding:.2rem 0 .5rem;
+}
+.chain-learning .lesson-part h4 { margin:.2rem 0 .55rem; color:var(--lesson-terrain); }
+.chain-learning .lesson-fields { display:grid; gap:.5rem; }
+.chain-learning .lesson-fields dt { font-weight:700; }
+.chain-learning .lesson-fields dd { margin:0; }
+.chain-learning .lesson-effect dt { color:var(--lesson-effect); }
+.chain-learning .lesson-limit { color:var(--lesson-limit); }
+.chain-learning .lesson-source { color:var(--text-muted); font-size:.89rem; }
+.chain-learning .lesson-step { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:.5rem; }
+.chain-learning .lesson-step button:disabled { opacity:.58; cursor:default; }
+.chain-learning :is(.lesson-check,.lesson-sources) legend { font-weight:700; }
+.chain-learning .lesson-check label { align-items:start; min-height:2.5rem; }
+.chain-learning .lesson-sources { border:0; padding:0; margin:0 0 .4rem; }
+.chain-learning .lesson-sources label { display:inline-flex; align-items:center; gap:.35rem; padding:.4rem .7rem .4rem 0; }
+.chain-learning .lesson-sources input { accent-color:var(--lesson-telemetry); }
+.chain-learning .lesson-telemetry-result { color:var(--lesson-telemetry); }
+.chain-learning .lesson-evidence-roles { padding-inline-start:1.2rem; }
+.chain-learning .lesson-evidence-roles li { margin-bottom:.5rem; }
+.chain-learning .lesson-answer { color:var(--lesson-telemetry); }
+.chain-learning[data-perspective="telemetry"] .behavior-connector[data-lens-visibility="relevant"]:not(.behavior-path-active) {
+  stroke:var(--lesson-telemetry);
+}
+@media(max-width:680px) {
+  .chain-learning :is(.lesson-scope,[data-terrain-inspector]) { grid-template-columns:minmax(0,1fr); }
+}

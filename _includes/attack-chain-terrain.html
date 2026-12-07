@@ -1,11 +1,24 @@
 {% assign terrain = include.terrain %}
+{% assign lesson = site.data.attack_chain_learning[include.study] %}
 
-<section class="study-chapter terrain-study behavior-workbench lens-graph-workbench" id="terrain-traversal" aria-labelledby="terrain-heading" data-terrain-study="{{ terrain | jsonify | escape }}">
-  <h2 id="terrain-heading">Terrain traversal</h2>
+<section class="study-chapter terrain-study behavior-workbench lens-graph-workbench{% if lesson %} chain-learning{% endif %}" id="terrain-traversal" aria-labelledby="terrain-heading" data-terrain-study="{{ terrain | jsonify | escape }}"{% if lesson %} data-learning="{{ lesson | jsonify | escape }}" data-catalog-root="{{ '/chokepoints/' | relative_url }}"{% endif %}>
+  <h2 id="terrain-heading">{% if lesson %}Follow the attack chain{% else %}Terrain traversal{% endif %}</h2>
   <div data-terrain-controls hidden>
+    {% if lesson %}
+    <div class="lesson-modes" role="group" aria-label="Perspective">
+      <button type="button" data-terrain-mode="learn" aria-pressed="true">Learn</button>
+      <button type="button" data-terrain-mode="explore" aria-pressed="false">Explore</button>
+      <button type="button" data-terrain-mode="telemetry" aria-pressed="false">Telemetry</button>
+    </div>
+    <div class="lesson-scope">
+    {% endif %}
     <label class="terrain-route-label">Route or observation <select data-terrain-route>
       {% for route in terrain.routes %}<option value="{{ route.id | escape }}">{{ route.label | escape }}</option>{% endfor %}
     </select></label>
+    {% if lesson %}
+    <label class="terrain-route-label">Report <select data-terrain-report aria-label="Report"></select></label>
+    </div>
+    {% endif %}
     <p class="terrain-route-scope"><strong data-terrain-objective></strong> <span data-terrain-starting></span> <span data-terrain-limit></span></p>
   </div>
   <div class="behavior-layout" data-terrain-canvas hidden>
@@ -21,6 +34,7 @@
       <p class="sr-only" role="status" data-terrain-status></p>
     </aside>
   </div>
+  {% unless lesson %}
   {% for route in terrain.routes %}
     {% for edge in route.edges %}
       {% assign source = route.nodes | where: 'id', edge.from | first %}
@@ -30,6 +44,7 @@
       </template>
     {% endfor %}
   {% endfor %}
+  {% endunless %}
   <details class="study-disclosure">
     <summary>Text routes and evidence links</summary>
     <div class="study-disclosure-body">
