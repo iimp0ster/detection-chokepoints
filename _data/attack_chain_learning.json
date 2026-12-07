@@ -638,7 +638,7 @@
       }
     ],
     "annotationEdges": {
-      "aitm-device-prt-enrollment--aitm-knight-02-device": "register-device"
+      "aitm-device-prt-enrollment--aitm--aitm-knight-02-device": "register-device"
     }
   },
   "hypervisor-compromise": {
@@ -1265,7 +1265,7 @@
       }
     ],
     "annotationEdges": {
-      "aitm-device-prt-enrollment--id-replay-02": "register-cloud-device"
+      "aitm-device-prt-enrollment--identity-domination--id-replay-02": "register-cloud-device"
     }
   }
 }
