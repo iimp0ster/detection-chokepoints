@@ -96,5 +96,168 @@
     "subjectLabels": {
       "silent-ransom": "Silent Ransom Group"
     }
+  },
+  "aitm": {
+    "surfaces": {
+      "relay-capture": [
+        "relay-attribution",
+        "relay-transport"
+      ],
+      "relay-acceptance": [],
+      "approve": [
+        "grant-approval"
+      ],
+      "issue": [
+        "grant-issuance"
+      ],
+      "register-device": [
+        "device-registration",
+        "directory-audit"
+      ],
+      "associate-key": [
+        "key-state",
+        "directory-audit"
+      ],
+      "workload-join": [
+        "workload-action"
+      ]
+    },
+    "checks": {
+      "relay-capture": {
+        "question": "Which observation would strengthen the responder’s relay attribution?",
+        "answers": [
+          [
+            "A matched relay-side record for the capture.",
+            "Correct. Match the operation at the relay before claiming exact transport behavior."
+          ],
+          [
+            "An unrelated device registration in the tenant.",
+            "A directory change belongs to a separate operation and evidence surface."
+          ]
+        ]
+      },
+      "approve": {
+        "question": "What follows from authorizing a device grant?",
+        "answers": [
+          [
+            "The application action is confirmed.",
+            "Authorization is one interaction. Confirm issuance and later resource activity separately."
+          ],
+          [
+            "A separate issuance result still matters.",
+            "Correct. Correlate the approved grant and the actual client token result."
+          ]
+        ]
+      },
+      "register-device": {
+        "question": "What can a verified device registration establish?",
+        "answers": [
+          [
+            "A directory object was registered.",
+            "Correct. Prove token issuance and workload use through their own records."
+          ],
+          [
+            "The client obtained a usable token.",
+            "A registered device is a directory result. Issuance requires an identity-service result."
+          ]
+        ]
+      },
+      "workload-join": {
+        "question": "Where should you verify the protected action?",
+        "answers": [
+          [
+            "In the application or resource audit.",
+            "Correct. Join the action to the originating identity or session where possible."
+          ],
+          [
+            "In any prior sign-in result.",
+            "Authentication establishes an identity interaction. The action needs evidence from the resource."
+          ]
+        ]
+      }
+    }
+  },
+  "hypervisor-compromise": {
+    "surfaces": {
+      "esxi-login": [
+        "host-authentication",
+        "identity-provenance"
+      ],
+      "esxi-exec": [
+        "host-execution"
+      ],
+      "esxi-resource": [
+        "encryption-effect"
+      ],
+      "console-request": [
+        "management-console"
+      ],
+      "console-join": [
+        "host-execution"
+      ],
+      "proxmox-effect": [
+        "encryption-effect"
+      ],
+      "esxi-denial": [
+        "host-admission"
+      ],
+      "disk-overwrite": [
+        "datastore-overwrite"
+      ]
+    },
+    "checks": {
+      "esxi-login": {
+        "question": "What does accepted host authentication establish?",
+        "answers": [
+          [
+            "A privileged identity reached the host.",
+            "Correct. Host execution and datastore changes require separate observations."
+          ],
+          [
+            "The datastore was modified.",
+            "Accepted authentication supplies a management or host observation. Check the affected resource for results."
+          ]
+        ]
+      },
+      "console-request": {
+        "question": "What confirms a console request affected a workload?",
+        "answers": [
+          [
+            "The request alone identifies the effect.",
+            "A console request identifies the management interaction. Follow the host operation and verify the workload result."
+          ],
+          [
+            "A matched host operation and independent workload evidence.",
+            "Correct. Make each join against the same target and scope."
+          ]
+        ]
+      },
+      "esxi-denial": {
+        "question": "What can a host-admission denial establish?",
+        "answers": [
+          [
+            "The reported invocation was denied at that boundary.",
+            "Correct. A denial is an observed result for that invocation only."
+          ],
+          [
+            "All later host operations failed.",
+            "The original denial supplies evidence for a particular attempt. Later operations need separate observations."
+          ]
+        ]
+      },
+      "disk-overwrite": {
+        "question": "What is the correct scope of the overwrite observation?",
+        "answers": [
+          [
+            "Every datastore and workload in the incident.",
+            "Use the source’s assessed artifact scope. Wider effects and attribution require more evidence."
+          ],
+          [
+            "The reviewed virtual-disk artifact region.",
+            "Correct. Limit the result to what the storage examination actually observed."
+          ]
+        ]
+      }
+    }
   }
 }
