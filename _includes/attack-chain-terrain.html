@@ -1,0 +1,47 @@
+{% assign terrain = include.terrain %}
+
+<section class="study-chapter terrain-study lens-graph-workbench" id="terrain-traversal" aria-labelledby="terrain-heading" data-terrain-study="{{ terrain | jsonify | escape }}">
+  <h2 id="terrain-heading">Terrain traversal</h2>
+  <div data-terrain-controls hidden>
+    <label class="terrain-route-label">Route or observation <select data-terrain-route>
+      {% for route in terrain.routes %}<option value="{{ route.id | escape }}">{{ route.label | escape }}</option>{% endfor %}
+    </select></label>
+    <p class="terrain-route-scope"><strong data-terrain-objective></strong> <span data-terrain-starting></span> <span data-terrain-limit></span></p>
+  </div>
+  <div class="behavior-layout" data-terrain-canvas hidden>
+    <div class="behavior-graph">
+      {% include lens-graph-canvas.html reveal=true legend="Arrows show scoped interactions. Outcome checks show evidence needed to verify effects. Role and evidence status are separate." %}
+    </div>
+    <aside class="behavior-inspector terrain-inspector" aria-label="Terrain evidence inspector">
+      <h3 tabindex="-1" data-terrain-inspector-title>Relationship evidence</h3>
+      <div data-terrain-inspector></div>
+      <p class="sr-only" role="status" data-terrain-status></p>
+    </aside>
+  </div>
+  {% for route in terrain.routes %}
+    {% for edge in route.edges %}
+      {% assign source = route.nodes | where: 'id', edge.from | first %}
+      {% assign sink = route.nodes | where: 'id', edge.to | first %}
+      <template data-terrain-detail="{{ route.id | escape }}/{{ edge.id | escape }}">
+        {% include attack-chain-terrain-edge.html edge=edge from=source to=sink %}
+      </template>
+    {% endfor %}
+  {% endfor %}
+  <details class="study-disclosure">
+    <summary>Text routes and evidence links</summary>
+    <div class="study-disclosure-body">
+    {% for route in terrain.routes %}
+    <section>
+      <h3>{{ route.label | escape }}</h3>
+      <p>{{ route.objective | escape }}. {{ route.starting | escape }} {{ route.limitation | escape }}</p>
+      {% for edge in route.edges %}
+        {% assign source = route.nodes | where: 'id', edge.from | first %}
+        {% assign sink = route.nodes | where: 'id', edge.to | first %}
+        <h4>{{ edge.label | escape }}</h4>
+        {% include attack-chain-terrain-edge.html edge=edge from=source to=sink %}
+      {% endfor %}
+    </section>
+    {% endfor %}
+    </div>
+  </details>
+</section>

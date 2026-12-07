@@ -1,0 +1,9 @@
+<section class="study-chapter terrain-findings" aria-labelledby="terrain-findings-heading">
+  <h2 id="terrain-findings-heading">Defensive findings</h2>
+  <ul>
+  {% for finding in include.terrain.findings %}
+    <li><a href="#evidence-{{ finding[1] | escape }}">{{ finding[0] | escape }}</a></li>
+  {% endfor %}
+  </ul>
+  <p>{{ include.terrain.history | escape }}</p>
+</section>

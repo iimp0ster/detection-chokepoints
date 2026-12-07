@@ -1,0 +1,21 @@
+html[data-theme="light"] body:has(.terrain-study) :is(.nav-logo span, .mobile-menu-brand > span) { color:#8b3f14 !important; text-shadow:none; }
+body:has(.terrain-study) .site-footer :is(.footer-inner, .footer-inner a) { color:var(--text-muted); }
+.terrain-study .terrain-route-label { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+.terrain-study .terrain-route-label select { max-width:100%; color:var(--text); background:var(--bg-card); padding:.45rem; border:1px solid var(--border); }
+.terrain-study .terrain-route-scope { margin:.55rem 0 .8rem; }
+.terrain-study .behavior-layout { min-width:0; }
+.terrain-study .terrain-inspector { min-width:0; overflow-wrap:anywhere; }
+.terrain-study .terrain-facts { display:grid; gap:.55rem; margin:.7rem 0; }
+.terrain-study .terrain-facts dt { font-weight:700; color:var(--text); }
+.terrain-study .terrain-facts dd { margin:0; }
+.terrain-study .terrain-role { text-transform:capitalize; }
+.terrain-study .lens-visibility-mark:empty { display:none; }
+.terrain-study .terrain-evidence-links { margin:.5rem 0; padding-inline-start:1.2rem; }
+.terrain-study .study-disclosure { margin-top:.75rem; }
+.terrain-study [hidden] { display:none !important; }
+.terrain-findings li { margin-block:.35rem; }
+.terrain-research { margin:1.1rem 0; min-width:0; }
+.terrain-research [id], .terrain-study [id] { scroll-margin-top:calc(var(--nav-h, 4rem) + .75rem); }
+@media(max-width: 850px) {
+  .terrain-study .behavior-viewport { max-height:29rem; }
+}

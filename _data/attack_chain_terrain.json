@@ -1,0 +1,1295 @@
+{
+  "ransomware": {
+    "opening": "A local workload or an existing share session can change files. Match the initiating context to the affected resource and verify the outcome at storage.",
+    "history": "Historical reuse measures documented behavior. The contemporary cases provide scoped examples and corroboration limits.",
+    "findings": [
+      [
+        "Share-side attribution leaves a file transaction gap.",
+        "ak-web-02"
+      ],
+      [
+        "A stopped service can be optional preparation.",
+        "ak-post-01"
+      ],
+      [
+        "Disclosure requires evidence at the destination.",
+        "ext-srg-01"
+      ]
+    ],
+    "routes": [
+      {
+        "id": "share-encrypt",
+        "label": "Change files through a share",
+        "objective": "Verify encryption of selected files",
+        "starting": "An existing share session has effective write rights.",
+        "limitation": "Responder attribution leaves native share transactions and independent file integrity unresolved.",
+        "nodes": [
+          {
+            "id": "share-context",
+            "name": "Writable share session",
+            "type": "identity",
+            "typeLabel": "File service boundary",
+            "description": "An existing session has permission to change the target files.",
+            "ref": "share-write"
+          },
+          {
+            "id": "share-files",
+            "name": "Files on the share",
+            "type": "file",
+            "typeLabel": "Target storage",
+            "description": "Inspect the affected file, scope and operation at the file server.",
+            "ref": "share-write"
+          },
+          {
+            "id": "encrypted-state",
+            "name": "Encrypted file state",
+            "type": "outcome",
+            "typeLabel": "Independent effect",
+            "description": "Compare storage state for the same object or version.",
+            "ref": "verify-share-encryption"
+          }
+        ],
+        "edges": [
+          {
+            "id": "share-write",
+            "from": "share-context",
+            "to": "share-files",
+            "label": "Share file mutation",
+            "requirement": "required",
+            "state": "modeled",
+            "ref": "share-write",
+            "evidence": [
+              "ak-web-02",
+              "qi-power-01"
+            ],
+            "observation": "Share and file audit",
+            "result": "Investigators attributed file changes. Transactions were unavailable."
+          },
+          {
+            "id": "verify-share-encryption",
+            "from": "share-files",
+            "to": "encrypted-state",
+            "label": "Check encryption outcome",
+            "requirement": "verification",
+            "state": "unresolved",
+            "ref": "verify-share-encryption",
+            "evidence": [
+              "qi-power-01"
+            ],
+            "observation": "Independent storage state",
+            "result": "Independent confirmation at the resource remains unavailable."
+          }
+        ]
+      },
+      {
+        "id": "local-encrypt",
+        "label": "Change local files",
+        "objective": "Verify encryption of selected files",
+        "starting": "An existing workload has effective local write rights.",
+        "limitation": "Execution and file modification are separate claims.",
+        "nodes": [
+          {
+            "id": "local-context",
+            "name": "Local workload",
+            "type": "process",
+            "typeLabel": "Endpoint execution",
+            "description": "Execution alone leaves the target write unverified.",
+            "ref": "local-write"
+          },
+          {
+            "id": "local-files",
+            "name": "Selected local files",
+            "type": "file",
+            "typeLabel": "Local storage",
+            "description": "A mutation is attributed to the workload and file identity.",
+            "ref": "local-write"
+          },
+          {
+            "id": "encrypted-state",
+            "name": "Encrypted file state",
+            "type": "outcome",
+            "typeLabel": "Independent effect",
+            "description": "Verify resulting file state separately.",
+            "ref": "verify-local-encryption"
+          }
+        ],
+        "edges": [
+          {
+            "id": "local-write",
+            "from": "local-context",
+            "to": "local-files",
+            "label": "Local file mutation",
+            "requirement": "required",
+            "state": "modeled",
+            "ref": "local-write",
+            "evidence": [
+              "ak-boot-02"
+            ],
+            "observation": "File audit",
+            "result": "Execution evidence can exist without a verified file change."
+          },
+          {
+            "id": "verify-local-encryption",
+            "from": "local-files",
+            "to": "encrypted-state",
+            "label": "Check file state",
+            "requirement": "verification",
+            "state": "unresolved",
+            "ref": "verify-local-encryption",
+            "evidence": [
+              "ak-boot-02"
+            ],
+            "observation": "Independent storage state",
+            "result": "The recovered executable did not establish encryption in the cited case."
+          }
+        ]
+      },
+      {
+        "id": "existing-copy",
+        "label": "Deliver an existing data copy",
+        "objective": "Verify external delivery",
+        "starting": "A copy may already be available to the workload.",
+        "limitation": "A demand can claim disclosure without corroborated delivery.",
+        "nodes": [
+          {
+            "id": "data-copy",
+            "name": "Available data copy",
+            "type": "file",
+            "typeLabel": "Protected data",
+            "description": "A scoped copy exists at the starting condition.",
+            "ref": "send-copy"
+          },
+          {
+            "id": "outside-copy",
+            "name": "External destination",
+            "type": "outcome",
+            "typeLabel": "Delivery effect",
+            "description": "Require evidence that the destination received the scoped copy.",
+            "ref": "send-copy"
+          }
+        ],
+        "edges": [
+          {
+            "id": "send-copy",
+            "from": "data-copy",
+            "to": "outside-copy",
+            "label": "Deliver the copy",
+            "requirement": "required",
+            "state": "modeled",
+            "ref": "send-copy",
+            "evidence": [
+              "ext-srg-01"
+            ],
+            "observation": "Destination receipt",
+            "result": "Confirm delivery independently from a demand or transfer claim."
+          }
+        ]
+      },
+      {
+        "id": "preparation",
+        "label": "Optional service preparation",
+        "objective": "Investigate preparation around the workload",
+        "starting": "An operator can interact with the service manager.",
+        "limitation": "The stop is independent context, outside the required data routes.",
+        "nodes": [
+          {
+            "id": "service-controller",
+            "name": "Service manager",
+            "type": "task",
+            "typeLabel": "Endpoint control",
+            "description": "Observe service control requests and state separately.",
+            "ref": "state-stop"
+          },
+          {
+            "id": "stopped-service",
+            "name": "Stopped service",
+            "type": "outcome",
+            "typeLabel": "Service effect",
+            "description": "The service status can corroborate a stop.",
+            "ref": "state-stop"
+          }
+        ],
+        "edges": [
+          {
+            "id": "state-stop",
+            "from": "service-controller",
+            "to": "stopped-service",
+            "label": "Observe service stop state",
+            "requirement": "optional",
+            "state": "reported",
+            "ref": "state-stop",
+            "evidence": [
+              "ak-post-01"
+            ],
+            "observation": "SCM service-state record",
+            "result": "Responders observed the stopped state. The initiating request is separate."
+          }
+        ]
+      }
+    ]
+  },
+  "aitm": {
+    "opening": "Relay and device authorization reach identity acceptance through different boundaries. Track the identity decision, then verify directory changes and protected resource use on their own surfaces.",
+    "history": "The historical kit matrix records overlap. The newer cases distinguish relay attribution, device grants and directory changes without estimating a change in prevalence.",
+    "findings": [
+      [
+        "Relay attribution leaves the transport and session join open.",
+        "aitm-knight-01"
+      ],
+      [
+        "Aggregate sign-in results leave individual grant issuance unresolved.",
+        "aitm-device-01-grant-issuance"
+      ],
+      [
+        "Unauthorized device registration is a distinct directory result.",
+        "aitm-knight-02-device"
+      ]
+    ],
+    "routes": [
+      {
+        "id": "relay-session",
+        "label": "Relay-shaped session route",
+        "objective": "Obtain an accepted cloud session",
+        "starting": "An interactive browser authentication begins.",
+        "limitation": "Reported capture and subsequent acceptance require different evidence.",
+        "nodes": [
+          {
+            "id": "browser",
+            "name": "Browser session",
+            "type": "context",
+            "typeLabel": "User authentication",
+            "description": "Start at an interactive sign-in in the browser.",
+            "ref": "aitm-knight-01"
+          },
+          {
+            "id": "material",
+            "name": "Session material",
+            "type": "identity",
+            "typeLabel": "Relay boundary",
+            "description": "Responders attributed capture to the kit. The transaction is unavailable.",
+            "ref": "aitm-knight-01"
+          },
+          {
+            "id": "cloud-session",
+            "name": "Accepted session",
+            "type": "identity",
+            "typeLabel": "Identity provider",
+            "description": "Correlate accepted authentication separately to the session material.",
+            "ref": "aitm-knight-01"
+          }
+        ],
+        "edges": [
+          {
+            "id": "relay-capture",
+            "from": "browser",
+            "to": "material",
+            "label": "Relay-attributed capture",
+            "requirement": "required",
+            "state": "reported",
+            "ref": "aitm-knight-01",
+            "evidence": [
+              "aitm-knight-01"
+            ],
+            "observation": "Relay attribution and sign-in chronology",
+            "result": "Responder attribution leaves native transport and session capture unverified."
+          },
+          {
+            "id": "relay-acceptance",
+            "from": "material",
+            "to": "cloud-session",
+            "label": "Accept the session",
+            "requirement": "required",
+            "state": "unresolved",
+            "ref": "aitm-knight-01",
+            "evidence": [
+              "aitm-knight-01"
+            ],
+            "observation": "Identity acceptance joined to session identity",
+            "result": "No published per-session join."
+          }
+        ]
+      },
+      {
+        "id": "device-authorization",
+        "label": "Device authorization route",
+        "objective": "Establish application access",
+        "starting": "A device grant is pending in the authorization service.",
+        "limitation": "Individual grant records remain unavailable in the published cohort.",
+        "nodes": [
+          {
+            "id": "user",
+            "name": "Approving identity",
+            "type": "identity",
+            "typeLabel": "User decision",
+            "description": "The model starts with a user approval in the legitimate flow.",
+            "ref": "aitm-device-01-grant"
+          },
+          {
+            "id": "grant",
+            "name": "Approved grant",
+            "type": "api",
+            "typeLabel": "Authorization service",
+            "description": "A grant approval has its own identity and status.",
+            "ref": "aitm-device-01-grant"
+          },
+          {
+            "id": "token",
+            "name": "Client token result",
+            "type": "identity",
+            "typeLabel": "Client boundary",
+            "description": "A client token result requires a matching issuance record.",
+            "ref": "aitm-device-01-grant-issuance"
+          }
+        ],
+        "edges": [
+          {
+            "id": "approve",
+            "from": "user",
+            "to": "grant",
+            "label": "Approve pending grant",
+            "requirement": "required",
+            "state": "modeled",
+            "ref": "aitm-device-01-grant",
+            "evidence": [
+              "aitm-device-01-grant"
+            ],
+            "observation": "Authorization server approval audit",
+            "result": "Publisher mechanism model with no per-grant approval receipt."
+          },
+          {
+            "id": "issue",
+            "from": "grant",
+            "to": "token",
+            "label": "Issue token to client",
+            "requirement": "required",
+            "state": "unresolved",
+            "ref": "aitm-device-01-grant-issuance",
+            "evidence": [
+              "aitm-device-01-grant-issuance",
+              "aitm-device-01"
+            ],
+            "observation": "Authorization server result and client/grant identity",
+            "result": "Aggregate sign-in success leaves individual issuance and resource use unresolved."
+          }
+        ]
+      },
+      {
+        "id": "directory-persistence",
+        "label": "Directory persistence observation",
+        "objective": "Maintain a usable identity context",
+        "starting": "This view scopes a responder-reported persistence case.",
+        "limitation": "Registration and key association are separate, optional relative to acquiring a session.",
+        "nodes": [
+          {
+            "id": "device-host",
+            "name": "Device context",
+            "type": "context",
+            "typeLabel": "Registration origin",
+            "description": "Responder attributed the registration to an actor-controlled device context.",
+            "ref": "aitm-knight-02-device"
+          },
+          {
+            "id": "directory",
+            "name": "Tenant device identity",
+            "type": "resource",
+            "typeLabel": "Directory state",
+            "description": "Directory inventory and audit can support a device state assertion.",
+            "ref": "aitm-knight-02-device"
+          },
+          {
+            "id": "account",
+            "name": "Account key credential",
+            "type": "identity",
+            "typeLabel": "Credential association",
+            "description": "The key association is distinct from workload use.",
+            "ref": "aitm-knight-02-key"
+          }
+        ],
+        "edges": [
+          {
+            "id": "register-device",
+            "from": "device-host",
+            "to": "directory",
+            "label": "Register device",
+            "requirement": "optional",
+            "state": "reported",
+            "ref": "aitm-knight-02-device",
+            "evidence": [
+              "aitm-knight-02-device"
+            ],
+            "observation": "Entra registration and directory audit",
+            "result": "Responder reports the device identity. PRT issuance remains unresolved."
+          },
+          {
+            "id": "associate-key",
+            "from": "directory",
+            "to": "account",
+            "label": "Associate key credential",
+            "requirement": "optional",
+            "state": "reported",
+            "ref": "aitm-knight-02-key",
+            "evidence": [
+              "aitm-knight-02-key"
+            ],
+            "observation": "Entra authentication registration and credential inventory",
+            "result": "A bound key was reported. Published ordering leaves the request-level join unresolved."
+          }
+        ]
+      },
+      {
+        "id": "protected-resource",
+        "label": "Protected resource verification",
+        "objective": "Confirm protected application activity",
+        "starting": "A later WHfB sign-in was reported.",
+        "limitation": "Workload evidence is required to verify use.",
+        "nodes": [
+          {
+            "id": "signin",
+            "name": "Successful WHfB sign-in",
+            "type": "identity",
+            "typeLabel": "Identity service result",
+            "description": "The responder reported a later successful sign-in.",
+            "ref": "aitm-knight-02-signin"
+          },
+          {
+            "id": "resource",
+            "name": "Protected resource",
+            "type": "resource",
+            "typeLabel": "Application audit",
+            "description": "Resource operations need their own acceptance and result evidence.",
+            "ref": "aitm-knight-02-signin"
+          }
+        ],
+        "edges": [
+          {
+            "id": "workload-join",
+            "from": "signin",
+            "to": "resource",
+            "label": "Verify resource use",
+            "requirement": "verification",
+            "state": "unresolved",
+            "ref": "aitm-knight-02-signin",
+            "evidence": [
+              "aitm-knight-02-signin"
+            ],
+            "observation": "Identity sign-in and protected workload audit",
+            "result": "Successful sign-in leaves protected resource activity unresolved."
+          }
+        ],
+        "modelRoute": "directory-persistence"
+      }
+    ]
+  },
+  "hypervisor-compromise": {
+    "opening": "A privileged management session, execution on a host and a changed virtual disk leave different evidence. Verify the affected resource independently of guest or host execution telemetry.",
+    "history": "The historical matrix groups hypervisor behaviors. The newer cases distinguish management access, host admission and evidence at the affected storage or workload.",
+    "findings": [
+      [
+        "ESXi host admission can deny a launch after login.",
+        "virt-esxi-02"
+      ],
+      [
+        "Proxmox console requests leave the host-process join open.",
+        "virt-proxmox-01-console"
+      ],
+      [
+        "Overwritten disk bytes establish a scoped storage effect.",
+        "virt-esxi-effect-01"
+      ]
+    ],
+    "routes": [
+      {
+        "id": "esxi-native",
+        "label": "Direct ESXi host administration",
+        "objective": "Establish native host execution",
+        "starting": "A privileged identity is usable on the host.",
+        "limitation": "Host events establish separate operations. Their ordering leaves the process-to-storage join open.",
+        "nodes": [
+          {
+            "id": "credential",
+            "name": "Privileged host identity",
+            "type": "identity",
+            "typeLabel": "Host authentication",
+            "description": "The responder reported a privileged host session. Identity origin is unresolved.",
+            "ref": "virt-esxi-01"
+          },
+          {
+            "id": "session",
+            "name": "ESXi host session",
+            "type": "application",
+            "typeLabel": "Native host boundary",
+            "description": "A host session and a staging event do not establish execution.",
+            "ref": "virt-esxi-01"
+          },
+          {
+            "id": "program",
+            "name": "Host program",
+            "type": "process",
+            "typeLabel": "Host execution",
+            "description": "Later execution was reported separately from the initial denial.",
+            "ref": "virt-esxi-02-exec"
+          },
+          {
+            "id": "storage",
+            "name": "Datastore state",
+            "type": "resource",
+            "typeLabel": "Independent resource effect",
+            "description": "Verify disk state using storage evidence tied to the file and workload.",
+            "ref": "virt-esxi-02-exec"
+          }
+        ],
+        "edges": [
+          {
+            "id": "esxi-login",
+            "from": "credential",
+            "to": "session",
+            "label": "Authenticate to host",
+            "requirement": "required",
+            "state": "reported",
+            "ref": "virt-esxi-01",
+            "evidence": [
+              "virt-esxi-01"
+            ],
+            "observation": "ESXi authentication and host identity",
+            "result": "An established privileged session was reported. Credential provenance is unresolved."
+          },
+          {
+            "id": "esxi-exec",
+            "from": "session",
+            "to": "program",
+            "label": "Start host program",
+            "requirement": "required",
+            "state": "reported",
+            "ref": "virt-esxi-02-exec",
+            "evidence": [
+              "virt-esxi-02-exec",
+              "virt-esxi-02"
+            ],
+            "observation": "Host shell and process events",
+            "result": "Execution was reported after a denial and a policy change. The time sequence leaves causality open."
+          },
+          {
+            "id": "esxi-resource",
+            "from": "program",
+            "to": "storage",
+            "label": "Verify datastore effect",
+            "requirement": "verification",
+            "state": "unresolved",
+            "ref": "virt-esxi-02-exec",
+            "evidence": [
+              "virt-esxi-02-exec"
+            ],
+            "observation": "Storage versions or workload-side integrity records",
+            "result": "No resource-specific outcome follows from the launch evidence."
+          }
+        ]
+      },
+      {
+        "id": "proxmox-management",
+        "label": "Proxmox console and host activity",
+        "objective": "Establish console-mediated host activity",
+        "starting": "Start from accepted privileged management access.",
+        "limitation": "The console request, execution and workload effect have different evidence boundaries.",
+        "nodes": [
+          {
+            "id": "principal",
+            "name": "Privileged realm principal",
+            "type": "identity",
+            "typeLabel": "Management authentication",
+            "description": "A privileged PAM-realm principal was associated with the requests.",
+            "ref": "virt-proxmox-01-auth"
+          },
+          {
+            "id": "console",
+            "name": "Node console",
+            "type": "application",
+            "typeLabel": "Management API",
+            "description": "The console request and native session establishment have different evidence.",
+            "ref": "virt-proxmox-01-console"
+          },
+          {
+            "id": "host",
+            "name": "Cluster node program",
+            "type": "process",
+            "typeLabel": "Host execution",
+            "description": "Execution was attributed at cluster scope.",
+            "ref": "virt-proxmox-01-exec"
+          },
+          {
+            "id": "workload",
+            "name": "Virtual workloads",
+            "type": "resource",
+            "typeLabel": "Workload effect",
+            "description": "Resource-level changes require independent evidence.",
+            "ref": "virt-proxmox-01-effect"
+          }
+        ],
+        "edges": [
+          {
+            "id": "console-request",
+            "from": "principal",
+            "to": "console",
+            "label": "Request node console",
+            "requirement": "required",
+            "state": "reported",
+            "ref": "virt-proxmox-01-console",
+            "evidence": [
+              "virt-proxmox-01-console",
+              "virt-proxmox-01-auth"
+            ],
+            "observation": "Proxmox proxy access, realm principal and target node",
+            "result": "The responder reported console access. The native upgrade response was unavailable."
+          },
+          {
+            "id": "console-join",
+            "from": "console",
+            "to": "host",
+            "label": "Correlate host execution",
+            "requirement": "verification",
+            "state": "unresolved",
+            "ref": "virt-proxmox-01-exec",
+            "evidence": [
+              "virt-proxmox-01-exec"
+            ],
+            "observation": "Node execution joined to authenticated management session",
+            "result": "The responder reports cluster execution. A per-process join to the console is unavailable."
+          },
+          {
+            "id": "proxmox-effect",
+            "from": "host",
+            "to": "workload",
+            "label": "Confirm workload impact",
+            "requirement": "verification",
+            "state": "unresolved",
+            "ref": "virt-proxmox-01-effect",
+            "evidence": [
+              "virt-proxmox-01-effect"
+            ],
+            "observation": "Per-workload storage and integrity evidence",
+            "result": "The environment-level impact report leaves specific disk and encryption results unconfirmed."
+          }
+        ]
+      },
+      {
+        "id": "esxi-admission",
+        "label": "ESXi admission decision",
+        "objective": "Determine whether the host admitted the file",
+        "starting": "A program was staged on ESXi.",
+        "limitation": "The initial request and later execution were separate events.",
+        "nodes": [
+          {
+            "id": "staged",
+            "name": "Staged host file",
+            "type": "file",
+            "typeLabel": "Host storage",
+            "description": "The staged object was present before the request.",
+            "ref": "virt-esxi-01-stage"
+          },
+          {
+            "id": "decision",
+            "name": "Initial launch denied",
+            "type": "outcome",
+            "typeLabel": "Native host admission",
+            "description": "The existing policy rejected the initial launch.",
+            "ref": "virt-esxi-02"
+          }
+        ],
+        "edges": [
+          {
+            "id": "esxi-denial",
+            "from": "staged",
+            "to": "decision",
+            "label": "Evaluate executable admission",
+            "requirement": "context",
+            "state": "reported",
+            "ref": "virt-esxi-02",
+            "evidence": [
+              "virt-esxi-02"
+            ],
+            "observation": "ESXi host admission logs",
+            "result": "The initial request was denied. A later run is a separate result."
+          }
+        ],
+        "modelRoute": "esxi-native"
+      },
+      {
+        "id": "esxi-storage",
+        "label": "ESXi disk artifact observation",
+        "objective": "Verify a scoped storage alteration",
+        "starting": "Investigators examined virtual-disk artifacts.",
+        "limitation": "Published case overlap and the process-to-resource join remain unresolved.",
+        "nodes": [
+          {
+            "id": "disk",
+            "name": "Virtual disk artifact",
+            "type": "file",
+            "typeLabel": "Datastore storage",
+            "description": "This is a storage-side assessment scoped to the reporting publication.",
+            "ref": "virt-esxi-effect-01"
+          },
+          {
+            "id": "bytes",
+            "name": "Overwritten disk region",
+            "type": "outcome",
+            "typeLabel": "Independent artifact effect",
+            "description": "The reported modification covers a measured starting region.",
+            "ref": "virt-esxi-effect-01"
+          }
+        ],
+        "edges": [
+          {
+            "id": "disk-overwrite",
+            "from": "disk",
+            "to": "bytes",
+            "label": "Observe disk modification",
+            "requirement": "context",
+            "state": "reported",
+            "ref": "virt-esxi-effect-01",
+            "evidence": [
+              "virt-esxi-effect-01"
+            ],
+            "observation": "Virtual-disk forensic observation and baseline",
+            "result": "Investigators describe an overwrite-like result in approximately the first 2 KB. Encryption remains unresolved."
+          }
+        ],
+        "modelRoute": "esxi-native"
+      }
+    ]
+  },
+  "infostealers": {
+    "opening": "Browser collection, archive staging and transfer leave separate evidence. Verify delivery at the destination and use identity or workload records to establish any later account activity.",
+    "history": "The historical family matrix records tool overlap. Contemporary Windows and macOS analyses separate store targeting from recovered secrets and verified transfer.",
+    "findings": [
+      [
+        "Targeting a browser store leaves plaintext recovery unresolved.",
+        "steal-vidar-02"
+      ],
+      [
+        "A local archive establishes staging at the host.",
+        "steal-vidar-02-archive"
+      ],
+      [
+        "The macOS upload description leaves victim-side transfer unverified.",
+        "steal-mac-hnt-02-transfer"
+      ],
+      [
+        "A controlled panel registration establishes a control-plane result.",
+        "steal-stadia-01"
+      ]
+    ],
+    "routes": [
+      {
+        "id": "windows-collection",
+        "label": "Windows store access and staging",
+        "objective": "Collect browser-related material",
+        "starting": "The Windows analysis reports loader and stealer execution.",
+        "limitation": "The analyzed sample leaves delivered bytes and later account use unresolved.",
+        "nodes": [
+          {
+            "id": "runtime",
+            "name": "Stealer process",
+            "type": "process",
+            "typeLabel": "Windows runtime",
+            "description": "Process creation is reported separately from the loader launch and from collection.",
+            "ref": "steal-vidar-01-payload"
+          },
+          {
+            "id": "browser",
+            "name": "Browser stores",
+            "type": "resource",
+            "typeLabel": "Local data stores",
+            "description": "The sample targets browser data. Per-profile plaintext recovery is unresolved.",
+            "ref": "steal-vidar-02"
+          },
+          {
+            "id": "archive",
+            "name": "Local archive",
+            "type": "file",
+            "typeLabel": "Staging boundary",
+            "description": "The archive packages material on the host. Its existence leaves transfer unverified.",
+            "ref": "steal-vidar-02-archive"
+          },
+          {
+            "id": "recipient",
+            "name": "Remote destination",
+            "type": "network",
+            "typeLabel": "Recipient boundary",
+            "description": "The intended destination appears in analysis. No delivered-byte receipt or account-use join was published.",
+            "ref": "steal-vidar-02-transfer"
+          }
+        ],
+        "edges": [
+          {
+            "id": "target-browser",
+            "from": "runtime",
+            "to": "browser",
+            "label": "Target browser data",
+            "requirement": "required",
+            "state": "reported",
+            "ref": "steal-vidar-02",
+            "evidence": [
+              "steal-vidar-02",
+              "steal-vidar-01-payload"
+            ],
+            "observation": "Process and store access scoped to profile",
+            "result": "Sample analysis describes collection behavior. Per-store reads and plaintext recovery are unresolved."
+          },
+          {
+            "id": "package-data",
+            "from": "browser",
+            "to": "archive",
+            "label": "Stage a local archive",
+            "requirement": "optional",
+            "state": "reported",
+            "ref": "steal-vidar-02-archive",
+            "evidence": [
+              "steal-vidar-02-archive"
+            ],
+            "observation": "File creation and archive identity at the host",
+            "result": "Sample analysis reports packaging. It does not resolve which store reads succeeded."
+          },
+          {
+            "id": "verify-transfer",
+            "from": "archive",
+            "to": "recipient",
+            "label": "Verify archive transfer",
+            "requirement": "verification",
+            "state": "unresolved",
+            "ref": "steal-vidar-02-transfer",
+            "evidence": [
+              "steal-vidar-02-transfer"
+            ],
+            "observation": "Network evidence and independently matched destination receipt",
+            "result": "The intended destination does not establish transfer completion or later use."
+          }
+        ]
+      },
+      {
+        "id": "macos-collection",
+        "label": "macOS browser and keychain targeting",
+        "objective": "Assess successful local secret access",
+        "starting": "The sample analysis describes a user-context collection path.",
+        "limitation": "The listed targets do not establish successful secret recovery for a victim.",
+        "nodes": [
+          {
+            "id": "collector",
+            "name": "Local sample process",
+            "type": "process",
+            "typeLabel": "macOS runtime",
+            "description": "The analyzed sample contains separate checks and targeting behavior.",
+            "ref": "steal-mac-01-store"
+          },
+          {
+            "id": "store",
+            "name": "Browser and keychain stores",
+            "type": "resource",
+            "typeLabel": "Local secret-store boundary",
+            "description": "Successful reads and plaintext retrieval require store-specific evidence.",
+            "ref": "steal-mac-01-store"
+          },
+          {
+            "id": "secret",
+            "name": "Recovered secret material",
+            "type": "outcome",
+            "typeLabel": "Independent result",
+            "description": "Confirm the specific store operation and resulting access independently.",
+            "ref": "steal-mac-01-store"
+          }
+        ],
+        "edges": [
+          {
+            "id": "target-stores",
+            "from": "collector",
+            "to": "store",
+            "label": "Target browser and keychain data",
+            "requirement": "required",
+            "state": "modeled",
+            "ref": "steal-mac-01-store",
+            "evidence": [
+              "steal-mac-01-store"
+            ],
+            "observation": "Runtime identity, store operation and scoped target",
+            "result": "The publisher describes targeting logic in the sample. Successful store retrieval is unverified."
+          },
+          {
+            "id": "read-result",
+            "from": "store",
+            "to": "secret",
+            "label": "Confirm secret retrieval",
+            "requirement": "verification",
+            "state": "unresolved",
+            "ref": "steal-mac-01-store",
+            "evidence": [
+              "steal-mac-01-store"
+            ],
+            "observation": "Store operation and independent retrieval outcome",
+            "result": "The sample inventory does not establish successful keychain retrieval or bypass."
+          }
+        ]
+      },
+      {
+        "id": "macos-delivery",
+        "label": "macOS delivery observation",
+        "objective": "Establish native execution after delivery",
+        "starting": "A Huntress response recovered an initial shell stage.",
+        "limitation": "This observation is scoped to Huntress. The separate macOS sample analysis does not establish this victim’s later actions.",
+        "nodes": [
+          {
+            "id": "lure",
+            "name": "User-context web lure",
+            "type": "context",
+            "typeLabel": "Delivery boundary",
+            "description": "The response attributes the initial stage to a web lure.",
+            "ref": "steal-mac-hnt-01"
+          },
+          {
+            "id": "shell",
+            "name": "Local shell stage",
+            "type": "process",
+            "typeLabel": "Host execution",
+            "description": "The initial stage is distinct from collection, archive and network effects.",
+            "ref": "steal-mac-hnt-01"
+          }
+        ],
+        "edges": [
+          {
+            "id": "shell-launch",
+            "from": "lure",
+            "to": "shell",
+            "label": "Observe local shell launch",
+            "requirement": "context",
+            "state": "reported",
+            "ref": "steal-mac-hnt-01",
+            "evidence": [
+              "steal-mac-hnt-01"
+            ],
+            "observation": "User context and endpoint process evidence",
+            "result": "Evidence of the initial stage was recovered. Later behavior and effects require separate evidence."
+          }
+        ],
+        "modelRoute": "macos-collection"
+      },
+      {
+        "id": "tooling-handoff",
+        "label": "Optional control-plane registration",
+        "objective": "Identify an endpoint at the control plane",
+        "starting": "An authorized research test registered an endpoint.",
+        "limitation": "The test verifies registration. Collection, transfer and downstream use were outside its observed outcome.",
+        "nodes": [
+          {
+            "id": "test-endpoint",
+            "name": "Controlled endpoint",
+            "type": "application",
+            "typeLabel": "Test instance",
+            "description": "A controlled test provides a scoped capability observation.",
+            "ref": "steal-stadia-01"
+          },
+          {
+            "id": "panel",
+            "name": "Panel endpoint inventory",
+            "type": "resource",
+            "typeLabel": "Control-plane state",
+            "description": "A panel entry reflects registration in the test.",
+            "ref": "steal-stadia-01"
+          }
+        ],
+        "edges": [
+          {
+            "id": "panel-register",
+            "from": "test-endpoint",
+            "to": "panel",
+            "label": "Register an endpoint",
+            "requirement": "optional",
+            "state": "reported",
+            "ref": "steal-stadia-01",
+            "evidence": [
+              "steal-stadia-01"
+            ],
+            "observation": "Control-plane endpoint identity and counterpart inventory",
+            "result": "The test host appeared in the panel inventory. No downstream result follows."
+          }
+        ]
+      }
+    ]
+  },
+  "identity-domination": {
+    "opening": "Directory authority and cloud sign-in establish different starting conditions. Join policy definition and assignment to client processing, and verify cloud effects in the affected workload.",
+    "history": "The historical actor matrix records overlapping behaviors. Contemporary cases distinguish directory state, endpoint application and cloud workload outcomes without measuring prevalence change.",
+    "findings": [
+      [
+        "A GPO link establishes assignment, leaving client application to separate evidence.",
+        "id-payload-02-link"
+      ],
+      [
+        "Endpoint response evidence establishes only the assessed policy effects.",
+        "id-payload-02-effect"
+      ],
+      [
+        "A successful cloud sign-in leaves mailbox changes to workload audit.",
+        "id-replay-01"
+      ],
+      [
+        "Device registration is optional relative to cloud workload use.",
+        "id-replay-02"
+      ]
+    ],
+    "routes": [
+      {
+        "id": "onprem-policy",
+        "label": "Directory policy and endpoint state",
+        "objective": "Change scoped endpoint state through policy",
+        "starting": "A principal has effective directory authority.",
+        "limitation": "Responders reconstructed application. Per-endpoint joins and wider effects remain limited.",
+        "nodes": [
+          {
+            "id": "authority",
+            "name": "Authorized directory principal",
+            "type": "identity",
+            "typeLabel": "Directory authority",
+            "description": "Authority to modify policy is reported. The escalation route is unresolved.",
+            "ref": "id-payload-01-privilege"
+          },
+          {
+            "id": "policy",
+            "name": "GPO definition",
+            "type": "resource",
+            "typeLabel": "Policy content",
+            "description": "A policy definition can exist before assignment.",
+            "ref": "id-payload-02"
+          },
+          {
+            "id": "assignment",
+            "name": "Linked policy scope",
+            "type": "resource",
+            "typeLabel": "Directory assignment",
+            "description": "The directory link defines scope. Clients still need to process the policy.",
+            "ref": "id-payload-02-link"
+          },
+          {
+            "id": "client",
+            "name": "Client policy processing",
+            "type": "process",
+            "typeLabel": "Endpoint boundary",
+            "description": "Responders reconstructed processing on assessed endpoints.",
+            "ref": "id-payload-02-apply"
+          },
+          {
+            "id": "endpoint",
+            "name": "Observed endpoint state",
+            "type": "outcome",
+            "typeLabel": "Independent endpoint effect",
+            "description": "Visible endpoint changes were reported on the assessed systems.",
+            "ref": "id-payload-02-effect"
+          }
+        ],
+        "edges": [
+          {
+            "id": "define-gpo",
+            "from": "authority",
+            "to": "policy",
+            "label": "Define group policy",
+            "requirement": "required",
+            "state": "reported",
+            "ref": "id-payload-02",
+            "evidence": [
+              "id-payload-02",
+              "id-payload-01-privilege"
+            ],
+            "observation": "Directory object audit and scoped policy contents",
+            "result": "Responders report that the definition existed. Authority provenance remains unresolved."
+          },
+          {
+            "id": "link-policy",
+            "from": "policy",
+            "to": "assignment",
+            "label": "Link policy to scope",
+            "requirement": "required",
+            "state": "reported",
+            "ref": "id-payload-02-link",
+            "evidence": [
+              "id-payload-02-link"
+            ],
+            "observation": "Directory policy-link change with scope",
+            "result": "Responders report a root-level link. This establishes assignment evidence."
+          },
+          {
+            "id": "apply-policy",
+            "from": "assignment",
+            "to": "client",
+            "label": "Process assigned policy",
+            "requirement": "required",
+            "state": "reported",
+            "ref": "id-payload-02-apply",
+            "evidence": [
+              "id-payload-02-apply"
+            ],
+            "observation": "Client Group Policy processing joined to policy identity",
+            "result": "Application was reconstructed on assessed clients. Linkage alone leaves application open."
+          },
+          {
+            "id": "observe-endpoint",
+            "from": "client",
+            "to": "endpoint",
+            "label": "Observe endpoint change",
+            "requirement": "verification",
+            "state": "reported",
+            "ref": "id-payload-02-effect",
+            "evidence": [
+              "id-payload-02-effect"
+            ],
+            "observation": "Independent state at the assessed endpoint",
+            "result": "Extortion-related endpoint effects were reported. Encryption and full environment scope remain unresolved."
+          }
+        ]
+      },
+      {
+        "id": "cloud-replay",
+        "label": "Cloud sign-in and resource verification",
+        "objective": "Establish an authorized resource operation",
+        "starting": "Usable authentication material is a starting condition.",
+        "limitation": "Authentication, directory changes and workload activity require scoped evidence.",
+        "nodes": [
+          {
+            "id": "session-material",
+            "name": "Usable authentication material",
+            "type": "identity",
+            "typeLabel": "Session starting condition",
+            "description": "The publisher attributes the material to replay.",
+            "ref": "id-replay-01"
+          },
+          {
+            "id": "cloud",
+            "name": "Accepted cloud sign-in",
+            "type": "identity",
+            "typeLabel": "Identity service",
+            "description": "Authentication success belongs to the identity surface.",
+            "ref": "id-replay-01"
+          },
+          {
+            "id": "mailbox",
+            "name": "Protected mailbox activity",
+            "type": "resource",
+            "typeLabel": "Workload audit",
+            "description": "A specific mailbox result needs a separate operation record and identity join.",
+            "ref": "id-replay-02-inbox"
+          }
+        ],
+        "edges": [
+          {
+            "id": "cloud-acceptance",
+            "from": "session-material",
+            "to": "cloud",
+            "label": "Accept cloud sign-in",
+            "requirement": "required",
+            "state": "reported",
+            "ref": "id-replay-01",
+            "evidence": [
+              "id-replay-01"
+            ],
+            "observation": "Entra sign-in result joined to identity and session",
+            "result": "Responders report successful activity associated with replay."
+          },
+          {
+            "id": "mailbox-correlation",
+            "from": "cloud",
+            "to": "mailbox",
+            "label": "Verify application action",
+            "requirement": "verification",
+            "state": "unresolved",
+            "ref": "id-replay-02-inbox",
+            "evidence": [
+              "id-replay-02-inbox",
+              "id-replay-01"
+            ],
+            "observation": "Entra sign-in and Exchange actor, operation and object",
+            "result": "Published sign-in and mailbox records do not establish the per-session join."
+          }
+        ]
+      },
+      {
+        "id": "cloud-directory",
+        "label": "Optional cloud directory operation",
+        "objective": "Establish unauthorized device state",
+        "starting": "An identity operates within the affected tenant.",
+        "limitation": "Registration is separate from MFA changes and workload access.",
+        "nodes": [
+          {
+            "id": "identity",
+            "name": "Tenant actor context",
+            "type": "identity",
+            "typeLabel": "Directory authority",
+            "description": "The responder associates registration activity with the actor context.",
+            "ref": "id-replay-02"
+          },
+          {
+            "id": "device",
+            "name": "Cloud device record",
+            "type": "resource",
+            "typeLabel": "Directory state",
+            "description": "A record identifies a registered identity in the tenant.",
+            "ref": "id-replay-02"
+          }
+        ],
+        "edges": [
+          {
+            "id": "register-cloud-device",
+            "from": "identity",
+            "to": "device",
+            "label": "Register device identity",
+            "requirement": "optional",
+            "state": "reported",
+            "ref": "id-replay-02",
+            "evidence": [
+              "id-replay-02"
+            ],
+            "observation": "Directory audit and device inventory",
+            "result": "Registered device identities were reported. No PRT or protected workload action follows."
+          }
+        ],
+        "modelRoute": "cloud-replay"
+      },
+      {
+        "id": "workload-operation",
+        "label": "Mailbox rule observation",
+        "objective": "Establish a workload-side change",
+        "starting": "Responders assessed affected mailboxes.",
+        "limitation": "The mailbox result leaves the per-session identity join and downstream effect unresolved.",
+        "nodes": [
+          {
+            "id": "mail-context",
+            "name": "Mailbox action context",
+            "type": "application",
+            "typeLabel": "Exchange operation",
+            "description": "A workload event is scoped to the assessed mailbox.",
+            "ref": "id-replay-02-inbox"
+          },
+          {
+            "id": "mail-rule",
+            "name": "Mailbox rule state",
+            "type": "outcome",
+            "typeLabel": "Resource effect",
+            "description": "Responders report rules in the affected mailboxes.",
+            "ref": "id-replay-02-inbox"
+          }
+        ],
+        "edges": [
+          {
+            "id": "mailbox-rule",
+            "from": "mail-context",
+            "to": "mail-rule",
+            "label": "Create mailbox rule",
+            "requirement": "context",
+            "state": "reported",
+            "ref": "id-replay-02-inbox",
+            "evidence": [
+              "id-replay-02-inbox"
+            ],
+            "observation": "Exchange audit and mailbox rule state",
+            "result": "Rule presence was reported. Resulting reads or financial effects remain unresolved."
+          }
+        ],
+        "modelRoute": "cloud-replay"
+      }
+    ]
+  }
+}

@@ -13,17 +13,30 @@ permalink: /attack-chains/ransomware/
 {% assign overlap = site.data[campaign.overlap] %}
 {% include trend-study-assets.html navigation=true %}
 {% include lens-graph-styles.html %}
+{% assign terrain = site.data.attack_chain_terrain.ransomware %}
+<link rel="stylesheet" href="{{ '/assets/css/attack-chain-terrain.css' | relative_url }}">
+<script type="module" src="{{ '/assets/js/attack-chain-terrain.mjs' | relative_url }}"></script>
 <link rel="stylesheet" href="{{ '/assets/css/campaign-routes.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/css/attack-chain-editions.css' | relative_url }}">
 <script type="module" src="{{ '/assets/js/attack-chain-editions.mjs' | relative_url }}"></script>
 <script type="module" src="{{ '/assets/js/campaign-routes.mjs' | relative_url }}"></script>
 
 <div class="study-layout editorial-study campaign-study">
-  <header class="study-opening" id="overview">
+  <header class="study-opening terrain-opening" id="overview">
     <p class="study-breadcrumb"><a href="{{ '/attack-chains/' | relative_url }}">Attack Chains</a> / Ransomware</p>
+    <h1>Ransomware attack routes</h1>
+    <p class="study-deck">{{ terrain.opening | escape }}</p>
+  </header>
+  {% include trend-study-navigation.html entries="terrain-traversal|Terrain traversal;terrain-findings-heading|Defensive findings;research-history|Research history;compare-editions|Edition comparison;current-procedures|Procedure evidence;historical-archive|Historical archive" %}
+  <article class="study-article" aria-label="Ransomware research">
+    {% include attack-chain-terrain.html terrain=terrain %}
+    {% include attack-chain-terrain-findings.html terrain=terrain %}
+    <details class="study-disclosure terrain-research">
+      <summary>Research history, comparison and sources</summary>
+      <div class="study-disclosure-body">
     <div class="study-opening-grid">
       <div>
-        <h1>Ransomware attack routes</h1>
+        <h3>Research scope</h3>
         <p class="study-deck">A network file service can apply file changes while the encryptor runs elsewhere. Responders attributed that route in Akira and Qilin. Each case still needs evidence at the affected resource.</p>
         <p class="study-decision"><strong>For defenders</strong> Start with the affected file, service or data scope. Correlate the operation with the workload or session and seek independent proof of the result.</p>
       </div>
@@ -33,9 +46,6 @@ permalink: /attack-chains/ransomware/
         <div><dt>Modeled scope</dt><dd>Local storage, a writable share, external data delivery and a demand. Existing access can precede the route.</dd></div>
       </dl>
     </div>
-  </header>
-  {% include trend-study-navigation.html entries="research-findings|Research findings;research-history|Research history;compare-editions|Edition comparison;documented-convergence|Documented behaviors;research-methodology|Corpus and scope;modeled-routes|Routes and reuse;reported-relationships|Historical procedures;defensive-strategy|Defensive strategy;supporting-evidence|Sources and records" %}
-  <article class="study-article" aria-label="Ransomware research">
     {% include ransomware-research-story.html %}
     {% include attack-chain-editions.html series=editions archive="historical-archive" %}
     {% include ransomware-research-convergence.html %}
@@ -89,5 +99,7 @@ permalink: /attack-chains/ransomware/
       <h3 id="related-attack-chains">Related attack chains</h3>
       <p><a href="{{ '/attack-chains/infostealers/' | relative_url }}">Infostealers</a> and <a href="{{ '/attack-chains/aitm/' | relative_url }}">AiTM / Phishing Kits</a> describe possible upstream ecosystems. A specific handoff needs its own evidence.</p>
     </section>
+      </div>
+    </details>
   </article>
 </div>
