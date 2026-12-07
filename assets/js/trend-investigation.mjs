@@ -103,10 +103,20 @@ function mount(root) {
   view.addEventListener("change", updateView);
   ui.hidden = false;
   updateView();
-  const staticReference = root.querySelector("[data-trend-static]");
-  staticReference.open = Boolean(root.closest("[data-agentic-case]") && staticReference.querySelector(":target"));
+  root.querySelector("[data-trend-static]").open = false;
+}
+
+function revealRelationshipReference() {
+  const target = document.getElementById(location.hash.slice(1));
+  const reference = target?.closest("[data-trend-static]");
+  if (!reference) return;
+  const compact = reference.closest("[data-agentic-case]");
+  if (compact) compact.open = true;
+  reference.open = true;
 }
 
 if (typeof document !== "undefined") {
   for (const root of document.querySelectorAll("[data-trend-case]")) mount(root);
+  revealRelationshipReference();
+  window.addEventListener("hashchange", revealRelationshipReference);
 }
