@@ -95,6 +95,380 @@
     },
     "subjectLabels": {
       "silent-ransom": "Silent Ransom Group"
+    },
+    "instruction": {
+      "share-write": {
+        "type": "file",
+        "why": "Destination writes can fall outside the executing endpoint's sensor."
+      },
+      "verify-share-encryption": {
+        "type": "state",
+        "why": "A request or process event can precede a failed file operation."
+      },
+      "local-write": {
+        "type": "file",
+        "why": "A process event establishes execution independently of changed file bytes."
+      },
+      "verify-local-encryption": {
+        "type": "state",
+        "why": "File state needs before-and-after observation of the same resource."
+      },
+      "send-copy": {
+        "type": "transfer",
+        "why": "A demand and a delivered copy are different observations."
+      },
+      "state-stop": {
+        "type": "service",
+        "why": "A request to change a service can fail without changing state."
+      }
+    },
+    "observations": [
+      {
+        "record": "ak-web-01",
+        "relationship": "local-encryption",
+        "type": "file",
+        "state": "reported",
+        "title": "Observe archive quarantine",
+        "from": "Protected Windows server",
+        "operation": "Endpoint quarantine",
+        "to": "Quarantined archive",
+        "why": "Quarantine establishes blocked deployment on the protected server.",
+        "limit": "Execution on that server was not established.",
+        "result": "The endpoint product quarantined the archive before deployment."
+      },
+      {
+        "record": "ak-boot-01",
+        "relationship": "protection-state",
+        "type": "service",
+        "state": "reported",
+        "title": "Read boot and protection state",
+        "from": "Windows boot context",
+        "operation": "Boot and protection events",
+        "to": "Protection start result",
+        "why": "Boot mode and service health are independently observable.",
+        "limit": "The failed start does not establish a direct policy change.",
+        "result": "Boot records documented Safe Mode with Networking. Defender recorded a failed protection start."
+      },
+      {
+        "record": "ak-boot-02",
+        "relationship": "local-encryption",
+        "type": "process",
+        "state": "reported",
+        "title": "Observe process start",
+        "from": "Windows endpoint",
+        "operation": "Process creation",
+        "to": "Akira process",
+        "why": "Process start establishes execution independently of file effects.",
+        "limit": "Memory errors and later quarantine do not resolve encryption or causality.",
+        "surfaces": [
+          "endpoint"
+        ],
+        "result": "Responders recorded Akira process start and later quarantine."
+      },
+      {
+        "record": "ak-post-02",
+        "relationship": "credential-access",
+        "type": "process",
+        "state": "reported",
+        "title": "Observe diagnostic process",
+        "from": "Windows endpoint",
+        "operation": "Endpoint process telemetry",
+        "to": "ProcDump execution",
+        "why": "Process identity can guide an object-access investigation.",
+        "limit": "Temporal order does not establish LSASS access or a dump.",
+        "result": "Responders recorded ProcDump execution.",
+        "check": {
+          "question": "Which evidence would resolve whether the process accessed the protected object?",
+          "answers": [
+            [
+              "A matching object-access event.",
+              "Object access must be tied to the process and target."
+            ],
+            [
+              "A process event with a nearby timestamp.",
+              "The timestamp establishes order. It leaves the access request unresolved."
+            ]
+          ]
+        }
+      },
+      {
+        "record": "ak-post-03",
+        "relationship": "local-encryption",
+        "type": "process",
+        "state": "reported",
+        "title": "Corroborate local execution",
+        "from": "Endpoint evidence",
+        "operation": "Forensic reconstruction",
+        "to": "Locker execution",
+        "why": "Registry, shell and program records can support execution.",
+        "limit": "File-level effects and process ancestry remain unresolved.",
+        "result": "Registry, shell and locker artifacts supported local execution."
+      },
+      {
+        "record": "ak-post-03",
+        "relationship": "recovery-inhibition",
+        "type": "file",
+        "state": "reported",
+        "title": "Observe recovery-object changes",
+        "from": "Windows endpoint",
+        "operation": "Recovery service and inventory",
+        "to": "Volume shadow-copy state",
+        "why": "Recovery-object state requires evidence at the recovery boundary.",
+        "limit": "Concurrent activity leaves the process-to-recovery join unresolved.",
+        "result": "Responders reported shadow-copy removal."
+      },
+      {
+        "record": "qi-sample-01",
+        "relationship": "protection-state",
+        "type": "service",
+        "state": "sample-capability",
+        "title": "Inspect configurable service preparation",
+        "from": "Analyzed Qilin sample",
+        "operation": "Optional service handling",
+        "to": "Potential service state",
+        "why": "Configurable preparation informs telemetry placement.",
+        "limit": "Sample options establish neither incident execution nor necessity.",
+        "result": "The analyzed sample has a configurable service-preparation branch.",
+        "check": {
+          "question": "What does the configurable sample branch establish?",
+          "answers": [
+            [
+              "That this sample supports optional service preparation.",
+              "The configuration describes sample behavior."
+            ],
+            [
+              "That incidents must stop services before affecting data.",
+              "The reviewed sample provides no universal prerequisite."
+            ]
+          ]
+        }
+      },
+      {
+        "record": "qi-sample-02",
+        "relationship": "recovery-inhibition",
+        "type": "platform",
+        "state": "sample-capability",
+        "title": "Inspect recovery capability",
+        "from": "Analyzed Qilin sample",
+        "operation": "Recovery operations",
+        "to": "Potential recovery state",
+        "why": "An attempted recovery operation and effective object loss require separate observations.",
+        "limit": "No attributable client or recovery effect follows from sample behavior.",
+        "result": "Sample analysis describes recovery-object interference."
+      },
+      {
+        "record": "qi-power-02",
+        "relationship": "recovery-inhibition",
+        "type": "state",
+        "state": "modeled",
+        "title": "Examine reported backup changes",
+        "from": "Affected backup server",
+        "operation": "Recovery observation",
+        "to": "Backup state",
+        "why": "Before-and-after recovery records can establish the affected object.",
+        "limit": "Responder chronology is relative because published dates disagree.",
+        "result": "Check Point attributed backup changes in its reconstruction."
+      },
+      {
+        "record": "qi-power-02",
+        "relationship": "theft-extortion",
+        "type": "transfer",
+        "state": "modeled",
+        "title": "Examine attributed transfer",
+        "from": "Responder-assessed environment",
+        "operation": "Transfer observation",
+        "to": "Independent receipt",
+        "why": "A named transfer application does not establish delivery.",
+        "limit": "Destination receipts and consistent calendar timestamps are unavailable.",
+        "result": "Check Point attributed transfer activity in its timeline."
+      },
+      {
+        "record": "ge-cpr-01",
+        "relationship": "remote-execution",
+        "type": "process",
+        "state": "reported",
+        "title": "Inspect destination execution artifacts",
+        "from": "Controller context",
+        "operation": "Destination execution",
+        "to": "Assessed hosts",
+        "why": "Destination execution evidence is distinct from share and activation records.",
+        "limit": "The native activation predicate and initial access remain unresolved.",
+        "result": "Check Point reported execution artifacts on multiple destinations."
+      },
+      {
+        "record": "ge-cpr-02",
+        "relationship": "remote-execution",
+        "type": "platform",
+        "state": "modeled",
+        "title": "Assess reported policy distribution",
+        "from": "Domain policy context",
+        "operation": "Group Policy refresh",
+        "to": "Domain-joined destinations",
+        "why": "Policy distribution and destination process evidence answer different questions.",
+        "limit": "Exact action, lineage and file effects require independent evidence.",
+        "result": "Check Point described policy distribution at refresh."
+      },
+      {
+        "record": "ge-sample-01",
+        "relationship": "remote-file-encryption",
+        "type": "file",
+        "state": "sample-capability",
+        "title": "Inspect network-file capability",
+        "from": "Analyzed Gentlemen sample",
+        "operation": "Network file service",
+        "to": "Potential destination files",
+        "why": "The analyzed network-file branch places visibility at the destination.",
+        "limit": "The capability gives no evidence of deployment in the cited incidents.",
+        "result": "Microsoft describes a separate network-file branch in the sample."
+      },
+      {
+        "record": "ge-sample-02",
+        "relationship": "remote-execution",
+        "type": "platform",
+        "state": "sample-capability",
+        "title": "Inspect destination deployment capability",
+        "from": "Analyzed Gentlemen sample",
+        "operation": "Destination control plane",
+        "to": "Potential execution",
+        "why": "Deployment attempts and destination processes require different evidence.",
+        "limit": "Sample behavior leaves incident use and success unresolved.",
+        "result": "Microsoft describes destination deployment mechanisms in the sample."
+      },
+      {
+        "record": "ge-hnt-01",
+        "relationship": "remote-execution",
+        "type": "process",
+        "state": "reported",
+        "title": "Observe managed destination execution",
+        "from": "Managed destination",
+        "operation": "Endpoint process creation",
+        "to": "Destination process",
+        "why": "Destination process and principal identify execution at the endpoint.",
+        "limit": "The initiating distribution route and operator remain unresolved.",
+        "result": "Huntress identified a managed destination process and execution as SYSTEM."
+      },
+      {
+        "record": "ge-hnt-02",
+        "relationship": "protection-state",
+        "type": "service",
+        "state": "reported",
+        "title": "Inspect protection-change requests",
+        "from": "Windows endpoint",
+        "operation": "Security configuration",
+        "to": "Requested protection state",
+        "why": "Surviving logs establish requests separately from effective security state.",
+        "limit": "Failed task actions and file encryption require separate attribution.",
+        "result": "Surviving events recorded requests affecting security controls."
+      },
+      {
+        "record": "ge-hnt-02",
+        "relationship": "local-encryption",
+        "type": "state",
+        "state": "reported",
+        "title": "Assess reported file outcomes",
+        "from": "Assessed Windows environment",
+        "operation": "File-state assessment",
+        "to": "Affected data",
+        "why": "File evidence can corroborate the responder's encryption finding.",
+        "limit": "The cause and the task-to-effect join were not established.",
+        "result": "Huntress reported file encryption on assessed systems."
+      },
+      {
+        "record": "inc-hnt-01",
+        "relationship": "remote-execution",
+        "type": "platform",
+        "state": "reported",
+        "title": "Inspect task registration",
+        "from": "Managed endpoints",
+        "operation": "Task Scheduler",
+        "to": "Registered task",
+        "why": "Registration audit can identify the requested action and destination.",
+        "limit": "Native action and process records are needed to confirm a particular launch.",
+        "result": "Huntress reported temporary tasks and registrations."
+      },
+      {
+        "record": "inc-hnt-02",
+        "relationship": "protection-state",
+        "type": "service",
+        "state": "modeled",
+        "title": "Assess driver-service attribution",
+        "from": "Affected domain controller",
+        "operation": "Driver service",
+        "to": "Service and protection state",
+        "why": "Service attribution, driver load and protective health are distinct observations.",
+        "limit": "Later impact leaves the causal link and file-level effect unresolved.",
+        "result": "Huntress attributed loader activity to a driver service."
+      },
+      {
+        "record": "sp-ncc-01",
+        "relationship": "remote-file-encryption",
+        "type": "file",
+        "state": "modeled",
+        "title": "Assess share interaction",
+        "from": "Responder-assessed environment",
+        "operation": "Network file service",
+        "to": "Accessed shares",
+        "why": "Access telemetry identifies scope independently of data modification.",
+        "limit": "The write operation and execution-to-file join remain unresolved.",
+        "result": "NCC reported share interaction and successful RDP connections."
+      }
+    ],
+    "legacyArtifacts": {
+      "ak-web-01": {
+        "artifact": "Password-protected archive. Endpoint quarantine was reported before extraction."
+      },
+      "ak-boot-01": {
+        "artifact": "Kernel-Boot 27 and Kernel-General 12 for boot mode. Defender 3002 for failed real-time protection start."
+      },
+      "ak-boot-02": {
+        "principal": "Akira process",
+        "artifact": "System 26 memory errors and later endpoint quarantine were reported."
+      },
+      "ak-post-01": {
+        "principal": "Bitdefender services",
+        "artifact": "SCM 7036 stopped-state observations for four services."
+      },
+      "ak-post-02": {
+        "principal": "ProcDump",
+        "artifact": "Process execution was reported. No command line or dump artifact is established."
+      },
+      "ak-post-03": {
+        "relationship": "recovery-inhibition",
+        "principal": "PowerShell in the concurrent responder observation",
+        "artifact": "Reported recovery-object removal. Parent process was not established."
+      },
+      "qi-sample-01": {
+        "principal": "Analyzed Qilin encryptor",
+        "artifact": "Configurable service and process preparation in the sample."
+      },
+      "qi-sample-02": {
+        "principal": "Analyzed Qilin encryptor",
+        "artifact": "Separate sample recovery and log-handling capabilities. No verified incident execution."
+      },
+      "qi-power-02": {
+        "principal": "MEGAsync in the transfer attribution",
+        "artifact": "Publisher timeline and backup-change attribution. Calendar labels conflict.",
+        "relationship": "theft-extortion"
+      },
+      "ge-hnt-01": {
+        "principal": "Configuration Manager Client; process ran under SYSTEM",
+        "artifact": "Defender detection and failed remediation event 1118 were reported."
+      },
+      "ge-hnt-02": {
+        "artifact": "Surviving Windows and PowerShell records and failed task-action artifacts.",
+        "relationship": "protection-state"
+      },
+      "inc-hnt-01": {
+        "artifact": "Temporary task and registration artifacts."
+      },
+      "inc-hnt-02": {
+        "artifact": "Responder-attributed driver service. Native load and protection-state evidence are separate."
+      }
+    },
+    "annotationEdges": {
+      "ransomware-service-manipulation--ak-post-01": "state-stop",
+      "edr-bypass-techniques--ge-hnt-02": "protection-state",
+      "scheduled-task-job-scheduled-task--inc-hnt-01": "remote-execution"
     }
   },
   "aitm": {
@@ -175,6 +549,96 @@
           ]
         ]
       }
+    },
+    "instruction": {
+      "relay-capture": {
+        "type": "auth",
+        "why": "Attribution leaves transaction proof open."
+      },
+      "relay-acceptance": {
+        "type": "auth",
+        "why": "Capture can occur without a successful identity decision."
+      },
+      "approve": {
+        "type": "auth",
+        "why": "Approving the grant changes authorization state."
+      },
+      "issue": {
+        "type": "auth",
+        "why": "A client token result is separate from a campaign sign-in."
+      },
+      "register-device": {
+        "type": "platform",
+        "why": "Directory device state and issued authentication material are distinct."
+      },
+      "associate-key": {
+        "type": "auth",
+        "why": "A recorded key association identifies directory state rather than workload use."
+      },
+      "workload-join": {
+        "type": "state",
+        "why": "Only the protected application can establish its own use."
+      }
+    },
+    "observations": [
+      {
+        "record": "aitm-knight-02",
+        "relationship": "aitm-knight-02-operation",
+        "type": "auth",
+        "state": "reported",
+        "title": "Inspect unsuccessful authentication",
+        "from": "Replayed session context",
+        "operation": "Entra token authentication",
+        "to": "Identity decision",
+        "why": "A failed identity decision is distinct from token acceptance.",
+        "limit": "The reported attempts leave token and workload outcomes unresolved.",
+        "check": {
+          "question": "What does the reported result establish?",
+          "answers": [
+            [
+              "A failed identity attempt.",
+              "Acceptance and any application use need separate positive records."
+            ],
+            [
+              "A successful request at a protected application.",
+              "The identity attempt does not establish a workload action."
+            ]
+          ]
+        }
+      },
+      {
+        "record": "aitm-knight-02-signin",
+        "relationship": "aitm-knight-02-signin-operation",
+        "type": "auth",
+        "state": "reported",
+        "title": "Inspect successful sign-in",
+        "from": "Account credential context",
+        "operation": "Entra sign-in",
+        "to": "Accepted session",
+        "why": "Identity acceptance establishes an authentication result.",
+        "limit": "A protected application request needs a separate workload join.",
+        "surfaces": [
+          "token-acceptance"
+        ]
+      },
+      {
+        "record": "aitm-device-01",
+        "relationship": "aitm-device-01-operation",
+        "type": "auth",
+        "state": "reported",
+        "title": "Read campaign sign-in evidence",
+        "from": "Monitored accounts",
+        "operation": "Microsoft identity service",
+        "to": "Accepted sign-ins",
+        "why": "Successful sign-ins and affected identities are different observation units.",
+        "limit": "The campaign counts do not resolve individual grant issuance or resource use.",
+        "surfaces": [
+          "token-acceptance"
+        ]
+      }
+    ],
+    "annotationEdges": {
+      "aitm-device-prt-enrollment--aitm-knight-02-device": "register-device"
     }
   },
   "hypervisor-compromise": {
@@ -258,7 +722,128 @@
           ]
         ]
       }
-    }
+    },
+    "instruction": {
+      "esxi-login": {
+        "type": "auth",
+        "why": "Host audit identifies the effective principal."
+      },
+      "esxi-exec": {
+        "type": "process",
+        "why": "Admission denial and later process start are independent results."
+      },
+      "esxi-resource": {
+        "type": "state",
+        "why": "Datastore or workload evidence is needed independently of host execution."
+      },
+      "console-request": {
+        "type": "platform",
+        "why": "A request authorizes a specific management operation."
+      },
+      "console-join": {
+        "type": "process",
+        "why": "Correlate the management session to a specific host operation."
+      },
+      "proxmox-effect": {
+        "type": "state",
+        "why": "Cluster impact and individual workload changes have different scopes."
+      },
+      "esxi-denial": {
+        "type": "platform",
+        "why": "An admission decision records the request result."
+      },
+      "disk-overwrite": {
+        "type": "file",
+        "why": "A forensic byte change alone does not identify the transformation."
+      }
+    },
+    "observations": [
+      {
+        "record": "virt-esxi-01-provenance",
+        "relationship": "virt-esxi-01-provenance-operation",
+        "type": "auth",
+        "state": "unresolved",
+        "title": "Assess possible identity provenance",
+        "from": "Monitoring server",
+        "operation": "Credential-provenance evidence",
+        "to": "Potential host identity",
+        "why": "A credential-bearing platform can guide an identity-provenance investigation.",
+        "limit": "The proposed credential source was unverified."
+      },
+      {
+        "record": "virt-esxi-01-stage",
+        "relationship": "virt-esxi-01-stage-operation",
+        "type": "file",
+        "state": "reported",
+        "title": "Inspect host file staging",
+        "from": "Authenticated ESXi session",
+        "operation": "Host file write",
+        "to": "Staged file",
+        "why": "A host file write documents staging independently of launch.",
+        "limit": "The publisher's chronology does not establish an execution effect.",
+        "check": {
+          "question": "Which observation would establish a later launch?",
+          "answers": [
+            [
+              "A host process event matched to the staged file.",
+              "Match file identity and process instance on the host."
+            ],
+            [
+              "The fact that the file was written.",
+              "Staging establishes a file operation. It leaves execution open."
+            ]
+          ]
+        }
+      },
+      {
+        "record": "virt-esxi-02-policy",
+        "relationship": "virt-esxi-02-policy-operation",
+        "type": "platform",
+        "state": "reported",
+        "title": "Inspect host admission policy",
+        "from": "Host administration session",
+        "operation": "ESXi policy state",
+        "to": "Execution policy",
+        "why": "A host policy record can establish an effective admission change.",
+        "limit": "Temporal order does not prove why a later process ran."
+      },
+      {
+        "record": "virt-proxmox-01",
+        "relationship": "virt-proxmox-01-operation",
+        "type": "auth",
+        "state": "reported",
+        "title": "Assess credential provenance",
+        "from": "Administrator workstation",
+        "operation": "Stored credential context",
+        "to": "Potential management identity",
+        "why": "Responder attribution can identify a candidate identity source.",
+        "limit": "A native read and successful secret retrieval remain unavailable."
+      },
+      {
+        "record": "virt-proxmox-01-auth",
+        "relationship": "virt-proxmox-01-auth-operation",
+        "type": "auth",
+        "state": "reported",
+        "title": "Inspect management identity",
+        "from": "Management principal",
+        "operation": "Proxmox authentication context",
+        "to": "Management session",
+        "why": "Principal-bearing request logs establish attributed management context.",
+        "limit": "Complete login and console-ticket lineage remain unavailable."
+      },
+      {
+        "record": "virt-proxmox-01-effect",
+        "relationship": "virt-proxmox-01-effect-operation",
+        "type": "state",
+        "state": "reported",
+        "title": "Inspect reported workload impact",
+        "from": "Affected cluster",
+        "operation": "Responder assessment",
+        "to": "Virtual workload scope",
+        "why": "An environment-level impact statement bounds responder attribution.",
+        "limit": "It leaves per-workload storage effects and independent integrity unresolved."
+      }
+    ]
   },
   "infostealers": {
     "surfaces": {
@@ -353,7 +938,112 @@
           ]
         ]
       }
-    }
+    },
+    "instruction": {
+      "target-browser": {
+        "type": "file",
+        "why": "Store targeting cannot establish successful reads."
+      },
+      "package-data": {
+        "type": "file",
+        "why": "A local archive leaves its input reads and recipient outcome open."
+      },
+      "verify-transfer": {
+        "type": "transfer",
+        "why": "A destination in the sample provides a hypothesis for verification."
+      },
+      "target-stores": {
+        "type": "file",
+        "why": "Store access is separate from retrieving usable secrets."
+      },
+      "read-result": {
+        "type": "state",
+        "why": "A successful secret result needs evidence at the store and caller."
+      },
+      "shell-launch": {
+        "type": "process",
+        "why": "A local stage does not establish the collector's later actions."
+      },
+      "panel-register": {
+        "type": "platform",
+        "why": "Panel inventory establishes registration in the controlled setting."
+      }
+    },
+    "observations": [
+      {
+        "record": "steal-vidar-01",
+        "relationship": "steal-vidar-01-operation",
+        "type": "process",
+        "state": "sample-capability",
+        "title": "Inspect loader process evidence",
+        "from": "User-session context",
+        "operation": "Windows process creation",
+        "to": "Analyzed loader",
+        "why": "Process creation is independent of the later collector's actions.",
+        "limit": "Campaign-linked samples do not count endpoint infections."
+      },
+      {
+        "record": "steal-vidar-01-payload",
+        "relationship": "steal-vidar-01-payload-operation",
+        "type": "process",
+        "state": "sample-capability",
+        "title": "Inspect collector process evidence",
+        "from": "Loader context",
+        "operation": "Windows process creation",
+        "to": "Analyzed Vidar process",
+        "why": "An analyzed process launch establishes a distinct execution observation.",
+        "limit": "Launch does not confirm a browser read, recovery of secrets or transfer."
+      },
+      {
+        "record": "steal-mac-01",
+        "relationship": "steal-mac-01-operation",
+        "type": "auth",
+        "state": "sample-capability",
+        "title": "Inspect local authentication check",
+        "from": "Local credential context",
+        "operation": "macOS authentication",
+        "to": "Credential decision",
+        "why": "The sample check and actual retrieval of stored material are separate.",
+        "limit": "Victim-side authentication status and account policy were unavailable."
+      },
+      {
+        "record": "steal-mac-hnt-02",
+        "relationship": "steal-mac-hnt-02-operation",
+        "type": "file",
+        "state": "sample-capability",
+        "title": "Inspect reconstructed archive stage",
+        "from": "Analyzed collection output",
+        "operation": "Archive packaging",
+        "to": "Potential staged archive",
+        "why": "Local archive creation is an observation at the host.",
+        "limit": "The reconstruction does not establish creation at a victim or per-file provenance."
+      },
+      {
+        "record": "steal-mac-hnt-02-transfer",
+        "relationship": "steal-mac-hnt-02-transfer-operation",
+        "type": "transfer",
+        "state": "sample-capability",
+        "title": "Inspect reconstructed transfer logic",
+        "from": "Analyzed collection output",
+        "operation": "Outbound transport",
+        "to": "Intended recipient",
+        "why": "Transfer logic and delivered bytes are separate observations.",
+        "limit": "The reconstruction cannot confirm delivery or connect to a downstream session.",
+        "check": {
+          "question": "What would confirm delivery?",
+          "answers": [
+            [
+              "A matched destination receipt.",
+              "The receipt would need to match the transfer and its scoped content."
+            ],
+            [
+              "The existence of upload logic in the sample.",
+              "The reconstruction describes a capability and leaves delivery open."
+            ]
+          ]
+        }
+      }
+    ]
   },
   "identity-domination": {
     "surfaces": {
@@ -452,6 +1142,130 @@
           ]
         ]
       }
+    },
+    "instruction": {
+      "define-gpo": {
+        "type": "platform",
+        "why": "Policy content can exist without scope or application."
+      },
+      "link-policy": {
+        "type": "platform",
+        "why": "A directory link assigns scope independently of endpoint processing."
+      },
+      "apply-policy": {
+        "type": "platform",
+        "why": "The client boundary establishes whether policy was applied."
+      },
+      "observe-endpoint": {
+        "type": "state",
+        "why": "Endpoint state establishes effects separately from policy intent."
+      },
+      "cloud-acceptance": {
+        "type": "auth",
+        "why": "Identity acceptance establishes a sign-in rather than workload use."
+      },
+      "mailbox-correlation": {
+        "type": "state",
+        "why": "Join a specific session and resource action before attributing the latter."
+      },
+      "register-cloud-device": {
+        "type": "platform",
+        "why": "Directory registration produces an object independently of token issuance."
+      },
+      "mailbox-rule": {
+        "type": "platform",
+        "why": "Mailbox rule state is independent of reads, delivery and financial outcomes."
+      }
+    },
+    "observations": [
+      {
+        "record": "id-payload-01",
+        "relationship": "id-payload-01-operation",
+        "type": "auth",
+        "state": "reported",
+        "title": "Inspect VPN authentication",
+        "from": "Compromised domain identity",
+        "operation": "VPN authentication",
+        "to": "Network access session",
+        "why": "VPN audit identifies the accepted principal and connection.",
+        "limit": "It leaves original access to the credentials and directory privilege unresolved."
+      },
+      {
+        "record": "id-payload-01-privilege",
+        "relationship": "id-payload-01-privilege-operation",
+        "type": "auth",
+        "state": "reported",
+        "title": "Read reported directory authority",
+        "from": "Existing access context",
+        "operation": "Directory authorization evidence",
+        "to": "Administrative authority",
+        "why": "Effective directory authority can be established independently of its origin.",
+        "limit": "The acquisition or elevation mechanism was unavailable."
+      },
+      {
+        "record": "id-payload-02-content",
+        "relationship": "id-payload-02-content-operation",
+        "type": "file",
+        "state": "reported",
+        "title": "Inspect policy-store changes",
+        "from": "Directory administration",
+        "operation": "SYSVOL file operation",
+        "to": "Policy content objects",
+        "why": "A policy-store write documents content independently of assignment or client use.",
+        "limit": "Client processing and endpoint effects need separate observations.",
+        "check": {
+          "question": "What evidence would confirm application of the policy content?",
+          "answers": [
+            [
+              "Client processing and scoped endpoint state.",
+              "Match policy version and affected endpoint to the observed result."
+            ],
+            [
+              "The presence of the object in SYSVOL.",
+              "The store record establishes staging, with client use unresolved."
+            ]
+          ]
+        }
+      },
+      {
+        "record": "id-replay-02-mfa",
+        "relationship": "id-replay-02-mfa-operation",
+        "type": "auth",
+        "state": "reported",
+        "title": "Inspect authenticator removals",
+        "from": "Authenticated account context",
+        "operation": "Security-info service",
+        "to": "Existing method inventory",
+        "why": "Method removal changes directory state independently of replacement.",
+        "limit": "The per-account transition and protected-resource use remain unjoined."
+      },
+      {
+        "record": "id-replay-02-mfa-add",
+        "relationship": "id-replay-02-mfa-add-operation",
+        "type": "auth",
+        "state": "reported",
+        "title": "Inspect new authenticator registration",
+        "from": "Authenticated account context",
+        "operation": "Authentication registration",
+        "to": "New method state",
+        "why": "Registration evidence can establish a directory state change.",
+        "limit": "It does not establish later sign-in or workload activity."
+      },
+      {
+        "record": "id-replay-02-send",
+        "relationship": "id-replay-02-send-operation",
+        "type": "transfer",
+        "state": "reported",
+        "title": "Inspect outbound mailbox action",
+        "from": "Mailbox session",
+        "operation": "Exchange send operation",
+        "to": "Addressed message",
+        "why": "Workload audit can establish a send action in the assessed case.",
+        "limit": "Recipient delivery, response and financial effect require independent evidence."
+      }
+    ],
+    "annotationEdges": {
+      "aitm-device-prt-enrollment--id-replay-02": "register-cloud-device"
     }
   }
 }

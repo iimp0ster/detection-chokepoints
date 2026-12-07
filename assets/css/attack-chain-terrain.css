@@ -30,6 +30,7 @@ body:has(.terrain-study) .site-footer :is(.footer-inner, .footer-inner a) { colo
 }
 .terrain-study .behavior-connector.behavior-state-modeled { stroke-dasharray:7 5; }
 .terrain-study .behavior-connector.behavior-state-unresolved { stroke-dasharray:1 5; }
+.terrain-study .behavior-connector.behavior-state-sample-capability { stroke-dasharray:2 4 7 4; }
 .terrain-study .behavior-connector.behavior-path-active {
   stroke:var(--terrain-selected);
   stroke-width:3.5;
@@ -86,6 +87,11 @@ body:has(.terrain-study) .site-footer :is(.footer-inner, .footer-inner a) { colo
 }
 .terrain-study .terrain-legend { color:var(--text-muted); }
 .terrain-study .terrain-legend span::before { border-top-color:var(--terrain-line); }
+.terrain-study .terrain-legend .terrain-legend-sample::before {
+  height:2px;
+  border:0;
+  background:repeating-linear-gradient(90deg,var(--lesson-limit) 0 2px,transparent 2px 4px,var(--lesson-limit) 4px 10px,transparent 10px 13px);
+}
 .terrain-study .terrain-diagram-controls summary {
   width:fit-content;
   padding:.25rem 0;
@@ -171,6 +177,19 @@ body:has(.terrain-study) .site-footer :is(.footer-inner, .footer-inner a) { colo
 .chain-learning .lesson-fields { display:grid; gap:.5rem; }
 .chain-learning .lesson-fields dt { font-weight:700; }
 .chain-learning .lesson-fields dd { margin:0; }
+.chain-learning .lesson-terrain-fact dt { color:var(--lesson-terrain); }
+.chain-learning .lesson-artifact {
+  border-inline-start:2px solid var(--lesson-terrain);
+  padding-inline-start:.65rem;
+  margin-block:.65rem;
+  overflow-wrap:anywhere;
+}
+.chain-learning .lesson-artifact h5 { color:var(--lesson-terrain); margin:0 0 .35rem; font-size:inherit; }
+.chain-learning .lesson-artifact[data-artifact-type="outcome"] { border-color:var(--lesson-effect); }
+.chain-learning .lesson-artifact[data-artifact-type="telemetry"] { border-color:var(--lesson-telemetry); }
+.chain-learning .lesson-artifact[data-artifact-type="telemetry"] h5 { color:var(--lesson-telemetry); }
+.chain-learning .lesson-defense { margin-block:.75rem; }
+.chain-learning .lesson-defense summary { color:var(--lesson-telemetry); cursor:pointer; font-weight:700; }
 .chain-learning .lesson-effect dt { color:var(--lesson-effect); }
 .chain-learning .lesson-limit { color:var(--lesson-limit); }
 .chain-learning .lesson-source { color:var(--text-muted); font-size:.89rem; }

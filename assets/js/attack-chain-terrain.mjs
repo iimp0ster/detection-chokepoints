@@ -20,7 +20,7 @@ export function routeProjection(route) {
     ([label, members]) => members.map(id => [id, label])));
   return projectTrace(route.nodes.map(node => ({...node, key: "node:" + node.id, boundary: groups.get(node.id)})),
     route.edges.map(edge => ({...edge, key: "edge:" + edge.id, kind: "resource_access"})),
-    {trace: route.label});
+    {trace: route.label, ...Object.fromEntries(route.edges.filter(edge => edge.group).map(edge => [edge.group, edge.label]))});
 }
 
 function openEvidence() {
@@ -45,6 +45,14 @@ function mount(root) {
   const find = selector => root.querySelector(selector);
   const chooser = find("[data-terrain-route]");
   const lesson = root.dataset.learning ? learningController(root, JSON.parse(root.dataset.learning)) : null;
+  const routes = [...data.routes, ...(lesson?.observations || [])];
+  if (lesson?.observations.length) {
+    const choices = element("optgroup");
+    choices.label = "More procedural evidence";
+    for (const route of lesson.observations)
+      choices.append(Object.assign(element("option", "", route.label), {value: route.id}));
+    chooser.append(choices);
+  }
   const heading = find("[data-terrain-inspector-title]");
   const body = find("[data-terrain-inspector]");
   const status = find("[data-terrain-status]");
@@ -64,7 +72,8 @@ function mount(root) {
       for (const button of root.querySelectorAll("button[data-edge-id]")) {
         const edge = route.edges.find(item => item.id === button.dataset.edgeId);
         button.dataset.terrainRole = edge.requirement;
-        const role = edge.requirement === "verification" ? "Outcome check" : edge.requirement;
+        const role = edge.requirement === "verification" ? "Outcome check" :
+          edge.group ? "Observation" : edge.requirement;
         button.querySelector("small").prepend(element("span", "terrain-role", role));
       }
     }
@@ -106,7 +115,7 @@ function mount(root) {
   }
 
   function render(preferred = "") {
-    const selected = data.routes.find(item => item.id === chooser.value);
+    const selected = routes.find(item => item.id === chooser.value);
     route = lesson ? lesson.scope(selected, preferred) : selected;
     find("[data-terrain-objective]").textContent = selected.objective + ".";
     find("[data-terrain-starting]").textContent = selected.starting;

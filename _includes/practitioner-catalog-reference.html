@@ -1,0 +1,23 @@
+{% assign model = site.data.catalog_terrain_generated[include.catalog] %}
+{% assign relation = model.relationships[include.mapping.relationship] %}
+{% assign projected = model.edges | where: 'id', include.mapping.relationship | first %}
+{% assign placement = projected.placement %}
+{% if projected and placement.id == include.mapping.placement and placement.claimId == include.mapping.claim %}
+<dl class="lesson-fields">
+  <div><dt>Catalog relationship and claim</dt><dd><a href="{{ '/chokepoints/' | append: include.catalog | append: '/#' | append: placement.id | relative_url }}">{{ relation.bridge | escape }}</a> · {{ placement.claim | escape }}</dd></div>
+  {% if include.assessment == "direct" %}
+  <div><dt>Correlation</dt><dd>{{ placement.correlation | escape }}</dd></div>
+  <div><dt>Catalog validation</dt><dd>{{ placement.validationLabel | escape }}</dd></div>
+  {% endif %}
+</dl>
+{% if include.assessment == "direct" %}
+{% for binding in placement.contracts %}
+{% assign artifact = model.artifacts[binding.artifact] %}
+<dl class="lesson-fields">
+  <div><dt>Reviewed catalog artifact</dt><dd><a href="https://github.com/iimp0ster/detection-chokepoints/blob/{{ artifact.revision | escape }}/{{ artifact.path | escape }}">{{ artifact.profile | escape }} · {{ artifact.path | split: '/' | last | escape }}</a></dd></div>
+  <div><dt>Producer and fields</dt><dd>{{ binding.provider | escape }} · {{ binding.fields | join: ', ' | escape }}</dd></div>
+  <div><dt>Deployment prerequisites</dt><dd>{{ binding.prerequisite | escape }}</dd></div>
+</dl>
+{% endfor %}
+{% endif %}
+{% endif %}

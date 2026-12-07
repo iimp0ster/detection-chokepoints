@@ -26,6 +26,8 @@
       {% include lens-graph-canvas.html reveal=true legend="Arrows show scoped interactions. Outcome checks require separate evidence." %}
       <div class="behavior-legend terrain-legend" aria-label="Relationship evidence status">
         <span>Reported</span><span class="behavior-legend-contextual">Modeled</span><span class="behavior-legend-unresolved">Unresolved</span>
+        {% assign samples = lesson.observations | where: 'state', 'sample-capability' %}
+        {% if samples.size > 0 %}<span class="terrain-legend-sample">Sample capability</span>{% endif %}
       </div>
     </div>
     <aside class="behavior-inspector terrain-inspector" aria-label="Terrain evidence inspector">
@@ -34,6 +36,36 @@
       <p class="sr-only" role="status" data-terrain-status></p>
     </aside>
   </div>
+  {% if lesson %}
+  {% assign edition = site.data.attack_chains[include.study].manifest.current %}
+  {% for catalog in site.data.catalog_recent_research.pages %}
+    {% assign catalog_slug = catalog[0] %}
+    {% for item in catalog[1] %}
+      {% if item.evidence.study == include.study and item.evidence.edition == edition %}
+      <template data-lesson-catalog="{{ item.evidence.id | escape }}" data-annotation="{{ item.id | escape }}" data-assessment="{{ item.assessment | escape }}">
+        <div class="lesson-artifact" data-annotation-copy>
+          <h5><a href="{{ '/chokepoints/' | append: catalog[0] | append: '/#research-' | append: item.id | relative_url }}">{{ item.title | escape }}</a></h5>
+          <div data-catalog-detail>
+            <p><strong>Mapping · {{ item.assessment | capitalize | escape }}</strong></p>
+            {% for mapping in item.relationships %}
+              {% include practitioner-catalog-reference.html catalog=catalog_slug mapping=mapping assessment=item.assessment %}
+            {% endfor %}
+            <p>{{ item.detector | escape }}</p>
+            <p>{{ item.significance | escape }}</p>
+            {% assign entries = site.data.chokepoints | where: '_slug', catalog[0] %}
+            {% assign entry = entries | first %}
+            {% if item.assessment == "direct" %}
+              {% if entry.PreventionSummary or entry.PreventionOpportunities %}
+              <p><a href="{{ '/chokepoints/' | append: catalog[0] | append: '/#prevention' | relative_url }}">Review catalog prevention options</a></p>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      </template>
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+  {% endif %}
   {% unless lesson %}
   {% for route in terrain.routes %}
     {% for edge in route.edges %}
@@ -60,6 +92,18 @@
       {% endfor %}
     </section>
     {% endfor %}
+    {% if lesson.observations.size > 0 %}
+    <section>
+      <h3>Independent procedural observations</h3>
+      <p>Each link describes a separate interaction or sample capability.</p>
+      <ul class="terrain-evidence-links">
+      {% for item in lesson.observations %}
+        <li><a href="#evidence-{{ item.record | escape }}">{{ item.title | escape }} ({{ item.record | escape }})</a>
+          · {{ item.state | replace: '-', ' ' | capitalize | escape }}. {{ item.limit | escape }}</li>
+      {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
     </div>
   </details>
 </section>
