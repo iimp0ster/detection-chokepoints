@@ -1,0 +1,9 @@
+{% assign citation_study = include.library[include.ref.study] %}
+{% assign citation_edition = citation_study.editions[include.ref.edition] %}
+{% assign citation_record = citation_edition.records | where: "id", include.ref.id | first %}
+<p class="research-citation">
+  {{ citation_edition.title | escape }} ·
+  <a href="{{ citation_study.manifest.permalink | relative_url }}#{{ citation_record.anchor | escape }}">Evidence {{ citation_record.id | escape }}</a> ·
+  <a href="{{ citation_record.sourceUrl | escape }}">Source {{ citation_record.source | escape }}</a> ·
+  {{ include.locator | escape }}
+</p>

@@ -1,0 +1,60 @@
+{
+  "encryption": {
+    "publication": "Unit 42 Global Incident Response Report, February 2026 · Table 2",
+    "url": "https://www.paloaltonetworks.com/resources/research/unit-42-incident-response-report",
+    "observations": [
+      {
+        "label": "2021",
+        "value": 96
+      },
+      {
+        "label": "2022",
+        "value": 90
+      },
+      {
+        "label": "2023",
+        "value": 89
+      },
+      {
+        "label": "2024",
+        "value": 92
+      },
+      {
+        "label": "2025",
+        "value": 78
+      }
+    ],
+    "basis": "Unit 42 extortion cases per year. Annual eligible counts were unpublished. Tactics can co-occur."
+  },
+  "claims": {
+    "publication": "Check Point, November 2026 Q3 full report · Figures 1 and 3",
+    "url": "https://engage.checkpoint.com/resources-spanish/items/informe--the-state-of-ransomware-q3-2026-spanish",
+    "observations": [
+      {
+        "label": "Q1",
+        "count": 1979,
+        "formatted": "1,979",
+        "topTenShare": 71,
+        "standalone": "2,122",
+        "standaloneRelease": "May 2026",
+        "url": "https://research.checkpoint.com/2026/the-state-of-ransomware-q1-2026/"
+      },
+      {
+        "label": "Q2",
+        "count": 2051,
+        "formatted": "2,051",
+        "topTenShare": 58,
+        "standalone": "2,139",
+        "standaloneRelease": "August 2026",
+        "url": "https://research.checkpoint.com/2026/the-state-of-ransomware-q2-2026/"
+      },
+      {
+        "label": "Q3",
+        "count": 2830,
+        "formatted": "2,830",
+        "topTenShare": 49
+      }
+    ],
+    "basis": "Published claims on monitored leak sites. Each top-ten share uses its quarter’s claim total from this same release."
+  }
+}

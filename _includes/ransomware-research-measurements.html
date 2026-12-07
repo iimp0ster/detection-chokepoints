@@ -1,0 +1,17 @@
+  <details class="study-disclosure" id="measurement-scope">
+    <summary>Quantitative evidence, release revisions and denominators</summary>
+    <div class="study-disclosure-body">
+      <div class="trend-table-scroll" tabindex="0" role="region" aria-label="Published quantitative measurements">
+        <table class="study-data-table">
+          <thead><tr><th scope="col">Release and measure</th><th scope="col">Values</th><th scope="col">Unit and denominator</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><a href="{{ measures.encryption.url | escape }}">{{ measures.encryption.publication | escape }}</a></th><td>2021–2025 encryption observed: {% for row in measures.encryption.observations %}{{ row.value }}%{% unless forloop.last %}, {% endunless %}{% endfor %}.</td><td>{{ measures.encryption.basis | escape }}</td></tr>
+            <tr><th scope="row"><a href="{{ measures.claims.url | escape }}">{{ measures.claims.publication | escape }}</a></th><td>Q1–Q3 published claims: {% for row in measures.claims.observations %}{{ row.formatted }}{% unless forloop.last %}, {% endunless %}{% endfor %}. Top-ten brand shares: {% for row in measures.claims.observations %}{{ row.topTenShare }}%{% unless forloop.last %}, {% endunless %}{% endfor %}.</td><td>{{ measures.claims.basis | escape }}</td></tr>
+            <tr><th scope="row">Check Point standalone releases</th><td>{% for row in measures.claims.observations %}{% if row.standalone %}<a href="{{ row.url | escape }}">{{ row.label }} ({{ row.standaloneRelease }})</a>: {{ row.standalone }} claims. {% endif %}{% endfor %}</td><td>Separate release versions. Preserve the original totals alongside the revised series.</td></tr>
+            <tr><th scope="row"><a href="https://www.sophos.com/en-us/blog/2026-sophos-active-adversary-report">Sophos, February 2026 report</a></th><td>445/661 identity-related root causes. 108/217 ransomware cases with confirmed exfiltration.</td><td>Retained investigations for root cause. Ransomware-labeled investigations for exfiltration. Prior reporting windows overlap and sourcing changed.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Sophos input <a href="https://github.com/sophoslabs/Active_Adversary_Report/blob/ddbbbab3bb2708bd9fbdd1b5142731315f882b24/sophos-aar2026-github-share.csv">sophos-aar2026-github-share.csv</a> at revision <code>ddbbbab3bb2708bd9fbdd1b5142731315f882b24</code>. SHA-256 <code>5ed326bc4244a9fbc5f9c853f57599334654eb218800b028553f00ea026d4b05</code>.</p>
+    </div>
+  </details>

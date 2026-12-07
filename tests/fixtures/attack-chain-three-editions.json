@@ -1,0 +1,215 @@
+{
+  "fixture": "Synthetic third-edition regression. Test data only.",
+  "manifest": {
+    "schemaVersion": 2,
+    "study": "fixture",
+    "current": "edition-c",
+    "published": "edition-a",
+    "sequence": [
+      "edition-a",
+      "edition-b",
+      "edition-c"
+    ],
+    "comparison": {
+      "defaultPair": {
+        "earlier": "edition-a",
+        "later": "edition-c"
+      },
+      "techniques": [
+        "T1000",
+        "T1001"
+      ],
+      "pairs": [
+        {
+          "earlier": "edition-a",
+          "later": "edition-b",
+          "modes": {
+            "rolling": {
+              "eligibility": "qualitative",
+              "note": "Synthetic A/B scope."
+            }
+          }
+        },
+        {
+          "earlier": "edition-a",
+          "later": "edition-c",
+          "modes": {
+            "fixed": {
+              "eligibility": "qualitative",
+              "note": "Synthetic shared subjects."
+            },
+            "rolling": {
+              "eligibility": "qualitative",
+              "note": "Synthetic A/C scopes."
+            }
+          }
+        },
+        {
+          "earlier": "edition-b",
+          "later": "edition-c",
+          "modes": {
+            "rolling": {
+              "eligibility": "unavailable",
+              "note": "Synthetic incompatible windows."
+            }
+          }
+        }
+      ]
+    },
+    "surfaces": [
+      {
+        "id": "endpoint",
+        "label": "Endpoint"
+      },
+      {
+        "id": "storage",
+        "label": "Storage"
+      }
+    ]
+  },
+  "editions": {
+    "edition-a": {
+      "id": "edition-a",
+      "schemaVersion": 2,
+      "title": "Synthetic edition A",
+      "population": [
+        {
+          "id": "lark",
+          "name": "Lark"
+        },
+        {
+          "id": "ibis",
+          "name": "Ibis"
+        },
+        {
+          "id": "otter",
+          "name": "Otter"
+        }
+      ],
+      "membershipCoverage": {
+        "subjects": [
+          "lark",
+          "otter"
+        ],
+        "unit": "documented subjects"
+      },
+      "memberships": {
+        "T1000": {
+          "name": "Synthetic behavior",
+          "subjects": [
+            "lark",
+            "otter"
+          ]
+        }
+      }
+    },
+    "edition-b": {
+      "id": "edition-b",
+      "schemaVersion": 2,
+      "title": "Synthetic edition B",
+      "population": [
+        {
+          "id": "lark",
+          "name": "Lark"
+        },
+        {
+          "id": "wren",
+          "name": "Wren"
+        }
+      ],
+      "membershipCoverage": null,
+      "techniques": {
+        "T1000": {
+          "observed": "Synthetic contextual record only.",
+          "status": "Unassessed membership"
+        }
+      }
+    },
+    "edition-c": {
+      "id": "edition-c",
+      "schemaVersion": 2,
+      "title": "Synthetic third edition C",
+      "population": [
+        {
+          "id": "lark",
+          "name": "Lark"
+        },
+        {
+          "id": "ibis",
+          "name": "Ibis"
+        },
+        {
+          "id": "rook",
+          "name": "Rook"
+        }
+      ],
+      "membershipCoverage": {
+        "subjects": [
+          "lark",
+          "ibis",
+          "rook"
+        ],
+        "unit": "documented subjects"
+      },
+      "memberships": {
+        "T1000": {
+          "name": "Synthetic behavior",
+          "subjects": [
+            "lark",
+            "ibis"
+          ]
+        }
+      },
+      "routes": [
+        {
+          "id": "via-a",
+          "anchor": "route-c-via-a",
+          "label": "Synthetic path A",
+          "description": "Fixture only."
+        },
+        {
+          "id": "via-b",
+          "anchor": "route-c-via-b",
+          "label": "Synthetic path B",
+          "description": "Fixture only."
+        }
+      ],
+      "records": [
+        {
+          "id": "fixture-record",
+          "anchor": "evidence-c-record",
+          "subject": "lark",
+          "cohortEvidence": true,
+          "relationships": [
+            {
+              "route": "via-a",
+              "techniques": [
+                "T1000"
+              ],
+              "surfaces": [
+                {
+                  "id": "endpoint",
+                  "kind": "reported",
+                  "note": "Synthetic observed endpoint."
+                }
+              ]
+            },
+            {
+              "route": "via-b",
+              "techniques": [
+                "T1001"
+              ],
+              "surfaces": [
+                {
+                  "id": "storage",
+                  "kind": "corroboration",
+                  "note": "Synthetic storage requirement."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

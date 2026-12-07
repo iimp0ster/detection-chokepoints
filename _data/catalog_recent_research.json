@@ -1,0 +1,578 @@
+{
+  "schemaVersion": 2,
+  "pages": {
+    "remote-execution-tools": [
+      {
+        "evidence": {
+          "study": "ransomware",
+          "edition": "2026-12-06-candidate",
+          "id": "ge-cpr-01"
+        },
+        "assessment": "unresolved",
+        "title": "Destination execution after administrative-share staging",
+        "procedure": "Check Point reported administrative-share staging and remote execution over RPC on multiple hosts.",
+        "locator": "Remote Execution and Early Discovery",
+        "operation": "Remote RPC invocation and destination execution. The specific SCM or shell operation remains unresolved.",
+        "relationships": [
+          {
+            "relationship": "registration",
+            "operation": "register",
+            "placement": "place-registration",
+            "claim": "claim-registration"
+          },
+          {
+            "relationship": "start",
+            "operation": "activate",
+            "placement": "place-start",
+            "claim": "claim-start"
+          },
+          {
+            "relationship": "service-work",
+            "operation": "work",
+            "placement": "place-service-work",
+            "claim": "claim-service-work"
+          },
+          {
+            "relationship": "shell-request",
+            "operation": "remote-shell",
+            "placement": "place-shell-request",
+            "claim": "claim-shell-request"
+          },
+          {
+            "relationship": "shell-work",
+            "operation": "work",
+            "placement": "place-shell-work",
+            "claim": "claim-shell-work"
+          }
+        ],
+        "telemetry": "Identify the destination-side service or shell request, principal, handler instance and resulting work on that resource. Join to the initiating session where available.",
+        "outcome": "Repeated destination execution artifacts were reported.",
+        "limits": "The report does not establish an SCM install, an accepted start request or a WinRM shell for this procedure.",
+        "detector": "The reviewed service-install artifact requires a destination service installation record. The reported RPC activity does not establish that predicate.",
+        "significance": "Keep staging, dispatch and execution as separate observations when investigating remote work.",
+        "id": "remote-execution-tools--ge-cpr-01",
+        "legacyAnchor": "research-ge-cpr-01",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted"
+      }
+    ],
+    "ransomware-service-manipulation": [
+      {
+        "evidence": {
+          "study": "ransomware",
+          "edition": "2026-12-06-candidate",
+          "id": "ak-post-01"
+        },
+        "assessment": "direct",
+        "title": "SCM records stopped protection services",
+        "procedure": "Huntress reported SCM event 7036 stopped states for four Bitdefender services.",
+        "locator": "Event 7036, Bitdefender service stops",
+        "operation": "Windows SCM service-state transition.",
+        "relationships": [
+          {
+            "relationship": "status",
+            "operation": "status",
+            "placement": "place-status",
+            "claim": "claim-status",
+            "observation": {
+              "route": "protection-state",
+              "surface": "service"
+            }
+          }
+        ],
+        "telemetry": "Correlate the host and service identity with prior running state. Attribute the request separately and confirm protection health using an independent source.",
+        "outcome": "Stopped service states were reported.",
+        "limits": "The event alone leaves the requesting principal, stop cause and protection outcome unresolved.",
+        "detector": "The event family aligns with the reviewed service-state artifact. Its named-service predicate is unconfirmed for the published Bitdefender names, and firing was not measured.",
+        "significance": "Use the state cluster to prioritize attribution and health checks.",
+        "id": "ransomware-service-manipulation--ak-post-01",
+        "legacyAnchor": "research-ak-post-01",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted"
+      },
+      {
+        "evidence": {
+          "study": "ransomware",
+          "edition": "2026-12-06-candidate",
+          "id": "qi-sample-01"
+        },
+        "assessment": "contextual",
+        "title": "Sample offers configurable service preparation",
+        "procedure": "Arete described a Qilin sample with optional service and process stop behaviors.",
+        "locator": "Execution Flow and command line parameter tables",
+        "operation": "Potential SCM control and separate process termination in an analyzed sample.",
+        "relationships": [
+          {
+            "relationship": "local-control",
+            "operation": "local-control",
+            "placement": "place-local-control",
+            "claim": "claim-local-control"
+          },
+          {
+            "relationship": "status",
+            "operation": "status",
+            "placement": "place-status",
+            "claim": "claim-status"
+          }
+        ],
+        "telemetry": "Collect attributed SCM requests, service states and independent data effects if investigating an incident.",
+        "outcome": "The sample exposes configurable preparation. Incident execution of those options was unassessed.",
+        "limits": "The sample does not supply an accepted SCM request, stopped state or link to the Check Point Qilin case.",
+        "detector": "The sample does not establish the predicates of a reviewed detector for an incident.",
+        "significance": "Retain encryption coverage when service preparation is unobserved.",
+        "id": "ransomware-service-manipulation--qi-sample-01",
+        "legacyAnchor": "research-qi-sample-01",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted"
+      }
+    ],
+    "lsass-credential-dumping": [
+      {
+        "evidence": {
+          "study": "ransomware",
+          "edition": "2026-12-06-candidate",
+          "id": "ak-post-02"
+        },
+        "assessment": "contextual",
+        "title": "ProcDump execution as an investigative lead",
+        "procedure": "Huntress reported ProcDump execution and assessed LSASS dumping as plausible.",
+        "locator": "ProcDump following service stop events",
+        "operation": "Successful LSASS memory read is the catalog operation under investigation.",
+        "relationships": [
+          {
+            "relationship": "fresh",
+            "operation": "fresh",
+            "placement": "place-fresh",
+            "claim": "claim-fresh"
+          },
+          {
+            "relationship": "existing",
+            "operation": "existing",
+            "placement": "place-existing",
+            "claim": "claim-existing"
+          }
+        ],
+        "telemetry": "Require actor and target process instances, a successful read with returned bytes and open or held-handle lineage.",
+        "outcome": "ProcDump execution was reported.",
+        "limits": "The source did not establish the memory target, a completed read or handle provenance.",
+        "detector": "The record establishes no reviewed LSASS-read detector applicability.",
+        "significance": "Investigate credential access without inferring it from a process launch or from ransomware impact.",
+        "id": "lsass-credential-dumping--ak-post-02",
+        "legacyAnchor": "research-ak-post-02",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted"
+      }
+    ],
+    "edr-bypass-techniques": [
+      {
+        "evidence": {
+          "study": "ransomware",
+          "edition": "2026-12-06-candidate",
+          "id": "ge-hnt-02"
+        },
+        "assessment": "direct",
+        "title": "Reported local Defender change requests",
+        "procedure": "Huntress described surviving Windows and PowerShell logs of attempts to disable Defender and add exclusions.",
+        "locator": "May 15 activity and surviving Windows and PowerShell logs",
+        "operation": "Local security-configuration change request.",
+        "relationships": [
+          {
+            "relationship": "local-change",
+            "operation": "local-change",
+            "placement": "place-local-change",
+            "claim": "claim-local-change",
+            "observation": {
+              "route": "protection-state",
+              "surface": "endpoint"
+            }
+          }
+        ],
+        "telemetry": "Capture endpoint, principal, setting and requested value. Independently verify effective state and sensor health.",
+        "outcome": "Configuration attempts were reported. Subsequent encryption was reported separately.",
+        "limits": "Surviving execution logs do not establish the applied settings or duration of any coverage loss.",
+        "detector": "This is a request-level mapping. The source supplies no demonstrated match or firing for a reviewed detector.",
+        "significance": "Keep configuration intent, effective state and coverage in separate evidence fields.",
+        "id": "edr-bypass-techniques--ge-hnt-02",
+        "legacyAnchor": "research-ge-hnt-02",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted"
+      },
+      {
+        "evidence": {
+          "study": "ransomware",
+          "edition": "2026-12-06-candidate",
+          "id": "ak-boot-01"
+        },
+        "assessment": "contextual",
+        "title": "Protection start failure following a boot-mode change",
+        "procedure": "Huntress reported a boot-mode change and a subsequent Defender real-time protection start failure.",
+        "locator": "Kernel Boot Events and Failed Defender Start",
+        "operation": "OS boot transition and protection-service start failure.",
+        "relationships": [
+          {
+            "relationship": "effective-change",
+            "operation": "effective-change",
+            "placement": "place-effective-change",
+            "claim": "claim-effective-change"
+          }
+        ],
+        "telemetry": "Correlate Kernel-Boot 27 and Kernel-General 12 with Defender 3002 and an independent coverage observation.",
+        "outcome": "Boot mode and a protection start failure were reported.",
+        "limits": "The record does not establish that a specified endpoint security setting was applied or that every sensor stopped.",
+        "detector": "No reviewed endpoint-setting detector binding is established for the boot evidence.",
+        "significance": "Preserve operating-system telemetry and collect coverage evidence outside the affected sensor.",
+        "id": "edr-bypass-techniques--ak-boot-01",
+        "legacyAnchor": "research-ak-boot-01",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted"
+      }
+    ],
+    "renamed-rmm-tools": [
+      {
+        "evidence": {
+          "study": "ransomware",
+          "edition": "2026-12-06-candidate",
+          "id": "inc-hnt-01"
+        },
+        "assessment": "contextual",
+        "title": "RMM deployment leaves the control session unresolved",
+        "procedure": "Huntress also reported AnyDesk deployment in the INC case.",
+        "locator": "Technical Analysis, early registration and later temporary tasks and AnyDesk deployment",
+        "operation": "RMM broker or endpoint acceptance of an interactive control session is the catalog operation under investigation.",
+        "relationships": [
+          {
+            "relationship": "new-session",
+            "operation": "new-session",
+            "placement": "place-new-session",
+            "claim": "claim-new-session"
+          },
+          {
+            "relationship": "resident-session",
+            "operation": "resident-session",
+            "placement": "place-resident-session",
+            "claim": "claim-resident-session"
+          }
+        ],
+        "telemetry": "Require accepted session ID, operator and target, then establish client identity and provenance. Compare with approved support activity.",
+        "outcome": "AnyDesk deployment was reported. Task-mediated execution was documented separately.",
+        "limits": "The published deployment does not establish a rename, an interactive session or a link to the task action.",
+        "detector": "The source does not establish the predicates of a reviewed renamed-RMM detector.",
+        "significance": "Treat RMM presence as an investigation lead and correlate accepted sessions to downstream actions.",
+        "id": "renamed-rmm-tools--inc-hnt-01",
+        "legacyAnchor": "research-inc-hnt-01",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted"
+      }
+    ],
+    "ssh-land-and-run": [
+      {
+        "evidence": {
+          "study": "ransomware",
+          "edition": "2026-12-06-candidate",
+          "id": "ak-web-02"
+        },
+        "assessment": "contextual",
+        "title": "Appliance execution leaves SSH and staging unresolved",
+        "procedure": "S-RM attributed execution to an unmanaged Linux webcam and attributed SMB traffic to the affected server.",
+        "locator": "Camera Off, webcam and network share timeline",
+        "operation": "The catalog scopes use of an SSH-staged executable image or script. The reported network interaction was file service access.",
+        "relationships": [
+          {
+            "relationship": "image",
+            "operation": "image",
+            "placement": "place-image",
+            "claim": "claim-image"
+          },
+          {
+            "relationship": "script",
+            "operation": "script",
+            "placement": "place-script",
+            "claim": "claim-script"
+          }
+        ],
+        "telemetry": "Establish the SSH principal and session, the staged file identity and destination exec or interpreter evidence for that same file.",
+        "outcome": "The responder reported network file encryption.",
+        "limits": "The public account provides neither SSH attribution nor a staged-file-to-execution join on the device.",
+        "detector": "The report does not establish the prerequisites of a reviewed file-backed SSH detector.",
+        "significance": "Collect appliance provenance where available and preserve file-server visibility when source instrumentation is unavailable.",
+        "id": "ssh-land-and-run--ak-web-02",
+        "legacyAnchor": "research-ak-web-02",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted"
+      }
+    ],
+    "browser-credential-theft": [
+      {
+        "evidence": {
+          "study": "ransomware",
+          "edition": "2026-12-06-candidate",
+          "id": "ge-cpr-01"
+        },
+        "assessment": "contextual",
+        "title": "Privileged starting condition leaves account origin unresolved",
+        "procedure": "Check Point reported operation from a domain controller after domain-admin access. The INC comparison also describes an already-compromised account.",
+        "locator": "Remote Execution and Early Discovery",
+        "operation": "Successful reads of the live or attributed copied browser store are the catalog operations under investigation.",
+        "relationships": [],
+        "telemetry": "Collect endpoint file-read result, source profile, actor instance and copy provenance. Separately correlate later identity and resource activity if evidence is available.",
+        "outcome": "Privileged access and downstream activity were reported.",
+        "limits": "The origin of the access remains unresolved. These records supply no browser-store read or extraction-to-session link.",
+        "detector": "The incident evidence establishes no reviewed browser-store detector applicability.",
+        "significance": "Scope upstream acquisition separately from investigation of downstream identity use.",
+        "supportingEvidence": [
+          {
+            "evidence": {
+              "study": "ransomware",
+              "edition": "2026-12-06-candidate",
+              "id": "inc-hnt-01"
+            },
+            "locator": "Technical Analysis, compromised account and early endpoint activity"
+          }
+        ],
+        "id": "browser-credential-theft--ge-cpr-01",
+        "legacyAnchor": "research-ge-cpr-01",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted"
+      },
+      {
+        "id": "browser-credential-theft--infostealers--steal-vidar-02",
+        "evidence": {
+          "study": "infostealers",
+          "edition": "2026-12-06-refinement",
+          "id": "steal-vidar-02"
+        },
+        "assessment": "contextual",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted",
+        "title": "Vidar browser targeting and missing profile-read evidence",
+        "procedure": "Unit 42 describes browser credential stores and cookies among the sample's target data classes.",
+        "locator": "Infection chain; Vidar stealer stage and browser target discussion",
+        "operation": "The canonical placement scopes a successful read of a Windows Chrome cookie store. Sample targeting supplies investigative context.",
+        "relationships": [
+          {
+            "relationship": "live",
+            "operation": "live",
+            "placement": "place-live",
+            "claim": "claim-live"
+          },
+          {
+            "relationship": "copy",
+            "operation": "copy",
+            "placement": "place-copy",
+            "claim": "claim-copy"
+          }
+        ],
+        "telemetry": "Collect stable profile, file identity, actor and read result. Independently establish provider or secret-store retrieval and transfer if claimed.",
+        "outcome": "Reported target classes and sample collection behavior.",
+        "limits": "A successful live or copied Chrome profile read and plaintext recovery remain unresolved. The macOS comparator is outside this platform scope.",
+        "detector": "No reviewed case-level detector applicability is established from the analyzed targeting.",
+        "significance": "Put the read, decryption, and transfer claims at their own observation surfaces.",
+        "supportingEvidence": [
+          {
+            "evidence": {
+              "study": "infostealers",
+              "edition": "2026-12-06-refinement",
+              "id": "steal-mac-01-store"
+            },
+            "locator": "Stealer module, data categories and helper branch discussion"
+          }
+        ]
+      }
+    ],
+    "scheduled-task-job-scheduled-task": [
+      {
+        "evidence": {
+          "study": "ransomware",
+          "edition": "2026-12-06-candidate",
+          "id": "inc-hnt-01"
+        },
+        "assessment": "direct",
+        "title": "Task registration precedes separately reported execution",
+        "procedure": "Huntress reported task registration on endpoints and reported use of temporary remote tasks for execution.",
+        "locator": "Technical Analysis, early registration and later temporary tasks and AnyDesk deployment",
+        "operation": "Windows Task Scheduler persistence of a new task definition.",
+        "relationships": [
+          {
+            "relationship": "register",
+            "operation": "register",
+            "placement": "place-register",
+            "claim": "claim-register",
+            "observation": {
+              "route": "remote-execution",
+              "surface": "task"
+            }
+          }
+        ],
+        "telemetry": "Correlate Security 4698 and task definition with host, subject, task identity and create versus update. Join later action result independently.",
+        "outcome": "Task registration and task-mediated destination execution were reported.",
+        "limits": "The report does not expose native 4698 or its complete task definition for this row. The caller representation and a registration-to-trigger chain remain unresolved.",
+        "detector": "The reviewed task-creation artifact uses 4698 and scopes the definition by action or path. The report does not establish a matching predicate or measured firing.",
+        "significance": "Record task registration separately from trigger firing and destination effect.",
+        "id": "scheduled-task-job-scheduled-task--inc-hnt-01",
+        "legacyAnchor": "research-inc-hnt-01",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted"
+      }
+    ],
+    "aitm-device-prt-enrollment": [
+      {
+        "id": "aitm-device-prt-enrollment--aitm--aitm-knight-02-device",
+        "evidence": {
+          "study": "aitm",
+          "edition": "2026-12-06-refinement",
+          "id": "aitm-knight-02-device"
+        },
+        "assessment": "direct",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted",
+        "title": "Knight Office device registry outcome",
+        "procedure": "Huntress reported a completed rogue Microsoft Entra device registration in the August 18 case.",
+        "locator": "Login attempts and persistence; completed unauthorized device registration",
+        "operation": "Tenant device registration creates the registered device identity.",
+        "relationships": [
+          {
+            "relationship": "record",
+            "operation": "record",
+            "placement": "place-record",
+            "claim": "claim-record",
+            "observation": {
+              "route": "directory-persistence",
+              "surface": "device-registration"
+            }
+          }
+        ],
+        "telemetry": "Join Entra directory audit by tenant, target device, operation result and acting account.",
+        "outcome": "Responder-reported creation of a device identity.",
+        "limits": "Initial registration interface, PRT issuance, and use of a protected resource remain unresolved.",
+        "detector": "No reviewed detector match is established from the case.",
+        "significance": "Use the device identity as a scoped directory outcome and investigate key binding and workload use independently."
+      },
+      {
+        "id": "aitm-device-prt-enrollment--identity-domination--id-replay-02",
+        "evidence": {
+          "study": "identity-domination",
+          "edition": "2026-12-06-refinement",
+          "id": "id-replay-02"
+        },
+        "assessment": "direct",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted",
+        "title": "Device registration during a cloud replay campaign",
+        "procedure": "Huntress reports at least 48 unauthorized Entra device registrations across the affected campaign environments.",
+        "locator": "Key Takeaways; Device Registration technique table and campaign evidence",
+        "operation": "Tenant device registration creates the registered device identity.",
+        "relationships": [
+          {
+            "relationship": "record",
+            "operation": "record",
+            "placement": "place-record",
+            "claim": "claim-record",
+            "observation": {
+              "route": "cloud-replay",
+              "surface": "device-registration"
+            }
+          }
+        ],
+        "telemetry": "Review Entra registration results and directory inventory, then join by device and tenant when correlating sign-ins.",
+        "outcome": "Reported tenant device registrations counted as devices.",
+        "limits": "The published aggregate does not identify the full lineage of each registration, PRT issuance or causally linked mailbox action.",
+        "detector": "No reviewed detector match is established from the campaign aggregate.",
+        "significance": "Separate new device identity from account method changes and Exchange work."
+      }
+    ],
+    "aitm-websocket-relay": [
+      {
+        "id": "aitm-websocket-relay--aitm--aitm-knight-01",
+        "evidence": {
+          "study": "aitm",
+          "edition": "2026-12-06-refinement",
+          "id": "aitm-knight-01"
+        },
+        "assessment": "unresolved",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted",
+        "title": "Responder-attributed relay and unresolved transport",
+        "procedure": "Huntress attributes session capture to Knight Office. The case does not identify the client-facing relay protocol.",
+        "locator": "Initial August 18 investigation; Key Takeaways; separate device-code reconstruction",
+        "operation": "The interception relation is attributed. The client-facing WebSocket or HTTP operation and provider request remain unresolved.",
+        "relationships": [
+          {
+            "relationship": "ws",
+            "operation": "ws",
+            "placement": "place-ws",
+            "claim": "claim-ws"
+          },
+          {
+            "relationship": "http",
+            "operation": "http",
+            "placement": "place-http",
+            "claim": "claim-http"
+          },
+          {
+            "relationship": "forward",
+            "operation": "forward",
+            "placement": "place-forward",
+            "claim": "claim-forward"
+          }
+        ],
+        "telemetry": "Collect client transport records and the provider-side authentication request. Correlate with separately reported identity results.",
+        "outcome": "Responder-attributed session capture.",
+        "limits": "No per-session transaction or transport trace was published.",
+        "detector": "No case-level reviewed protocol detector applicability is established.",
+        "significance": "Preserve relay attribution and investigate transport separately before mapping an edge sensor."
+      }
+    ],
+    "oauth-device-code-phishing": [
+      {
+        "id": "oauth-device-code-phishing--aitm--aitm-device-01-grant",
+        "evidence": {
+          "study": "aitm",
+          "edition": "2026-12-06-refinement",
+          "id": "aitm-device-01-grant"
+        },
+        "assessment": "contextual",
+        "reviewDate": "2026-12-06",
+        "reviewStatus": "research-accepted",
+        "title": "Device authorization mechanism and missing grant join",
+        "procedure": "Huntress associates reported sign-ins with device-code activity. Published observations do not expose an individual grant lifecycle.",
+        "locator": "Mechanism discussion and recommendations; use of legitimate Microsoft authentication flow",
+        "operation": "The modeled OAuth flow separates approval of a pending grant and successful issuance to its client.",
+        "relationships": [
+          {
+            "relationship": "same",
+            "operation": "same",
+            "placement": "place-same",
+            "claim": "claim-same"
+          },
+          {
+            "relationship": "separate",
+            "operation": "separate",
+            "placement": "place-separate",
+            "claim": "claim-separate"
+          },
+          {
+            "relationship": "issue",
+            "operation": "issue",
+            "placement": "place-issue",
+            "claim": "claim-issue"
+          }
+        ],
+        "telemetry": "Join user approval, specific grant and client, and issuance result. Use provider sign-in and application logs for separate downstream actions.",
+        "outcome": "Mechanism characterized by the responder. Individual issuance outcome unresolved.",
+        "limits": "Device-code-associated sign-in telemetry does not alone establish the approval surface or client redemption for every case.",
+        "detector": "No case-level reviewed detector applicability is established.",
+        "significance": "Retain distinct grant-state, sign-in acceptance, and protected resource evidence.",
+        "supportingEvidence": [
+          {
+            "evidence": {
+              "study": "aitm",
+              "edition": "2026-12-06-refinement",
+              "id": "aitm-device-01-grant-issuance"
+            },
+            "locator": "Mechanism discussion and recommendations; use of legitimate Microsoft authentication flow"
+          }
+        ]
+      }
+    ]
+  }
+}

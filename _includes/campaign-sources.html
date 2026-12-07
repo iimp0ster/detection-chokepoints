@@ -1,0 +1,39 @@
+{% assign source_corpus = include.corpus %}
+<details class="study-disclosure">
+  <summary>Source identifiers and available publication dates</summary>
+  <div class="study-disclosure-body">
+    <p>ORKL identifiers and publisher references come from the source exports. Local PDF citations have review-local identifiers. Duplicate titles may refer to the same underlying report. A common case ID is unavailable.</p>
+    <div class="trend-table-scroll" tabindex="0" role="region" aria-label="Report references">
+      <table class="study-data-table">
+        <thead><tr><th scope="col">Reference</th><th scope="col">Identifier</th><th scope="col">Publication date</th></tr></thead>
+        <tbody>
+        {% for row in source_corpus.sources %}
+          <tr id="campaign-source-{{ row[0] | escape }}"><th scope="row">{% if row[1].url %}<a href="{{ row[1].url | escape }}">{{ row[1].title | escape }}</a>{% else %}{{ row[1].title | escape }}{% endif %}</th><td>{{ row[1].identifier | escape }}</td><td>{{ row[1].published | default: 'Unavailable' | escape }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</details>
+{% for subject in include.overlap.groups %}
+{% assign subject_meta = source_corpus.subjects[subject.id] %}
+{% assign procedures = source_corpus.procedures | where: "subject", subject.id %}
+<details class="study-disclosure">
+  <summary>{{ subject.name | escape }} procedure references ({{ procedures.size }})</summary>
+  <div class="study-disclosure-body">
+    <p>Extractor attribution {{ subject_meta.extractorAttribution | escape }}. {{ subject_meta.reports }} source identifiers.</p>
+    <div class="trend-table-scroll" tabindex="0" role="region" aria-label="{{ subject.name | escape }} procedure references">
+      <table class="study-data-table">
+        <thead><tr><th scope="col">Procedure reference</th><th scope="col">Technique</th><th scope="col">Source references</th></tr></thead>
+        <tbody>
+        {% for procedure in procedures %}
+          <tr id="procedure-{{ procedure.id | escape }}"><th scope="row">{{ procedure.id | escape }}</th><td>{{ procedure.technique | default: 'Unmapped' | escape }}</td><td>
+          {% for source in procedure.sources %}<a href="#campaign-source-{{ source | escape }}">{{ source_corpus.sources[source].title | escape }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}
+          </td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</details>
+{% endfor %}

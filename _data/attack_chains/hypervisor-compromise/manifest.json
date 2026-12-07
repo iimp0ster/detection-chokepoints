@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 2,
+  "study": "hypervisor-compromise",
+  "permalink": "/attack-chains/hypervisor-compromise/",
+  "current": "2026-12-06-refinement",
+  "published": "2026-12-06-refinement",
+  "sequence": [
+    "2026-04-14",
+    "2026-12-06-refinement"
+  ],
+  "comparison": {
+    "defaultPair": {
+      "earlier": "2026-04-14",
+      "later": "2026-12-06-refinement"
+    },
+    "techniques": [
+      "T1078",
+      "T1552",
+      "T1486",
+      "T1490"
+    ],
+    "pairs": [
+      {
+        "earlier": "2026-04-14",
+        "later": "2026-12-06-refinement",
+        "modes": {
+          "fixed": {
+            "eligibility": "unavailable",
+            "note": "Historical and contemporary observation coverage and methods do not support a fixed-cohort comparison."
+          },
+          "rolling": {
+            "eligibility": "qualitative",
+            "note": "The historical five-subject corpus already records valid accounts and impact. The newly extracted case pair shows direct host and Proxmox management placement, each with different corroboration. A later publication may describe an earlier incident. No fixed-cohort or temporal prevalence comparison is supported."
+          }
+        }
+      }
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "datastore-overwrite",
+      "label": "Datastore overwrite"
+    },
+    {
+      "id": "encryption-effect",
+      "label": "Encryption effect"
+    },
+    {
+      "id": "host-admission",
+      "label": "Host admission"
+    },
+    {
+      "id": "host-authentication",
+      "label": "Host authentication"
+    },
+    {
+      "id": "host-execution",
+      "label": "Host execution"
+    },
+    {
+      "id": "host-policy",
+      "label": "Host policy"
+    },
+    {
+      "id": "host-policy-state",
+      "label": "Host policy state"
+    },
+    {
+      "id": "host-staging",
+      "label": "Host staging"
+    },
+    {
+      "id": "identity-provenance",
+      "label": "Identity provenance"
+    },
+    {
+      "id": "impact-report",
+      "label": "Impact report"
+    },
+    {
+      "id": "management-authentication",
+      "label": "Management authentication"
+    },
+    {
+      "id": "management-console",
+      "label": "Management console"
+    }
+  ]
+}

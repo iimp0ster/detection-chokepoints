@@ -1,0 +1,51 @@
+{% assign measures = site.data.attack_chains.ransomware.measurements %}
+<section class="study-chapter evolution" aria-labelledby="research-findings">
+  <h2 id="research-findings">What changed for defenders</h2>
+  <p class="study-lead">Start with the affected resource. The December cases distinguish file changes through a network service, execution at a destination and requests to change protection state.</p>
+  <div class="evolution-findings">
+    <figure class="cp-section-card evolution-figure">
+      <figcaption>
+        <h3>Encryption observed in extortion cases</h3>
+        <a href="{{ measures.encryption.url | escape }}">{{ measures.encryption.publication | escape }}</a>
+      </figcaption>
+      <ul class="evolution-series">
+        {% for row in measures.encryption.observations %}
+        <li><span>{{ row.label }}</span><span class="evolution-track" aria-hidden="true"><span style="width:{{ row.value }}%"></span></span><strong>{{ row.value }}%</strong></li>
+        {% endfor %}
+      </ul>
+      <p>{{ measures.encryption.basis | escape }}</p>
+      <p><a href="#defensive-changes">See how extortion changes the defensive question</a></p>
+    </figure>
+    <figure class="cp-section-card evolution-figure">
+      <figcaption>
+        <h3>Claims rose while the top-ten share fell</h3>
+        <a href="{{ measures.claims.url | escape }}">{{ measures.claims.publication | escape }}</a>
+      </figcaption>
+      {% assign counts = measures.claims.observations | map: 'count' | sort %}
+      {% assign maximum = counts | last %}
+      <ul class="evolution-series evolution-claims">
+        {% for row in measures.claims.observations %}
+        {% assign share = row.count | times: 100 | divided_by: maximum %}
+        <li><span>{{ row.label }}</span><span class="evolution-track" aria-hidden="true"><span style="width:{{ share }}%"></span></span><span><strong>{{ row.formatted }}</strong> · {{ row.topTenShare }}% top ten</span></li>
+        {% endfor %}
+      </ul>
+      <p>{{ measures.claims.basis | escape }}</p>
+      <p>Earlier standalone releases: {% assign standalone = measures.claims.observations | where_exp: "row", "row.standalone" %}{% for row in standalone %}<a href="{{ row.url | escape }}">{{ row.label }} {{ row.standalone }} claims ({{ row.standaloneRelease }})</a>{% unless forloop.last %} · {% endunless %}{% endfor %}.</p>
+    </figure>
+  </div>
+  <div class="evolution-findings evolution-findings--evidence">
+    <section class="cp-section-card">
+      <h3>Documented reuse</h3>
+      <p><strong>5/5 historical subjects</strong> had documented encryption for impact. Service Stop appeared for <strong>2/5</strong>. <a href="#ttp-overlap-title">Historical overlap, all 46 rows</a></p>
+    </section>
+    <section class="cp-section-card">
+      <h3>Scoped interaction</h3>
+      <p>A local workload can modify files directly. On the modeled network route, the file service applies the write. <a href="#evidence-ak-web-02">Akira responder account</a> · <a href="#evidence-qi-power-01">Qilin responder account</a></p>
+    </section>
+    <section class="cp-section-card">
+      <h3>Telemetry required</h3>
+      <p>Join the file-service session and transaction to independent destination file state. A protected server can lack encryptor ancestry when the process runs elsewhere. <a href="#detection-prioritization">Detection prioritization</a></p>
+    </section>
+  </div>
+  {% include ransomware-research-measurements.html %}
+</section>

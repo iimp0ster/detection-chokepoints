@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 2,
+  "study": "ransomware",
+  "current": "2026-12-06-candidate",
+  "sequence": [
+    "2026-04-12",
+    "2026-12-06-candidate"
+  ],
+  "comparison": {
+    "defaultPair": {
+      "earlier": "2026-04-12",
+      "later": "2026-12-06-candidate"
+    },
+    "techniques": [
+      "T1059",
+      "T1569.002",
+      "T1562.001",
+      "T1003.001",
+      "T1490",
+      "T1486",
+      "T1489"
+    ],
+    "pairs": [
+      {
+        "earlier": "2026-04-12",
+        "later": "2026-12-06-candidate",
+        "modes": {
+          "fixed": {
+            "eligibility": "qualitative",
+            "note": "Akira is the only subject common to both research populations. Reporting windows and extraction methods differ."
+          },
+          "rolling": {
+            "eligibility": "qualitative",
+            "note": "Compare the historical and contemporary source populations within their own scope. Differences in documentation do not measure changes in prevalence."
+          }
+        }
+      }
+    ]
+  },
+  "published": "2026-12-06-candidate",
+  "surfaces": [
+    {
+      "id": "storage",
+      "label": "File and storage"
+    },
+    {
+      "id": "file-service",
+      "label": "Network file-service telemetry"
+    },
+    {
+      "id": "endpoint",
+      "label": "Endpoint and process"
+    },
+    {
+      "id": "service",
+      "label": "Service and protection state"
+    },
+    {
+      "id": "identity",
+      "label": "Identity and session"
+    },
+    {
+      "id": "policy",
+      "label": "Group Policy"
+    },
+    {
+      "id": "task",
+      "label": "Task Scheduler"
+    },
+    {
+      "id": "recovery",
+      "label": "Recovery and backup"
+    },
+    {
+      "id": "transfer",
+      "label": "External transfer"
+    }
+  ],
+  "permalink": "/attack-chains/ransomware/"
+}

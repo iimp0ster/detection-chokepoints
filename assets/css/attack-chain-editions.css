@@ -1,0 +1,166 @@
+.evolution-editions, .evolution-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .85rem;
+  margin-block: 1rem;
+}
+.evolution [hidden] {
+  display: none;
+}
+.evolution-editions section {
+  padding: 1rem;
+}
+.evolution-controls label {
+  display: grid;
+  gap: .35rem;
+  min-width: 0;
+}
+.evolution-controls select {
+  max-width: 100%;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: .35rem;
+  padding: .5rem;
+}
+.evolution table ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .7rem;
+  margin-top: .4rem;
+  padding: 0;
+  list-style: none;
+}
+.evolution table th span {
+  display: block;
+  font-weight: normal;
+}
+.evolution-editions section, .evolution-routes li, .evolution-procedures details {
+  scroll-margin-top: 5rem;
+}
+.evolution-procedures dt {
+  font-weight: 700;
+  margin-top: .65rem;
+}
+.evolution-changes h4 {
+  margin-top: 1rem;
+}
+
+.evolution-editions p + p {
+  margin-top: .6rem;
+}
+.evolution-editions ul {
+  margin-top: .65rem;
+  padding-inline-start: 1.2rem;
+}
+.evolution-controls:has([data-reading]) {
+  max-width: 24rem;
+}
+
+.evolution-findings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .85rem;
+  margin-block: 1rem;
+}
+.evolution-findings--evidence {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.evolution-findings > * {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+}
+.evolution-findings h3 {
+  margin-top: 0;
+}
+.evolution-series {
+  display: grid;
+  gap: .35rem;
+  margin-block: .75rem;
+  padding: 0;
+  list-style: none;
+}
+.evolution-series li {
+  display: grid;
+  grid-template-columns: 3rem minmax(1.5rem, 1fr) minmax(3.5rem, auto);
+  align-items: center;
+  gap: .5rem;
+}
+.evolution-claims li {
+  grid-template-columns: 2rem minmax(1.5rem, 1fr) minmax(9.5rem, auto);
+}
+.evolution-track {
+  display: block;
+  height: .55rem;
+  border-radius: .25rem;
+  background: var(--border);
+}
+.evolution-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.evolution-comparison {
+  margin-block: 1rem;
+}
+.evolution-comparison .study-data-table {
+  table-layout: fixed;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.evolution-comparison th:first-child {
+  width: 24%;
+}
+.evolution-cell-label {
+  display: none;
+}
+.evolution-relationships, .evolution-relationships ul {
+  padding-inline-start: 1.2rem;
+}
+.evolution-relationships li + li {
+  margin-top: .45rem;
+}
+@media (max-width: 700px) {
+  .evolution-comparison thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .evolution-comparison .study-data-table,
+  .evolution-comparison tbody,
+  .evolution-comparison tr,
+  .evolution-comparison th,
+  .evolution-comparison td {
+    display: block;
+    width: auto;
+  }
+  .evolution-comparison tr {
+    border: 1px solid var(--border);
+    margin-bottom: .7rem;
+  }
+  .evolution-comparison th:first-child {
+    width: auto;
+  }
+  .evolution-cell-label {
+    display: block;
+    font-weight: 700;
+  }
+}
+
+.evolution-operation {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+  gap: .35rem .85rem;
+  margin-block: .85rem;
+}
+.evolution-procedures .evolution-operation :is(dt,dd) { margin: 0; overflow-wrap: anywhere; }
+.evolution-archive { grid-column: 1 / -1; min-width: 0; margin-block: 1rem; }
+@media (max-width: 600px) {
+  .evolution-operation { grid-template-columns: minmax(0, 1fr); }
+  .evolution-procedures .evolution-operation dd { margin-block-end: .4rem; }
+}

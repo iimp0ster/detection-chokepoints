@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 2,
+  "study": "infostealers",
+  "permalink": "/attack-chains/infostealers/",
+  "current": "2026-12-06-refinement",
+  "published": "2026-12-06-refinement",
+  "sequence": [
+    "2026-04-13",
+    "2026-12-06-refinement"
+  ],
+  "comparison": {
+    "defaultPair": {
+      "earlier": "2026-04-13",
+      "later": "2026-12-06-refinement"
+    },
+    "techniques": [
+      "T1204",
+      "T1555.003",
+      "T1539",
+      "T1041"
+    ],
+    "pairs": [
+      {
+        "earlier": "2026-04-13",
+        "later": "2026-12-06-refinement",
+        "modes": {
+          "fixed": {
+            "eligibility": "unavailable",
+            "note": "Historical and contemporary observation coverage and methods do not support a fixed-cohort comparison."
+          },
+          "rolling": {
+            "eligibility": "qualitative",
+            "note": "Historical browser-store access and cookie theft membership is archived. Vidar and StealC-related context share names with the historical population but use different campaign and controlled assessment units. The macOS sample supports a qualitative platform comparison. No actor-level temporal rate."
+          }
+        }
+      }
+    ]
+  },
+  "surfaces": [
+    {
+      "id": "archive-staging",
+      "label": "Archive staging"
+    },
+    {
+      "id": "browser-read",
+      "label": "Browser read"
+    },
+    {
+      "id": "browser-targeting",
+      "label": "Browser targeting"
+    },
+    {
+      "id": "local-authentication",
+      "label": "Local authentication"
+    },
+    {
+      "id": "process-lineage",
+      "label": "Process lineage"
+    },
+    {
+      "id": "process-start",
+      "label": "Process start"
+    },
+    {
+      "id": "registration",
+      "label": "Registration"
+    },
+    {
+      "id": "secret-result",
+      "label": "Secret result"
+    },
+    {
+      "id": "transfer",
+      "label": "Transfer"
+    },
+    {
+      "id": "transfer-attempt",
+      "label": "Transfer attempt"
+    }
+  ]
+}

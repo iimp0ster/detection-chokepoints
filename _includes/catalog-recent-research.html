@@ -1,0 +1,50 @@
+{% assign library = site.data.attack_chains %}
+{% assign recent_items = site.data.catalog_recent_research.pages[include.slug] %}
+{% if recent_items %}
+<section class="cp-section-card catalog-recent-research" id="recent-tradecraft-research" aria-labelledby="recent-tradecraft-heading">
+  <h2 class="cp-section-heading" id="recent-tradecraft-heading">Recent Tradecraft &amp; Research</h2>
+  {% for item in recent_items %}
+  {% if item.legacyAnchor %}<span id="{{ item.legacyAnchor | escape }}"></span>{% endif %}
+  <details class="variant-item" id="research-{{ item.id | escape }}">
+    <summary class="variant-header">
+      <span class="variant-name">{{ item.title | escape }}</span>
+      <span class="variant-chevron" aria-hidden="true">&#9654;</span>
+    </summary>
+    <div class="variant-body">
+      <p class="research-takeaway"><strong>Defensive takeaway</strong> {{ item.significance | escape }}</p>
+      <p>{{ item.procedure | escape }}</p>
+      <dl class="research-fields">
+        <div><dt>Platform operation</dt><dd>{{ item.operation | escape }}</dd></div>
+        <div>
+          {% case item.assessment %}
+          {% when "direct" %}<dt>Direct mapping</dt>
+          {% when "contextual" %}<dt>Contextual relevance</dt>
+          {% when "unresolved" %}<dt>Unresolved relationship</dt>
+          {% endcase %}
+          {% if item.relationships.size > 0 %}
+          {% if item.assessment != "direct" %}<dd>Relationships to investigate</dd>{% endif %}
+          {% for mapping in item.relationships %}
+          {% assign relation = include.terrain.relationships[mapping.relationship] %}
+          <dd>{{ relation.bridge | escape }} (<code>{{ mapping.relationship | escape }}</code>) · <code>{{ mapping.placement | escape }}</code> · <code>{{ mapping.claim | escape }}</code> — {{ relation.placement.claim | escape }}</dd>
+          {% endfor %}
+          {% else %}
+          <dd>The reported activity concerns a starting condition. No relationship assigned.</dd>
+          {% endif %}
+        </div>
+        <div><dt>Telemetry and corroboration</dt><dd>{{ item.telemetry | escape }}</dd></div>
+        <div><dt>Reported outcome</dt><dd>{{ item.outcome | escape }}</dd></div>
+        <div><dt>Evidence limits</dt><dd>{{ item.limits | escape }}</dd></div>
+        <div><dt>Reviewed detector applicability</dt><dd>{{ item.detector | escape }}</dd></div>
+      </dl>
+      <footer class="research-references">
+        <p>{% if item.reviewStatus == 'research-accepted' %}Research reviewed{% else %}{{ item.reviewStatus | replace: '-', ' ' | capitalize | escape }}{% endif %} · <time datetime="{{ item.reviewDate | escape }}">{{ item.reviewDate | escape }}</time></p>
+        {% include catalog-research-citation.html library=library ref=item.evidence locator=item.locator %}
+        {% for citation in item.supportingEvidence %}
+          {% include catalog-research-citation.html library=library ref=citation.evidence locator=citation.locator %}
+        {% endfor %}
+      </footer>
+    </div>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}

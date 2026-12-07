@@ -1,0 +1,588 @@
+{
+  "format": "campaign-routes/v1",
+  "id": "ransomware",
+  "corpusCutoff": "2026-04-12",
+  "overlap": "ransomware_ttp_overlap",
+  "objectives": [
+    {
+      "id": "modify",
+      "label": "Change selected data",
+      "outcomes": [
+        "local-files",
+        "share-files"
+      ],
+      "impact": "Potential integrity loss or interrupted service."
+    },
+    {
+      "id": "encrypt",
+      "label": "Render selected files unreadable through encryption",
+      "outcomes": [
+        "encrypted-state"
+      ],
+      "impact": "Potential loss of access to affected files."
+    },
+    {
+      "id": "disclose",
+      "label": "Deliver a protected data copy outside its scope",
+      "outcomes": [
+        "outside-copy"
+      ],
+      "impact": "Potential confidentiality loss for the confirmed data."
+    },
+    {
+      "id": "extort",
+      "label": "Communicate a demand for payment or action",
+      "outcomes": [
+        "demand-receipt"
+      ],
+      "impact": "Potential coercion, regardless of whether claimed leverage is corroborated."
+    }
+  ],
+  "routes": [
+    {
+      "id": "local-encrypt",
+      "objective": "encrypt",
+      "label": "Local file changes",
+      "starting": "The workload can already write or replace the selected local files.",
+      "steps": [
+        "local-write",
+        "verify-local-encryption"
+      ],
+      "handoffs": [
+        {
+          "from": "local-write",
+          "to": "verify-local-encryption",
+          "resource": "local-files"
+        }
+      ]
+    },
+    {
+      "id": "share-encrypt",
+      "objective": "encrypt",
+      "label": "File changes through a share",
+      "starting": "An existing share session has effective rights to change the target files.",
+      "steps": [
+        "share-write",
+        "verify-share-encryption"
+      ],
+      "handoffs": [
+        {
+          "from": "share-write",
+          "to": "verify-share-encryption",
+          "resource": "share-files"
+        }
+      ]
+    },
+    {
+      "id": "local-modify",
+      "objective": "modify",
+      "label": "Local file changes",
+      "starting": "An existing workload has effective write rights.",
+      "steps": [
+        "local-write"
+      ],
+      "handoffs": []
+    },
+    {
+      "id": "share-modify",
+      "objective": "modify",
+      "label": "File changes through a share",
+      "starting": "An existing session has effective rights on the file service.",
+      "steps": [
+        "share-write"
+      ],
+      "handoffs": []
+    },
+    {
+      "id": "collect-and-deliver",
+      "objective": "disclose",
+      "label": "Source read and later delivery",
+      "starting": "A workload can read protected data. The acquired copy is the handoff.",
+      "steps": [
+        "read-copy",
+        "send-copy"
+      ],
+      "handoffs": [
+        {
+          "from": "read-copy",
+          "to": "send-copy",
+          "resource": "data-copy"
+        }
+      ]
+    },
+    {
+      "id": "existing-copy",
+      "objective": "disclose",
+      "label": "Delivery from an existing copy",
+      "starting": "The initiating context already has an acquired copy. Prior access history is outside this route.",
+      "steps": [
+        "send-copy"
+      ],
+      "handoffs": []
+    },
+    {
+      "id": "demand-message",
+      "objective": "extort",
+      "label": "Demand through a communication channel",
+      "starting": "A message sender has a channel to the recipient.",
+      "steps": [
+        "send-demand"
+      ],
+      "handoffs": []
+    }
+  ],
+  "context": [
+    "state-stop",
+    "remote-work",
+    "memory-access",
+    "support-session",
+    "recovery-effect",
+    "reported-disclosure"
+  ],
+  "evidence": {
+    "akira-storage-extract": {
+      "procedure": "akira-p055",
+      "summary": "The Akira extraction records a cloud storage exfiltration procedure from the joint advisory and vendor reporting. This reference carries the extractor’s group attribution. A shared victim or incident window is unavailable."
+    },
+    "black-basta-recovery-extract": {
+      "procedure": "blackbasta-p036",
+      "summary": "The Black Basta extraction records recovery inhibition. That report-backed behavior is separate from confirming file encryption."
+    },
+    "lockbit-encryption-extract": {
+      "procedure": "lockbit3-p034",
+      "summary": "The LockBit builder analysis supports an encryption procedure in the extraction. Builder analysis documents capability and leaves victim impact open."
+    },
+    "blackcat-encryption-extract": {
+      "procedure": "blackcat-p029",
+      "summary": "The ALPHV extraction records encryption for impact in reporting on an Austrian government case. The reference does not establish a payment or a broader incident pattern."
+    },
+    "play-encryption-extract": {
+      "procedure": "play-p036",
+      "summary": "The Play extraction cites multiple reports for an encryption procedure. The source identifiers do not establish independent reports of the same incident."
+    }
+  },
+  "telemetry": {
+    "file-audit": "File or storage operations with process or session attribution",
+    "storage-state": "Independent file state or verified readback",
+    "share-audit": "Share and file server authorization records",
+    "data-audit": "Source data access and object audit",
+    "gateway": "Transfer records tied to the source object",
+    "destination": "Independent destination-side evidence",
+    "communication": "Message and delivery records",
+    "case-identity": "Independent case and sender identity evidence",
+    "service-state": "Service Control Manager state records",
+    "endpoint-attribution": "Host activity trace with workload and object attribution",
+    "memory-read": "Endpoint memory-read evidence with handle lineage",
+    "rmm-session": "Remote support session audit",
+    "recovery-audit": "Recovery provider or platform audit"
+  },
+  "nodes": [
+    {
+      "id": "local-context",
+      "name": "Local workload with file access",
+      "type": "process"
+    },
+    {
+      "id": "share-context",
+      "name": "Existing writable share session",
+      "type": "identity"
+    },
+    {
+      "id": "local-files",
+      "name": "Changed local files",
+      "type": "file"
+    },
+    {
+      "id": "share-files",
+      "name": "Changed files on share",
+      "type": "file"
+    },
+    {
+      "id": "encrypted-state",
+      "name": "Encrypted file state",
+      "type": "outcome"
+    },
+    {
+      "id": "data-access",
+      "name": "Workload with data access",
+      "type": "process"
+    },
+    {
+      "id": "data-copy",
+      "name": "Available data copy",
+      "type": "file"
+    },
+    {
+      "id": "outside-copy",
+      "name": "Copy at external destination",
+      "type": "outcome"
+    },
+    {
+      "id": "demand-sender",
+      "name": "Demand sender",
+      "type": "identity"
+    },
+    {
+      "id": "demand-receipt",
+      "name": "Demand received",
+      "type": "outcome"
+    },
+    {
+      "id": "service-controller",
+      "name": "Windows Service Control Manager",
+      "type": "task"
+    },
+    {
+      "id": "stopped-service",
+      "name": "Stopped service",
+      "type": "outcome"
+    },
+    {
+      "id": "service-host",
+      "name": "Existing service execution context",
+      "type": "process"
+    },
+    {
+      "id": "remote-effect",
+      "name": "Service-specific effect",
+      "type": "outcome"
+    },
+    {
+      "id": "credential-reader",
+      "name": "Process with newly acquired handle",
+      "type": "process"
+    },
+    {
+      "id": "credential-memory",
+      "name": "LSASS process memory",
+      "type": "resource"
+    },
+    {
+      "id": "support-agent",
+      "name": "Resident remote-support agent",
+      "type": "application"
+    },
+    {
+      "id": "control-session",
+      "name": "Accepted control session",
+      "type": "identity"
+    },
+    {
+      "id": "backup-store",
+      "name": "Recovery resource",
+      "type": "resource"
+    },
+    {
+      "id": "restore-outcome",
+      "name": "Recovery scope affected",
+      "type": "outcome"
+    },
+    {
+      "id": "report-workload",
+      "name": "Akira activity in cited reporting",
+      "type": "context"
+    },
+    {
+      "id": "report-transfer",
+      "name": "External storage transfer reported",
+      "type": "outcome"
+    }
+  ],
+  "operations": [
+    {
+      "id": "local-mutation",
+      "platform": "Host file system",
+      "boundary": "Effective file rights and a completed mutation"
+    },
+    {
+      "id": "share-mutation",
+      "platform": "File service and host storage",
+      "boundary": "Share authority and completed file mutation on the server"
+    },
+    {
+      "id": "encrypted-result",
+      "platform": "File representation and application access",
+      "boundary": "The affected object must reach an encrypted representation"
+    },
+    {
+      "id": "collect-copy",
+      "platform": "Source workload or data service",
+      "boundary": "Effective read access to the specified data"
+    },
+    {
+      "id": "external-transfer",
+      "platform": "Transfer service and external destination",
+      "boundary": "Delivery of the specified data outside the protected scope"
+    },
+    {
+      "id": "deliver-demand",
+      "platform": "Communication service",
+      "boundary": "Delivery of a demand to a recipient"
+    },
+    {
+      "id": "record-stop",
+      "platform": "Windows service manager",
+      "boundary": "Record a running-to-stopped transition"
+    },
+    {
+      "id": "service-effect",
+      "platform": "Windows service execution context",
+      "boundary": "Attribute scoped work to the existing service invocation"
+    },
+    {
+      "id": "new-handle-read",
+      "platform": "Windows process object",
+      "boundary": "Successful live-memory read through a newly acquired handle"
+    },
+    {
+      "id": "resident-support-session",
+      "platform": "Remote support agent",
+      "boundary": "Acceptance of a new control session by the resident agent"
+    },
+    {
+      "id": "recovery-state",
+      "platform": "Backup or restore control plane",
+      "boundary": "A change affects the verified recovery scope"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "local-write",
+      "from": "local-context",
+      "to": "local-files",
+      "operation": "local-mutation",
+      "label": "Changes local files",
+      "direct": [
+        "file-audit"
+      ],
+      "support": [
+        "storage-state"
+      ],
+      "limit": "A write establishes a file change. It leaves encryption, loss of access and motive open.",
+      "kind": "resource_access",
+      "state": "modeled"
+    },
+    {
+      "id": "share-write",
+      "from": "share-context",
+      "to": "share-files",
+      "operation": "share-mutation",
+      "label": "Changes files on share",
+      "direct": [
+        "file-audit"
+      ],
+      "support": [
+        "share-audit",
+        "storage-state"
+      ],
+      "limit": "A share session establishes reachability. Tie the write and object identity to the server and session to attribute the change.",
+      "kind": "resource_access",
+      "state": "modeled"
+    },
+    {
+      "id": "verify-local-encryption",
+      "from": "local-files",
+      "to": "encrypted-state",
+      "operation": "encrypted-result",
+      "label": "Leaves encrypted representation",
+      "direct": [
+        "storage-state"
+      ],
+      "support": [
+        "file-audit"
+      ],
+      "limit": "A rename or apparent entropy increase is insufficient by itself. Match verified file state to the affected objects and operation.",
+      "kind": "resource_effect",
+      "state": "modeled"
+    },
+    {
+      "id": "verify-share-encryption",
+      "from": "share-files",
+      "to": "encrypted-state",
+      "operation": "encrypted-result",
+      "label": "Leaves encrypted representation",
+      "direct": [
+        "storage-state"
+      ],
+      "support": [
+        "share-audit",
+        "file-audit"
+      ],
+      "limit": "Corroborate affected files on the destination share. A network session alone leaves the result unresolved.",
+      "kind": "resource_effect",
+      "state": "modeled"
+    },
+    {
+      "id": "read-copy",
+      "from": "data-access",
+      "to": "data-copy",
+      "operation": "collect-copy",
+      "label": "Obtains a data copy",
+      "direct": [
+        "data-audit"
+      ],
+      "support": [
+        "file-audit"
+      ],
+      "limit": "A completed source read establishes access to the data. It leaves external disclosure unresolved.",
+      "kind": "resource_access",
+      "state": "modeled"
+    },
+    {
+      "id": "send-copy",
+      "from": "data-copy",
+      "to": "outside-copy",
+      "operation": "external-transfer",
+      "label": "Delivers a copy externally",
+      "direct": [
+        "destination"
+      ],
+      "support": [
+        "gateway",
+        "data-audit"
+      ],
+      "limit": "Correlate the data, session and destination result. Connection or byte-volume evidence alone does not establish which data arrived.",
+      "kind": "resource_access",
+      "state": "modeled"
+    },
+    {
+      "id": "send-demand",
+      "from": "demand-sender",
+      "to": "demand-receipt",
+      "operation": "deliver-demand",
+      "label": "Delivers a demand",
+      "direct": [
+        "communication"
+      ],
+      "support": [
+        "case-identity"
+      ],
+      "limit": "A demand leaves encryption, disclosure, attribution and payment unresolved.",
+      "kind": "resource_access",
+      "state": "modeled"
+    },
+    {
+      "id": "state-stop",
+      "from": "service-controller",
+      "to": "stopped-service",
+      "operation": "record-stop",
+      "label": "Records stopped state",
+      "direct": [
+        "service-state"
+      ],
+      "support": [
+        "endpoint-attribution"
+      ],
+      "limit": "The state alone leaves the request, its cause and any ransomware outcome unresolved.",
+      "kind": "resource_access",
+      "state": "modeled",
+      "catalog": {
+        "entry": "ransomware-service-manipulation",
+        "operation": "status",
+        "relationship": "status",
+        "placement": "place-status",
+        "claim": "claim-status",
+        "artifact": "ransomware-service-research"
+      }
+    },
+    {
+      "id": "remote-work",
+      "from": "service-host",
+      "to": "remote-effect",
+      "operation": "service-effect",
+      "label": "Performs scoped work",
+      "direct": [],
+      "support": [
+        "endpoint-attribution",
+        "service-state"
+      ],
+      "limit": "An activation or session does not prove what happened. Attribute the effect to the exact service invocation.",
+      "kind": "resource_access",
+      "state": "modeled",
+      "catalog": {
+        "entry": "remote-execution-tools",
+        "operation": "work",
+        "relationship": "service-work",
+        "placement": "place-service-work"
+      }
+    },
+    {
+      "id": "memory-access",
+      "from": "credential-reader",
+      "to": "credential-memory",
+      "operation": "new-handle-read",
+      "label": "Reads through a new handle",
+      "direct": [
+        "memory-read"
+      ],
+      "support": [
+        "endpoint-attribution"
+      ],
+      "limit": "An access mask indicates capability. Successful returned bytes and handle lineage are needed to confirm the read.",
+      "kind": "resource_access",
+      "state": "modeled",
+      "catalog": {
+        "entry": "lsass-credential-dumping",
+        "operation": "fresh",
+        "relationship": "fresh",
+        "placement": "place-fresh"
+      }
+    },
+    {
+      "id": "support-session",
+      "from": "support-agent",
+      "to": "control-session",
+      "operation": "resident-support-session",
+      "label": "Accepts a control session",
+      "direct": [
+        "rmm-session"
+      ],
+      "support": [
+        "case-identity"
+      ],
+      "limit": "A new session leaves authorization, later activity and any connection to ransomware unresolved.",
+      "kind": "resource_access",
+      "state": "modeled",
+      "catalog": {
+        "entry": "renamed-rmm-tools",
+        "operation": "resident-session",
+        "relationship": "resident-session",
+        "placement": "place-resident-session"
+      }
+    },
+    {
+      "id": "recovery-effect",
+      "from": "backup-store",
+      "to": "restore-outcome",
+      "operation": "recovery-state",
+      "label": "Changes recovery state",
+      "direct": [
+        "recovery-audit"
+      ],
+      "support": [
+        "storage-state"
+      ],
+      "limit": "Record the exact affected restore scope and separately verify whether a usable recovery option remains.",
+      "kind": "resource_access",
+      "state": "modeled"
+    },
+    {
+      "id": "reported-disclosure",
+      "from": "report-workload",
+      "to": "report-transfer",
+      "operation": "external-transfer",
+      "label": "Reported cloud storage transfer",
+      "direct": [
+        "destination"
+      ],
+      "support": [
+        "gateway"
+      ],
+      "limit": "The extraction supports the reported procedure. It supplies no join to the modeled file routes, no destination record in this preview and no claim about a common incident.",
+      "kind": "resource_access",
+      "state": "reported",
+      "subject": "akira",
+      "evidence": "akira-storage-extract"
+    }
+  ]
+}

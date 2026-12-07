@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 2,
+  "id": "2026-04-13",
+  "title": "Infostealers historical baseline",
+  "status": "Archived baseline",
+  "previous": null,
+  "publicationDate": null,
+  "reviewDate": null,
+  "observationWindow": "Common observation window unavailable",
+  "sourceScope": "13 references and 28 technique rows.",
+  "limitations": "Procedure records and an independently deduplicated incident count are unavailable.",
+  "datasetRevision": "015328b8b7a390c2be2a14c8b4ba965bc3957d29",
+  "datasetDigest": "fc9f3168547c616bf07f1f5044d650f4063389e90794f7290d2273a5d72ff1e1",
+  "reportReferences": 13,
+  "independentIncidents": null,
+  "procedures": null,
+  "population": [
+    {
+      "id": "redline",
+      "name": "RedLine"
+    },
+    {
+      "id": "lummac2",
+      "name": "LummaC2"
+    },
+    {
+      "id": "vidar",
+      "name": "Vidar"
+    },
+    {
+      "id": "stealc",
+      "name": "StealC"
+    },
+    {
+      "id": "raccoon",
+      "name": "Raccoon"
+    }
+  ],
+  "membershipCoverage": {
+    "subjects": [
+      "redline",
+      "lummac2",
+      "vidar",
+      "stealc",
+      "raccoon"
+    ],
+    "unit": "historical subjects"
+  },
+  "memberships": {
+    "T1059": {
+      "subjects": [
+        "redline",
+        "lummac2",
+        "vidar"
+      ]
+    },
+    "T1059.001": {
+      "subjects": [
+        "lummac2",
+        "stealc"
+      ]
+    },
+    "T1059.003": {
+      "subjects": [
+        "lummac2",
+        "stealc"
+      ]
+    },
+    "T1204": {
+      "subjects": [
+        "redline",
+        "lummac2"
+      ]
+    },
+    "T1027": {
+      "subjects": [
+        "lummac2",
+        "stealc",
+        "raccoon"
+      ]
+    },
+    "T1036": {
+      "subjects": [
+        "redline",
+        "lummac2",
+        "vidar",
+        "stealc"
+      ]
+    },
+    "T1055": {
+      "subjects": [
+        "lummac2",
+        "vidar",
+        "stealc"
+      ]
+    },
+    "T1140": {
+      "subjects": [
+        "lummac2",
+        "stealc",
+        "raccoon"
+      ]
+    },
+    "T1016": {
+      "subjects": [
+        "lummac2",
+        "stealc"
+      ]
+    },
+    "T1046": {
+      "subjects": [
+        "lummac2",
+        "raccoon"
+      ]
+    },
+    "T1083": {
+      "subjects": [
+        "lummac2",
+        "stealc",
+        "raccoon"
+      ]
+    },
+    "T1005": {
+      "subjects": [
+        "lummac2",
+        "stealc",
+        "raccoon"
+      ]
+    },
+    "T1119": {
+      "subjects": [
+        "stealc",
+        "raccoon"
+      ]
+    },
+    "T1539": {
+      "subjects": [
+        "vidar",
+        "stealc",
+        "raccoon"
+      ]
+    },
+    "T1552.001": {
+      "subjects": [
+        "lummac2",
+        "stealc"
+      ]
+    },
+    "T1555.003": {
+      "subjects": [
+        "stealc",
+        "raccoon"
+      ]
+    },
+    "T1078": {
+      "subjects": [
+        "redline",
+        "lummac2",
+        "vidar",
+        "raccoon"
+      ]
+    },
+    "T1078.002": {
+      "subjects": [
+        "lummac2",
+        "raccoon"
+      ]
+    },
+    "T1078.003": {
+      "subjects": [
+        "lummac2",
+        "raccoon"
+      ]
+    },
+    "T1110.001": {
+      "subjects": [
+        "redline",
+        "lummac2",
+        "vidar",
+        "raccoon"
+      ]
+    },
+    "T1110.003": {
+      "subjects": [
+        "redline",
+        "lummac2",
+        "raccoon"
+      ]
+    },
+    "T1030": {
+      "subjects": [
+        "lummac2",
+        "raccoon"
+      ]
+    },
+    "T1041": {
+      "subjects": [
+        "redline",
+        "lummac2",
+        "vidar",
+        "stealc",
+        "raccoon"
+      ]
+    },
+    "T1048": {
+      "subjects": [
+        "redline",
+        "lummac2",
+        "vidar",
+        "raccoon"
+      ]
+    },
+    "T1071.001": {
+      "subjects": [
+        "lummac2",
+        "vidar",
+        "stealc",
+        "raccoon"
+      ]
+    },
+    "T1095": {
+      "subjects": [
+        "redline",
+        "lummac2",
+        "raccoon"
+      ]
+    },
+    "T1105": {
+      "subjects": [
+        "lummac2",
+        "stealc"
+      ]
+    },
+    "T1571": {
+      "subjects": [
+        "redline",
+        "lummac2"
+      ]
+    }
+  },
+  "techniques": {
+    "T1059": "Command and Scripting Interpreter",
+    "T1059.001": "PowerShell",
+    "T1059.003": "Windows Command Shell",
+    "T1204": "User Execution",
+    "T1027": "Obfuscated Files or Information",
+    "T1036": "Masquerading",
+    "T1055": "Process Injection",
+    "T1140": "Deobfuscate/Decode Files",
+    "T1016": "System Network Config Discovery",
+    "T1046": "Network Service Discovery",
+    "T1083": "File and Directory Discovery",
+    "T1005": "Data from Local System",
+    "T1119": "Automated Collection",
+    "T1539": "Steal Web Session Cookie",
+    "T1552.001": "Credentials In Files",
+    "T1555.003": "Credentials from Web Browsers",
+    "T1078": "Valid Accounts",
+    "T1078.002": "Domain Accounts",
+    "T1078.003": "Local Accounts",
+    "T1110.001": "Password Guessing",
+    "T1110.003": "Password Spraying",
+    "T1030": "Data Transfer Size Limits",
+    "T1041": "Exfiltration Over C2 Channel",
+    "T1048": "Exfil Over Alternative Protocol",
+    "T1071.001": "Web Protocols",
+    "T1095": "Non-Application Layer Protocol",
+    "T1105": "Ingress Tool Transfer",
+    "T1571": "Non-Standard Port"
+  },
+  "originalPage": "https://github.com/iimp0ster/detection-chokepoints/blob/015328b8b7a390c2be2a14c8b4ba965bc3957d29/attack-chains/infostealers.md",
+  "datasetUrl": "https://github.com/iimp0ster/detection-chokepoints/blob/015328b8b7a390c2be2a14c8b4ba965bc3957d29/_data/infostealer_ttp_overlap.yml"
+}

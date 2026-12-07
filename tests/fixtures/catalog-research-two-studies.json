@@ -1,0 +1,189 @@
+{
+  "description": "Authored rendering and validation fixture. All studies, editions and records here are synthetic.",
+  "projection": {
+    "schemaVersion": 2,
+    "pages": {
+      "ransomware-service-manipulation": [
+        {
+          "id": "test-service-study-a",
+          "title": "Synthetic stopped-state fixture",
+          "locator": "Test locator A",
+          "assessment": "direct",
+          "reviewDate": "2026-12-06",
+          "reviewStatus": "proposed",
+          "evidence": {
+            "study": "fixture-authority",
+            "edition": "second-edition",
+            "id": "test-record"
+          },
+          "supportingEvidence": [
+            {
+              "evidence": {
+                "study": "fixture-workloads",
+                "edition": "first-edition",
+                "id": "test-record"
+              },
+              "locator": "Cross-study fixture"
+            }
+          ],
+          "relationships": [
+            {
+              "relationship": "status",
+              "operation": "status",
+              "placement": "place-status",
+              "claim": "claim-status",
+              "observation": {
+                "route": "fixture-route",
+                "surface": "fixture-service"
+              }
+            }
+          ],
+          "procedure": "Synthetic test procedure.",
+          "operation": "Synthetic state operation.",
+          "telemetry": "Synthetic service record.",
+          "outcome": "Synthetic stopped state.",
+          "limits": "Fixture only. No research evidence.",
+          "detector": "Fixture has no reviewed detector.",
+          "significance": "Fixture tests disclosure rendering."
+        },
+        {
+          "id": "test-service-study-b",
+          "title": "Synthetic context from a second study",
+          "locator": "Test locator B",
+          "assessment": "contextual",
+          "reviewDate": "2026-12-06",
+          "reviewStatus": "proposed",
+          "evidence": {
+            "study": "fixture-workloads",
+            "edition": "first-edition",
+            "id": "test-record"
+          },
+          "supportingEvidence": [
+            {
+              "evidence": {
+                "study": "fixture-authority",
+                "edition": "first-edition",
+                "id": "test-history"
+              },
+              "locator": "Older fixture edition"
+            }
+          ],
+          "relationships": [
+            {
+              "relationship": "remote-control",
+              "operation": "remote-control",
+              "placement": "place-remote-control",
+              "claim": "claim-remote-control"
+            }
+          ],
+          "procedure": "Synthetic test procedure.",
+          "operation": "Synthetic state operation.",
+          "telemetry": "Synthetic service record.",
+          "outcome": "Synthetic stopped state.",
+          "limits": "Fixture only. No research evidence.",
+          "detector": "Fixture has no reviewed detector.",
+          "significance": "Fixture tests disclosure rendering."
+        }
+      ]
+    }
+  },
+  "studies": {
+    "fixture-authority": {
+      "manifest": {
+        "schemaVersion": 2,
+        "study": "fixture-authority",
+        "sequence": [
+          "first-edition",
+          "second-edition"
+        ],
+        "permalink": "/attack-chains/fixture-first/"
+      },
+      "editions": {
+        "first-edition": {
+          "id": "first-edition",
+          "title": "Synthetic authority / first-edition",
+          "records": [
+            {
+              "id": "test-history",
+              "anchor": "evidence-fixture-authority-first-edition",
+              "source": "test-authority-source",
+              "sourceUrl": "https://example.com/test-authority-source/first-edition",
+              "relationships": [
+                {
+                  "route": "fixture-route",
+                  "surfaces": [
+                    {
+                      "id": "fixture-service",
+                      "kind": "reported",
+                      "note": "Synthetic reported observation."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "second-edition": {
+          "id": "second-edition",
+          "title": "Synthetic authority / second-edition",
+          "records": [
+            {
+              "id": "test-record",
+              "anchor": "evidence-fixture-authority-second-edition",
+              "source": "test-authority-source",
+              "sourceUrl": "https://example.com/test-authority-source/second-edition",
+              "relationships": [
+                {
+                  "route": "fixture-route",
+                  "surfaces": [
+                    {
+                      "id": "fixture-service",
+                      "kind": "reported",
+                      "note": "Synthetic reported observation."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "fixture-workloads": {
+      "manifest": {
+        "schemaVersion": 2,
+        "study": "fixture-workloads",
+        "sequence": [
+          "first-edition"
+        ],
+        "permalink": "/attack-chains/fixture-second/"
+      },
+      "editions": {
+        "first-edition": {
+          "id": "first-edition",
+          "title": "Synthetic workloads / first-edition",
+          "records": [
+            {
+              "id": "test-record",
+              "anchor": "evidence-fixture-workloads-first-edition",
+              "source": "test-workloads-source",
+              "sourceUrl": "https://example.com/test-workloads-source/first-edition",
+              "relationships": [
+                {
+                  "route": "fixture-route",
+                  "surfaces": [
+                    {
+                      "id": "fixture-service",
+                      "kind": "reported",
+                      "note": "Synthetic reported observation."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

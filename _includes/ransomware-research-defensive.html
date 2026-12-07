@@ -1,0 +1,25 @@
+{% assign current_id = include.series.manifest.current %}
+{% assign candidate = include.series.editions[current_id] %}
+<section class="study-chapter" aria-labelledby="detection-prioritization">
+  <h3 id="detection-prioritization">Detection prioritization matrix</h3>
+  <div class="trend-table-scroll" tabindex="0" role="region" aria-label="Detection evidence by behavior">
+    <table class="study-data-table">
+      <thead><tr><th scope="col">Behavior</th><th scope="col">Reuse</th><th scope="col">Scoped necessity</th><th scope="col">Alternatives</th><th scope="col">Telemetry</th><th scope="col">Evidence needed</th><th scope="col">Detector applicability</th><th scope="col">Validation</th><th scope="col">Significance</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Encryption for impact</th><td>5/5 historical subjects</td><td>Effective encryption on affected targets</td><td>Local changes or writes through file service</td><td>Destination file state, file-service and source workload evidence</td><td>Use of rights, committed change and encryption outcome</td><td>Network share audit checks access. Remote write effect remains a catalog candidate.</td><td>Proposed canary test</td><td>Endpoint-only telemetry can miss network-originated changes.</td></tr>
+        <tr><th scope="row">Service Stop</th><td>2/5 historical subjects</td><td>Effective stop when the objective is to stop that service</td><td>Encryption can proceed without a stop. Boot and sensor coverage have separate evidence.</td><td>SCM state and independent request context</td><td>Service, host, state, actor and causal link</td><td><a href="{{ '/chokepoints/ransomware-service-manipulation/' | relative_url }}#place-status">Reviewed SCM state predicate</a></td><td>Research artifact scoped to its event. Campaign efficacy unmeasured.</td><td>Relate confirmed service state to actual availability or protection.</td></tr>
+        <tr><th scope="row">Remote Service Execution</th><td>4/5 historical subjects for the stored PsExec row</td><td>Destination work for routes that invoke it</td><td>Policy, task and management client mechanisms</td><td>Destination execution, transport and authorization</td><td>Activation and actual work with corroborated lineage</td><td>Reviewed service-install predicate covers its defined event only.</td><td>Proposed inert destination verification</td><td>Confirm work separately from copy, registration and activation.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="defensive-changes">Defensive change assessment</h3>
+  <ul class="evolution-changes">
+    {% for change in candidate.changes %}
+    <li><h4>{{ change.title | escape }}</h4><p><strong>{{ change.disposition | escape }}.</strong> {{ change.text | escape }}</p>
+      <p>{% for evidence in change.evidence %}<a href="#evidence-{{ evidence | escape }}">{{ evidence | escape }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  <p>The <a href="{{ '/chokepoints/ransomware-service-manipulation/' | relative_url }}#place-status">service-state catalog</a> documents the reviewed predicate and claim limits. A share access check, an application launch and a change to stored content each require different evidence.</p>
+</section>
