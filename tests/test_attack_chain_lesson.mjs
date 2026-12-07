@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {test} from "node:test";
-import {lensProjection, recordEvidence, reportKey, routeRecords} from "../assets/js/attack-chain-lesson.mjs";
+import {lensProjection, recordEvidence, reportKey, reportLabel, routeRecords} from "../assets/js/attack-chain-lesson.mjs";
 
 const json = path => JSON.parse(readFileSync(new URL("../_data/" + path, import.meta.url)));
 const terrain = json("attack_chain_terrain.json");
@@ -53,4 +53,10 @@ test("the independently assessed storage surface lives on the outcome check", ()
     assert.ok(result.rows.every(row => row.id === id));
     assert.equal(result.relationship.route, "remote-file-encryption");
   }
+});
+
+
+test("a comparator outside the cohort retains its accepted operator name", () => {
+  const record = {subject: "silent-ransom", case: "fbi-pattern", source: "FBI-SRG"};
+  assert.equal(reportLabel(record, new Map(), lessons.ransomware), "Silent Ransom Group · fbi-pattern (FBI-SRG)");
 });

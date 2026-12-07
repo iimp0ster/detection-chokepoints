@@ -92,6 +92,9 @@
           ]
         ]
       }
+    },
+    "subjectLabels": {
+      "silent-ransom": "Silent Ransom Group"
     }
   }
 }

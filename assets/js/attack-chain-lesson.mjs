@@ -15,6 +15,11 @@ export function reportKey(record) {
   return JSON.stringify([record.source, record.case]);
 }
 
+export function reportLabel(record, subjects, lesson) {
+  const subject = subjects.get(record.subject) || lesson.subjectLabels?.[record.subject] || record.subject;
+  return subject + " · " + record.case + " (" + record.source + ")";
+}
+
 export function routeRecords(edge, records, report) {
   return edge.evidence.map(id => records.get(id)).filter(record =>
     record && (!report || reportKey(record) === report));
@@ -86,7 +91,7 @@ export function learningController(root, lesson) {
     const cases = candidates(route);
     report = cases.has(selectedReport) ? selectedReport : "";
     chooser.replaceChildren(option("", "Route overview · linked reports"), ...[...cases].map(([key, record]) =>
-      option(key, (subjects.get(record.subject) || record.subject) + " · " + record.case + " (" + record.source + ")")));
+      option(key, reportLabel(record, subjects, lesson))));
     chooser.value = report;
     return {...route, edges: route.edges.filter(edge => routeRecords(edge, records, report).length)};
   }
