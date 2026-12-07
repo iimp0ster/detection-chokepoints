@@ -145,6 +145,68 @@
         }
       ],
       "source": "Zscaler ThreatLabz · September and early October 2026 campaign observations"
+    },
+    {
+      "id": "watchguard-lookalike",
+      "title": "WatchGuard lookalike · observed visit, account outcome unresolved",
+      "url": "https://www.huntress.com/blog/fake-watchguard-vpn-credential-phishing",
+      "source": "Huntress · counterfeit VPN investigation",
+      "scope": "Huntress documented a lookalike visit and page behavior. A genuine installer offer and a credential collector were distinct.",
+      "lineage": "The investigator did not confirm credential submission for the affected user. This case is separate from the Armorsteal sample analysis.",
+      "groups": {
+        "visit": "Reported browser observation",
+        "identity": "Independent account outcome"
+      },
+      "nodes": [
+        {
+          "id": "browser",
+          "name": "Investigated browser session",
+          "type": "context"
+        },
+        {
+          "id": "page",
+          "name": "Lookalike page",
+          "type": "network"
+        },
+        {
+          "id": "identity-context",
+          "name": "Potential account exposure",
+          "type": "identity"
+        },
+        {
+          "id": "account-effect",
+          "name": "Account or workload outcome",
+          "type": "outcome"
+        }
+      ],
+      "edges": [
+        {
+          "id": "lookalike-visit",
+          "from": "browser",
+          "to": "page",
+          "group": "visit",
+          "label": "Lookalike visit",
+          "state": "reported",
+          "kind": "delivery_context",
+          "limit": "Huntress reports a visit and page behavior. The investigated user's submission was unconfirmed.",
+          "surface": "browser",
+          "surfaceLabel": "Browser navigation and session",
+          "role": "context"
+        },
+        {
+          "id": "identity-effect",
+          "from": "identity-context",
+          "to": "account-effect",
+          "group": "identity",
+          "label": "Account activity unresolved",
+          "state": "unresolved",
+          "kind": "downstream_effect",
+          "limit": "An independently correlated sign-in or workload result is unavailable in the case.",
+          "surface": "identity-workload",
+          "surfaceLabel": "Independent identity and workload audit",
+          "role": "outcome"
+        }
+      ]
     }
   ],
   "clickfix": [

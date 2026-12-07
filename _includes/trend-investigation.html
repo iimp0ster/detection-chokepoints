@@ -9,6 +9,7 @@
   <h2 class="cp-section-heading">Downstream Tradecraft Explorer</h2>
   <p>Reported, contextual and unresolved relationships retain their status as you select telemetry. The lenses show potential visibility. They contain no incident records.</p>
   {% for case in cases %}
+  {% assign practice = site.data.trend_practitioner.cases[case.id] %}
   {% if include.compact %}
   <details class="study-disclosure agentic-case" data-agentic-case name="agentic-cases">
     <summary><h3>{{ case.title | escape }}</h3></summary>
@@ -17,6 +18,17 @@
     {% unless include.compact %}<h3>{{ case.title | escape }}</h3>{% endunless %}
     <p>{{ case.scope | escape }} <a href="{{ case.url | escape }}">{{ case.source | escape }}</a></p>
     <p>{{ case.lineage | escape }}</p>
+    {% if practice %}
+    <details class="trend-practice">
+      <summary>Investigation scope and starting conditions</summary>
+      <dl>
+        <div><dt>Objective</dt><dd>{{ practice.objective | escape }}</dd></div>
+        <div><dt>Starting conditions</dt><dd>{{ practice.starting | escape }}</dd></div>
+        <div><dt>Collection and attribution scope</dt><dd>{{ practice.scope | escape }} <a href="#{{ practice.scopeAnchor | escape }}">Study scope</a></dd></div>
+        <div><dt>Defensive response</dt><dd>{{ practice.action | escape }}</dd></div>
+      </dl>
+    </details>
+    {% endif %}
     <div data-trend-controls hidden>
       <label>View <select data-trend-view>
         <option value="behavior">Behaviors and evidence gaps</option>
@@ -44,12 +56,7 @@
           <strong>{{ source.name | escape }} → {{ edge.label | escape }} → {{ sink.name | escape }}</strong>
           <span>({{ edge.state | escape }})</span>
           <p>{{ edge.surfaceLabel | escape }}. {{ edge.limit | escape }}</p>
-          {% if edge.procedure %}{% include agentic-procedure-evidence.html %}{% endif %}
-          {% if edge.mapping %}
-            {% assign catalog = site.data.catalog_terrain_generated[edge.mapping.entry] %}
-            {% assign placement = catalog.relationships[edge.mapping.relationship].placement %}
-            <p><a data-trend-catalog href="{{ '/chokepoints/' | append: edge.mapping.entry | append: '/' | relative_url }}#{{ edge.mapping.placement | escape }}">{{ catalog.title | escape }} · {{ placement.claim | escape }}</a> {{ edge.mapping.limit | escape }}</p>
-          {% endif %}
+          {% include trend-practitioner-evidence.html case=case edge=edge %}
         </li>
         {% endfor %}
       </ul>

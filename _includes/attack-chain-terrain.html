@@ -1,11 +1,24 @@
 {% assign terrain = include.terrain %}
+{% assign lesson = site.data.attack_chain_learning[include.study] %}
 
-<section class="study-chapter terrain-study behavior-workbench lens-graph-workbench" id="terrain-traversal" aria-labelledby="terrain-heading" data-terrain-study="{{ terrain | jsonify | escape }}">
-  <h2 id="terrain-heading">Terrain traversal</h2>
+<section class="study-chapter terrain-study behavior-workbench lens-graph-workbench{% if lesson %} chain-learning{% endif %}" id="terrain-traversal" aria-labelledby="terrain-heading" data-terrain-study="{{ terrain | jsonify | escape }}"{% if lesson %} data-learning="{{ lesson | jsonify | escape }}" data-catalog-root="{{ '/chokepoints/' | relative_url }}"{% endif %}>
+  <h2 id="terrain-heading">{% if lesson %}Follow the attack chain{% else %}Terrain traversal{% endif %}</h2>
   <div data-terrain-controls hidden>
+    {% if lesson %}
+    <div class="lesson-modes" role="group" aria-label="Perspective">
+      <button type="button" data-terrain-mode="learn" aria-pressed="true">Learn</button>
+      <button type="button" data-terrain-mode="explore" aria-pressed="false">Explore</button>
+      <button type="button" data-terrain-mode="telemetry" aria-pressed="false">Telemetry</button>
+    </div>
+    <div class="lesson-scope">
+    {% endif %}
     <label class="terrain-route-label">Route or observation <select data-terrain-route>
       {% for route in terrain.routes %}<option value="{{ route.id | escape }}">{{ route.label | escape }}</option>{% endfor %}
     </select></label>
+    {% if lesson %}
+    <label class="terrain-route-label">Report <select data-terrain-report aria-label="Report"></select></label>
+    </div>
+    {% endif %}
     <p class="terrain-route-scope"><strong data-terrain-objective></strong> <span data-terrain-starting></span> <span data-terrain-limit></span></p>
   </div>
   <div class="behavior-layout" data-terrain-canvas hidden>
@@ -13,6 +26,8 @@
       {% include lens-graph-canvas.html reveal=true legend="Arrows show scoped interactions. Outcome checks require separate evidence." %}
       <div class="behavior-legend terrain-legend" aria-label="Relationship evidence status">
         <span>Reported</span><span class="behavior-legend-contextual">Modeled</span><span class="behavior-legend-unresolved">Unresolved</span>
+        {% assign samples = lesson.observations | where: 'state', 'sample-capability' %}
+        {% if samples.size > 0 %}<span class="terrain-legend-sample">Sample capability</span>{% endif %}
       </div>
     </div>
     <aside class="behavior-inspector terrain-inspector" aria-label="Terrain evidence inspector">
@@ -21,6 +36,7 @@
       <p class="sr-only" role="status" data-terrain-status></p>
     </aside>
   </div>
+  {% unless lesson %}
   {% for route in terrain.routes %}
     {% for edge in route.edges %}
       {% assign source = route.nodes | where: 'id', edge.from | first %}
@@ -30,6 +46,7 @@
       </template>
     {% endfor %}
   {% endfor %}
+  {% endunless %}
   <details class="study-disclosure">
     <summary>Text routes and evidence links</summary>
     <div class="study-disclosure-body">
@@ -45,6 +62,55 @@
       {% endfor %}
     </section>
     {% endfor %}
+    {% if lesson.observations.size > 0 %}
+    <section>
+      <h3>Independent procedural observations</h3>
+      <p>Each link describes a separate interaction or sample capability.</p>
+      <ul class="terrain-evidence-links">
+      {% for item in lesson.observations %}
+        <li><a href="#evidence-{{ item.record | escape }}">{{ item.title | escape }} ({{ item.record | escape }})</a>
+          · {{ item.state | replace: '-', ' ' | capitalize | escape }}. {{ item.limit | escape }}</li>
+      {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    {% capture catalog_mappings %}
+      {% assign edition = site.data.attack_chains[include.study].manifest.current %}
+      {% for catalog in site.data.catalog_recent_research.pages %}
+        {% assign catalog_slug = catalog[0] %}
+        {% for item in catalog[1] %}
+          {% if item.evidence.study == include.study and item.evidence.edition == edition %}
+          <div data-lesson-catalog="{{ item.evidence.id | escape }}" data-annotation="{{ item.id | escape }}" data-assessment="{{ item.assessment | escape }}">
+            <div class="lesson-artifact" data-annotation-copy>
+              <p class="lesson-catalog-title"><strong><a href="{{ '/chokepoints/' | append: catalog[0] | append: '/#research-' | append: item.id | relative_url }}">{{ item.title | escape }}</a></strong></p>
+              <div data-catalog-detail>
+                <p><strong>Mapping · {{ item.assessment | capitalize | escape }}</strong></p>
+                {% for mapping in item.relationships %}
+                  {% include practitioner-catalog-reference.html catalog=catalog_slug mapping=mapping assessment=item.assessment %}
+                {% endfor %}
+                <p>{{ item.detector | escape }}</p>
+                <p>{{ item.significance | escape }}</p>
+                {% assign entries = site.data.chokepoints | where: '_slug', catalog[0] %}
+                {% assign entry = entries | first %}
+                {% if item.assessment == "direct" %}
+                  {% if entry.PreventionSummary or entry.PreventionOpportunities %}
+                  <p><a href="{{ '/chokepoints/' | append: catalog[0] | append: '/#prevention' | relative_url }}">Review catalog prevention options</a></p>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    {% endcapture %}
+    {% assign catalog_markup = catalog_mappings | strip %}
+    {% if catalog_markup.size > 0 %}
+    <section>
+      <h3>Canonical catalog mappings</h3>
+      {{ catalog_markup }}
+    </section>
+    {% endif %}
     </div>
   </details>
 </section>

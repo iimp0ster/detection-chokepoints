@@ -52,7 +52,7 @@ function mount(root) {
       element("p", "", visibility.label + ". " + selection.limit));
     const reference = root.querySelector('[id="case-' + study.id + '-' + selection.id + '"]');
     const link = reference?.querySelector("[data-trend-catalog]");
-    const procedure = reference?.querySelector("[data-trend-procedure]");
+    const practitioner = reference?.querySelector("[data-trend-practitioner]");
     const placement = inspectorSection("Catalog and detector placement",
       element("p", "", selection.mapping?.limit || "Placement unassigned for this relationship."));
     if (link) placement.append(link.cloneNode(true));
@@ -60,8 +60,7 @@ function mount(root) {
       inspectorSection("Source → bridge → sink",
         element("p", "", byKey.get("node:" + selection.from).name + " → " + selection.label + " → " + byKey.get("node:" + selection.to).name),
         element("p", "", "Source status · " + selection.state)),
-      supports, placement);
-    if (procedure) inspector.append(procedure.cloneNode(true));
+      supports, placement, ...(practitioner ? [practitioner.cloneNode(true)] : []));
     status.textContent = label + ". " + selection.state + ". " + visibility.label;
   }
 
@@ -85,10 +84,15 @@ function mount(root) {
       renderInspector();
     }
   }
-  for (const [id, name] of new Map(edges.map(edge => [edge.surface, edge.surfaceLabel]))) {
+  const sources = new Map();
+  for (const edge of edges) {
+    if (!sources.has(edge.surface)) sources.set(edge.surface, edge.surfaceLabel);
+  }
+  for (const [id, name] of sources) {
     const label = element("label", "trend-lens-option");
     const control = element("input");
     control.type = "checkbox";
+    control.value = id;
     control.addEventListener("change", () => {
       if (control.checked) available.add(id);
       else available.delete(id);
@@ -104,10 +108,20 @@ function mount(root) {
   view.addEventListener("change", updateView);
   ui.hidden = false;
   updateView();
-  const staticReference = root.querySelector("[data-trend-static]");
-  staticReference.open = Boolean(root.closest("[data-agentic-case]") && staticReference.querySelector(":target"));
+  root.querySelector("[data-trend-static]").open = false;
+}
+
+function revealRelationshipReference() {
+  const target = document.getElementById(location.hash.slice(1));
+  const reference = target?.closest("[data-trend-static]");
+  if (!reference) return;
+  const compact = reference.closest("[data-agentic-case]");
+  if (compact) compact.open = true;
+  reference.open = true;
 }
 
 if (typeof document !== "undefined") {
   for (const root of document.querySelectorAll("[data-trend-case]")) mount(root);
+  revealRelationshipReference();
+  window.addEventListener("hashchange", revealRelationshipReference);
 }

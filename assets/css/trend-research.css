@@ -66,6 +66,16 @@
 }
 .trend-investigation [hidden] { display: none !important; }
 .trend-investigation [data-trend-static] { margin-block-start: .75rem; }
+.trend-practice {
+  border-inline-start: 2px solid var(--border);
+  margin-block: .7rem;
+  padding-inline-start: .7rem;
+}
+.trend-practice summary { cursor: pointer; font-weight: 700; }
+.trend-practice dl { display: grid; gap: .45rem; margin-block: .6rem; }
+.trend-practice dt { font-weight: 700; }
+.trend-practice dd { margin-inline-start: 0; }
+.trend-practice :is(a, dd) { overflow-wrap: anywhere; }
 .trend-investigation:not([data-canvas-expanded]) .behavior-viewport {
   max-height: min(38rem, 65vh);
   overscroll-behavior: contain;

@@ -1,0 +1,28 @@
+{% assign detail = site.data.trend_practitioner.observations[include.edge.id] %}
+<details class="trend-practice" data-trend-practitioner data-lens-detail="practitioner">
+  <summary>Practitioner evidence and response</summary>
+  {% if include.edge.procedure %}
+    {% include agentic-procedure-evidence.html %}
+  {% elsif detail %}
+    <dl>
+      <div><dt>Native operation or verification boundary</dt><dd>{{ detail.operation | escape }}</dd></div>
+      <div><dt>Reported result or unresolved effect</dt><dd>{{ detail.result | escape }}</dd></div>
+      <div><dt>Candidate producer fields</dt><dd>{{ detail.fields | escape }}</dd></div>
+      <div><dt>Correlation and outcome requirements</dt><dd>{{ detail.correlation | escape }}</dd></div>
+    </dl>
+    <p><a href="{{ include.case.url | escape }}">{{ include.case.source | escape }}</a></p>
+  {% endif %}
+  {% assign mapping = include.edge.mapping %}
+  {% if mapping %}
+    {% assign catalog = site.data.catalog_terrain_generated[mapping.entry] %}
+    {% assign placement = catalog.relationships[mapping.relationship].placement %}
+    <p><a data-trend-catalog href="{{ '/chokepoints/' | append: mapping.entry | append: '/' | relative_url }}#{{ mapping.placement | escape }}">{{ catalog.title | escape }} · {{ placement.claim | escape }}</a></p>
+    <p>{{ mapping.limit | escape }}</p>
+    {% if mapping.scope == "same-boundary" and mapping.catalogCandidates.size > 0 %}
+      {% include practitioner-catalog-reference.html catalog=mapping.entry mapping=mapping claim=placement.claimId assessment="candidate" candidates=mapping.catalogCandidates %}
+    {% endif %}
+  {% else %}
+    <p>No reviewed catalog placement is assigned to this relationship.</p>
+  {% endif %}
+  <p>Visibility and correlation requirements describe an investigation. Case-level detector effectiveness remains unmeasured.</p>
+</details>

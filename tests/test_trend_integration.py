@@ -39,7 +39,8 @@ def validate(studies, catalog):
             source = urlsplit(case["url"])
             require(source.netloc in {"www.zscaler.com", "www.esentire.com"} and source.scheme == "https"
                     and source.username is None and not source.query and not source.fragment
-                    or case["url"] == "#latest-export", "Unapproved source")
+                    or case["url"] in {"#latest-export", "https://www.huntress.com/blog/fake-watchguard-vpn-credential-phishing"},
+                    "Unapproved source")
             require(not SAFE.search(json.dumps({key: value for key, value in case.items() if key != "url"})),
                     "Private or executable material")
             nodes = {node["id"]: node for node in case["nodes"]}
@@ -86,6 +87,22 @@ class TrendIntegrationTest(unittest.TestCase):
 
     def test_projection(self):
         validate(self.data, self.catalog)
+
+    def test_practitioner_evidence_preserves_report_and_effect_scope(self):
+        contract = json.loads((ROOT / "_data/trend_practitioner.json").read_text(encoding="utf8"))
+        cases = [case for group in self.data.values() for case in group]
+        existing = json.loads((ROOT / "_data/agentic_procedures.json").read_text(encoding="utf8"))
+        self.assertEqual(set(contract["cases"]), {case["id"] for case in cases + existing})
+        self.assertEqual(set(contract["observations"]), {edge["id"] for case in cases for edge in case["edges"]})
+        for entry in contract["observations"].values():
+            self.assertEqual(set(entry), {"operation", "result", "fields", "correlation"})
+            self.assertTrue(all(entry.values()))
+            self.assertIsNone(SAFE.search(json.dumps(entry)))
+        watchguard = next(case for case in self.data["masq"] if case["id"] == "watchguard-lookalike")
+        visit, effect = watchguard["edges"]
+        self.assertEqual((visit["state"], effect["state"], effect["role"]), ("reported", "unresolved", "outcome"))
+        self.assertNotEqual(visit["to"], effect["from"])
+        self.assertFalse(any("mapping" in edge for edge in watchguard["edges"]))
 
     def test_invalid_projection(self):
         mutations = (
