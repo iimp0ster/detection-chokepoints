@@ -92,6 +92,7 @@ test("every accepted record has graph access and supplemental observations never
     assert.ok(main.every(edge => lesson.instruction[edge.id]?.type && lesson.instruction[edge.id].why), slug);
     assert.ok(supplement.some(edge => edge.instruction.check), slug);
     for (const route of routes) {
+      assert.equal(new Set(route.edges.map(edge => edge.id)).size, route.edges.length, route.id);
       assert.equal(new Set(route.edges.flatMap(edge => [edge.from, edge.to])).size, route.edges.length * 2, route.id);
       for (const edge of route.edges) {
         const [id] = edge.evidence;
@@ -106,6 +107,8 @@ test("every accepted record has graph access and supplemental observations never
         assert.ok(edge.surfaces.every(surface => surfaces.has(surface)), id);
         assert.ok(edge.instruction.why && edge.instruction.limit && !edge.result.startsWith("undefined"), id);
         assert.equal(edge.state === "sample-capability", route.id === "sample-observations", id);
+        assert.equal(edge.id, "observation-" + id + "--" + edge.relationship);
+        if (edge.state === "reported") assert.ok(scoped.rows.some(row => row.kind === "reported"), id);
         if (edge.state === "sample-capability") {
           assert.deepEqual(lensProjection(scoped.rows, edge).evidence.direct, {}, id);
         }

@@ -185,6 +185,7 @@ body:has(.terrain-study) .site-footer :is(.footer-inner, .footer-inner a) { colo
   overflow-wrap:anywhere;
 }
 .chain-learning .lesson-artifact h5 { color:var(--lesson-terrain); margin:0 0 .35rem; font-size:inherit; }
+.chain-learning .lesson-catalog-title { margin:.35rem 0; }
 .chain-learning .lesson-artifact[data-artifact-type="outcome"] { border-color:var(--lesson-effect); }
 .chain-learning .lesson-artifact[data-artifact-type="telemetry"] { border-color:var(--lesson-telemetry); }
 .chain-learning .lesson-artifact[data-artifact-type="telemetry"] h5 { color:var(--lesson-telemetry); }

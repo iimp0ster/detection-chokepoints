@@ -36,36 +36,6 @@
       <p class="sr-only" role="status" data-terrain-status></p>
     </aside>
   </div>
-  {% if lesson %}
-  {% assign edition = site.data.attack_chains[include.study].manifest.current %}
-  {% for catalog in site.data.catalog_recent_research.pages %}
-    {% assign catalog_slug = catalog[0] %}
-    {% for item in catalog[1] %}
-      {% if item.evidence.study == include.study and item.evidence.edition == edition %}
-      <template data-lesson-catalog="{{ item.evidence.id | escape }}" data-annotation="{{ item.id | escape }}" data-assessment="{{ item.assessment | escape }}">
-        <div class="lesson-artifact" data-annotation-copy>
-          <h5><a href="{{ '/chokepoints/' | append: catalog[0] | append: '/#research-' | append: item.id | relative_url }}">{{ item.title | escape }}</a></h5>
-          <div data-catalog-detail>
-            <p><strong>Mapping · {{ item.assessment | capitalize | escape }}</strong></p>
-            {% for mapping in item.relationships %}
-              {% include practitioner-catalog-reference.html catalog=catalog_slug mapping=mapping assessment=item.assessment %}
-            {% endfor %}
-            <p>{{ item.detector | escape }}</p>
-            <p>{{ item.significance | escape }}</p>
-            {% assign entries = site.data.chokepoints | where: '_slug', catalog[0] %}
-            {% assign entry = entries | first %}
-            {% if item.assessment == "direct" %}
-              {% if entry.PreventionSummary or entry.PreventionOpportunities %}
-              <p><a href="{{ '/chokepoints/' | append: catalog[0] | append: '/#prevention' | relative_url }}">Review catalog prevention options</a></p>
-              {% endif %}
-            {% endif %}
-          </div>
-        </div>
-      </template>
-      {% endif %}
-    {% endfor %}
-  {% endfor %}
-  {% endif %}
   {% unless lesson %}
   {% for route in terrain.routes %}
     {% for edge in route.edges %}
@@ -102,6 +72,43 @@
           · {{ item.state | replace: '-', ' ' | capitalize | escape }}. {{ item.limit | escape }}</li>
       {% endfor %}
       </ul>
+    </section>
+    {% endif %}
+    {% capture catalog_mappings %}
+      {% assign edition = site.data.attack_chains[include.study].manifest.current %}
+      {% for catalog in site.data.catalog_recent_research.pages %}
+        {% assign catalog_slug = catalog[0] %}
+        {% for item in catalog[1] %}
+          {% if item.evidence.study == include.study and item.evidence.edition == edition %}
+          <div data-lesson-catalog="{{ item.evidence.id | escape }}" data-annotation="{{ item.id | escape }}" data-assessment="{{ item.assessment | escape }}">
+            <div class="lesson-artifact" data-annotation-copy>
+              <p class="lesson-catalog-title"><strong><a href="{{ '/chokepoints/' | append: catalog[0] | append: '/#research-' | append: item.id | relative_url }}">{{ item.title | escape }}</a></strong></p>
+              <div data-catalog-detail>
+                <p><strong>Mapping · {{ item.assessment | capitalize | escape }}</strong></p>
+                {% for mapping in item.relationships %}
+                  {% include practitioner-catalog-reference.html catalog=catalog_slug mapping=mapping assessment=item.assessment %}
+                {% endfor %}
+                <p>{{ item.detector | escape }}</p>
+                <p>{{ item.significance | escape }}</p>
+                {% assign entries = site.data.chokepoints | where: '_slug', catalog[0] %}
+                {% assign entry = entries | first %}
+                {% if item.assessment == "direct" %}
+                  {% if entry.PreventionSummary or entry.PreventionOpportunities %}
+                  <p><a href="{{ '/chokepoints/' | append: catalog[0] | append: '/#prevention' | relative_url }}">Review catalog prevention options</a></p>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    {% endcapture %}
+    {% assign catalog_markup = catalog_mappings | strip %}
+    {% if catalog_markup.size > 0 %}
+    <section>
+      <h3>Canonical catalog mappings</h3>
+      {{ catalog_markup }}
     </section>
     {% endif %}
     </div>

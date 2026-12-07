@@ -364,7 +364,7 @@
         "record": "ge-hnt-02",
         "relationship": "local-encryption",
         "type": "state",
-        "state": "reported",
+        "state": "modeled",
         "title": "Assess reported file outcomes",
         "from": "Assessed Windows environment",
         "operation": "File-state assessment",

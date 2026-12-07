@@ -52,12 +52,12 @@ export function observationRoutes(lesson, records, surfaces) {
       objective: "Inspect the selected analysis", starting: "These interactions describe analyzed artifacts.",
       limitation: "Incident execution and effects require separate evidence.", nodes: [], edges: []}
   ];
-  for (const [index, item] of (lesson.observations || []).entries()) {
+  for (const item of lesson.observations || []) {
     const record = records.get(item.record);
     const relationship = observedRelationship(record, item.relationship);
     const operationResult = item.result || relationship.procedure?.operationResult || record.procedure?.operationResult;
     const route = routes[item.state === "sample-capability" ? 1 : 0];
-    const id = "observation-" + item.record + "-" + (index + 1);
+    const id = "observation-" + item.record + "--" + item.relationship;
     const from = id + "-source";
     const to = id + "-resource";
     const scoped = item.surfaces || [...new Set(relationship.surfaces.map(row => row.id))];
@@ -175,13 +175,13 @@ export function learningController(root, lesson) {
     return label;
   }
 
-  function mine(route, edge) {
+  function selectedEvidence(route, edge) {
     return recordEvidence(route, edge, selectedRecord(route, edge), lesson);
   }
 
   function describe(route, edge) {
     if (mode !== "telemetry" || !edge) return {visibility: "contextual", mark: "", label: edge ? edge.requirement + " · " + edge.state : "Terrain entity"};
-    const {rows} = mine(route, edge);
+    const {rows} = selectedEvidence(route, edge);
     if (!rows.some(row => row.kind !== "reviewed-detector")) {
       return {visibility: "unmapped", mark: "–", label: "No telemetry mapped for this record and relationship"};
     }
@@ -193,11 +193,11 @@ export function learningController(root, lesson) {
     details.append(element("summary", "", "Investigation, prevention and detector scope"),
       fieldList([["Investigation starting point", "Inspect " + edge.observation + " for the selected actor or resource."],
         ["Case validation", "This record provides no effectiveness measurement for a reviewed catalog predicate."]]));
-    const templates = root.querySelectorAll('[data-lesson-catalog="' + record.id + '"]');
-    for (const template of templates) {
-      const item = template.content.cloneNode(true);
-      if (template.dataset.assessment === "direct") {
-        const binding = lesson.annotationEdges?.[template.dataset.annotation];
+    const references = root.querySelectorAll('.study-disclosure [data-lesson-catalog="' + record.id + '"]');
+    for (const reference of references) {
+      const item = reference.firstElementChild.cloneNode(true);
+      if (reference.dataset.assessment === "direct") {
+        const binding = lesson.annotationEdges?.[reference.dataset.annotation];
         if (!rows.length || binding !== (edge.relationship || edge.id)) {
           const detail = item.querySelector("[data-catalog-detail]");
           detail.replaceChildren(element("p", "lesson-limit", "This catalog mapping belongs to a different interaction in the record."));
@@ -205,13 +205,13 @@ export function learningController(root, lesson) {
       }
       details.append(item);
     }
-    if (!templates.length) {
+    if (!references.length) {
       details.append(element("p", "lesson-limit", "No reviewed catalog annotation establishes procedure-specific prevention or detector applicability here."));
     }
     return details;
   }
 
-  function procedureSection(route, edge, record) {
+  function procedureSection(route, edge, record, graphTransition) {
     const {rows, procedure, relationship} = recordEvidence(route, edge, record, lesson);
     const heading = element("p", "lesson-source", record.scope + " · " + record.case);
     const instruction = edge.instruction || lesson.instruction[edge.id];
@@ -219,7 +219,7 @@ export function learningController(root, lesson) {
     const legacy = !details?.relationship || details.relationship === relationship?.route ? details : null;
     const unavailable = "Unavailable in the accepted record.";
     const fields = [
-      ["Record objective or operation", record.objective],
+      ["Record objective or operation", record.objective === procedure?.platformOperation ? null : record.objective],
       ["Principal or process", procedure?.principalOrProcess || legacy?.principal || unavailable],
       ["Native operation", procedure?.platformOperation || instruction.operation || edge.label],
       ["Artifact or inert argument summary", procedure?.argumentSummary || legacy?.artifact || unavailable]
@@ -235,8 +235,8 @@ export function learningController(root, lesson) {
       [instruction.from, instruction.operation, instruction.to];
     part.append(typedArtifact(instruction.type, fieldList(fields)),
       typedArtifact("outcome", fieldList([
-        ["Source → bridge → sink", transition.some(Boolean) ? transition.map(value => value || unavailable).join(" → ") : unavailable],
-        ["Selected interaction result or limit", edge.result],
+        [transition.some(Boolean) ? "Source → bridge → sink" : "Graph source → bridge → sink",
+          transition.some(Boolean) ? transition.map(value => value || unavailable).join(" → ") : graphTransition],
         [!procedure && record.relationships.length > 1 ? "Whole report result (context)" : "Record operation result",
           procedure?.operationResult || record.effect],
         ["Independent outcome", procedure?.independentOutcome || "No separate outcome field in this record.", "lesson-effect"],
@@ -267,7 +267,7 @@ export function learningController(root, lesson) {
   }
 
   function telemetrySection(route, edge, refresh) {
-    const {rows, procedure} = mine(route, edge);
+    const {rows, procedure} = selectedEvidence(route, edge);
     const part = section("Available telemetry");
     const mapped = rows.filter(row => row.kind !== "reviewed-detector");
     const group = element("fieldset", "lesson-sources");
@@ -310,7 +310,7 @@ export function learningController(root, lesson) {
     const index = route.edges.indexOf(edge);
     const nav = guideNavigation(route.edges, index);
     const controls = element("div", "lesson-step");
-    const position = element("strong", "", nav.progress);
+    const position = element("strong", "", edge.group ? "Observation " + (index + 1) + " of " + route.edges.length : nav.progress);
     const previous = element("button", "behavior-canvas-control", "Previous");
     const next = element("button", "behavior-canvas-control", "Next");
     for (const [button, position] of [[previous, nav.previous], [next, nav.next]]) {
@@ -359,7 +359,8 @@ export function learningController(root, lesson) {
       ["Result or limit", edge.result, edge.state === "unresolved" ? "lesson-limit" : "lesson-effect"]
     ]);
     const overview = section("Selected interaction", judgment);
-    if (!mine(route, edge).rows.length) {
+    const {rows} = selectedEvidence(route, edge);
+    if (!rows.length) {
       const context = element("p", "lesson-limit", "This linked record supplies context. It has no telemetry mapped to this interaction.");
       context.dataset.lessonContext = "";
       overview.append(context);
@@ -369,12 +370,12 @@ export function learningController(root, lesson) {
     if (mode === "telemetry") {
       overview.append(picker);
       const evidence = telemetrySection(route, edge, refresh);
-      evidence.append(defensivePractice(edge, record, mine(route, edge).rows));
+      evidence.append(defensivePractice(edge, record, rows));
       return [overview, evidence];
     }
-    overview.append(fieldList([["Source → bridge → sink", transition]]), picker);
-    const evidence = procedureSection(route, edge, record);
-    evidence.append(defensivePractice(edge, record, mine(route, edge).rows));
+    overview.append(picker);
+    const evidence = procedureSection(route, edge, record, transition);
+    evidence.append(defensivePractice(edge, record, rows));
     return [overview, evidence];
   }
 
