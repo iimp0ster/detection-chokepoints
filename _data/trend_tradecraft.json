@@ -148,7 +148,7 @@
     },
     {
       "id": "watchguard-lookalike",
-      "title": "WatchGuard lookalike · browser visit and separate account evidence",
+      "title": "WatchGuard lookalike · observed visit, account outcome unresolved",
       "url": "https://www.huntress.com/blog/fake-watchguard-vpn-credential-phishing",
       "source": "Huntress · counterfeit VPN investigation",
       "scope": "Huntress documented a lookalike visit and page behavior. A genuine installer offer and a credential collector were distinct.",
