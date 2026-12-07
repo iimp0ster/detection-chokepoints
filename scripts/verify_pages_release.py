@@ -29,7 +29,7 @@ AGENTIC_PAGE = f"{AGENTIC_ROUTE}/index.html"
 AGENTIC_STYLESHEET = "assets/css/agentic-study.css"
 # Exact production HTML reviewed for this study. Update only with a reviewed projection.
 APPROVED_AGENTIC_FILES = {
-    AGENTIC_PAGE: "67c4c3a248e856d46fc7c41f6a94339487600bf103de2f3be521cba1e3d3f6fe",
+    AGENTIC_PAGE: "dadfd250ae26bd6bcce7c9894f14b894c6e3180d90f2dcc6880f2c70e01e56df",
     AGENTIC_STYLESHEET: "90a2ed10ab39cb860114bb9ff7aef960cfd27cacb15b957fc82d7c4486d5b68e",
 }
 
