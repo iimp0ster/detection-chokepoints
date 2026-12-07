@@ -1,8 +1,23 @@
 import {element} from "./behavior-graph.mjs";
 import {createLensGraph, projectTrace} from "./lens-graph.mjs";
 
+// These labels group entities on an existing platform without joining evidence.
+const boundaries = {
+  "share-encrypt": {"Network file service": ["share-context", "share-files"]},
+  "local-encrypt": {"Endpoint": ["local-context", "local-files"]},
+  "directory-persistence": {"Tenant directory": ["directory", "account"]},
+  "esxi-native": {"ESXi host": ["session", "program"]},
+  "esxi-admission": {"ESXi host": ["staged", "decision"]},
+  "proxmox-management": {"Proxmox management plane": ["principal", "console"]},
+  "windows-collection": {"Windows endpoint": ["runtime", "browser", "archive"]},
+  "macos-collection": {"macOS endpoint": ["collector", "store"]},
+  "onprem-policy": {"Directory": ["authority", "policy", "assignment"]}
+};
+
 export function routeProjection(route) {
-  return projectTrace(route.nodes.map(node => ({...node, key: "node:" + node.id})),
+  const groups = new Map(Object.entries(boundaries[route.id] || {}).flatMap(
+    ([label, members]) => members.map(id => [id, label])));
+  return projectTrace(route.nodes.map(node => ({...node, key: "node:" + node.id, boundary: groups.get(node.id)})),
     route.edges.map(edge => ({...edge, key: "edge:" + edge.id, kind: "resource_access"})),
     {trace: route.label});
 }
@@ -15,7 +30,16 @@ function openEvidence() {
     if (ancestor.tagName === "DETAILS") ancestor.open = true;
 }
 
+function placeControls(root) {
+  const graph = root.querySelector(".behavior-graph");
+  const controls = element("details", "terrain-diagram-controls");
+  controls.append(element("summary", "", "Diagram controls"),
+    graph.querySelector(".behavior-toolbar"), graph.querySelector(".behavior-navigation"));
+  graph.append(controls);
+}
+
 function mount(root) {
+  placeControls(root);
   const data = JSON.parse(root.dataset.terrainStudy);
   const find = selector => root.querySelector(selector);
   const chooser = find("[data-terrain-route]");
@@ -30,13 +54,15 @@ function mount(root) {
   };
 
   const graph = createLensGraph(root, {
+    terrainTraversal: true,
     onSelect: choose,
     onDraw() {
       graph.update(selection, describe);
       for (const button of root.querySelectorAll("button[data-edge-id]")) {
         const edge = route.edges.find(item => item.id === button.dataset.edgeId);
         button.dataset.terrainRole = edge.requirement;
-        button.querySelector("small").prepend(element("span", "terrain-role", edge.requirement + " · "));
+        const role = edge.requirement === "verification" ? "Outcome check" : edge.requirement;
+        button.querySelector("small").prepend(element("span", "terrain-role", role));
       }
     }
   });

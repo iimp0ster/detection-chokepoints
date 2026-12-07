@@ -1,6 +1,6 @@
 {% assign terrain = include.terrain %}
 
-<section class="study-chapter terrain-study lens-graph-workbench" id="terrain-traversal" aria-labelledby="terrain-heading" data-terrain-study="{{ terrain | jsonify | escape }}">
+<section class="study-chapter terrain-study behavior-workbench lens-graph-workbench" id="terrain-traversal" aria-labelledby="terrain-heading" data-terrain-study="{{ terrain | jsonify | escape }}">
   <h2 id="terrain-heading">Terrain traversal</h2>
   <div data-terrain-controls hidden>
     <label class="terrain-route-label">Route or observation <select data-terrain-route>
@@ -10,7 +10,10 @@
   </div>
   <div class="behavior-layout" data-terrain-canvas hidden>
     <div class="behavior-graph">
-      {% include lens-graph-canvas.html reveal=true legend="Arrows show scoped interactions. Outcome checks show evidence needed to verify effects. Role and evidence status are separate." %}
+      {% include lens-graph-canvas.html reveal=true legend="Arrows show scoped interactions. Outcome checks require separate evidence." %}
+      <div class="behavior-legend terrain-legend" aria-label="Relationship evidence status">
+        <span>Reported</span><span class="behavior-legend-contextual">Modeled</span><span class="behavior-legend-unresolved">Unresolved</span>
+      </div>
     </div>
     <aside class="behavior-inspector terrain-inspector" aria-label="Terrain evidence inspector">
       <h3 tabindex="-1" data-terrain-inspector-title>Relationship evidence</h3>

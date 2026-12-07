@@ -26,7 +26,7 @@ function revealAxis(rects, label, start, end, origin, size) {
   return first < origin ? first - origin : Math.max(0, last - origin - size);
 }
 
-export function createLensGraph(root, {onSelect, onDraw, arrange}) {
+export function createLensGraph(root, {onSelect, onDraw, arrange, terrainTraversal = false}) {
   const find = selector => root.querySelector(selector);
   const canvas = find("[data-lens-canvas]");
   const viewport = find("[data-lens-viewport]");
@@ -73,7 +73,7 @@ export function createLensGraph(root, {onSelect, onDraw, arrange}) {
     const focusedItem = reveal && canvas.contains(active) ? active.dataset.item : null;
     const focusedNode = focusedItem && active.classList.contains("behavior-node");
     const next = drawGraphCanvas(canvas, viewport, edges, {
-      namespace, scale, terrainSpacing: Boolean(arrange), relationshipTargets: true, lensCompact: true,
+      namespace, scale, terrainTraversal, terrainSpacing: Boolean(arrange), relationshipTargets: true, lensCompact: true,
       onNode: node => onSelect(node.key),
       onEdge: selectRelationship
     });

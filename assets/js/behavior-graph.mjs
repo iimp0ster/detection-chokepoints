@@ -63,7 +63,7 @@ function graphComponents(edges) {
   return components
 }
 
-function layeredPositions(component, width, mobile, tree = false, compactBranches = false, lensCompact = false) {
+function layeredPositions(component, width, mobile, tree = false, compactBranches = false, lensCompact = false, terrainTraversal = false) {
   const {nodes, edges} = component
   const ranks = new Map(nodes.map(node => [node, 0]))
   const incoming = new Map(nodes.map(node => [node, edges.filter(edge => edge.to === node).length]))
@@ -120,7 +120,7 @@ function layeredPositions(component, width, mobile, tree = false, compactBranche
   const height = labelBand + padding * 2 + nodeHeight + (vertical ? (layers.length - 1) * depthPitch : (rows - 1) * rowPitch)
   const nodeWidth = vertical
     ? Math.min(230, (innerWidth - Math.max(0, rows - 1) * 9) / rows)
-    : Math.min(206, (innerWidth - (layers.length - 1) * 75) / layers.length)
+    : Math.min(206, (innerWidth - (layers.length - 1) * (terrainTraversal ? 61 : 75)) / layers.length)
 
   const positions = new Map()
   layers.forEach((layer, rank) => {
@@ -264,32 +264,69 @@ function positionBoundaryAnchor(line, anchor, component, lens = false) {
   anchor.setAttribute('transform', `translate(${point.x} ${point.y})`)
 }
 
+function spaceTerrain(layout, width) {
+  for (const [node, box] of layout.positions) {
+    box.y += 26 + (layout.vertical ? layout.ranks.get(node) * 9 : 0)
+    box.h = layout.vertical ? 76 : 86
+    if (layout.vertical) {
+      box.x = 15
+      box.w = Math.min(224, Math.floor(width * .57))
+    }
+  }
+  layout.height = Math.max(...[...layout.positions.values()].map(box => box.y + box.h)) + 14
+}
+
+function drawTerrainBoundaries(body, positions) {
+  const boundaries = new Map()
+  for (const [node, box] of positions) {
+    if (!node.boundary) continue
+    if (!boundaries.has(node.boundary)) boundaries.set(node.boundary, [])
+    boundaries.get(node.boundary).push(box)
+  }
+  for (const [label, boxes] of boundaries) {
+    const left = Math.min(...boxes.map(box => box.x)) - 5
+    const top = Math.min(...boxes.map(box => box.y)) - 20
+    const right = Math.max(...boxes.map(box => box.x + box.w)) + 5
+    const bottom = Math.max(...boxes.map(box => box.y + box.h)) + 5
+    const boundary = element('div', 'terrain-boundary', label)
+    boundary.setAttribute('aria-hidden', 'true')
+    boundary.style.cssText = `left:${left}px;top:${top}px;width:${right - left}px;height:${bottom - top}px`
+    body.append(boundary)
+  }
+}
+
 function renderComponent(component, graphWidth, mobile, options, renderedNodes, renderedEdges) {
-  const {tree = false, namespace, onEdge, onNode, relationshipTargets = false, lensCompact = false} = options
+  const {tree = false, namespace, onEdge, onNode, relationshipTargets = false, lensCompact = false, terrainTraversal = false} = options
   const section = element('section', 'behavior-component')
   section.setAttribute('aria-label', component.group.heading)
   section.dataset.componentStart = component.edges[0].index
   section.append(element('h4', 'behavior-component-title', component.group.heading))
   const body = element('div', 'behavior-component-body')
-  const compact = mobile && lensCompact ? compactLinearPositions(component, graphWidth) : null
+  const compact = mobile && lensCompact && !terrainTraversal ? compactLinearPositions(component, graphWidth) : null
   if (compact) section.classList.add('lens-compact-linear')
   const layout = compact || layeredPositions(component, graphWidth, mobile, tree,
-    relationshipTargets && graphWidth < 410, lensCompact)
+    relationshipTargets && graphWidth < 410, lensCompact, terrainTraversal)
   if (options.terrainSpacing) {
     // Give long relationship labels independent room between the same entity boxes.
     for (const box of layout.positions.values()) box.y = box.y * 1.8 + 48
     layout.height = layout.height * 1.8 + 72
   }
+  if (terrainTraversal) {
+    spaceTerrain(layout, graphWidth)
+    if (!layout.vertical) section.classList.add("terrain-horizontal")
+  }
   const {vertical = false} = layout
   const lanes = lensCompact ? reserveBypassLanes(component, layout, graphWidth, vertical) : new Map()
   const {positions, height, labelBand, staggered} = layout
   body.style.height = `${height}px`
+  if (terrainTraversal) drawTerrainBoundaries(body, positions)
   const svg = vector('svg', {viewBox: `0 0 ${graphWidth} ${height}`, width: graphWidth, height, 'aria-hidden': 'true'})
   const defs = vector('defs', {})
   const id = `${namespace}-${component.edges[0].index}`
   for (const state of new Set(['reported', 'contextual', 'unresolved', ...component.edges.map(edge => edge.state)])) {
     const marker = vector('marker', {id: `arrow-${id}-${state}`, markerWidth: 8, markerHeight: 8, refX: 6, refY: 4, orient: 'auto', markerUnits: 'userSpaceOnUse'})
-    marker.append(vector('path', {d: 'M1 1L6 4L1 7', class: `behavior-arrow behavior-state-${state}`}))
+    marker.append(vector('path', {d: terrainTraversal ? 'M0 0L7 4L0 8Z' : 'M1 1L6 4L1 7',
+      class: `behavior-arrow behavior-state-${state}`}))
     defs.append(marker)
   }
   svg.append(defs)
@@ -305,15 +342,19 @@ function renderComponent(component, graphWidth, mobile, options, renderedNodes, 
     button.type = 'button'
     button.dataset.nodeId = node.id
     button.dataset.nodeType = node.type
-    button.setAttribute('aria-label', `${node.name}. ${typeLabel}. Linked evidence: ${states.map(readable).join(', ')}.`)
+    const boundaryLabel = node.boundary ? `${node.boundary}. ` : ''
+    button.setAttribute('aria-label', `${node.name}. ${boundaryLabel}${typeLabel}. Linked evidence: ${states.map(readable).join(', ')}.`)
     button.title = node.name
     button.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`
     const sign = element('span', 'behavior-icon')
     sign.setAttribute('aria-hidden', 'true')
     sign.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>`
     const content = element('span', 'behavior-node-content')
-    const type = state === 'reported' ? typeLabel : `${typeLabel} · ${readable(state)}`
-    content.append(element('strong', '', node.name), element('small', '', type))
+    const type = terrainTraversal || state === 'reported' ? typeLabel : `${typeLabel} · ${readable(state)}`
+    const name = element('strong', '', node.name)
+    const caption = element('small', '', type)
+    if (terrainTraversal) content.append(caption, name)
+    else content.append(name, caption)
     button.append(sign, content)
     button.addEventListener('click', () => onNode(node, related))
     body.append(button)
@@ -368,7 +409,13 @@ function renderComponent(component, graphWidth, mobile, options, renderedNodes, 
       labelX = from.x + from.w / 2
       labelY = from.y + from.h + (lensCompact ? 25 : 30)
     }
-    if (lensCompact && vertical) {
+    if (terrainTraversal && vertical) {
+      const labelWidth = Math.min(170, graphWidth - Math.max(from.x + from.w, to.x + to.w) - 12)
+      labelX = graphWidth - labelWidth / 2 - 3
+      labelY = y
+      button.style.width = `${labelWidth}px`
+      button.style.maxWidth = `${labelWidth}px`
+    } else if (lensCompact && vertical) {
       labelY = to.y - (bypass ? (bypass.slot + .5) * BYPASS_LABEL_SPACE : (to.bypassLabelsAbove || 0) + 27)
       const laneCount = (bypass || staggered) ? 1 : component.nodes.filter(node => layout.ranks.get(node) === layout.ranks.get(edge.to)).length
       const labelWidth = Math.min(140, graphWidth / laneCount - 12)
@@ -442,7 +489,8 @@ export function drawGraphCanvas(canvas, viewport, edges, options) {
   const nodes = new Map()
   const relationships = new Map()
   topology.append(...groups.map(component => {
-    const narrowAt = options.relationshipTargets && component.nodes.length === 2 ? 415 : 610
+    const narrowAt = options.terrainTraversal ? Math.max(540, component.nodes.length * 145 + 26) :
+      options.relationshipTargets && component.nodes.length === 2 ? 415 : 610
     return renderComponent(component, graphWidth, width < narrowAt, options, nodes, relationships)
   }))
   canvas.replaceChildren(topology)
