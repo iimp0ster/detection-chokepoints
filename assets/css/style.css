@@ -126,7 +126,7 @@ pre, table {
 .nav-trends-menu {
   display: none;
   position: absolute;
-  top: calc(100% + .35rem);
+  top: 100%;
   left: 0;
   min-width: 11rem;
   list-style: none;
@@ -188,12 +188,19 @@ pre, table {
 .mobile-menu { display: none; }
 
 @media (max-width: 900px) {
-  .nav-hamburger { display: inline-flex; }
+  .nav-enhanced .nav-hamburger { display: inline-flex; }
 
   /* Bar shows brand + hamburger only; everything else lives in the overlay.
      (Tailwind Play CDN loads after style.css, so brand/toolbar overrides are
      scoped under .site-nav to win on specificity.) */
-  .nav-links { display: none; }
+  .nav-enhanced .nav-links { display: none; }
+  html:not(.nav-enhanced) .site-nav { position: relative; }
+  html:not(.nav-enhanced) .nav-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: .35rem .75rem;
+  }
   .site-nav .theme-toggle,
   .site-nav .nav-github,
   .site-nav .ms-nav-link { display: none; }
@@ -209,7 +216,7 @@ pre, table {
     display: flex; flex-direction: column;
     position: fixed; inset: 0; z-index: 200; background: var(--bg);
     opacity: 0; visibility: hidden; transform: translateY(-8px);
-    transition: opacity .18s ease, transform .18s ease, visibility .18s;
+    transition: opacity .18s ease, transform .18s ease;
   }
   .mobile-menu.is-open { opacity: 1; visibility: visible; transform: none; }
   body.menu-open { overflow: hidden; }
@@ -247,8 +254,8 @@ pre, table {
   .m-trends[aria-expanded="true"] .m-chev { transform: rotate(90deg); }
   .m-ext { margin-left: auto; color: var(--text-dim); font-size: 1rem; }
 
-  .m-acc { max-height: 0; overflow: hidden; transition: max-height .22s ease; background: rgba(0,0,0,.12); }
-  .m-acc.is-open { max-height: 220px; }
+  .m-acc { display: none; background: rgba(0,0,0,.12); }
+  .m-acc.is-open { display: block; }
   .m-sub {
     display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 20px 0 56px;
     font-family: 'VT323', monospace; font-size: 1.2rem; color: var(--text-muted); text-decoration: none;
@@ -272,6 +279,18 @@ pre, table {
     color: var(--text-dim); text-decoration: none;
   }
   .m-util-ms:hover { color: var(--text-muted); border-color: var(--text-dim); text-decoration: none; }
+}
+
+.site-skip {
+  position: fixed; top: .5rem; left: .5rem; z-index: 201;
+  padding: .5rem .8rem; background: var(--bg-card); color: var(--text);
+  border: 1px solid var(--accent); border-radius: var(--radius);
+  transform: translateY(-150%);
+}
+.site-skip:focus { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu, .mobile-menu *, .m-chev { transition: none !important; }
 }
 
 /* ─── Page-local anchor nav ──────────────────────────────────────────────── */
@@ -2763,7 +2782,7 @@ details.framework-section[open] .fw-chevron { transform: rotate(90deg); }
   text-underline-offset: 2px;
   font-size: .78rem;
   margin-left: .25rem;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .ms-home-card-link:hover { color: var(--text-muted); }
 .ms-home-card-disclosure {

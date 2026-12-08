@@ -53,7 +53,7 @@
       x: x, y: y,
       fill: C.text,
       'font-size': '11',
-      'font-family': 'ui-monospace, SFMono-Regular, monospace',
+      'font-family': 'var(--font-mono)',
       'text-anchor': 'middle',
     }, opts || {}));
     el.textContent = str;
@@ -96,7 +96,7 @@
     el.style.cssText = [
       'position:fixed;pointer-events:none;z-index:1000;',
       'background:#161b22;border:1px solid #30363d;border-radius:6px;',
-      'padding:8px 10px;font-size:12px;font-family:ui-monospace,monospace;',
+      'padding:8px 10px;font-size:12px;font-family:var(--font-mono);',
       'color:#c9d1d9;max-width:240px;line-height:1.5;',
       'opacity:0;transition:opacity .15s;',
     ].join('');

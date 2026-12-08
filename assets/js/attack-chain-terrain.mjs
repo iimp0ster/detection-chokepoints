@@ -56,6 +56,7 @@ function mount(root) {
   const heading = find("[data-terrain-inspector-title]");
   const body = find("[data-terrain-inspector]");
   const status = find("[data-terrain-status]");
+  const compare = find("[data-terrain-compare]");
   let route = data.routes[0];
   let selection = "edge:" + route.edges[0].id;
   const describe = key => {
@@ -120,6 +121,10 @@ function mount(root) {
     find("[data-terrain-objective]").textContent = selected.objective + ".";
     find("[data-terrain-starting]").textContent = selected.starting;
     find("[data-terrain-limit]").textContent = selected.limitation;
+    const comparison = routes.find(item => item.id === selected.compareWith);
+    compare.hidden = !comparison;
+    compare.value = comparison?.id || "";
+    compare.textContent = comparison ? "Compare: " + comparison.label : "";
     const valid = route.edges.some(edge => "edge:" + edge.id === selection
       || "node:" + edge.from === selection || "node:" + edge.to === selection);
     if (!valid) selection = "edge:" + route.edges[0].id;
@@ -130,6 +135,11 @@ function mount(root) {
   find("[data-terrain-controls]").hidden = false;
   find("[data-terrain-canvas]").hidden = false;
   chooser.addEventListener("change", () => render(find("[data-terrain-report]")?.value));
+  compare.addEventListener("click", () => {
+    chooser.value = compare.value;
+    render();
+    chooser.focus();
+  });
   lesson?.listen(render, () => choose(selection));
   find("[data-inspector-jump]").addEventListener("click", () => heading.focus());
   render();

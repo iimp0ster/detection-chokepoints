@@ -1,7 +1,7 @@
-  <nav class="chokepoint-sidebar cp-sidebar-nav" id="chokepoint-nav">
-    <a href="#overview" class="sidebar-link active">Overview</a>
+  <nav class="chokepoint-sidebar cp-sidebar-nav" id="chokepoint-nav" aria-label="On this page">
+    <a href="#overview" class="sidebar-link active" aria-current="location">Overview</a>
     {% if include.entry.Chokepoints or include.research %}
-    <a href="#attack-chokepoints" class="sidebar-link">Chokepoints</a>
+    <a href="#attack-chokepoints" class="sidebar-link">{% if include.catalog_role == "infrastructure-research" %}Communication routes{% else %}Chokepoints{% endif %}</a>
     {% endif %}
     {% if include.entry.Variations or include.research %}
     <a href="#variations" class="sidebar-link">Variations</a>

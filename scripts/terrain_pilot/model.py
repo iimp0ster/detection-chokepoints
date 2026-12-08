@@ -188,6 +188,11 @@ def project(data, *, reviewed_receipts=None):
               and sha256(raw).hexdigest() == artifact["digests"][-1], "Artifact identity changed")
     unique((a["nativeId"] for a in artifacts.values()), "artifact native ID")
     bindings = binding_index(data, rules)
+    marker_labels = {
+        "candidate": "C1 · Candidate placement",
+        "boundary": "B1 · Boundary only",
+        "unverified": "? · Placement unverified",
+    }
     edges = []
     for ident, rel in rels.items():
         source, sink, op = rel["from"], rel["to"], rel["operation"]
@@ -227,7 +232,7 @@ def project(data, *, reviewed_receipts=None):
         scope = " ".join(([f"Required on {', '.join(required)}."] if required else []) +
                          ([f"Optional on {', '.join(optional)}."] if optional else []))
         mechanism = operations[op]
-        status = "Experimental candidate" if p["bundles"] else "Evidence requirements unresolved"
+        status = marker_labels[p["assessment"]]
         edges.append({"id":ident,"from":source,"to":sink,"label":rel["bridge"],"kind":rel["kind"],
                       "group":"routes","state":"contextual","boundary":rel["bridge"],"evidence":evidence,
                       "detail":scope,"limit":p["limit"],"stage":rel["bridge"],"stageHref":"#"+p["id"],
@@ -253,9 +258,11 @@ def project(data, *, reviewed_receipts=None):
             steps.append({"id": ident, "operation": rels[ident]["operation"], "handoff": handoff,
                           "shared": rels[ident]["operation"] in common})
         lanes.append({**route, "steps": steps})
+    assessments = {e["placement"]["assessment"] for e in edges}
+    legend = " | ".join(label for assessment, label in marker_labels.items() if assessment in assessments)
     return {**data, "operations": operations, "terrainRoutes": lanes, "architectureMap": architecture_map(data),
-            "markerLabels": {"candidate": "C1 · Reviewed detector candidate", "boundary": "B1 · Boundary only",
-                             "unverified": "? · Placement unverified"}, "nodes":[{"id":i,"label":v["label"],"type":v["type"],"detail":v["label"]} for i,v in entities.items()],
+            "markerLabels": marker_labels, "placementLegend": legend,
+            "nodes":[{"id":i,"label":v["label"],"type":v["type"],"detail":v["label"]} for i,v in entities.items()],
             "edges":edges,"telemetry":sources,"groups":{"routes":"Modeled routes"},"format":"catalog-lens/terrain-pilot",
             "classification":"conceptual","scope":data["excluded"],"summary":"Choose a relationship to inspect its platform mechanism and possible evidence.",
             "collectiveCuts":cuts,"commonOperations":[i for i in data["operations"] if i in common]}

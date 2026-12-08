@@ -16,7 +16,7 @@ permalink: /trends/masq-infra/
 
 .mi-stats { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.25rem 0 2rem; }
 .mi-stat { flex: 1 1 140px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: .85rem 1rem; box-shadow: 0 4px 16px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.04); }
-.mi-stat-val { font-size: 1.85rem; font-weight: 700; color: var(--text); font-family: ui-monospace, monospace; line-height: 1.2; }
+.mi-stat-val { font-size: 1.85rem; font-weight: 700; color: var(--text); font-family: var(--font-mono); line-height: 1.2; }
 .mi-stat-lbl { font-size: .72rem; color: var(--text-muted); margin-top: .2rem; text-transform: uppercase; letter-spacing: .04em; }
 
 .mi-chain { display: flex; align-items: flex-start; gap: 0; flex-wrap: wrap; margin: 1.5rem 0 2rem; }
@@ -48,14 +48,14 @@ permalink: /trends/masq-infra/
 .mi-table th { text-align: left; color: var(--text-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--border); padding: .4rem .6rem; font-weight: 600; }
 .mi-table td { padding: .45rem .6rem; border-bottom: 1px solid var(--border); color: var(--text); font-size: .82rem; vertical-align: top; }
 .mi-table tr:hover td { background: rgba(255,255,255,0.02); }
-.mi-table .mono { font-family: ui-monospace, monospace; }
+.mi-table .mono { font-family: var(--font-mono); }
 .mi-table .muted { color: var(--text-muted); }
 
 .mi-methodology { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; padding: .75rem 1rem; margin: 1rem 0 1.5rem; font-size: .82rem; color: var(--text-muted); }
 
 .mi-class-stealer, .mi-class-c2, .mi-class-rmm, .mi-class-loader, .mi-class-unknown {
   font-size: .72rem; font-weight: 600; padding: .15rem .5rem; border-radius: 3px;
-  font-family: monospace; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
+  font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
 }
 .mi-class-stealer { background: #ef444420; color: #ef4444; border: 1px solid #ef444440; }
 .mi-class-c2 { background: #f9731620; color: #f97316; border: 1px solid #f9731640; }
@@ -73,11 +73,11 @@ permalink: /trends/masq-infra/
 .mi-bar-wrap { display: flex; align-items: center; gap: .75rem; margin: .35rem 0; }
 .mi-bar { height: 18px; border-radius: 3px; min-width: 4px; background: var(--accent); opacity: .65; }
 .mi-bar-label { font-size: .78rem; color: var(--text-muted); min-width: 160px; }
-.mi-bar-count { font-size: .78rem; color: var(--text-muted); font-family: monospace; }
+.mi-bar-count { font-size: .78rem; color: var(--text-muted); font-family: var(--font-mono); }
 
 .mi-chain-notice { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid #6b7280; border-radius: 6px; padding: .75rem 1rem; font-size: .82rem; color: var(--text-muted); margin: .75rem 0; }
 
-.logic-block { background: var(--bg-code); border: 1px solid var(--border); border-radius: 6px; font-family: ui-monospace, monospace; font-size: .78rem; line-height: 1.6; }
+.logic-block { background: var(--bg-code); border: 1px solid var(--border); border-radius: 6px; font-family: var(--font-mono); font-size: .78rem; line-height: 1.6; }
 
 .det-rec { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; margin: 1rem 0; overflow: hidden; }
 .det-rec-header { display: flex; align-items: flex-start; gap: 0.8rem; padding: 1rem 1.2rem; }
@@ -119,9 +119,10 @@ details[open] > summary { margin-bottom: 0.4rem; }
   {% include trend-study-navigation.html entries="distribution|Distribution and lures;reported-cases|Reported cases;framework|Software and identity boundaries;detections|Defensive strategy;research-evidence|Evidence and sources" %}
   <article class="mi-page study-article" aria-label="Software impersonation research">
     <section class="study-chapter" id="distribution" aria-labelledby="masq-distribution">
-      <h2 id="masq-distribution">A copied brand can lead to different kinds of delivery</h2>
-      <p class="study-lead" data-research-question="delivery">The archived hunts found lookalike installer pages, clipboard lures presented as install instructions, and lookalikes with limited delivery evidence. Two of the {{ hunts.hunt_count }} reviewed hunts recorded confirmed delivery artifacts. That count describes the hunt set and the evidence available there.</p>
-      <p class="study-prose">A copied favicon or page title can connect lookalikes for review. The archived brand and operator comparisons also record differences in delivery. Use the observed installer, browser handoff or form receiver to decide which records to request next. Shared hosting or branding alone leaves operator identity unresolved.</p>
+      <h2 id="masq-distribution" data-trend-question="change">What is changing?</h2>
+      <p class="study-lead" data-research-question="delivery">The archived hunts describe different uses of lookalike software pages, including installer delivery, submitted instructions and lookalikes with limited delivery evidence. Two of the {{ hunts.hunt_count }} reviewed hunts recorded confirmed delivery artifacts. The reviewed hunt set does not measure a shift in frequency.</p>
+      <h3 data-trend-question="consistency">What remains behaviorally consistent?</h3>
+      <p class="study-prose">The lookalikes present a trusted software identity. A page title, favicon and screenshot may all come from the same response and share one evidence origin. Use the observed installer, browser handoff or form receiver to choose the next source. Operator identity requires its own evidence.</p>
 {% if site.data.masq_infra_hunts.infra_patterns.size > 0 %}
 <h3>Infrastructure Patterns Across Hunts</h3>
 {% assign max_pat = site.data.masq_infra_hunts.infra_patterns.first.hunt_count | default: 1 %}
@@ -160,7 +161,7 @@ details[open] > summary { margin-bottom: 0.4rem; }
     {% for method in camp.delivery_methods %}{{ method }}{% unless forloop.last %}, {% endunless %}{% endfor %}
   </p>
   {% if camp.domains.size > 0 %}
-  <p style="margin:.5rem 0 0;font-size:.78rem;font-family:monospace;color:var(--text-muted)">
+  <p style="margin:.5rem 0 0;font-size:.78rem;font-family: var(--font-mono);color:var(--text-muted)">
     {% for d in camp.domains limit:4 %}<code>{{ d }}</code>{% unless forloop.last %} · {% endunless %}{% endfor %}
   </p>
   {% endif %}
@@ -335,14 +336,14 @@ mshta https://download.version-516.com/claude</code></pre>
 
     </section>
     <section class="study-chapter" id="reported-cases" aria-labelledby="masq-cases">
-      <h2 id="masq-cases">A genuine install can run alongside unauthorized activity</h2>
+      <h2 id="masq-cases" data-trend-question="procedures">Which downstream procedures are documented?</h2>
       <p class="study-lead" data-research-question="downstream">ThreatLabz linked Chocolatey and Microsoft Activation Scripts lookalikes to Armorsteal. In the analyzed Chocolatey path, the genuine installer ran while a separate unauthorized component was staged. This finding applies to the reviewed sample. <a href="https://www.zscaler.com/blogs/security-research/seo-poisoning-campaign-delivers-new-armorsteal-malware">ThreatLabz’s sample analysis</a></p>
       {% include trend-investigation.html study="masq" part="workbench" compact=true %}
       <h3>A separate route through a credential form</h3>
       <p class="study-prose">In October 2026, Huntress documented a WatchGuard VPN lookalike whose page offered a legitimate installer and used a separate credential collector. The investigation established the visit and page behavior. The investigated user’s submission remained unconfirmed. <a href="https://www.huntress.com/blog/fake-watchguard-vpn-credential-phishing">Huntress’s investigation</a></p>
     </section>
     <section class="study-chapter trend-route-framework" aria-labelledby="framework">
-<h2 id="framework">Where the routes cross different boundaries</h2>
+<h2 id="framework" data-trend-question="boundaries">Which native boundaries remain relevant?</h2>
 <p class="study-lead" data-research-question="boundaries">Software impersonation brings visitors to a page or artifact presented as a trusted product. The documented installer routes reach the endpoint when the operating system starts the installer or evaluates submitted input. A lookalike sign-in form follows a different route: the browser submits data to a receiver, and any later account use requires separate identity evidence. The cards show observations across these routes.</p>
 
 <div class="mi-chain" role="list" aria-label="Software impersonation observation points">
@@ -384,12 +385,12 @@ mshta https://download.version-516.com/claude</code></pre>
 
     </section>
     <section class="study-chapter" id="detections" aria-labelledby="masq-strategy">
-      <h2 id="masq-strategy">Follow the action beyond the lookalike page</h2>
+      <h2 id="masq-strategy" data-trend-question="decision">What should a constrained defender do differently?</h2>
       <ul class="study-prose" data-research-question="telemetry">
         <li><strong>Trace the download or install.</strong> Join browser and download provenance to process starts, command lines and files written around the install. Check which process produced each secondary artifact.</li>
         <li><strong>Scope credential exposure.</strong> Look for form submission or egress associated with the page. Investigate any later sign-in separately with identity records.</li>
       </ul>
-      <p class="study-prose" data-research-question="actions">For prevention, check that users reach a verified distribution channel. For investigation, use the actual user action to choose endpoint or identity evidence. The workbench and artifact inventory identify the reviewed relationships and their evidence limits.</p>
+      <p class="study-prose" data-research-question="actions">Verify the distribution channel first. If an installer ran, prioritize the host's process and file evidence. If the only observation is a lookalike visit, review the browser and identity records before concluding that an account was used.</p>
       {% include trend-investigation.html study="masq" part="artifacts" guidance="detections" %}
 <details class="study-disclosure" data-preview-omit="archive">
   <summary>Technical detection guidance and published examples</summary>
@@ -602,7 +603,7 @@ page.url:"/init/tracking.php" AND filename:*.exe</code></pre>
 
     </section>
     <section class="study-chapter" id="research-evidence" aria-labelledby="masq-evidence">
-      <h2 id="masq-evidence">What the infrastructure archive can establish</h2>
+      <h2 id="masq-evidence" data-trend-question="measurement">What does the measured evidence establish?</h2>
       <p class="study-lead" data-research-question="unknowns">Hunt evidence can establish what a reported lookalike served or offered during its collection window. It leaves affected-user counts, later execution, and credential loss unresolved. The weekly snapshots, pipeline aggregate and case reports measure different populations.</p>
       {% if site.data.masq_infra_history %}
       <h3>How the archived domain counts and lure labels varied by week</h3>

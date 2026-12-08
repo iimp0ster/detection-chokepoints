@@ -13,9 +13,10 @@
     entries.forEach(function(entry) {
       if (entry.isIntersecting) {
         navLinks.forEach(function(link) {
-          link.classList.toggle('active',
-            link.getAttribute('href') === '#' + entry.target.id
-          );
+          var current = link.getAttribute('href') === '#' + entry.target.id;
+          link.classList.toggle('active', current);
+          if (current) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
         });
       }
     });

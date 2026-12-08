@@ -7,10 +7,12 @@
 (function () {
   'use strict';
 
-  // Guard: bail out if data or container is missing
-  if (!window.__GRAPH_DATA) return;
+  // Keep the text reference available if the graph dependency is unavailable.
+  if (!window.__GRAPH_DATA || !window.d3) return;
+  var graph = document.getElementById('graph-container');
   var container = document.getElementById('graph-svg');
-  if (!container) return;
+  if (!graph || !container) return;
+  graph.hidden = false;
 
   var graphData = window.__GRAPH_DATA;
 
@@ -200,7 +202,8 @@
       if (ttTitle) ttTitle.textContent = d.name;
       if (ttMeta) {
         if (d.type === 'chokepoint') {
-          ttMeta.textContent = (d.vars || 0) + ' variations \u00B7 ' + (d.maturity || '') + ' maturity';
+          ttMeta.textContent = d.catalogRole === 'behavioral-research'
+            ? 'Behavioral Research' : (d.vars || 0) + ' listed variations';
         } else if (d.type === 'technique') {
           ttMeta.textContent = (d.id || '') + ' \u00B7 ' + d.name;
         } else {
@@ -242,12 +245,14 @@
     link.attr('stroke-opacity', 0.5);
   });
 
-  // Click: navigate to chokepoint detail page
-  node.on('click', function (event, d) {
-    if (d.type === 'chokepoint' && d.url) {
-      window.location.href = d.url;
-    }
-  });
+  node.filter(function (d) { return d.type === 'chokepoint' && d.url; })
+    .attr('role', 'link')
+    .attr('tabindex', 0)
+    .attr('aria-label', function (d) { return d.name; })
+    .on('click', function (event, d) { window.location.href = d.url; })
+    .on('keydown', function (event, d) {
+      if (event.key === 'Enter') window.location.href = d.url;
+    });
 
   // Tick: update positions
   simulation.on('tick', function () {
@@ -262,12 +267,14 @@
   });
 
   // Tactic filter buttons
-  document.querySelectorAll('.graph-btn[data-filter]').forEach(function (btn) {
+  var filterButtons = graph.querySelectorAll('.graph-btn[data-filter]');
+  filterButtons.forEach(function (btn) {
+    btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
     btn.addEventListener('click', function () {
-      document.querySelectorAll('.graph-btn[data-filter]').forEach(function (b) {
-        b.classList.remove('active');
+      filterButtons.forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
       });
-      btn.classList.add('active');
       var filter = btn.dataset.filter;
 
       if (filter === 'all') {
@@ -277,17 +284,13 @@
           return d.type === 'tactic' ? 0.25 : 0.85;
         });
       } else {
-        // Build set of visible node IDs: nodes in the tactic group, then expand to neighbors
-        var visible = new Set();
+        var selected = new Set(['tac-' + filter]);
         graphData.nodes.forEach(function (n) {
-          if (n.group === filter) visible.add(n.id);
+          if (n.type === 'chokepoint' && n.groups.includes(filter)) selected.add(n.id);
         });
-        // Expand: add all nodes connected to any node already in the visible set
+        var visible = new Set(selected);
         graphData.links.forEach(function (l) {
-          var sid = (typeof l.source === 'object') ? l.source.id : l.source;
-          var tid = (typeof l.target === 'object') ? l.target.id : l.target;
-          if (visible.has(sid)) visible.add(tid);
-          if (visible.has(tid)) visible.add(sid);
+          if (selected.has(l.source.id) && l.target.type === 'technique') visible.add(l.target.id);
         });
 
         node.attr('display', function (d) { return visible.has(d.id) ? 'block' : 'none'; });

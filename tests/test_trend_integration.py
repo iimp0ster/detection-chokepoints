@@ -132,9 +132,31 @@ class TrendIntegrationTest(unittest.TestCase):
         self.assertEqual(html.count("<div data-trend-procedure>"), 24)
         self.assertNotIn('name="robots" content="noindex"', html)
         self.assertIn('/trends/agentic-offensive-frameworks/', (site / "trends/index.html").read_text(encoding="utf8"))
-        for slug in ("masq-infra", "clickgrab", "edge-exploits"):
+        studies = {"masq-infra": "masq", "clickgrab": "clickfix", "edge-exploits": "edge"}
+        questions = {"change", "measurement", "consistency", "procedures", "boundaries", "decision"}
+        for slug, study in studies.items():
             with self.subTest(slug=slug):
                 html = (site / "trends" / slug / "index.html").read_text(encoding="utf8")
                 for anchor in ("research-brief", "downstream-tradecraft", "detection-artifacts"):
                     self.assertEqual(html.count(f'id="{anchor}"'), 1)
                 self.assertRegex(html, r'data-trend-static(?:="")? open(?:="")?')
+                headings = re.findall(r'data-trend-question="([^"]+)"', html)
+                self.assertCountEqual(headings, questions)
+                self.assertEqual(html.count(" data-trend-resource-check"), len(self.data[study]))
+                edges = [edge for case in self.data[study] for edge in case["edges"]]
+                for field in ("Native operation or verification boundary", "Reported result or unresolved effect",
+                              "Candidate producer fields", "Correlation and outcome requirements"):
+                    self.assertEqual(html.count(f"<dt>{field}</dt>"), len(edges))
+
+                expected_links = []
+                for edge in edges:
+                    mapping = edge.get("mapping", {})
+                    if mapping.get("scope") != "same-boundary":
+                        continue
+                    entry = self.catalog[mapping["entry"]]
+                    for artifact in mapping.get("catalogCandidates", []):
+                        path = entry["artifacts"][artifact]["path"]
+                        expected_links.append((mapping["entry"], mapping["placement"], path))
+                inventory = html.split('id="detection-artifacts"', 1)[1].split("</section>", 1)[0]
+                links = re.findall(r'<a href="[^"]*/chokepoints/([^/]+)/#([^"]+)">([^<]+)</a>', inventory)
+                self.assertEqual(links, expected_links)

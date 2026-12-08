@@ -33,10 +33,15 @@ class StudyTerrainTest(unittest.TestCase):
         self.assertIn(len(study["findings"]), range(3, 6))
         self.assertTrue(all(item[1] in evidence for item in study["findings"]))
         self.assertGreaterEqual(len(study["routes"]), 2)
-        self.assertEqual(len({row["id"] for row in study["routes"]}), len(study["routes"]))
+        route_ids = {row["id"] for row in study["routes"]}
+        self.assertEqual(len(route_ids), len(study["routes"]))
         for route in study["routes"]:
             self.assertRegex(route["id"], KEY)
             self.assertTrue(route["objective"] and route["starting"] and route["limitation"])
+            self.assertTrue(route["resourceCheck"])
+            self.assertLessEqual(len(route["resourceCheck"].split()), 32)
+            if "compareWith" in route:
+                self.assertIn(route["compareWith"], route_ids - {route["id"]})
             model_route = model_routes.get(route.get("modelRoute", route["id"]))
             if not model_route:
                 self.assertTrue(campaign and route["id"] == "preparation")

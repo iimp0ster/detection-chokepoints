@@ -1,0 +1,67 @@
+/* Evidence review uses the existing catalog colors and typography. */
+.catalog-practice-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: .9rem 1.1rem;
+}
+
+.catalog-practice-panel > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.catalog-practice,
+.catalog-fallback-level {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+  gap: .6rem 1rem;
+  margin: 1rem 0;
+}
+
+.catalog-practice dt,
+.catalog-check-steps dt,
+.catalog-fallback-level dt {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.catalog-practice dd,
+.catalog-check-steps dd,
+.catalog-fallback-level dd {
+  color: var(--text-muted);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.catalog-local-check {
+  background: var(--bg);
+  border-inline-start: 2px solid var(--accent);
+  margin: 1.35rem 0 1rem;
+  padding: .85rem 1rem;
+}
+
+.catalog-check-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .8rem 1.1rem;
+  margin: 1rem 0;
+}
+
+.catalog-check-steps dd {
+  margin-top: .25rem;
+}
+
+@media (max-width: 760px) {
+  .catalog-check-steps { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 540px) {
+  .catalog-practice,
+  .catalog-fallback-level {
+    grid-template-columns: 1fr;
+    row-gap: .2rem;
+  }
+
+  .catalog-practice dd,
+  .catalog-fallback-level dd { margin-block-end: .55rem; }
+}

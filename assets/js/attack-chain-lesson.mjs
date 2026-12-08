@@ -25,6 +25,13 @@ const link = (href, text) => Object.assign(element("a", "", text), {href});
 const statusLabel = state => state === "sample-capability" ? "Sample capability" :
   state[0].toUpperCase() + state.slice(1);
 
+const routeRoles = {
+  required: "Required in this route",
+  optional: "Optional in this route",
+  context: "Context for this view",
+  verification: "Evidence required to verify the effect"
+};
+
 export function reportKey(record) {
   return JSON.stringify([record.source, record.case]);
 }
@@ -192,14 +199,16 @@ export function learningController(root, lesson) {
     const details = element("details", "lesson-defense");
     details.append(element("summary", "", "Investigation, prevention and detector scope"),
       fieldList([["Investigation starting point", "Inspect " + edge.observation + " for the selected actor or resource."],
-        ["Case validation", "This record provides no effectiveness measurement for a reviewed catalog predicate."]]));
+        ["Detector effectiveness in this case", "Unmeasured. A reviewed catalog claim carries its own validation and prerequisites."]]));
     const references = root.querySelectorAll('.study-disclosure [data-lesson-catalog="' + record.id + '"]');
     for (const reference of references) {
       const item = reference.firstElementChild.cloneNode(true);
       if (reference.dataset.assessment === "direct") {
         const binding = lesson.annotationEdges?.[reference.dataset.annotation];
-        if (!rows.length || binding !== (edge.relationship || edge.id)) {
-          const detail = item.querySelector("[data-catalog-detail]");
+        const detail = item.querySelector("[data-catalog-detail]");
+        if (rows.length && binding === (edge.relationship || edge.id)) {
+          detail.querySelector("strong").textContent = "Direct mapping for this interaction";
+        } else {
           detail.replaceChildren(element("p", "lesson-limit", "This catalog mapping belongs to a different interaction in the record."));
         }
       }
@@ -214,6 +223,14 @@ export function learningController(root, lesson) {
   function procedureSection(route, edge, record, graphTransition) {
     const {rows, procedure, relationship} = recordEvidence(route, edge, record, lesson);
     const heading = element("p", "lesson-source", record.scope + " · " + record.case);
+    const references = element("p", "lesson-source");
+    references.append(link("#" + record.anchor, "Full evidence"), " · ", link(record.sourceUrl, "Original source " + record.source));
+    if (record.locator) references.append(" · " + record.locator);
+    if (!rows.length) {
+      return section("Linked record context", heading,
+        fieldList([["Result in the linked record", record.effect]]), references);
+    }
+
     const instruction = edge.instruction || lesson.instruction[edge.id];
     const details = lesson.legacyArtifacts?.[record.id];
     const legacy = !details?.relationship || details.relationship === relationship?.route ? details : null;
@@ -224,11 +241,8 @@ export function learningController(root, lesson) {
       ["Native operation", procedure?.platformOperation || instruction.operation || edge.label],
       ["Artifact or inert argument summary", procedure?.argumentSummary || legacy?.artifact || unavailable]
     ];
-    const references = element("p", "lesson-source");
-    references.append(link("#" + record.anchor, "Full evidence"), " · ", link(record.sourceUrl, "Original source " + record.source));
-    if (record.locator) references.append(" · " + record.locator);
-    const part = section(rows.length ? "Artifact and case evidence" : "Linked record context", heading);
-    if (rows.length && (edge.state !== "reported" || edge.requirement === "verification")) {
+    const part = section("Artifact and case evidence", heading);
+    if (edge.state !== "reported" || edge.requirement === "verification") {
       part.append(element("p", "lesson-limit", "The source record describes its own operation. See the selected interaction above for what remains open."));
     }
     const transition = procedure ? [procedure.source, procedure.bridge, procedure.sink] :
@@ -248,13 +262,16 @@ export function learningController(root, lesson) {
       return [labels[row.kind] + " · " + surfaces.get(row.id), native ?
         row.note.replace(" Native evidence: " + native.producerAndJoin + ".", "") + " " + native.producerAndJoin : row.note];
     });
-    part.append(typedArtifact("telemetry", fieldList(nativeRows.length ? nativeRows :
-      [["Native telemetry", "Unavailable for this record and selected interaction.", "lesson-limit"]])));
+    part.append(typedArtifact("telemetry", fieldList(nativeRows)));
     if (procedure?.catalogApplicability?.catalog) {
       const reviewed = procedure.catalogApplicability;
       const place = element("p", "lesson-source");
-      place.append(link(root.dataset.catalogRoot + reviewed.catalog + "/#recent-tradecraft-research", "Catalog applicability"),
-        " · " + reviewed.assessment + ". " + reviewed.detector);
+      const catalog = root.dataset.catalogRoot + reviewed.catalog + "/#";
+      place.append(link(catalog + "recent-tradecraft-research", "Catalog applicability"), " · " + reviewed.assessment);
+      for (const coordinate of reviewed.coordinates || []) {
+        place.append(" · ", link(catalog + coordinate.placement, coordinate.relationship + " (" + coordinate.placement + ")"));
+      }
+      place.append(". " + reviewed.detector);
       part.append(place);
     }
     for (const row of rows.filter(item => item.catalog && item.placement)) {
@@ -302,7 +319,7 @@ export function learningController(root, lesson) {
       list.append(item);
     }
     if (rows.length) part.append(list);
-    part.append(element("p", "lesson-limit", "Selected sources suggest where to look. Attribution and the resulting effect still require matching records."));
+    part.append(element("p", "lesson-limit", "Selected sources show potential visibility. Attribute the operation with a scoped join and verify the effect at the resource. Forwarded copies share one evidence origin."));
     return part;
   }
 
@@ -310,7 +327,7 @@ export function learningController(root, lesson) {
     const index = route.edges.indexOf(edge);
     const nav = guideNavigation(route.edges, index);
     const controls = element("div", "lesson-step");
-    const position = element("strong", "", edge.group ? "Observation " + (index + 1) + " of " + route.edges.length : nav.progress);
+    const position = element("strong", "", (index + 1) + " of " + route.edges.length);
     const previous = element("button", "behavior-canvas-control", "Previous");
     const next = element("button", "behavior-canvas-control", "Next");
     for (const [button, position] of [[previous, nav.previous], [next, nav.next]]) {
@@ -319,7 +336,7 @@ export function learningController(root, lesson) {
       button.addEventListener("click", () => choose("edge:" + route.edges[position].id, true));
     }
     controls.append(previous, position, next);
-    const part = section("Follow the interaction", controls);
+    const part = section(edge.requirement === "verification" ? "Check the outcome evidence" : "Follow the interaction", controls);
     const check = edge.instruction?.check || lesson.checks[edge.id];
     if (!check) return part;
     const choices = element("fieldset", "lens-judgment lesson-check");
@@ -348,23 +365,23 @@ export function learningController(root, lesson) {
     const from = route.nodes.find(node => node.id === edge.from);
     const to = route.nodes.find(node => node.id === edge.to);
     const transition = from.name + " → " + (instruction.operation || edge.label) + " → " + to.name;
-    const status = statusLabel(edge.state) + " · " + record.scope;
+    const {rows} = selectedEvidence(route, edge);
+    const roles = [...new Set(rows.map(row => labels[row.kind]))];
+    const recordRole = roles.join(" · ") || "Context only for this interaction";
     const judgment = fieldList([
-      ["Evidence status", status],
+      ["Route evidence status", statusLabel(edge.state)],
+      ["Selected record", recordRole + " · " + record.scope],
+      ["Route role", routeRoles[edge.requirement]],
       ...(mode === "learn" ? [
         ["Operation and terrain", transition, "lesson-terrain-fact"],
         ["Why it matters", instruction.why]
       ] : []),
       ["What to observe", edge.observation, "lesson-telemetry-result"],
-      ["Result or limit", edge.result, edge.state === "unresolved" ? "lesson-limit" : "lesson-effect"]
+      ["Verify at the resource", route.resourceCheck],
+      [edge.requirement === "verification" ? "Outcome evidence or gap" : "Operation evidence or gap",
+        edge.result, edge.state === "unresolved" ? "lesson-limit" : "lesson-effect"]
     ]);
     const overview = section("Selected interaction", judgment);
-    const {rows} = selectedEvidence(route, edge);
-    if (!rows.length) {
-      const context = element("p", "lesson-limit", "This linked record supplies context. It has no telemetry mapped to this interaction.");
-      context.dataset.lessonContext = "";
-      overview.append(context);
-    }
     if (mode === "learn") return [overview, guide(route, edge, choose)];
     const picker = artifactPicker(route, edge, record, refresh);
     if (mode === "telemetry") {

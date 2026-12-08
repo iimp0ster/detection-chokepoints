@@ -316,6 +316,12 @@ and workbench changes visually even when the two pinned files keep their bytes.
    regression and link checks on the revised candidate. Keep the private-content
    restrictions and owner release checks in place.
 
+## Arcade design changes
+
+`assets/css/theme-arcade.css` owns the shared typography and palette. Use locally hosted Press Start 2P for primary headings, VT323 for section headings, and JetBrains Mono for prose, data and code. Preserve the light theme and its focus contrast along with the navy, orange and yellow dark palette.
+
+Run `node tests/design-contract.cjs _site` against the production build with Playwright and Chromium available. The regression workflow loads the existing pinned graph and chart assets, waits for local fonts and checks actual computed styles. For a material change to the design system, include font-loaded before-and-after captures at desktop, tablet and mobile widths in both themes and obtain owner approval.
+
 ## What Not to Submit
 
 | Don't submit | Why |

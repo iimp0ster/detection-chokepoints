@@ -36,3 +36,5 @@
 [data-theme=light] .catalog-research-profile :is(#raw-logs,#emulation) pre{background:#1c2128!important}
 [data-theme=light] .catalog-research-profile .chokepoint-content :is(#raw-logs,#emulation) pre code{background:transparent!important;color:#e6edf3!important}
 [data-theme=light] .catalog-research-profile :is(#raw-logs .log-eid,#raw-logs .rule-badge,#emulation .emu-warning){color:var(--text)}
+
+#catalog-research-profiles > section + section { margin-block-start: 1.5rem; }

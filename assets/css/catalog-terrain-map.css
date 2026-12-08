@@ -12,7 +12,7 @@
 .terrain-map{--td-bg:#101820;--td-zone:#16212b;--td-card:#1d2b38;--td-ink:#edf3f8;--td-muted:#aebdcc;--td-line:#637789;--td-accent:#58d4bf;--td-core:#153b3b;--td-alt:#e8b673;--td-alt-bg:#392d21}
 [data-theme=light] .terrain-map{--td-bg:#fff;--td-zone:#f1f5f8;--td-card:#fff;--td-ink:#192b38;--td-muted:#465d6e;--td-line:#768c9d;--td-accent:#087b70;--td-core:#e1f5ef;--td-alt:#935915;--td-alt-bg:#fff2df;--link:#12675e}
 .terrain-map-viewport{max-width:100%;overflow:auto;margin:.65rem 0;background:var(--td-bg);border:1px solid var(--td-line);border-radius:10px}
-.terrain-map .terrain-schematic{display:block;width:100%;max-width:620px;height:auto;margin:auto;font-family:system-ui,sans-serif}
+.terrain-map .terrain-schematic{display:block;width:100%;max-width:620px;height:auto;margin:auto;font-family:var(--font-mono)}
 .terrain-map .terrain-zone rect{fill:var(--td-zone);stroke:var(--td-line);stroke-dasharray:5 4}
 .terrain-map .terrain-zone-label{paint-order:stroke fill;stroke:var(--td-zone);stroke-width:4px;stroke-linejoin:round;fill:var(--td-muted);font-size:13px;font-weight:650}
 .terrain-map .terrain-connection{stroke:var(--td-line);stroke-width:1.8;fill:none;stroke-linejoin:round}

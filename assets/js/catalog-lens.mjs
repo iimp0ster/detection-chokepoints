@@ -55,6 +55,11 @@ export function mountCatalogLens(root, model) {
   const nodes = new Map(model.nodes.map(node => ["node:" + node.id, node]));
   const edges = new Map(model.edges.map(edge => ["edge:" + edge.id, edge]));
   const terrainPilot = model.format === "catalog-lens/terrain-pilot";
+  const context = {
+    localCheck: root.dataset.practiceCheck ? JSON.parse(root.dataset.practiceCheck) : null,
+    checkAnchor: root.dataset.practiceAnchor,
+    disclosures: root.dataset.assumptionDisclosures ? JSON.parse(root.dataset.assumptionDisclosures) : [],
+  };
   const stages = terrainPilot ? model.lessons : defaultStages;
   const routeSelect = find("[data-catalog-route]");
   const answers = new Map();
@@ -163,7 +168,9 @@ export function mountCatalogLens(root, model) {
     }
 
     if (terrainPilot) {
-      replaceLensInspector(inspector, state.key, ...terrainInspector(model, edge, state.perspective, state.mode, state.lenses));
+      replaceLensInspector(inspector, state.key, ...terrainInspector(
+        model, edge, state.perspective, state.mode, state.lenses, context
+      ));
       return;
     }
     const placement = placementFor(edge.state, edge.boundary, Boolean(edge.detector));

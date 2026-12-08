@@ -1,6 +1,7 @@
 """Check the integrated reading view, evidence fields and archived content hooks."""
 
 from datetime import date
+from html import unescape
 import json
 from pathlib import Path
 import unittest
@@ -55,12 +56,24 @@ class AttackChainsIntegrationTest(unittest.TestCase):
             self.skipTest("Requires Jekyll build")
         index = (site / "attack-chains/index.html").read_text(encoding="utf8")
         self.assertNotIn("Detect the chokepoint, catch any actor.", index)
+        terrain = json.loads((ROOT / "_data/attack_chain_terrain.json").read_bytes())
         for slug, (records, technique_rows) in STUDIES.items():
             with self.subTest(study=slug):
                 self.assertIn(f"/attack-chains/{slug}/#historical-archive", index)
                 page = (site / "attack-chains" / slug / "index.html").read_text(encoding="utf8")
                 self.assertEqual(page.count('id="historical-archive"'), 1)
                 self.assertEqual(page.count(" data-evidence-id="), records)
+                lead = f'<a href="#evidence-{terrain[slug]["findings"][0][1]}">Read the cited evidence</a>'
+                self.assertIn(lead, page)
+                edges = [edge for route in terrain[slug]["routes"] for edge in route["edges"]]
+                outcome_checks = sum(edge["requirement"] == "verification" for edge in edges)
+                self.assertEqual(page.count("<dt>Outcome evidence or gap</dt>"), outcome_checks)
+                self.assertEqual(page.count("<dt>Operation evidence or gap</dt>"), len(edges) - outcome_checks)
+                for route in terrain[slug]["routes"]:
+                    self.assertEqual(page.count(f'id="route-{route["id"]}"'), 1)
+                    self.assertIn(route["resourceCheck"], unescape(page))
+                    if "compareWith" in route:
+                        self.assertIn(f'href="#route-{route["compareWith"]}"', page)
                 self.assertIn("superseded", page.lower())
                 self.assertLess(page.index('id="overview"'), page.index('id="historical-archive"'))
                 if slug == "ransomware":

@@ -3,6 +3,14 @@ name: Chokepoint Regression
 on:
   pull_request:
     paths:
+      - "assets/css/**"
+      - "assets/fonts/**"
+      - "assets/js/**"
+      - "attack-chains/**"
+      - "trends/**"
+      - "_layouts/default.html"
+      - "_data/*.yml"
+      - "_data/*.json"
       - "chokepoints/**"
       - "sigma-rules/**"
       - "_layouts/chokepoint.html"
@@ -74,10 +82,13 @@ permissions:
 
 jobs:
   regression:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
@@ -101,6 +112,7 @@ jobs:
 
       - name: Build Jekyll site
         run: |
+          python scripts/check_publication_boundary.py
           python scripts/aggregate.py
           bundle exec jekyll build --baseurl "/detection-chokepoints"
         env:
@@ -108,8 +120,39 @@ jobs:
 
       - name: Inspect and hash the built site
         run: |
-          echo 'Site SHA-256' >> "$GITHUB_STEP_SUMMARY"
-          python scripts/verify_pages_release.py digest _site >> "$GITHUB_STEP_SUMMARY"
+          digest="$(python scripts/verify_pages_release.py digest _site)"
+          printf 'Source commit: %s\n\nSource tree: %s\n\nSite SHA-256: %s\n' \
+            "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})" "$digest" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "$digest"
+
+      - name: Verify the export and reproducible output
+        env:
+          JEKYLL_ENV: production
+        run: |
+          repeated="$RUNNER_TEMP/chokepoints-repeat"
+          bundle exec jekyll build --baseurl "/detection-chokepoints" --destination "$repeated"
+          PYTHONPATH=scripts python - "$repeated" <<'PY'
+          from pathlib import Path
+          import sys
+          from check_publication_boundary import GENERATED_DATE, GENERATED_META
+          from verify_pages_release import site_manifest
+
+          first, second = Path("_site"), Path(sys.argv[1])
+          original = site_manifest(first)["files"]
+          rebuilt = site_manifest(second)["files"]
+          assert original.keys() == rebuilt.keys(), "repeat build file inventory differs"
+          assert original["assets/data/detection-lens-explorer.v1.json"] == (
+              "a223984c7e052fc8284dd298e591ff6e8b075f664ed4c8abf24ca4ae1a8b08ca"
+          ), "canonical Lens export changed"
+          changed = [name for name, digest in original.items() if digest != rebuilt[name]]
+          for name in changed:
+              assert name.startswith("chokepoints/") and name.endswith("/index.html"), name
+              left, right = ((root / name).read_bytes() for root in (first, second))
+              for pattern in (GENERATED_META, GENERATED_DATE):
+                  left, right = (pattern.sub(rb"\g<1>BUILD", data) for data in (left, right))
+              assert left == right, "non-timestamp change in " + name
+          print(f"{len(original)} paths: {len(changed)} vary only in generated timestamps.")
+          PY
 
       - name: Run chokepoint regression tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
@@ -119,9 +162,28 @@ jobs:
           python scripts/validate_defensive_coverage.py
           node --test tests/*.mjs
 
+      - name: Verify rendered arcade design and accessibility
+        run: |
+          design_tools="$RUNNER_TEMP/chokepoint-design"
+          npm install --prefix "$design_tools" --no-save --package-lock=false --ignore-scripts playwright@1.58.2
+          "$design_tools/node_modules/.bin/playwright" install --with-deps chromium
+          curl --fail --silent --show-error --location 'https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js' --output "$design_tools/d3.min.js"
+          curl --fail --silent --show-error --location 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js' --output "$design_tools/chart.umd.min.js"
+          PLAYWRIGHT_MODULE="$design_tools/node_modules/playwright" \
+            PINNED_D3_FILE="$design_tools/d3.min.js" \
+            PINNED_CHART_FILE="$design_tools/chart.umd.min.js" \
+            node tests/design-contract.cjs _site
+
       - name: Print DLL chokepoint regression summary
         run: |
           python scripts/check_chokepoint_regression.py \
             --slug trusted-binary-dll-sideloading \
             --receipt tests/fixtures/trusted-binary-dll-sideloading-validation.json \
             --check-site
+
+      - name: Upload reviewed-build preview
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          name: chokepoint-pr-preview
+          path: "_site"
+          retention-days: 7

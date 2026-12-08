@@ -4,6 +4,35 @@ import {createLensGraph, projectTrace} from "./lens-graph.mjs";
 import {inspectorSection, replaceLensInspector} from "./lens-inspector.mjs";
 import {arrangeTerrainGraph} from "./terrain-graph-layout.mjs";
 
+const agenticResourceChecks = {
+  a01: "At CloudWatch Logs, verify the result of the scoped log query and the affected resource. Attribute it using principal and session evidence.",
+  a02: "At the called AWS service, compare the exact operation result with the scoped identity and session. Registration and credential issuance are separate decisions.",
+  a03: "Check the database result, receiver file state or runtime evidence for the selected operation. Verify each resource and its link to the initiating context separately.",
+  a04: "At the Azure resource provider, confirm the scoped deletion or failure. Follow a key operation with covered storage data-plane evidence to assess any use."
+};
+
+function presentAgenticStudy(study) {
+  const questions = [
+    ["exposure", "change", "What is changing?"],
+    ["timing", "measurement", "What does the measured evidence establish?"],
+    ["fingerprints", "consistency", "What remains behaviorally consistent?"],
+    ["investigations", "procedures", "Which downstream procedures are documented?"],
+    ["terrain", "boundaries", "Which native boundaries remain relevant?"],
+    ["validation", "decision", "What should a constrained defender do differently?"]
+  ];
+  for (const [id, key, title] of questions) {
+    const heading = study.querySelector("#" + id + " > h2");
+    heading.textContent = title;
+    heading.dataset.trendQuestion = key;
+  }
+  study.querySelector("#fingerprints .study-lead").append(
+    " The native operations in the case reports retain their own platform authorization and resource boundaries.");
+  study.querySelector("#investigations .study-lead").textContent =
+    "The case evidence covers AWS log and identity activity, Linux workload and peer operations, and Azure resource decisions. Inspect the selected relationship for the principal, result and missing joins.";
+  study.querySelector("#validation .study-lead").append(
+    " When telemetry is limited, start with the native result for the claimed operation and add the source that can attribute it.");
+}
+
 export function relationshipsInView(edges, view) {
   if (view === "process") return edges.filter(edge => edge.state === "reported" && edge.kind === "reported_process_spawn");
   if (view === "placement") return edges.filter(edge => edge.mapping || edge.state === "unresolved");
@@ -33,7 +62,21 @@ function mount(root) {
   const inspector = root.querySelector("[data-trend-inspector]");
   const heading = root.querySelector("[data-trend-heading]");
   const status = root.querySelector("[data-trend-status]");
+  const resourceCheck = root.querySelector("[data-trend-resource-check]")?.textContent.trim()
+    || (root.closest(".agentic-study") && agenticResourceChecks[study.id]);
   let selection;
+
+  for (const option of [...view.options]) {
+    if (option.value === "behavior") continue;
+    const relationships = relationshipsInView(edges, option.value);
+    if (!relationships.length) {
+      option.remove();
+    } else if (option.value === "placement" && relationships.some(edge => edge.state === "unresolved")) {
+      option.textContent = relationships.some(edge => edge.mapping)
+        ? "Catalog mappings and unresolved relationships"
+        : "Unresolved relationships";
+    }
+  }
 
   function describe(key) {
     return describeLens(byKey.get(key)?.evidence ? byKey.get(key) : null, available);
@@ -53,14 +96,23 @@ function mount(root) {
     const reference = root.querySelector('[id="case-' + study.id + '-' + selection.id + '"]');
     const link = reference?.querySelector("[data-trend-catalog]");
     const practitioner = reference?.querySelector("[data-trend-practitioner]");
+    const placementLabel = selection.placement?.label
+      || (selection.mapping?.scope === "related-context" ? "Related catalog context" : "No reviewed catalog placement assigned");
     const placement = inspectorSection("Catalog and detector placement",
-      element("p", "", selection.mapping?.limit || "Placement unassigned for this relationship."));
+      element("p", "", placementLabel));
+    if (selection.mapping?.limit) placement.append(element("p", "", selection.mapping.limit));
     if (link) placement.append(link.cloneNode(true));
-    replaceLensInspector(inspector, selection.key,
-      inspectorSection("Source → bridge → sink",
-        element("p", "", byKey.get("node:" + selection.from).name + " → " + selection.label + " → " + byKey.get("node:" + selection.to).name),
-        element("p", "", "Source status · " + selection.state)),
-      supports, placement, ...(practitioner ? [practitioner.cloneNode(true)] : []));
+    const relationship = selection.role === "direct" ? "Source → bridge → sink" : "Evidence relationship";
+    const interaction = inspectorSection(relationship,
+      element("p", "", byKey.get("node:" + selection.from).name + " → " + selection.label + " → " + byKey.get("node:" + selection.to).name),
+      element("p", "", "Source status · " + selection.state));
+    if (resourceCheck) {
+      const check = element("p");
+      check.append(element("strong", "", "Verify at the resource"), " " + resourceCheck);
+      interaction.append(check);
+    }
+    replaceLensInspector(inspector, selection.key, interaction, supports, placement,
+      ...(practitioner ? [practitioner.cloneNode(true)] : []));
     status.textContent = label + ". " + selection.state + ". " + visibility.label;
   }
 
@@ -122,6 +174,8 @@ function revealRelationshipReference() {
 
 if (typeof document !== "undefined") {
   for (const root of document.querySelectorAll("[data-trend-case]")) mount(root);
+  const agenticStudy = document.querySelector(".agentic-study");
+  if (agenticStudy) presentAgenticStudy(agenticStudy);
   revealRelationshipReference();
   window.addEventListener("hashchange", revealRelationshipReference);
 }

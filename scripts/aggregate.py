@@ -6,7 +6,7 @@ Reads YAML entries from chokepoints/<tactic>/*.yml, reads matching sigma rule
 files from sigma-rules/<dir>/{research,hunt,analyst}.yml, and generates:
 
   - _data/chokepoints.yml        (Jekyll data layer for Liquid templates)
-  - assets/js/search-index.json  (Fuse.js client-side search index)
+  - assets/js/search-index.json and _data/catalog_search.json (catalog inventory and search)
   - _chokepoints/<slug>.md       (Jekyll collection stubs, one per chokepoint)
   - _data/chokepoint_exercises_generated.json (public graph and evidence references)
 
@@ -195,14 +195,21 @@ def write_data_file(entries):
 
 
 def write_search_index(entries):
-    """Write assets/js/search-index.json as a lean JSON array for Fuse.js."""
+    """Publish one catalog inventory for navigation, search and relationship views."""
+    from validate_defensive_coverage import validate_catalog
+
     os.makedirs(ASSETS_JS_DIR, exist_ok=True)
+    practice_path = Path(DATA_DIR) / "catalog_practice.yml"
+    practice = yaml.safe_load(practice_path.read_text(encoding="utf-8"))
+    _, profiles = validate_catalog(Path(REPO_ROOT))
     index = []
     for e in entries:
-        index.append({
+        row = {
             "id": e.get("Id", ""),
             "name": e.get("Name", ""),
             "slug": e["_slug"],
+            "url": f"/chokepoints/{e['_slug']}/",
+            "variationCount": len(e.get("Variations") or []),
             "tactic": e["_tactic"],
             "tactics": e.get("Tactics", []),
             "mitreIds": e.get("MitreIds", []),
@@ -213,11 +220,42 @@ def write_search_index(entries):
             "prerequisites": e.get("_prerequisites_text", ""),
             "variationNames": e.get("_variation_names", ""),
             "keywords": e.get("_keywords", ""),
+            "constant": e.get("TheConstant", ""),
+            "techniques": e.get("Techniques", []),
+        }
+        assessment = practice.get(e["_slug"], {})
+        mapping = assessment.get("attack_mapping", {})
+        catalog_role = assessment.get("catalog_role", "chokepoint")
+        if catalog_role not in {"chokepoint", "infrastructure-research"}:
+            raise ValueError(f"Unsupported catalog role for {e['_slug']}: {catalog_role}")
+        row["catalogRole"] = catalog_role
+        if mapping.get("variant") or catalog_role == "infrastructure-research":
+            row.update(
+                mitreIds=[],
+                techniques=[],
+                description=assessment["classification"],
+                constant=assessment["boundary"],
+                prerequisites="",
+                keywords=mapping.get("qualification", ""),
+            )
+        if catalog_role == "infrastructure-research":
+            row.update(tactic="", tactics=[], mitreIds=[], techniques=[], detectionPriority="",
+                       threatPrevalence="", detectionDifficulty="")
+        index.append(row)
+    for slug, profile in sorted(profiles.items()):
+        role = practice.get(slug, {}).get("catalog_role")
+        if role != "behavioral-research":
+            raise ValueError(f"Research profile requires an explicit behavioral catalog role: {slug}")
+        index.append({
+            "slug": slug, "url": profile["permalink"], "name": profile["title"],
+            "description": profile["description"], "catalogRole": role,
+            "tactics": [], "techniques": [], "mitreIds": profile["mitre_ids"],
+            "detectionPriority": "",
         })
-    out_path = os.path.join(ASSETS_JS_DIR, "search-index.json")
-    with open(out_path, "w", encoding="utf-8") as fh:
-        json.dump(index, fh, indent=2)
-    print(f"  Wrote {os.path.relpath(out_path, REPO_ROOT)} ({len(index)} entries)")
+    for out_path in (Path(ASSETS_JS_DIR) / "search-index.json", Path(DATA_DIR) / "catalog_search.json"):
+        out_path.write_text(json.dumps(index, indent=2), encoding="utf-8")
+        print(f"  Wrote {os.path.relpath(out_path, REPO_ROOT)} ({len(index)} entries)")
+    return {row["slug"] for row in index}
 
 
 def write_collection_stubs(entries):
@@ -270,7 +308,7 @@ if __name__ == "__main__":
     print("Aggregating chokepoint data...")
     entries = load_chokepoints()
     print(f"  Loaded {len(entries)} chokepoints")
-    write_search_index(entries)
+    catalog_slugs = write_search_index(entries)
     write_collection_stubs(entries)
     write_container_escape_sigma()
     from chokepoint_exercises import write_profiles
@@ -291,7 +329,7 @@ if __name__ == "__main__":
     from validate_catalog_research import validate_catalog_research
 
     validate_catalog_research(Path(DATA_DIR), terrain)
-    if terrain.keys() != {e["_slug"] for e in entries} | {"container-escape-variations"}:
+    if terrain.keys() != catalog_slugs:
         raise ValueError("Terrain inventory differs from catalog permalinks")
     editorial = yaml.safe_load((Path(DATA_DIR) / "practitioner_revisions.yml").read_bytes())
     for entry in entries:

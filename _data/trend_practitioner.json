@@ -5,35 +5,40 @@
       "starting": "A reported browser lure reaches a Windows user session.",
       "scopeAnchor": "case-comparison",
       "scope": "The archive counts observed domains and classifications. Endpoint execution and data effects come from incident evidence.",
-      "action": "Confirm the originating user session before triaging installer or file activity."
+      "action": "Confirm the originating user session before triaging installer or file activity.",
+      "resourceCheck": "Verify the installer result on the affected endpoint. Check receiving-side evidence before tying a network transfer to specific data."
     },
     "errtraffic": {
       "objective": "Separate reported module mapping from an injection result.",
       "starting": "User-context execution is reported after an impersonated web experience.",
       "scopeAnchor": "case-comparison",
       "scope": "Version and lure observations from the historical archive have a separate scope from the responder's case.",
-      "action": "Preserve image-load and target process evidence before attributing later runtime effects."
+      "action": "Preserve image-load and target process evidence before attributing later runtime effects.",
+      "resourceCheck": "At the target process, verify the reported runtime interaction. A module-load event identifies its own host and module."
     },
     "armorsteal": {
       "objective": "Distinguish a genuine installation from the secondary sample behavior.",
       "starting": "Two lookalike lures were described. The analyzed installer branch has its own scope.",
       "scopeAnchor": "campaigns",
       "scope": "Archived hunt objects are leads. The ThreatLabz analysis supports sample actions in its scope.",
-      "action": "Verify software origin and compare process and file behavior with the approved installer baseline."
+      "action": "Verify software origin and compare process and file behavior with the approved installer baseline.",
+      "resourceCheck": "Verify the secondary component's launch on the affected endpoint. Use a receiving-side record to confirm any claimed disclosure."
     },
     "watchguard-lookalike": {
       "objective": "Assess whether a reported lookalike visit progressed to account exposure.",
       "starting": "The responder documented a visit and reviewed the landing page.",
       "scopeAnchor": "reported-cases",
       "scope": "The Huntress case is separate from Armorsteal and the archived infrastructure corpus.",
-      "action": "Use a verified VPN distribution channel. Investigate browser, identity and resource observations as separate evidence."
+      "action": "Use a verified VPN distribution channel. Investigate browser, identity and resource observations as separate evidence.",
+      "resourceCheck": "At the access service, verify an accepted session and match it to the scoped account and browser evidence. Subsequent resource use requires its own result."
     },
     "decoy-evidence": {
       "objective": "Determine which production evidence could corroborate a recorded boundary interaction.",
       "starting": "The observed service is a decoy. A production device is a separate evidence source.",
       "scopeAnchor": "latest-export",
       "scope": "Compare raw rows within the stated export cap, partial days and severity filters. Alert counts describe the observed collection.",
-      "action": "Check the affected asset and patch state before investigating production requests, identities and resource changes."
+      "action": "Check the affected asset and patch state before investigating production requests, identities and resource changes.",
+      "resourceCheck": "On the affected production device, verify an operation and independent resource effect. A decoy observation leaves those claims open."
     },
     "a01": {
       "objective": "Assess the confidentiality risk of a log-query operation.",

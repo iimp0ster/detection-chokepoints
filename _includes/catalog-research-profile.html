@@ -14,7 +14,7 @@
         {% for technique in page.mitre_ids %}
         <a class="badge mitre-badge" href="https://attack.mitre.org/techniques/{{ technique | replace: '.', '/' | escape }}/">{{ technique | escape }} Escape to Host</a>
         {% endfor %}
-        <span class="badge tactic-badge">Research profile</span>
+        <span class="badge tactic-badge">Behavioral Research</span>
       </div>
       <p class="cp-hero-desc">{{ page.threat_summary | escape }}
         <a href="{{ page.threat_source | escape }}">{{ page.threat_source_label | escape }}</a>
@@ -59,14 +59,14 @@
           <div class="cp-section-icon" aria-hidden="true">
             <img class="cp-section-pixel" src="{{ '/assets/img/pixel/sec-related.png' | relative_url }}" alt="" width="22" height="22" />
           </div>
-          <h2 class="cp-section-heading">Related Chokepoints</h2>
+          <h2 class="cp-section-heading">Related entries</h2>
         </div>
         <div class="research-profile-related">
           {% for relationship in page.related_entries %}
-            {% assign entry = site.data.chokepoints | where: "_slug", relationship.slug | first %}
+            {% assign entry = site.data.catalog_search | where: "slug", relationship.slug | first %}
             {% if entry %}
-            <div class="research-profile-related-item">
-              <a class="related-name" href="{{ relationship.slug | prepend: '/chokepoints/' | append: '/' | relative_url }}">{{ entry.Name | escape }}</a>
+            <div class="research-profile-related-item" data-related-catalog-role="{{ entry.catalogRole | escape }}">
+              <a class="related-name" href="{{ entry.url | relative_url }}">{{ entry.name | escape }}</a>
               <span class="cp-maturity">{{ relationship.relationship | escape }}</span>
               <p>{{ relationship.scope | escape }}</p>
             </div>

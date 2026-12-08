@@ -54,7 +54,12 @@
 .trend-comparison-questions ul { margin-block-end: .25rem; padding-inline-start: 1.2rem; }
 
 
-.trend-investigation { min-width: 0; margin-block: 1rem; overflow-wrap: anywhere; }
+.trend-investigation {
+  min-width: 0;
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+  container: trend-investigation / inline-size;
+}
 .trend-investigation > h3 { color: var(--text); }
 .trend-investigation [data-trend-sources] {
   display: flex; flex-wrap: wrap; gap: .4rem 1rem;
@@ -76,6 +81,15 @@
 .trend-practice dt { font-weight: 700; }
 .trend-practice dd { margin-inline-start: 0; }
 .trend-practice :is(a, dd) { overflow-wrap: anywhere; }
+.trend-investigation .behavior-inspector :is(dd, dt, code) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+@container trend-investigation (max-width: 51rem) {
+  .trend-investigation .behavior-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .trend-investigation:not([data-canvas-expanded]) .behavior-viewport {
   max-height: min(38rem, 65vh);
   overscroll-behavior: contain;
