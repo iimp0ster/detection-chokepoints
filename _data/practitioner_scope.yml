@@ -1,10 +1,12 @@
 c2-service-relationship-correlation:
-  Time-Bounded Client-to-Service Capture: Record the client, destination, time and direction of the exchange.
-    An egress record alone cannot identify the controller.
-  Conditional Service-Identity Corroboration: Identity corroboration is conditional on compatible observations
-    of the same service at the relevant time.
-  Role-Compatible Relationship Validation: Assess the service role using independent endpoint or configuration
-    evidence before attributing the exchange.
+  Time-Bounded Client-to-Service Capture: On the client-initiated web routes, record the initiating client,
+    destination, event time and direction. At shared egress, recover the ingress-to-upstream transaction link.
+    A flow establishes connectivity within its recorded scope.
+  Conditional Service-Identity Corroboration: When used, corroborate identity with compatible artifact classes
+    from the same deployment and observation window. Record the provider's collection time and shared-service context.
+  Role-Compatible Relationship Validation: Confirm role using independent original producers and source lineage
+    for the same deployment and interval. Link command or result semantics before advancing the remote-control claim.
+    Keep campaign or ownership conclusions tied to separate evidence.
 aitm-websocket-relay:
   Kit Relay Sign-In (Node.js UA): A sign-in client string can help investigate a relay. Client strings and
     implementation languages vary.

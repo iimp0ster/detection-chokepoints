@@ -20,6 +20,7 @@
     </div>
     {% endif %}
     <p class="terrain-route-scope"><strong data-terrain-objective></strong> <span data-terrain-starting></span> <span data-terrain-limit></span></p>
+    <button class="behavior-canvas-control" type="button" data-terrain-compare hidden></button>
   </div>
   <div class="behavior-layout" data-terrain-canvas hidden>
     <div class="behavior-graph">
@@ -50,10 +51,16 @@
   <details class="study-disclosure">
     <summary>Text routes and evidence links</summary>
     <div class="study-disclosure-body">
+    <p>Each route starts from stated conditions. Follow its evidence links to distinguish a recorded operation from contextual material or a separate outcome check.</p>
     {% for route in terrain.routes %}
-    <section>
+    <section id="route-{{ route.id | escape }}">
       <h3>{{ route.label | escape }}</h3>
       <p>{{ route.objective | escape }}. {{ route.starting | escape }} {{ route.limitation | escape }}</p>
+      <p><strong>Verify at the resource</strong> {{ route.resourceCheck | escape }}</p>
+      {% if route.compareWith %}
+        {% assign comparison = terrain.routes | where: 'id', route.compareWith | first %}
+        <p><a href="#route-{{ comparison.id | escape }}">Compare {{ comparison.label | escape }}</a></p>
+      {% endif %}
       {% for edge in route.edges %}
         {% assign source = route.nodes | where: 'id', edge.from | first %}
         {% assign sink = route.nodes | where: 'id', edge.to | first %}
@@ -108,6 +115,7 @@
     {% if catalog_markup.size > 0 %}
     <section>
       <h3>Canonical catalog mappings</h3>
+      <p>Each mapping refers to the linked interaction and its catalog claim. Case-level detector effectiveness remains separate.</p>
       {{ catalog_markup }}
     </section>
     {% endif %}

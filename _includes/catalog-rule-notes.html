@@ -7,7 +7,8 @@
   {% if record.UseCase %}<h4>Suggested use</h4><p>{{ record.UseCase | escape }}</p>{% endif %}
   {% if record.CorrelationNote %}<h4>Correlation guidance</h4><p>{{ record.CorrelationNote | escape }}</p>{% endif %}
   {% if record.Notes %}<p>{{ record.Notes | escape }}</p>{% endif %}
-  {% if record.ExpectedFPRate %}<p>Author's expected noise (qualitative estimate) · {{ record.ExpectedFPRate | escape }}. Measure alert volume and outcomes locally.</p>{% endif %}
+  {% if include.noise_assessment %}<p>{{ include.noise_assessment | escape }}</p>
+  {% elsif record.ExpectedFPRate %}<p>Author's expected noise (qualitative estimate) · {{ record.ExpectedFPRate | escape }}. Measure alert volume and outcomes locally.</p>{% endif %}
   {% include deployment-evidence.html detection=record %}
   {% for field in include.path_fields %}{% assign rule = record[field] %}{% if rule and rule != "" %}{% include catalog-rule-source.html path=rule contents=include.contents %}{% endif %}{% endfor %}
 </details>

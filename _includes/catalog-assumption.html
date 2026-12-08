@@ -1,0 +1,9 @@
+{% assign assumption = include.record %}
+<details class="research-field-notes catalog-assumption"{% unless include.fallback %} id="{{ assumption.id | escape }}" data-assumption-id="{{ assumption.id | escape }}"{% endunless %}>
+  <summary>Assumptions &amp; Blind Spots{% if include.artifact_label %} · {{ include.artifact_label | escape }}{% endif %}</summary>
+  <p><strong>Scope</strong> · {{ assumption.scope | escape }}</p>
+  <p><strong>Limit</strong> · {{ assumption.limit | escape }}</p>
+  <p><strong>Defensive check</strong> · {{ assumption.compensation | escape }}</p>
+  <p><strong>{% if assumption.status == "contradicted" %}Stronger inference{% else %}Assumption status{% endif %}</strong> · {{ assumption.status | replace: "-", " " | escape }}</p>
+  {% if include.fallback %}<p><a href="#{{ assumption.id | escape }}">Read in Detection Strategy</a></p>{% endif %}
+</details>

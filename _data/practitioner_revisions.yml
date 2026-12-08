@@ -73,3 +73,38 @@ aitm-device-prt-enrollment:
     source: f641ce322a5be7268bd76eefd164858cd2e075450c5984615ee62d5b5e90bb33
     text: Investigate the device and initiating principal. Inventory MDM automation before prioritizing
       this selection.
+c2-service-relationship-correlation:
+  Prerequisites.1:
+    source: 45bae331c087a9f490b2ce02d9b3d5da377147d9f220b921b6d328d0e3ff8c6a
+    text: The outbound web scenario starts with an exchange initiated by an endpoint application directly
+      or through a forward proxy. Other communication arrangements need their own behavioral model.
+  Prerequisites.2:
+    source: a7f900fcb1bf6b4f634ff61ccdfc6fb30b6c344d5b8c5c5fd0efb1ebe47a5afc
+    text: For this investigation, collect an attributed relationship with usable event time and direction.
+      This is a defender observation requirement.
+  Prerequisites.3:
+    source: da36a2b3df99c12fdc06ecf81da4b626168b255fbe212af2b832b99124b8b126
+    text: Investigate service role using endpoint, configuration or other independent evidence tied to the
+      same deployment and interval.
+  Prerequisites.4:
+    source: 73a8bc5fd7d3d6715286d9800592b9b0986052ea9beac7777ca1a5b4a94ed1b7
+    text: A reusable TLS or HTTP deployment identity may provide corroboration when it resolves to the same
+      service and observation window.
+  Detections.2.UseCase:
+    source: 2803fbb327b4286baafe81d14628c1386684afec7308d4a27ddc16c0062e85b8
+    text: Use this evidence to prioritize an egress investigation. Resolve the endpoint relationship and service
+      role before advancing the specific claim. Attribution to an operator or campaign is a separate question.
+  Detections.3.Description:
+    source: 1168ea58967958786f698123c43bf286ec3f6e8a4836275668c5c3085b2199cd
+    text: Assess whether independent evidence supports an attributed client-to-service relationship and the
+      specific remote-control role claimed for that deployment.
+  Detections.3.Logic:
+    source: 70dd5a63f7bebea841d191c5ca382c767ef7ad9b4b158db7842a7ee6ef2be697
+    text: Join the captured outbound relationship to role-compatible evidence for the same deployment and
+      interval. Verify original producer and provenance. Endpoint and proxy records may corroborate an attributed
+      request when independently generated. A second copy or report repeating one original observation adds
+      no independent evidence. Preserve outcome and attribution as separate claims.
+  Detections.3.UseCase:
+    source: 1e927a4a810dd4cfff0ff845984c98e9b3a11fc202cac223da35e72f2380a4df
+    text: Analyst investigation workflow. Verify locally mapped producers and join quality. Recorded outcome
+      and attribution evidence are separate from service-role corroboration.

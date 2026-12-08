@@ -172,6 +172,20 @@ description: Derive detection strategies from platform terrain, scoped traversal
   display: flex; gap: 0.5rem; padding: 1rem 1.25rem;
   border-bottom: 1px solid var(--border); flex-wrap: wrap;
 }
+.framework-claims { margin: 0; display: grid; gap: .9rem; }
+.framework-placement { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin-block: .8rem; }
+.framework-placement article { padding: 1rem 1.15rem; border: 1px solid var(--border); background: var(--bg-card); }
+.framework-placement h3 { margin: 0 0 .45rem; }
+.framework-placement p { margin: 0; }
+.framework-placement p + p { margin-top: .6rem; }
+.framework-study-limit { max-width: 80ch; margin-top: .75rem; color: var(--text-muted); }
+.framework-claims div { border-left: 2px solid var(--border); padding-left: .9rem; }
+.framework-claims dt { font-weight: 700; }
+.framework-claims dd { margin: .15rem 0 0; color: var(--text-muted); }
+.framework-graph-reference { margin: 1rem 0; }
+.framework-graph-reference ul { padding-left: 1.25rem; }
+.framework-graph-reference li + li { margin-top: .35rem; }
+#graph-svg g[role="link"]:focus-visible > circle:first-child { stroke: var(--text); stroke-width: 3; }
 .graph-btn {
   background: var(--bg-card-hover); border: 1px solid var(--border);
   border-radius: var(--radius); padding: 0.35rem 0.85rem;
@@ -268,35 +282,70 @@ svg text { font-family: var(--font-sans); }
 </style>
 
 <!-- ── Hero ── -->
-<section class="hero">
-  <div class="hero-inner">
-    <h1 class="framework-hero-title">Chokepoint Identification <span class="framework-hero-tail">Framework<span class="framework-hero-cursor" aria-hidden="true">_</span></span></h1>
-    <p class="subtitle">
-      Which operations must occur on the routes to this objective? Identify the resource boundary, then determine what your collection can show.
-    </p>
-    <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);">
-      Adapted from <a href="https://redcanary.com/blog/threat-detection/threat-research-questions/">Matt Graeber's threat research methodology</a> at Red Canary.
-    </p>
+<section class="research-intro">
+  <div class="catalog-width">
+    <h1>Chokepoint Identification Framework</h1>
+    <p class="research-lead">Reason from the platform boundary.</p>
+    <p>Start with the resource the actor needs to affect. Follow the routes that reach it, then choose evidence for the decision you need to make.</p>
+    <div class="research-intro-links">
+      <a href="#file-service-placement">Compare two placements</a>
+      <a href="#placement-method">Derive a strategy</a>
+    </div>
   </div>
 </section>
 
 <div class="fw-content">
 
-  <p class="py-5" style="color: var(--text-muted); max-width: 74ch;">
-    Pin the detection to what the tradecraft requires. An observation point is where a sensor can see part of that behavior.
-    A Sysmon Event ID 1 record can show that a child process started. The Windows lab tied the event to the exact process instance and request. To confirm an effect such as a file read, check the file identity and read result separately.
-    Check authorization and cause against their own evidence.
-    <a href="{{ '/chokepoints/web-shells/' | relative_url }}#interactive-chokepoint-exercise">Explore file access in the Web Shells Lens Explorer</a>.
-  </p>
+  <section class="fw-section" id="file-service-placement">
+    <h2>Start with one decision</h2>
+    <p>For a file-service route, decide whether you need a lead about an accepted write or a finding that ties a durable file change to a principal.</p>
+    <div class="framework-placement">
+      <article>
+        <h3>Accepted operation</h3>
+        <p>Place collection at the file service. Qualify the event that records the native result for the scoped operation.</p>
+        <p>Use a probe that can distinguish a request or access check from a completed operation.</p>
+      </article>
+      <article>
+        <h3>Attributed durable change</h3>
+        <p>Bind the request and result to a session, then verify the resource state independently. Check identity, version and competing writers before assigning cause.</p>
+        <p>A missing join leaves the strongest supported observation available for triage.</p>
+      </article>
+    </div>
+    <p class="framework-study-limit"><strong>Authored comparison.</strong> In 11 modeled file-service cases, the native result alone covered its own evidence role. All four modeled roles supported the two attributed durable-change confirmations. Actual producer semantics and operational performance still require qualification.</p>
+    <p class="framework-study-limit">Adapted from <a href="https://www.zscaler.com/blogs/cybersecurity-best-practices/threat-research-questions">Matt Graeber's threat research methodology</a>. <a href="{{ '/chokepoints/web-shells/' | relative_url }}#interactive-chokepoint-exercise">Explore the separate Web Shells file-access example.</a></p>
+  </section>
 
-<section class="fw-section"><h2>Derive a detection strategy</h2><div class="steps-grid"><div class="step-card"><div class="step-num">1</div><h3>Objective</h3><p>Name the resource or state to reach. For example, reading a local file and starting a child process are distinct objectives.</p></div>
+<section class="fw-section" id="placement-method"><h2>Derive a detection strategy</h2><div class="steps-grid"><div class="step-card"><div class="step-num">1</div><h3>Objective</h3><p>Name the resource or state to reach. For example, reading a local file and starting a child process are distinct objectives.</p></div>
   <div class="step-card"><div class="step-num">2</div><h3>Digital terrain</h3><p>Identify the resource manager, caller identity, interfaces and access controls for the platform and version.</p></div>
-  <div class="step-card"><div class="step-num">3</div><h3>Required interaction</h3><p>Trace each route as source, operation and target. Identify the input consumed by the next operation and any optional steps.</p></div>
+  <div class="step-card"><div class="step-num">3</div><h3>Alternative procedures</h3><p>Trace each route from source through the native operation to the affected resource. Mark optional stages and the conditions that make the route possible.</p></div>
   <div class="step-card"><div class="step-num">4</div><h3>Chokepoint</h3><p>Find the operation shared by the modeled routes, or a set of boundaries that collectively covers them. Name the routes outside that claim.</p></div>
-  <div class="step-card"><div class="step-num">5</div><h3>Telemetry</h3><p>Map each producer to what it records. A forwarded copy of a record shares the original producer. A later effect needs a correlation key.</p></div>
-  <div class="step-card"><div class="step-num">6</div><h3>Detection strategy</h3><p>Specify the claim, boundary, evidence combinations, joins and gaps. Bind a rule only to an applicable predicate and event family.</p></div>
-  <div class="step-card"><div class="step-num">7</div><h3>Operational tuning</h3><p>Choose a profile for how the result will be used. Document local exclusions and the routes those exclusions can miss.</p></div>
-  <div class="step-card"><div class="step-num">8</div><h3>Validation</h3><p>Test the claim against cases and controls. Record the tested environment, observations and limits. Proposed collection requirements remain hypotheses.</p></div></div></section>
+  <div class="step-card"><div class="step-num">5</div><h3>Claim-specific telemetry</h3><p>Choose one decision, such as observing a request or attributing an effect. Identify the original producers and exact joins it needs.</p></div>
+  <div class="step-card"><div class="step-num">6</div><h3>Assumptions and detector logic</h3><p>Test necessity with a counterexample. Use ADE to check the rule's intended scope, including benign controls and incomplete records in a declared backend.</p></div>
+  <div class="step-card"><div class="step-num">7</div><h3>Defensive placement</h3><p>Choose a Research, Hunt or Analyst role according to the evidence and the action a result can support. Consider prevention or an additional observer for a distinct boundary.</p></div>
+  <div class="step-card"><div class="step-num">8</div><h3>Residual limits</h3><p>Record the tested routes, backend and evidence. Revisit the placement when tradecraft, collection or local policy changes.</p></div></div></section>
+<section class="fw-section" id="claim-types">
+  <h2>What the evidence supports</h2>
+  <dl class="framework-claims">
+    <div><dt>Behavioral requirement</dt><dd>The native interaction required to reach the objective on the stated routes and starting conditions. A supported route that avoids it means the claim needs a narrower scope or a different boundary.</dd></div>
+    <div><dt>Implementation choice</dt><dd>Properties such as tool, protocol, timing or service identity that can vary while the objective remains achievable.</dd></div>
+    <div><dt>Observation</dt><dd>What an original producer records. Distinguish an attempt, an accepted operation and its result.</dd></div>
+    <div><dt>Corroboration</dt><dd>The independent records, join keys and time bounds the defender needs for a particular claim. Copies of an event share the original producer.</dd></div>
+    <div><dt>Maliciousness</dt><dd>Assess authorization, policy and surrounding behavior. Approved activity can cross the same native boundary.</dd></div>
+    <div><dt>Outcome and attribution</dt><dd>Establish the resource effect independently. Link it to the process, principal or session before attributing cause. Campaign attribution needs its own support.</dd></div>
+  </dl>
+  <h3>Example&ensp;Module mapping and execution</h3>
+  <p>A startup import and a runtime module request can both reach conventional Windows loader mapping. An image-load event can support that mapping even when the process never calls the module. A claim about execution requires its own observation tied to the process and image. Check authorization separately.</p>
+  <p>For each claim, compare telemetry bundles using positive cases, benign controls and missing-producer cases. Record the result and the routes and environment tested.</p>
+  <details>
+    <summary>Challenge the stated coverage</summary>
+    <p>Try a documented alternate route within the stated starting conditions. Check which producer sees the operation and which evidence establishes the result. A duplicated record still has one original producer.</p>
+    <p>Use Adversarial Detection Engineering to review the rule's logic, including normalization, alternatives, context and predicate meaning. Record intended exclusions and collection limits alongside reproducible defects. <a href="https://github.com/Adversarial-Detection-Engineering/Adversarial-Detection-Engineering-Framework/blob/491bb85fe7e45d4f862cf555f0b919d5740eb0f1/docs/taxonomy/overview.md">ADE taxonomy by Nikolas Bielski and Daniel Koifman</a>.</p>
+  </details>
+  <details>
+    <summary>What does a detector validation label mean?</summary>
+    <p>A rule that parses and converts is ready for a semantic check. A local fixture match describes the tested predicate and backend. Native replay and operational performance require their own evidence. Research, Hunt and Analyst describe how a result is intended to be used.</p>
+  </details>
+</section>
 <section class="fw-section"><h2>Operational profiles</h2><div class="profile-track"><div class="profile-card research"><h3>Research</h3><p>Baseline legitimate and unusual relationships. Explore collection and test hypotheses.</p></div>
   <div class="profile-card hunt"><h3>Hunt</h3><p>Prioritize cases using actor, target, local policy and earlier activity.</p></div>
   <div class="profile-card analyst"><h3>Analyst</h3><p>Select results for actionable triage when local tuning and validation support it.</p></div></div><p>Record expected noise as an estimate. Report a measured false-positive rate with its denominator, environment and observation window.</p></section>
@@ -312,18 +361,39 @@ svg text { font-family: var(--font-sans); }
   <div class="fw-section">
     <h2>Chokepoint Relationship Map</h2>
     <p style="color: var(--text-muted); margin-bottom: 1.25rem; max-width: 680px;">
-      How chokepoints connect to MITRE ATT&amp;CK techniques, tactics, and tool variations. Click a tactic to filter. Click any node to explore.
+      Browse catalog entries by tactic and ATT&amp;CK mapping. Open an entry for its scope, variations and evidence.
     </p>
 
-    <div id="graph-container">
+    <details class="framework-graph-reference">
+      <summary>Catalog relationships in text</summary>
+      <ul>
+        {% for cp in site.data.catalog_search %}
+        {% unless cp.catalogRole == "infrastructure-research" %}
+        <li><a href="{{ cp.url | relative_url }}">{{ cp.name | escape }}</a>
+          <span>{% if cp.catalogRole == "behavioral-research" %}Behavioral Research{% else %}{{ cp.tactics | join: ', ' | escape }}{% endif %}{% if cp.mitreIds.size > 0 %} · {{ cp.mitreIds | join: ', ' | escape }}{% endif %}</span>
+        </li>
+        {% endunless %}
+        {% endfor %}
+      </ul>
+      <h3>Infrastructure Research</h3>
+      <ul id="framework-infrastructure-research">
+        {% assign infrastructure = site.data.catalog_search | where: "catalogRole", "infrastructure-research" %}
+        {% for cp in infrastructure %}
+        <li><a href="{{ cp.url | relative_url }}">{{ cp.name | escape }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+    <div id="graph-container" hidden>
       <div class="graph-controls">
-        <button class="graph-btn active" data-filter="all">All Tactics</button>
+        <button class="graph-btn active" data-filter="all" aria-pressed="true">All Tactics</button>
         <button class="graph-btn" data-filter="initial-access">Initial Access</button>
         <button class="graph-btn" data-filter="credential-access">Credential Access</button>
         <button class="graph-btn" data-filter="lateral-movement">Lateral Movement</button>
         <button class="graph-btn" data-filter="defense-evasion">Defense Evasion</button>
         <button class="graph-btn" data-filter="execution">Execution</button>
         <button class="graph-btn" data-filter="persistence">Persistence</button>
+        <button class="graph-btn" data-filter="discovery">Discovery</button>
+        <button class="graph-btn" data-filter="command-and-control">Command and Control</button>
         <button class="graph-btn" data-filter="impact">Impact</button>
         <span style="border-left: 1px solid var(--border); margin: 0 0.25rem;"></span>
         <button class="graph-btn" id="graph-zoom-in" title="Zoom in">+</button>
@@ -340,7 +410,7 @@ svg text { font-family: var(--font-sans); }
         <span><span class="legend-dot" style="background: var(--critical);"></span>Chokepoint</span>
         <span><span class="legend-dot" style="background: var(--accent);"></span>MITRE Technique</span>
         <span><span class="legend-dot" style="background: var(--medium);"></span>Tactic</span>
-        <span><span class="legend-dot" style="background: var(--text-dim);"></span>Variation (click chokepoint to expand)</span>
+        <span>Number on a chokepoint shows its listed variations</span>
       </div>
     </div>
   </div>
@@ -411,36 +481,36 @@ window.__GRAPH_DATA = (function() {
   var links = [];
   var tacticSet = {};
   var techniqueSet = {};
-  {% for cp in site.data.chokepoints %}
-  // Chokepoint node
+  {% for cp in site.data.catalog_search %}
+  {% unless cp.catalogRole == "infrastructure-research" %}
+  // Behavioral catalog node
   nodes.push({
-    id: "cp-{{ cp._slug }}",
+    id: "cp-{{ cp.slug }}",
     type: "chokepoint",
-    name: {{ cp.Name | jsonify }},
-    group: {{ cp.Tactics[0] | slugify | jsonify }},
-    vars: {{ cp.Variations | size }},
+    catalogRole: {{ cp.catalogRole | jsonify }},
+    name: {{ cp.name | jsonify }},
+    groups: [{% for tactic in cp.tactics %}{{ tactic | slugify | jsonify }}{% unless forloop.last %}, {% endunless %}{% endfor %}],
+    vars: {{ cp.variationCount | jsonify }},
 
-    url: "{{ '/chokepoints/' | append: cp._slug | append: '/' | relative_url }}"
+    url: {{ cp.url | relative_url | jsonify }}
   });
   // Tactic nodes (deduplicated)
-  {% for tactic in cp.Tactics %}
+  {% for tactic in cp.tactics %}
   if (!tacticSet[{{ tactic | slugify | jsonify }}]) {
     tacticSet[{{ tactic | slugify | jsonify }}] = true;
     nodes.push({ id: "tac-" + {{ tactic | slugify | jsonify }}, type: "tactic", name: {{ tactic | jsonify }}, group: {{ tactic | slugify | jsonify }} });
   }
+  links.push({ source: "cp-{{ cp.slug }}", target: "tac-" + {{ tactic | slugify | jsonify }} });
   {% endfor %}
   // Technique nodes + links
-  {% for mid in cp.MitreIds %}
+  {% for mid in cp.mitreIds %}
   if (!techniqueSet[{{ mid | jsonify }}]) {
     techniqueSet[{{ mid | jsonify }}] = true;
-    nodes.push({ id: {{ mid | jsonify }}, type: "technique", name: {{ cp.Techniques[forloop.index0] | jsonify }}, group: {{ cp.Tactics[0] | slugify | jsonify }} });
+    nodes.push({ id: {{ mid | jsonify }}, type: "technique", name: {{ cp.techniques[forloop.index0] | default: mid | jsonify }}, group: {% if cp.tactics.size > 0 %}{{ cp.tactics[0] | slugify | jsonify }}{% else %}null{% endif %} });
   }
-  links.push({ source: "cp-{{ cp._slug }}", target: {{ mid | jsonify }} });
+  links.push({ source: "cp-{{ cp.slug }}", target: {{ mid | jsonify }} });
   {% endfor %}
-  // Link techniques to tactics
-  {% for tactic in cp.Tactics %}{% for mid in cp.MitreIds %}
-  links.push({ source: {{ mid | jsonify }}, target: "tac-" + {{ tactic | slugify | jsonify }} });
-  {% endfor %}{% endfor %}
+  {% endunless %}
   {% endfor %}
   return { nodes: nodes, links: links };
 })();

@@ -1,6 +1,6 @@
 {
   "ransomware": {
-    "opening": "A local workload or an existing share session can change files. Match the initiating context to the affected resource and verify the outcome at storage.",
+    "opening": "The Akira share case leaves exact file transactions unresolved. Compare share-side and local execution evidence, then verify the state of the affected files.",
     "history": "Historical reuse measures documented behavior. The contemporary cases provide scoped examples and corroboration limits.",
     "findings": [
       [
@@ -22,7 +22,9 @@
         "label": "Change files through a share",
         "objective": "Verify encryption of selected files",
         "starting": "An existing share session has effective write rights.",
-        "limitation": "Responder attribution leaves native share transactions and independent file integrity unresolved.",
+        "limitation": "Responder attribution and share access checks leave completed write transactions and file integrity unresolved.",
+        "resourceCheck": "At the file server, match the authenticated share session to its file operations. Compare independent file-integrity evidence before confirming encryption.",
+        "compareWith": "local-encrypt",
         "nodes": [
           {
             "id": "share-context",
@@ -87,6 +89,8 @@
         "objective": "Verify encryption of selected files",
         "starting": "An existing workload has effective local write rights.",
         "limitation": "Execution and file modification are separate claims.",
+        "resourceCheck": "On the affected host, relate the process instance to its file effects. Use file-state evidence to distinguish encrypted content from ordinary modification.",
+        "compareWith": "share-encrypt",
         "nodes": [
           {
             "id": "local-context",
@@ -150,6 +154,7 @@
         "objective": "Verify external delivery",
         "starting": "A copy may already be available to the workload.",
         "limitation": "A demand can claim disclosure without corroborated delivery.",
+        "resourceCheck": "At the receiving or storage boundary, verify that the intended data arrived. A demand or transfer attempt leaves disclosure unresolved.",
         "nodes": [
           {
             "id": "data-copy",
@@ -191,6 +196,7 @@
         "objective": "Investigate preparation around the workload",
         "starting": "An operator can interact with the service manager.",
         "limitation": "The stop is independent context, outside the required data routes.",
+        "resourceCheck": "At the service manager, verify the resulting service state separately from the request and any later file operations.",
         "nodes": [
           {
             "id": "service-controller",
@@ -229,7 +235,7 @@
     ]
   },
   "aitm": {
-    "opening": "Relay and device authorization reach identity acceptance through different boundaries. Track the identity decision, then verify directory changes and protected resource use on their own surfaces.",
+    "opening": "The relay report leaves the transport-to-session join open. Device authorization has its own approval and issuance evidence. Verify accepted sessions at the identity provider and protected resource use at the workload.",
     "history": "The historical kit matrix records overlap. The newer cases distinguish relay attribution, device grants and directory changes without estimating a change in prevalence.",
     "findings": [
       [
@@ -251,7 +257,9 @@
         "label": "Relay-shaped session route",
         "objective": "Obtain an accepted cloud session",
         "starting": "An interactive browser authentication begins.",
-        "limitation": "Reported capture and subsequent acceptance require different evidence.",
+        "limitation": "Reported capture leaves identity-provider acceptance unresolved. A forwarded copy of the capture observation has the same evidence origin.",
+        "resourceCheck": "At the identity provider, scope accepted use to the relevant tenant, principal and session. Source-side interception evidence leaves acceptance open.",
+        "compareWith": "device-authorization",
         "nodes": [
           {
             "id": "browser",
@@ -315,6 +323,8 @@
         "objective": "Establish application access",
         "starting": "A device grant is pending in the authorization service.",
         "limitation": "Individual grant records remain unavailable in the published cohort.",
+        "resourceCheck": "At the authorization service, join user approval to the specific issuance result. Use workload evidence to assess subsequent resource access.",
+        "compareWith": "relay-session",
         "nodes": [
           {
             "id": "user",
@@ -379,6 +389,7 @@
         "objective": "Maintain a usable identity context",
         "starting": "This view scopes a responder-reported persistence case.",
         "limitation": "Registration and key association are separate, optional relative to acquiring a session.",
+        "resourceCheck": "At the tenant directory, verify each affected device object and the result of any key association before assessing persistence.",
         "nodes": [
           {
             "id": "device-host",
@@ -442,6 +453,7 @@
         "objective": "Confirm protected application activity",
         "starting": "A later WHfB sign-in was reported.",
         "limitation": "Workload evidence is required to verify use.",
+        "resourceCheck": "At the workload, confirm the actual resource operation and outcome. Correlate the resource audit record to the accepted identity session.",
         "nodes": [
           {
             "id": "signin",
@@ -481,7 +493,7 @@
     ]
   },
   "hypervisor-compromise": {
-    "opening": "A privileged management session, execution on a host and a changed virtual disk leave different evidence. Verify the affected resource independently of guest or host execution telemetry.",
+    "opening": "An ESXi case records host admission denial after login. A Proxmox case uses a separate management boundary. Verify host execution and storage effects independently.",
     "history": "The historical matrix groups hypervisor behaviors. The newer cases distinguish management access, host admission and evidence at the affected storage or workload.",
     "findings": [
       [
@@ -500,10 +512,12 @@
     "routes": [
       {
         "id": "esxi-native",
-        "label": "Direct ESXi host administration",
+        "label": "Direct ESXi administration from a new session",
         "objective": "Establish native host execution",
-        "starting": "A privileged identity is usable on the host.",
-        "limitation": "Host events establish separate operations. Their ordering leaves the process-to-storage join open.",
+        "starting": "A privileged identity is available, and this route begins at host authentication.",
+        "limitation": "An existing session allows investigation to start at execution. Ordering host events leaves process-to-storage attribution open.",
+        "resourceCheck": "At storage, verify the affected datastore or workload independently. Correlate host execution to that resource before attributing the effect.",
+        "compareWith": "proxmox-management",
         "nodes": [
           {
             "id": "credential",
@@ -590,6 +604,8 @@
         "objective": "Establish console-mediated host activity",
         "starting": "Start from accepted privileged management access.",
         "limitation": "The console request, execution and workload effect have different evidence boundaries.",
+        "resourceCheck": "At the hypervisor host, verify the execution tied to the management request. Check the affected workload separately before confirming impact.",
+        "compareWith": "esxi-native",
         "nodes": [
           {
             "id": "principal",
@@ -676,6 +692,7 @@
         "objective": "Determine whether the host admitted the file",
         "starting": "A program was staged on ESXi.",
         "limitation": "The initial request and later execution were separate events.",
+        "resourceCheck": "At host admission, distinguish a denied request from later process execution. Keep the decision and the resulting runtime on separate records.",
         "nodes": [
           {
             "id": "staged",
@@ -718,6 +735,7 @@
         "objective": "Verify a scoped storage alteration",
         "starting": "Investigators examined virtual-disk artifacts.",
         "limitation": "Published case overlap and the process-to-resource join remain unresolved.",
+        "resourceCheck": "At the datastore, verify the altered resource. Match host and operation evidence before associating it with a particular execution.",
         "nodes": [
           {
             "id": "disk",
@@ -757,7 +775,7 @@
     ]
   },
   "infostealers": {
-    "opening": "Browser collection, archive staging and transfer leave separate evidence. Verify delivery at the destination and use identity or workload records to establish any later account activity.",
+    "opening": "The Vidar analysis identifies browser targets and archive behavior. Successful secret recovery and delivery remain open. Use resource-side evidence for reads and receiving-side evidence for transfers.",
     "history": "The historical family matrix records tool overlap. Contemporary Windows and macOS analyses separate store targeting from recovered secrets and verified transfer.",
     "findings": [
       [
@@ -784,6 +802,8 @@
         "objective": "Collect browser-related material",
         "starting": "The Windows analysis reports loader and stealer execution.",
         "limitation": "The analyzed sample leaves delivered bytes and later account use unresolved.",
+        "resourceCheck": "Verify a successful read at the browser store or a completed transfer at the receiver. Archive staging and a connection leave delivery and later account use unresolved.",
+        "compareWith": "macos-collection",
         "nodes": [
           {
             "id": "runtime",
@@ -870,6 +890,8 @@
         "objective": "Assess successful local secret access",
         "starting": "The sample analysis describes a user-context collection path.",
         "limitation": "The listed targets do not establish successful secret recovery for a victim.",
+        "resourceCheck": "At the browser store or keychain, verify a scoped successful read. Sample targeting leaves victim secret recovery and later use open.",
+        "compareWith": "windows-collection",
         "nodes": [
           {
             "id": "collector",
@@ -933,6 +955,7 @@
         "objective": "Establish native execution after delivery",
         "starting": "A Huntress response recovered an initial shell stage.",
         "limitation": "This observation is scoped to Huntress. The separate macOS sample analysis does not establish this victim’s later actions.",
+        "resourceCheck": "At the affected endpoint, tie the delivery observation to its native execution record. Keep subsequent sample capabilities separate from that victim.",
         "nodes": [
           {
             "id": "lure",
@@ -975,6 +998,7 @@
         "objective": "Identify an endpoint at the control plane",
         "starting": "An authorized research test registered an endpoint.",
         "limitation": "The test verifies registration. Collection, transfer and downstream use were outside its observed outcome.",
+        "resourceCheck": "At the registration service, verify the registration result. Collection, transfer and downstream use each require additional resource evidence.",
         "nodes": [
           {
             "id": "test-endpoint",
@@ -1013,7 +1037,7 @@
     ]
   },
   "identity-domination": {
-    "opening": "Directory authority and cloud sign-in establish different starting conditions. Join policy definition and assignment to client processing, and verify cloud effects in the affected workload.",
+    "opening": "The documented Group Policy link establishes assignment. Verify application at the endpoint. In the cloud cases, join identity acceptance to a separate resource operation before confirming workload impact.",
     "history": "The historical actor matrix records overlapping behaviors. Contemporary cases distinguish directory state, endpoint application and cloud workload outcomes without measuring prevalence change.",
     "findings": [
       [
@@ -1038,8 +1062,9 @@
         "id": "onprem-policy",
         "label": "Directory policy and endpoint state",
         "objective": "Change scoped endpoint state through policy",
-        "starting": "A principal has effective directory authority.",
-        "limitation": "Responders reconstructed application. Per-endpoint joins and wider effects remain limited.",
+        "starting": "A principal has effective directory authority. This route models creating and linking a policy object.",
+        "limitation": "Responders reconstructed application for this incident. An existing linked policy may change without a new link. Per-endpoint joins and wider effects remain limited.",
+        "resourceCheck": "At the endpoint, join the applied policy to its source directory object. Verify the effective setting and affected scope separately.",
         "nodes": [
           {
             "id": "authority",
@@ -1148,6 +1173,7 @@
         "objective": "Establish an authorized resource operation",
         "starting": "Usable authentication material is a starting condition.",
         "limitation": "Authentication, directory changes and workload activity require scoped evidence.",
+        "resourceCheck": "At the workload, verify the operation using the accepted identity session and a scoped resource result. Directory activity has its own evidence.",
         "nodes": [
           {
             "id": "session-material",
@@ -1212,6 +1238,7 @@
         "objective": "Establish unauthorized device state",
         "starting": "An identity operates within the affected tenant.",
         "limitation": "Registration is separate from MFA changes and workload access.",
+        "resourceCheck": "At the tenant directory, verify the exact registered device. Check authentication-method changes and later workload effects separately.",
         "nodes": [
           {
             "id": "identity",
@@ -1254,6 +1281,7 @@
         "objective": "Establish a workload-side change",
         "starting": "Responders assessed affected mailboxes.",
         "limitation": "The mailbox result leaves the per-session identity join and downstream effect unresolved.",
+        "resourceCheck": "At the mailbox, scope the recorded change to the resource and verify the session join. Later delivery or forwarding remains a separate outcome.",
         "nodes": [
           {
             "id": "mail-context",

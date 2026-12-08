@@ -18,7 +18,7 @@ permalink: /trends/clickgrab/
 /* ── Stats row ──────────────────────────────────────────────────────────── */
 .cg-stats { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1.25rem 0 2rem; }
 .cg-stat  { flex: 1 1 140px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: .85rem 1rem; box-shadow: 0 4px 16px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.04); }
-.cg-stat-val { font-size: 1.85rem; font-weight: 700; color: var(--text); font-family: ui-monospace, monospace; line-height: 1.2; }
+.cg-stat-val { font-size: 1.85rem; font-weight: 700; color: var(--text); font-family: var(--font-mono); line-height: 1.2; }
 .cg-stat-lbl { font-size: .72rem; color: var(--text-muted); margin-top: .2rem; text-transform: uppercase; letter-spacing: .04em; }
 
 /* ── Framework chain map ────────────────────────────────────────────────── */
@@ -63,7 +63,7 @@ permalink: /trends/clickgrab/
 /* ── Staging domain table ───────────────────────────────────────────────── */
 .cg-table { width: 100%; border-collapse: collapse; font-size: .85rem; margin: .75rem 0 1.5rem; }
 .cg-table th { text-align: left; color: var(--text-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--border); padding: .4rem .6rem; font-weight: 600; }
-.cg-table td { padding: .45rem .6rem; border-bottom: 1px solid var(--border); color: var(--text); font-family: ui-monospace, monospace; font-size: .82rem; transition: background .1s; }
+.cg-table td { padding: .45rem .6rem; border-bottom: 1px solid var(--border); color: var(--text); font-family: var(--font-mono); font-size: .82rem; transition: background .1s; }
 .cg-table tr:hover td { background: rgba(255,255,255,0.02); }
 .cg-table tr:last-child td { border-bottom: none; }
 .cg-badge-cdn  { display: inline-block; background: rgba(227,179,65,.15); color: var(--high);     font-size: .65rem; font-weight: 700; padding: .1rem .3rem; border-radius: 3px; letter-spacing: .03em; }
@@ -164,9 +164,9 @@ details[open] > summary { margin-bottom: 0.4rem; }
 
   <article class="cg-page study-article" aria-label="ClickFix research">
     <section class="study-chapter" id="distribution" aria-labelledby="distribution-title">
-      <h2 id="distribution-title">Distribution and delivery infrastructure</h2>
+      <h2 id="distribution-title" data-trend-question="consistency">What remains behaviorally consistent?</h2>
       <p class="study-lead">Which evidence follows the delivery service, and which evidence follows an affected endpoint?</p>
-      <p class="study-prose" data-research-question="delivery">In a malware-as-a-service ecosystem, a distribution service can supply the lure or help get it in front of users. The later installer, script and runtime behavior can vary by case. Shared branding, hosting or a delivery method gives investigators a lead. The reviewed sources leave shared ownership and campaign lineage unresolved.</p>
+      <p class="study-prose" data-research-question="delivery">The reported ClickFix routes both require a user-session handoff to an interpreter. Delivery services, hosting and later runtime operations vary. Shared branding or hosting supplies an investigation lead. The reviewed sources leave shared ownership and campaign lineage open.</p>
       <h3 id="staging">Where archived commands point</h3>
       <p class="study-prose">ClickGrab records staging references, including shared CDN and managed-hosting services. Check the requested path and correlate it with the originating process before treating the infrastructure as evidence of execution.</p>
       <details class="study-disclosure" data-preview-omit="archive">
@@ -283,7 +283,7 @@ details[open] > summary { margin-bottom: 0.4rem; }
     </section>
 
     <section class="study-chapter" id="delivery-evolution" aria-labelledby="delivery-title">
-      <h2 id="delivery-title">How delivery changed</h2>
+      <h2 id="delivery-title" data-trend-question="change">What is changing?</h2>
       <p class="study-lead">In November 2025, the archive classified {{ nov.msiexec }} of {{ nov.n }} domains under MSIExec. In May 2026, {{ may.no_url }} of {{ may.n }} classified domains had no URL in the captured command. Several remote methods increased in June and appeared again in July’s partial export.</p>
       <p class="study-caveat">The classifications describe archived command text. The absence of a URL leaves later file access, network activity and execution unresolved.</p>
       <p class="study-chart-hint">Scroll charts horizontally or open the values tables.</p>
@@ -414,14 +414,14 @@ iex([Text.Encoding]::UTF8.GetString($b))</code></pre>
     </section>
 
     <section class="study-chapter" id="reported-cases" aria-labelledby="reported-title">
-      <h2 id="reported-title">What the endpoint reports establish</h2>
-      <p class="study-lead" data-research-question="downstream">ROMULUS is a reported installer and loader route. ErrTraffic illustrates a separate signed-host module load and a later reported injection target. Use the reports to decide what each kind of event can establish.</p>
+      <h2 id="reported-title" data-trend-question="procedures">Which downstream procedures are documented?</h2>
+      <p class="study-lead" data-research-question="downstream">ROMULUS documents installer and loader activity. ErrTraffic reports a signed-host module load and a later injection target. Verify process ancestry with matching parent and child process instances on the affected host.</p>
       {% include trend-case-comparison.html %}
       {% include trend-investigation.html study="clickfix" part="workbench" %}
     </section>
 
     <section class="study-chapter trend-route-framework" aria-labelledby="framework">
-      <h2 id="framework">Windows boundaries that carry across routes</h2>
+      <h2 id="framework" data-trend-question="boundaries">Which native boundaries remain relevant?</h2>
       <p class="study-lead" data-research-question="boundaries">On the catalog’s modeled Windows routes, the command interpreter must evaluate the submitted input. Starting a new interpreter and submitting input to one that is already running can produce different process evidence.</p>
       <p class="study-prose">An installer action or a loaded DLL describes a later boundary. Confirm the specific process and operation before inferring the effect. A recorded module mapping leaves DLL entry-point execution, the cause of a downstream effect, and the separate injection relationship open.</p>
       <details class="study-disclosure">
@@ -466,8 +466,8 @@ iex([Text.Encoding]::UTF8.GetString($b))</code></pre>
     </section>
 
     <section class="study-chapter" id="defensive-strategy" aria-labelledby="strategy-title">
-      <h2 id="strategy-title">Defensive strategy</h2>
-      <p class="study-lead" data-research-question="actions">Start with the user session and the runtime that received the input. Collect the adjacent events needed to establish what happened next.</p>
+      <h2 id="strategy-title" data-trend-question="decision">What should a constrained defender do differently?</h2>
+      <p class="study-lead" data-research-question="actions">Start with the user session and the runtime that received the input. For a single additional source, prioritize the installer or module-load record that can verify the next operation in the selected case. Confirm any resulting data effect separately.</p>
       <ol class="study-prose" data-research-question="telemetry">
         <li><strong>Investigate the handoff.</strong> Pair browser or proxy context with session-scoped launch or attributed interpreter input. A browser visit can locate exposure, while endpoint events are needed to confirm the handoff.</li>
         <li><strong>Confirm the platform operation.</strong> Use installer, script and file activity for the ROMULUS route. For the ErrTraffic mapping boundary, require the loaded module and process identity. Investigate injection with independent target-process evidence.</li>
@@ -836,7 +836,7 @@ level: high
     </section>
 
     <section class="study-chapter" id="evidence-sources" aria-labelledby="sources-title">
-      <h2 id="sources-title">Evidence and sources</h2>
+      <h2 id="sources-title" data-trend-question="measurement">What does the measured evidence establish?</h2>
       <p class="study-lead" data-research-question="unknowns">The archive does not establish executed payloads or affected-user counts. The ROMULUS report leaves theft of specific records unestablished. Archive statistics and candidate rules establish no measured production detector performance.</p>
       <ul class="study-prose">
         <li><a href="https://clickfix.carsonww.com/">ClickFix Hunter</a> supplies the classified per-domain command export used for the charts. August 2025 to July 2026, with partial July collection.</li>

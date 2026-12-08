@@ -1,0 +1,400 @@
+{
+  "aitm-device-prt-enrollment": [
+    {
+      "id": "asd-aitm-device-prt-enrollment-record",
+      "operation": "record",
+      "relationship": "record",
+      "placement": "place-record",
+      "claim": "claim-record",
+      "artifact": null,
+      "status": "conditional",
+      "scope": "The creation record and resulting device object refer to the same tenant and device identity.",
+      "limit": "A change to an existing device association can occur without creating a device.",
+      "compensation": "Keep association, registration, token issuance and token use separate. Verify the committed device record before escalating."
+    }
+  ],
+  "aitm-websocket-relay": [
+    {
+      "id": "asd-aitm-websocket-relay-forward",
+      "operation": "forward",
+      "relationship": "forward",
+      "placement": "place-forward",
+      "claim": "claim-forward",
+      "artifact": null,
+      "status": "accepted-limitation",
+      "scope": "An upstream identity record describes one observed leg of the exchange.",
+      "limit": "The record supplies the immediate client only. Attribution of a relay requires a separate join.",
+      "compensation": "Look for compatible evidence linking both transaction legs and verify the identity outcome independently."
+    }
+  ],
+  "aws-credential-permission-enumeration": [
+    {
+      "id": "asd-aws-credential-permission-enumeration-control-probe",
+      "operation": "request",
+      "relationship": "control-probe",
+      "placement": "place-control-probe",
+      "claim": "claim-control-probe",
+      "artifact": null,
+      "status": "conditional",
+      "scope": "The assessment uses records from the applicable CloudTrail event category and service.",
+      "limit": "One recorded action describes the authorization decision for that request context.",
+      "compensation": "Confirm collection scope and compare the action, effective principal and result before expanding the claim."
+    },
+    {
+      "id": "asd-aws-credential-permission-enumeration-orient-aws-orient",
+      "operation": "orient",
+      "relationship": "orient",
+      "placement": "place-orient",
+      "claim": "claim-orient",
+      "artifact": "aws-orient",
+      "status": "supported-within-scope",
+      "scope": "The reviewed binding covers one identity-orientation selection and its named event family.",
+      "limit": "The result supplies identity context for the observed request.",
+      "compensation": "Check the translated event family and separately corroborate any broader authorization history."
+    }
+  ],
+  "browser-credential-theft": [
+    {
+      "id": "asd-browser-credential-theft-live",
+      "operation": "live",
+      "relationship": "live",
+      "placement": "place-live",
+      "claim": "claim-live",
+      "artifact": null,
+      "status": "conditional",
+      "scope": "The source records a completed read of the scoped store and attributes it to the process instance.",
+      "limit": "A completed read supports stored-byte access. Recovery of usable material and transfer need separate evidence.",
+      "compensation": "Verify file identity and the reported operation result. Escalate only to the level supported by independent records."
+    }
+  ],
+  "byosi-scripting-interpreters": [
+    {
+      "id": "asd-byosi-scripting-interpreters-evaluate",
+      "operation": "evaluate",
+      "relationship": "evaluate",
+      "placement": "place-evaluate",
+      "claim": "claim-evaluate",
+      "artifact": null,
+      "status": "untested",
+      "scope": "The environment needs a runtime observation that records evaluation under the selected interpreter instance.",
+      "limit": "The platform documentation establishes evaluation semantics. Local event availability and input attribution remain untested.",
+      "compensation": "Verify the original producer and link any resulting resource effect independently."
+    }
+  ],
+  "c2-service-relationship-correlation": [
+    {
+      "id": "asd-c2-service-relationship-correlation-forward",
+      "operation": "forward",
+      "relationship": "forward",
+      "placement": "place-forward",
+      "claim": "claim-forward",
+      "artifact": null,
+      "status": "accepted-limitation",
+      "scope": "The observed proxy requests must share an attributed transaction and collection window.",
+      "limit": "A correlated web request supports communication. Remote-control role and command semantics require their own evidence.",
+      "compensation": "Corroborate the same deployment and interval using independent original evidence. Keep service identity separate from role."
+    },
+    {
+      "id": "asd-c2-service-relationship-correlation-direct",
+      "operation": "direct",
+      "relationship": "direct",
+      "placement": "place-direct",
+      "claim": "claim-direct",
+      "artifact": null,
+      "status": "accepted-limitation",
+      "scope": "The recorded direct HTTP request identifies the scoped client, authority and interval.",
+      "limit": "A direct request establishes web communication. Service role and intent are separate questions.",
+      "compensation": "Confirm role using independently sourced evidence for the same deployment and time."
+    },
+    {
+      "id": "asd-c2-service-relationship-correlation-proxy-request",
+      "operation": "proxy-request",
+      "relationship": "proxy-request",
+      "placement": "place-proxy-request",
+      "claim": "claim-proxy-request",
+      "artifact": null,
+      "status": "accepted-limitation",
+      "scope": "The observation describes an attributed request accepted by the proxy.",
+      "limit": "Proxy acceptance establishes one leg and leaves the upstream result unresolved.",
+      "compensation": "Use a compatible original record to corroborate the upstream transaction before extending the claim."
+    }
+  ],
+  "clickfix-techniques": [
+    {
+      "id": "asd-clickfix-techniques-evaluate",
+      "operation": "evaluate",
+      "relationship": "evaluate",
+      "placement": "place-evaluate",
+      "claim": "claim-evaluate",
+      "artifact": null,
+      "status": "untested",
+      "scope": "The claim requires a runtime record of evaluation in the scoped user session.",
+      "limit": "Evaluation leaves lure origin, intent and later effects open.",
+      "compensation": "Verify the receiving process and instance. Use separately linked records for delivery and consequence."
+    }
+  ],
+  "container-escape-variations": [
+    {
+      "id": "asd-container-escape-variations-direct-read",
+      "operation": "read-host",
+      "relationship": "direct-read",
+      "placement": "place-direct-read",
+      "claim": "claim-direct-read",
+      "artifact": null,
+      "status": "conditional",
+      "scope": "The protected object and workload must match the original read observation and intended isolation policy.",
+      "limit": "A host-side read proves the resource effect only for the observed object. Workload origin and policy require separate verification.",
+      "compensation": "Qualify the workload identity and compare the permitted access scope before attributing a crossed boundary."
+    }
+  ],
+  "edr-bypass-techniques": [
+    {
+      "id": "asd-edr-bypass-techniques-effective-change",
+      "operation": "effective-change",
+      "relationship": "effective-change",
+      "placement": "place-effective-change",
+      "claim": "claim-effective-change",
+      "artifact": null,
+      "status": "conditional",
+      "scope": "The compared records report effective state for the same device and protected setting.",
+      "limit": "A submitted change and an observed policy result are different states. A change alone leaves broader impairment open.",
+      "compensation": "Verify trusted state before and after. Bind the actor and any effect using independent records."
+    }
+  ],
+  "graph-api-recon-burst": [
+    {
+      "id": "asd-graph-api-recon-burst-response",
+      "operation": "response",
+      "relationship": "response",
+      "placement": "place-response",
+      "claim": "claim-response",
+      "artifact": null,
+      "status": "contradicted",
+      "scope": "A successful HTTP status by itself is insufficient evidence of returned directory information.",
+      "limit": "The result claim requires semantics for the exact response and operation.",
+      "compensation": "Verify operation, result and tenant authorization context. Treat contextual burst behavior as an investigation lead."
+    },
+    {
+      "id": "asd-graph-api-recon-burst-delegated-graph-api-recon-burst-research",
+      "operation": "delegated",
+      "relationship": "delegated",
+      "placement": "place-delegated",
+      "claim": "claim-delegated",
+      "artifact": "graph-api-recon-burst-research",
+      "status": "supported-within-scope",
+      "scope": "The reviewed binding covers the named directory-request selection in delegated scope.",
+      "limit": "A matching request is an observation lead. Response semantics and subject attribution need verification.",
+      "compensation": "Verify the selected event and delegated context before making a result claim."
+    },
+    {
+      "id": "asd-graph-api-recon-burst-application-graph-api-recon-burst-research",
+      "operation": "application",
+      "relationship": "application",
+      "placement": "place-application",
+      "claim": "claim-application",
+      "artifact": "graph-api-recon-burst-research",
+      "status": "supported-within-scope",
+      "scope": "The reviewed binding covers the named directory-request selection in application scope.",
+      "limit": "A matching application request leaves response content unresolved.",
+      "compensation": "Verify the application identity, response and exact requested operation before expanding the claim."
+    }
+  ],
+  "lsass-credential-dumping": [
+    {
+      "id": "asd-lsass-credential-dumping-fresh",
+      "operation": "fresh",
+      "relationship": "fresh",
+      "placement": "place-fresh",
+      "claim": "claim-fresh",
+      "artifact": null,
+      "status": "contradicted",
+      "scope": "An access-right observation describes capability. The memory-read claim requires a recorded read result.",
+      "limit": "Process permissions leave the operation, bytes returned and credential outcome unresolved.",
+      "compensation": "Correlate caller and target instances with an evidence source that reports the operation result."
+    }
+  ],
+  "oauth-device-code-phishing": [
+    {
+      "id": "asd-oauth-device-code-phishing-issue",
+      "operation": "issue",
+      "relationship": "issue",
+      "placement": "place-issue",
+      "claim": "claim-issue",
+      "artifact": null,
+      "status": "conditional",
+      "scope": "The issuer result must be linked to the device grant, subject and client identity.",
+      "limit": "A verification event alone supplies context. A recorded token issuance result establishes a different claim.",
+      "compensation": "Use grant metadata only. Confirm later resource use from separately attributed observations."
+    }
+  ],
+  "ransomware-service-manipulation": [
+    {
+      "id": "asd-ransomware-service-manipulation-status",
+      "operation": "status",
+      "relationship": "status",
+      "placement": "place-status",
+      "claim": "claim-status",
+      "artifact": null,
+      "status": "accepted-limitation",
+      "scope": "Prior and resulting state must identify the same service instance in the same scoped environment.",
+      "limit": "A stopped state is an outcome observation. Its cause and incident relationship remain separate.",
+      "compensation": "Verify the transition and corroborate its cause independently before attributing the incident."
+    },
+    {
+      "id": "asd-ransomware-service-manipulation-status-ransomware-service-research",
+      "operation": "status",
+      "relationship": "status",
+      "placement": "place-status",
+      "claim": "claim-status",
+      "artifact": "ransomware-service-research",
+      "status": "conditional",
+      "scope": "This binding depends on the selected service-state event and its field semantics.",
+      "limit": "A matching state record supports only the reported state, within the reviewed predicate scope.",
+      "compensation": "Qualify the local fields with benign controls and independently confirm transitions and attribution."
+    }
+  ],
+  "remote-execution-tools": [
+    {
+      "id": "asd-remote-execution-tools-registration",
+      "operation": "register",
+      "relationship": "registration",
+      "placement": "place-registration",
+      "claim": "claim-registration",
+      "artifact": null,
+      "status": "accepted-limitation",
+      "scope": "The registration observation applies to the installed service and target environment.",
+      "limit": "Registration alone leaves the initiating session and later activation unresolved.",
+      "compensation": "Qualify the session-to-operation join and check a separately observed result before claiming remote work."
+    },
+    {
+      "id": "asd-remote-execution-tools-registration-service-install",
+      "operation": "register",
+      "relationship": "registration",
+      "placement": "place-registration",
+      "claim": "claim-registration",
+      "artifact": "service-install",
+      "status": "supported-within-scope",
+      "scope": "The reviewed predicate selects particular service installation records.",
+      "limit": "A matching installation leaves the initiating principal and executed effect open.",
+      "compensation": "Verify the target record, then qualify remote attribution and result through separate evidence."
+    }
+  ],
+  "renamed-rmm-tools": [
+    {
+      "id": "asd-renamed-rmm-tools-resident-session",
+      "operation": "resident-session",
+      "relationship": "resident-session",
+      "placement": "place-resident-session",
+      "claim": "claim-resident-session",
+      "artifact": null,
+      "status": "accepted-limitation",
+      "scope": "A recorded remote support session has its own device, operator and service context.",
+      "limit": "A session is evidence of operation. Authorization and operator intent need corroboration.",
+      "compensation": "Compare the exact session against approved access and support records."
+    }
+  ],
+  "scheduled-task-job-scheduled-task": [
+    {
+      "id": "asd-scheduled-task-job-scheduled-task-register",
+      "operation": "register",
+      "relationship": "register",
+      "placement": "place-register",
+      "claim": "claim-register",
+      "artifact": null,
+      "status": "accepted-limitation",
+      "scope": "A creation observation and committed definition must identify the same scheduler task.",
+      "limit": "Registration precedes a possible run. It leaves trigger and action execution unresolved.",
+      "compensation": "Check a separately attributable task instance and resulting action record before claiming execution."
+    },
+    {
+      "id": "asd-scheduled-task-job-scheduled-task-register-scheduled-task-job-scheduled-task-research",
+      "operation": "register",
+      "relationship": "register",
+      "placement": "place-register",
+      "claim": "claim-register",
+      "artifact": "scheduled-task-job-scheduled-task-research",
+      "status": "conditional",
+      "scope": "The binding depends on the scoped task creation audit and selected action content.",
+      "limit": "A matching creation event supports task registration scope. The prior execution receipt is superseded.",
+      "compensation": "Qualify the current definitions against benign controls and link any later task invocation separately."
+    }
+  ],
+  "ssh-land-and-run": [
+    {
+      "id": "asd-ssh-land-and-run-script",
+      "operation": "script",
+      "relationship": "script",
+      "placement": "place-script",
+      "claim": "claim-script",
+      "artifact": null,
+      "status": "untested",
+      "scope": "The runtime observation must establish evaluation of the scoped staged file input.",
+      "limit": "A file observation alone leaves evaluation and session attribution unresolved.",
+      "compensation": "Verify the process instance, file identity and runtime result. Join the originating session separately."
+    }
+  ],
+  "trusted-binary-dll-sideloading": [
+    {
+      "id": "asd-trusted-binary-dll-sideloading-module-map",
+      "operation": "map",
+      "relationship": "module-map",
+      "placement": "place-module-map",
+      "claim": "claim-module-map",
+      "artifact": null,
+      "status": "accepted-limitation",
+      "scope": "An original image-load record supports mapping in the scoped process instance.",
+      "limit": "Mapping is distinct from execution and any later resource effect.",
+      "compensation": "Deduplicate forwarded event copies. Establish later behavior through independently attributed evidence."
+    },
+    {
+      "id": "asd-trusted-binary-dll-sideloading-module-map-dll-baseline",
+      "operation": "map",
+      "relationship": "module-map",
+      "placement": "place-module-map",
+      "claim": "claim-module-map",
+      "artifact": "dll-baseline",
+      "status": "supported-within-scope",
+      "scope": "The binding expects image-load records with process and module identity semantics.",
+      "limit": "The reviewed selector and scoped regression support the recorded matching cases. Execution and host trust remain separate.",
+      "compensation": "Qualify the local event mapping and assess behavior from independent evidence."
+    },
+    {
+      "id": "asd-trusted-binary-dll-sideloading-module-map-dll-staging",
+      "operation": "map",
+      "relationship": "module-map",
+      "placement": "place-module-map",
+      "claim": "claim-module-map",
+      "artifact": "dll-staging",
+      "status": "supported-within-scope",
+      "scope": "This narrower selector depends on local image-load and path field semantics.",
+      "limit": "Predicate coverage and collection coverage are separate. A selected path pattern supplies context for investigation.",
+      "compensation": "Confirm translated field semantics and compare candidate observations with locally authorized module loading."
+    }
+  ],
+  "web-shells": [
+    {
+      "id": "asd-web-shells-worker-read",
+      "operation": "read",
+      "relationship": "worker-read",
+      "placement": "place-worker-read",
+      "claim": "claim-worker-read",
+      "artifact": null,
+      "status": "conditional",
+      "scope": "The observed request and successful resource read must be linked to the same activity.",
+      "limit": "One worker can serve concurrent requests. Approximate time and process association alone leave request-level attribution unresolved.",
+      "compensation": "Verify linkage using a scoped request or activity identifier and the original read result."
+    },
+    {
+      "id": "asd-web-shells-worker-activity-web-child",
+      "operation": "launch",
+      "relationship": "worker-activity",
+      "placement": "place-worker-activity",
+      "claim": "claim-worker-activity",
+      "artifact": "web-child",
+      "status": "supported-within-scope",
+      "scope": "The binding is scoped to a Windows worker-to-child process observation.",
+      "limit": "A selected launch does not establish the resource effect or prove generic web-worker coverage.",
+      "compensation": "Correlate the exact worker instance and confirm the resulting resource operation independently."
+    }
+  ]
+}

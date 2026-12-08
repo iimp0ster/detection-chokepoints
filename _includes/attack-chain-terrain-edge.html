@@ -1,10 +1,10 @@
 {% assign ref = include.edge %}
 <dl class="terrain-facts">
   <div><dt>Route role</dt><dd>{% if ref.requirement == "verification" %}Evidence required to verify the effect{% else %}{{ ref.requirement | capitalize | escape }} in this view{% endif %}</dd></div>
-  <div><dt>Evidence status</dt><dd>{{ ref.state | capitalize | escape }}</dd></div>
+  <div><dt>Route evidence status</dt><dd>{{ ref.state | capitalize | escape }}</dd></div>
   <div><dt>Source → bridge → sink</dt><dd>{{ include.from.name | escape }} → {{ ref.label | escape }} → {{ include.to.name | escape }}</dd></div>
   <div><dt>Observation surface</dt><dd>{{ ref.observation | escape }}</dd></div>
-  <div><dt>Result or limit</dt><dd>{{ ref.result | escape }}</dd></div>
+  <div><dt>{% if ref.requirement == "verification" %}Outcome evidence or gap{% else %}Operation evidence or gap{% endif %}</dt><dd>{{ ref.result | escape }}</dd></div>
 </dl>
 <ul class="terrain-evidence-links">
   {% for evidence_id in ref.evidence %}

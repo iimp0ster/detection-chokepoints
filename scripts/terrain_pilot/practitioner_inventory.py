@@ -61,9 +61,9 @@ def digest(text):
     return sha256(text.encode()).hexdigest()
 
 
-def check_artifact(block, expected_path, root, site):
+def check_artifact(block, expected_path, root, site, *, expected_bytes=None):
     assert block.attrs.get("data-rule-path") == expected_path, ("artifact path", expected_path)
-    source = (root / expected_path).read_bytes()
+    source = (root / expected_path).read_bytes() if expected_bytes is None else expected_bytes
     (code,) = block.descendants("code")
     assert code.text.encode() == source, ("inline source differs", expected_path)
     (copy,) = block.descendants("button")
@@ -76,9 +76,25 @@ def check_artifact(block, expected_path, root, site):
     assert (site / relative).read_bytes() == source, ("download differs", expected_path)
 
 
-def verify_content(base, site, output=None, previous=None):
+def artifact_sources(path, baseline_root, candidate_root, successors):
+    old = (baseline_root / path).read_bytes()
+    if path not in successors:
+        return old, old
+    new = (candidate_root / path).read_bytes()
+    assert successors[path] == {
+        "baseline_sha256": sha256(old).hexdigest(),
+        "successor_sha256": sha256(new).hexdigest(),
+    } and old != new, ("invalid artifact successor", path)
+    return old, new
+
+
+def verify_content(base, site, output=None, previous=None, artifact_successors=None):
     """base and site are built _site directories beside their respective source trees."""
     rows = []
+    successors = {} if artifact_successors is None else artifact_successors
+    seen_successors = set()
+    assert isinstance(successors, dict)
+    assert all(path.startswith("sigma-rules/") and ".." not in Path(path).parts and "\\" not in path for path in successors)
     for old_file in sorted(base.glob("chokepoints/*/index.html")):
         slug = old_file.parent.name
         old = Document(old_file.read_text("utf8")).root
@@ -118,6 +134,8 @@ def verify_content(base, site, output=None, previous=None):
                 item(key,field,value,node)
 
         scope = yaml.safe_load((site.parent / "_data/practitioner_scope.yml").read_bytes())[slug]
+        practice_file = site.parent / "_data/catalog_practice.yml"
+        practice = yaml.safe_load(practice_file.read_bytes()).get(slug, {}) if practice_file.exists() else {}
         for idx, value in enumerate(entry.get("Prerequisites", []), 1):
             if isinstance(value, dict):
                 value = "; ".join(f"{k}: {v}" for k,v in value.items())
@@ -152,8 +170,12 @@ def verify_content(base, site, output=None, previous=None):
                 for field in ["Level","Layer","Description","Logic","UseCase","Notes","CorrelationNote","ExpectedFPRate"]:
                     if r.get(field):
                         if field == "ExpectedFPRate":
-                            assert "qualitative estimate" in node.text
-                            item(key,field,r[field],node,status="Revised for technical accuracy")
+                            unmeasured = practice.get("noise_assessment")
+                            if unmeasured:
+                                assert "qualitative estimate" not in node.text, (slug, key, "withdrawn estimate")
+                            else:
+                                assert "qualitative estimate" in node.text
+                            item(key,field,r[field],node,replacement=unmeasured,status="Revised for technical accuracy")
                         else:
                             reviewed_field(key,field,r[field],node,f"{group}.{idx}.{field}")
                 for i, value in enumerate(r.get("LogSources", [])):
@@ -167,19 +189,28 @@ def verify_content(base, site, output=None, previous=None):
                 blocks = [b for b in node.descendants() if "data-rule-path" in b.attrs]
                 assert len(blocks) == len(paths), (slug,key,"rule count")
                 for block,path in zip(blocks,paths):
-                    check_artifact(block,path,base.parent,site)
+                    old_source, new_source = artifact_sources(path, base.parent, site.parent, successors)
+                    check_artifact(block,path,base.parent,site,expected_bytes=new_source)
                     item(key,"rule path",path,node)
-                    item(key,"inline source, copy and download",(base.parent/path).read_bytes().decode(),block)
+                    if old_source == new_source:
+                        item(key,"inline source, copy and download",old_source.decode(),block)
+                    else:
+                        seen_successors.add(path)
+                        item(key,"inline source, copy and download",old_source.decode(),block,
+                             replacement=new_source.decode(),status="Exact reviewed rule successor")
         for section in entry.get("RequiredCorrelation", {}).values():
             for field,value in section.items():
                 item("correlation",field,value,records["correlation"])
         for block in new.descendants():
             if "data-rule-path" in block.attrs:
-                check_artifact(block,block.attrs["data-rule-path"],base.parent,site)
+                path = block.attrs["data-rule-path"]
+                _, source = artifact_sources(path, base.parent, site.parent, successors)
+                check_artifact(block,path,base.parent,site,expected_bytes=source)
         if entry.get("NoStandaloneSigmaRationale"):
             item("catalog-resources","NoStandaloneSigmaRationale",entry["NoStandaloneSigmaRationale"],new)
         if entry.get("ValidationContract"):
             item("catalog-resources","ValidationContract",entry["ValidationContract"]["Description"],new)
+    assert seen_successors == set(successors), ("unused artifact successors", set(successors) - seen_successors)
     assert len({r[0] for r in rows}) == 19
     if output:
         with Path(output).open("w",encoding="utf8",newline="") as handle:

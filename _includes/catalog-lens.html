@@ -5,7 +5,9 @@
 <link rel="stylesheet" href="{{ '/assets/css/chokepoint-exercise.css' | relative_url }}" />
 <section class="cp-section-card ce behavior-workbench lens-graph-workbench" id="{{ instance }}"
     aria-labelledby="{{ instance }}-title"
-    {% if model.edges %}data-catalog-lens data-model="{{ model | jsonify | escape }}"{% endif %}>
+    {% if model.edges %}data-catalog-lens data-model="{{ model | jsonify | escape }}"{% endif %}
+    {% if include.local_check %}data-practice-check="{{ include.local_check | jsonify | escape }}" data-practice-anchor="{{ include.check_id | escape }}"{% endif %}
+    {% if include.disclosures %}data-assumption-disclosures="{{ include.disclosures | jsonify | escape }}"{% endif %}>
   <div class="behavior-heading">
     <h2 class="cp-section-heading" id="{{ instance }}-title">Telemetry Lens Explorer</h2>
     {% if model.edges %}
@@ -20,6 +22,7 @@
   <p>{{ model.summary | escape }}</p>
   {% if model.edges %}
   <p>{{ model.scope | escape }}</p>
+  {% if include.practice_id %}<p><a href="#{{ include.practice_id | escape }}">Read the practitioner assessment</a></p>{% endif %}
   <div data-catalog-ui hidden>
     <div class="ce-guide" data-catalog-guide hidden>
       <div class="ce-guide-content">
@@ -55,12 +58,12 @@
           <span>{{ source[1].label | escape }}</span></label>
         {% endfor %}
       </div>
-      <p class="ce-lens-note">● Direct source · ◐ Supporting source · ○ Unavailable. These settings show potential visibility.{% if model.format == 'catalog-lens/terrain-pilot' %} A selected source records no activity here. C1 marks a reviewed placement candidate. B1 marks a boundary without an assigned detector. ? marks unresolved placement. A marker describes placement only. Necessity comes from the route, and detector performance requires validation.{% endif %}</p>
+      <p class="ce-lens-note">● Direct source · ◐ Supporting source · ○ Unavailable. These settings show potential visibility.{% if model.format == 'catalog-lens/terrain-pilot' %} A selected source records no activity here. The graph legend describes placement. Necessity comes from the route, and detector performance requires validation.{% endif %}</p>
       <p class="ce-lens-feedback" data-catalog-source-feedback hidden></p>
     </fieldset>
     <div class="behavior-layout">
       <div class="behavior-graph">
-        {% include lens-graph-canvas.html %}
+        {% include lens-graph-canvas.html legend=model.placementLegend %}
       </div>
       <aside class="ce-inspector behavior-inspector" aria-labelledby="{{ instance }}-inspector">
         <h3 id="{{ instance }}-inspector" class="ce-subheading" tabindex="-1" data-inspector-heading>Evidence inspector</h3>
@@ -83,8 +86,25 @@
         {% for role in edge.evidence %}
           <ul>{% for source in role[1] %}<li><strong>{{ role[0] | capitalize | escape }}.</strong> {{ source[1].note | escape }}</li>{% endfor %}</ul>
         {% endfor %}
+        {% if model.format == "catalog-lens/terrain-pilot" %}
+        <dl class="catalog-fallback-level">
+          <dt>Evidence level</dt><dd>Coverage unassessed. Compare the candidate source set with your available records.</dd>
+          <dt>Observation claim</dt><dd>{{ edge.placement.claim | escape }}</dd>
+          <dt>Conclusion limit</dt><dd>{{ edge.placement.limit | escape }}</dd>
+        </dl>
+        <a href="#{{ edge.placement.id | escape }}">Read evidence requirements</a>
+        {% assign fallback_disclosures = include.disclosures | where: "relationship", edge.id | where: "operation", model.relationships[edge.id].operation | where: "placement", edge.placement.id | where: "claim", edge.placement.claimId %}
+        {% for item in fallback_disclosures %}
+          {% assign fallback_artifact = model.artifacts[item.artifact].path | split: "/" | last %}
+          {% include catalog-assumption.html record=item fallback=true artifact_label=fallback_artifact %}
+        {% endfor %}
+        {% if include.local_check.relationship == edge.id and include.local_check.placement == edge.placement.id and include.local_check.claim == edge.placement.claimId %}
+        · <a href="#{{ include.check_id | escape }}">Check a local case</a>
+        {% endif %}
+        {% else %}
         <p>{{ edge.limit | escape }}</p>
         <a href="{{ edge.stageHref | escape }}">Catalog stage — {{ edge.stage | escape }}</a>
+        {% endif %}
       </details>
     {% endfor %}
   </div>

@@ -5,6 +5,8 @@
 <div id="container-escape-sigma" class="coverage-panel" role="group" aria-labelledby="container-escape-sigma-title">
   <h4 id="container-escape-sigma-title">Sigma research candidates</h4>
   <p>These Research rules flag individual records. Confirm the host operation before reporting an escape.</p>
+  {% assign profile_disclosure = site.data.catalog_assumptions["container-escape-variations"] | first %}
+  {% if profile_disclosure %}<p><a href="{{ '/chokepoints/container-escape-variations/' | relative_url }}#{{ profile_disclosure.id | escape }}">Assumptions &amp; Blind Spots</a> for the profile’s host-read claim. These Research candidates have their own record scopes.</p>{% endif %}
   {% for rule in bundle.rules %}
   {% assign raw = payloads[rule.id] %}
   <details class="det-rule-item" id="sigma-{{ rule.id }}" data-ce-sigma>

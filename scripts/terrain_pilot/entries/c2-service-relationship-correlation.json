@@ -111,7 +111,7 @@
             "endpoint-http-transaction"
           ]
         ],
-        "assessment": "candidate",
+        "assessment": "boundary",
         "med": "proposed",
         "validation": {
           "status": "unverified"
@@ -142,7 +142,7 @@
             "proxy-client-request"
           ]
         ],
-        "assessment": "candidate",
+        "assessment": "boundary",
         "med": "proposed",
         "validation": {
           "status": "unverified"
@@ -176,7 +176,7 @@
             "proxy-forwarded-request"
           ]
         ],
-        "assessment": "candidate",
+        "assessment": "boundary",
         "med": "proposed",
         "validation": {
           "status": "unverified"

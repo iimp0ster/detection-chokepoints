@@ -1,0 +1,349 @@
+aitm-device-prt-enrollment:
+  local_check:
+    relationship: record
+    placement: place-record
+    claim: claim-record
+    source: platform
+    affirmative: A successful creation or registration audit and resulting device object agree on the tenant
+      and stable device ID.
+    comparison: An audited update to an existing managed device can show account association. The new device
+      identity remains unresolved in that case.
+    escalation: Correlate the same tenant and device with an issuer record for successful Primary Refresh Token
+      issuance. Check later token use separately.
+  boundary: Entra Device Registration Service must commit a tenant device identity on either modeled registration route. Token issuance and use are later decisions.
+  join: Use tenant, account object ID and device ID to connect the registration audit to the resulting device object. Join any token or sign-in record separately using the identifiers available on that event.
+  conclusion: A completed registration supports the device-state claim. Account compromise, Primary Refresh Token issuance and persistence remain separate claims.
+  next_step: Compare the device and account against managed enrollment history. Review unexpected registrations and later access under the same tenant, keeping normal enrollment as a comparison.
+  validation: Entra device registration and token documentation establish the separate boundaries. This placement has no reviewed detector binding or measured efficacy.
+
+aitm-websocket-relay:
+  local_check:
+    relationship: forward
+    placement: place-forward
+    claim: claim-forward
+    source: platform
+    affirmative: The provider records an upstream authentication request with an attributed immediate client
+      and its transaction identity.
+    comparison: An approved reverse proxy can produce a provider request and a different immediate client. Those
+      facts leave the upstream and browser transactions unjoined.
+    escalation: Require a shared exchange identifier or independently qualified intermediary trace across both
+      legs before attributing the relay. Establish credential or token outcome separately.
+  boundary: An intermediary must convey the authentication exchange across both legs on the modeled routes. WebSocket applies to one client leg. Client strings and network-provider transitions vary.
+  join: Compare the browser session and upstream identity-provider transaction using a shared session or transaction identifier and event time. Document whose record supplies each leg.
+  conclusion: A linked pair can support relay involvement. One sign-in, user agent, or network provider leaves the intermediary and token outcome unresolved.
+  next_step: Compare approved proxies and normal client paths. Check the accepted authentication method and any separately evidenced session issuance or use.
+  validation: The protocol references establish possible transport and identity behavior. Case-local relay attribution requires endpoint or intermediary evidence, and efficacy remains unmeasured.
+
+aws-credential-permission-enumeration:
+  local_check:
+    relationship: control-probe
+    placement: place-control-probe
+    claim: claim-control-probe
+    source: iam
+    affirmative: A CloudTrail management event records an authenticated action under the expected principal or
+      session. Compare the action, resource and region where available.
+    comparison: An approved inventory job can emit the same management action. A denial records handling of the
+      request and leaves broader capability unresolved.
+    escalation: Compare request results across the documented actions and time window. Check coverage for the
+      required event type before inferring what a missing record means.
+  boundary: IAM evaluates the authenticated action in its request context. The management and object routes can produce different records. An identity lookup or preceding failure is optional.
+  join: Bind principal or session, action, resource, request identifier and result in the service or CloudTrail event. Verify that the account and service collect the relevant management or data event.
+  conclusion: A recorded result establishes handling of that action in that context. A denial may warrant investigation. Wider capability, objective and successful later access require separate evidence.
+  next_step: Compare approved inventory and automation, then investigate unexpected action and resource combinations. Treat missing data-event collection as a coverage gap.
+  validation: AWS authorization and CloudTrail documentation support the model. The reviewed binding covers its named predicate and event family. Environment-specific performance remains unmeasured.
+
+browser-credential-theft:
+  local_check:
+    relationship: live
+    placement: place-live
+    claim: claim-live
+    source: platform
+    affirmative: An endpoint file record shows a successful read by the scoped process instance on the resolved
+      cookie-store object.
+    comparison: An approved backup or security scan can read the same file. A file-open or create event alone
+      leaves a completed read unresolved.
+    escalation: Require separate authorized evidence of access to usable cookies before claiming recovery. Treat
+      transfer and later session use as additional boundaries.
+  boundary: The live-profile and attributed-copy routes both read stored bytes. Browser-mediated access and plaintext recovery use different boundaries.
+  join: Connect the reading process instance to the profile and file object. On the copy route, preserve file identity or independent copy provenance across the source and destination.
+  conclusion: A verified read supports stored-byte access. Obtaining a usable credential, recovering plaintext, or transferring data each needs separate evidence.
+  next_step: Compare authorized browser, backup, and endpoint processes. Inspect unexpected reads where the file identity and profile owner are recoverable.
+  validation: The browser protection documentation is version- and deployment-dependent. The graph proposes collection and joins, with no validated credential-recovery claim.
+
+byosi-scripting-interpreters:
+  local_check:
+    relationship: evaluate
+    placement: place-evaluate
+    claim: claim-evaluate
+    source: platform
+    affirmative: A runtime observation ties evaluation to the scoped CPython process instance and the evaluated
+      input context.
+    comparison: A legitimate automated job can produce the same runtime action. Process creation alone leaves
+      the evaluation of input unresolved.
+    escalation: Use an independently observed result to establish a resource effect. Match the evaluated input
+      and resulting execution context when attributing that effect.
+  boundary: Both modeled CPython routes evaluate supplied input. A newly delivered interpreter, a separate child process and file-backed input are all route-dependent.
+  join: Anchor observations to one interpreter process instance and its input provenance. Distinguish a process start from evidence that the runtime evaluated the supplied input.
+  conclusion: Process telemetry supports launch or presence. An in-process effect or downstream change needs a runtime or resource event tied to that instance.
+  next_step: Baseline managed automation and expected runtime locations. Investigate anomalous runtime and input combinations, including already installed interpreters.
+  validation: CPython documentation supports the stated file and stream inputs. The model leaves embedded runtimes and operational detection performance unverified.
+
+c2-service-relationship-correlation:
+  catalog_role: infrastructure-research
+  local_check:
+    relationship: forward
+    placement: place-forward
+    claim: claim-forward
+    source: platform
+    affirmative: A proxy upstream request has the expected destination authority and shares the transaction identity
+      with the previously attributed ingress event.
+    comparison: An approved web application can produce the same outbound traversal. A shared egress address
+      or TLS identity alone leaves the initiating request unverified.
+    escalation: Require independent same-deployment evidence of the specific remote-control role and command
+      semantics. Resolve collection time and coverage before applying that interpretation.
+  classification: Infrastructure Research
+  boundary: On the modeled outbound web routes, a client submits a request directly or through an attributed forward proxy. HTTP request traversal is common to ordinary applications and remote control use.
+  join: Join by process or device instance, requested authority, destination, source time and direction. At a proxy, connect ingress and upstream by transaction identifier. Record clock skew, sampling, retention and visibility loss at shared egress.
+  conclusion: This supports an attributed request in a bounded interval. Optional HTTP or TLS service fingerprints can corroborate identity. Independently sourced, same-deployment evidence must support role and command semantics. A second copy from one original producer supplies one observation.
+  next_step: Keep shared providers, authorized deployments, delivery services and role conflicts in scope review. Mark missing ingress, opaque tunnels, unresolved sharing and uncertain timing as coverage limited. Inbound, peer-to-peer and non-web routes need separate models.
+  validation: Research and Hunt have an offline synthetic contract. Analyst validation has no recorded result. Operational false-positive rates and corpus-level performance are unmeasured.
+  noise_assessment: Operational false-positive rate unmeasured.
+  attack_mapping:
+    variant: countloader-composite-c2-identity
+    technique: T1071.001
+    qualification: Web Protocols applies to the source-reported malware communication over HTTP in this variation.
+
+clickfix-techniques:
+  local_check:
+    relationship: evaluate
+    placement: place-evaluate
+    claim: claim-evaluate
+    source: platform
+    affirmative: A runtime evaluation record is tied to the user session and receiving interpreter instance for
+      a submitted instruction.
+    comparison: A permitted help-desk instruction can be evaluated in the same kind of session. Clipboard activity
+      or interpreter launch alone does not establish evaluation.
+    escalation: Use case-linked browser or endpoint records for delivery attribution. Establish later network,
+      execution or resource effects from their own records.
+  boundary: The modeled Windows routes converge on evaluation of a user-submitted instruction. Launcher choice, clipboard provenance and later retrieval vary.
+  join: Associate the interactive session and process instance with interpreter activity. Use browser or endpoint evidence carrying an exact time and session context when attributing delivery.
+  conclusion: Interpreter activity can establish the modeled boundary. Lure origin, second-stage execution and resulting access require separate evidence.
+  next_step: Compare approved interactive administration and expected interpreter use. Prioritize unexpected user-context execution with an evidenced effect or a well-supported delivery join.
+  validation: The Windows and ATT&CK references support the route vocabulary. The data models scope and visibility without a reviewed binding or environment-wide performance result.
+
+container-escape-variations:
+  catalog_role: behavioral-research
+  local_check:
+    relationship: direct-read
+    placement: place-direct-read
+    claim: claim-direct-read
+    source: mount
+    affirmative: The host records a successful read of the protected object. Workload and process identity bind
+      that event to the modeled workload under the intended policy.
+    comparison: An approved bind-mounted read can use the same host object. A mount record without a successful
+      read leaves the resource effect unresolved.
+    escalation: Compare the authorized resource policy and resolved host object for that workload incarnation
+      before claiming a crossed isolation boundary.
+  boundary: The two Docker Engine routes contain separate host-backed access boundaries. Evaluate the workload and host-side service against the intended isolation policy.
+  join: Preserve workload and host identity, the mount or service request association, the exact host-backed object and the accessing principal. Use an independent resource result when confirming the read.
+  conclusion: A request, mount, or privileged service alone establishes one step. Confirm that the read crossed the policy boundary and affected the host-backed object.
+  next_step: Compare approved shared mounts and expected service access. Examine workload-to-host relationships with missing resource or policy context as unresolved.
+  validation: The research profile retains its source investigations, replay examples and downloadable artifacts. Treat them as scoped cases, with no operational coverage or efficacy estimate for the modeled placements.
+
+edr-bypass-techniques:
+  local_check:
+    relationship: effective-change
+    placement: place-effective-change
+    claim: claim-effective-change
+    source: platform
+    affirmative: Trusted state observations show different effective values for the same protected Defender setting
+      and device.
+    comparison: An authorized policy deployment can produce the same change. A submitted request or a telemetry
+      gap alone leaves effective state unresolved.
+    escalation: Correlate the change to its exact activity or policy version and actor where possible. Use separate
+      sensor or security-control observations to assess impairment.
+  boundary: The modeled local and managed routes converge on the effective Defender Antivirus setting. Request submission and effective state are separate.
+  join: Tie endpoint, setting, actor or policy identity and time to both the change request and a separately observed effective-state record.
+  conclusion: A command or management record supports a change attempt. A sensor gap has several explanations. Verify state before claiming impairment.
+  next_step: Compare authorized management and policy changes. Review effective-state drift with a missing change record as a collection or attribution gap.
+  validation: Microsoft tamper-protection documentation defines the controlled setting. This model excludes other products, kernel tampering and sensor transport outages.
+
+graph-api-recon-burst:
+  local_check:
+    relationship: response
+    placement: place-response
+    claim: claim-response
+    source: platform
+    affirmative: The Graph transaction identifies the operation and scoped response for the caller and tenant.
+      Check returned data when the claim is that directory information was read.
+    comparison: Approved directory synchronization can produce successful reads. A status code or burst count
+      alone leaves returned data and intent unresolved.
+    escalation: Verify delegated or application authorization context before attributing the caller. Require
+      separate evidence to attribute token acquisition or reconnaissance.
+  boundary: Microsoft Graph performs a directory read under delegated or application authorization. Breadth and burst thresholds belong to the hunt profile.
+  join: Associate tenant, caller and client IDs with the request, endpoint category, result and event time. Check delegated and application identity semantics before joining records.
+  conclusion: An observed successful read supports the directory access claim. A concentrated pattern can justify triage. Session theft, token origin and operator intent remain separate.
+  next_step: Baseline directory synchronization, approved inventory and service applications. Check coverage of Graph activity logging before interpreting absent categories.
+  validation: Microsoft Graph documentation supplies the permissions and event semantics. Reviewed bindings retain their exact event family and predicate scope.
+
+lsass-credential-dumping:
+  local_check:
+    relationship: fresh
+    placement: place-fresh
+    claim: claim-fresh
+    source: platform
+    affirmative: The scoped user-mode read returns bytes and is tied to the exact caller, LSASS instance and
+      newly acquired handle lineage.
+    comparison: A diagnostic or security process can hold access rights. A handle event alone leaves the memory
+      read unresolved.
+    escalation: Require specific evidence for usable-secret recovery and record relevant platform protections.
+      A successful scoped read establishes only the returned bytes.
+  boundary: The modeled live user-mode routes require a process read from LSASS with usable access. The handle can be newly acquired or already held.
+  join: Associate the initiating process instance, exact target instance, access or handle context, and a separate read observation or result when available.
+  conclusion: A handle event supports access capability. It leaves memory-read success and usable credential recovery unresolved.
+  next_step: Compare permitted access by security and diagnostic tools. If collection observes handles alone, triage access without inferring extraction.
+  validation: Windows process-rights documentation supports handle scope. Protected-process policy and Credential Guard affect coverage. No reviewed detector establishes retrieval of usable secrets here.
+
+oauth-device-code-phishing:
+  local_check:
+    relationship: issue
+    placement: place-issue
+    claim: claim-issue
+    source: platform
+    affirmative: Issuer evidence identifies a successful device-grant token issuance tied to the subject, client
+      and grant transaction. Record metadata only.
+    comparison: An approved device sign-in can issue a token by the same grant. A verification visit, approval
+      prompt or denial leaves issuance unresolved.
+    escalation: Use resource-side records to establish later token use. Phishing attribution requires independent
+      case evidence for the initiation and user context.
+  boundary: The issuer must approve and issue a token under the device authorization grant. Verification can occur on the same device or another one.
+  join: Correlate tenant, issuer, subject, client and transaction or grant identifier across authorization and token result. Use later resource events to establish token use.
+  conclusion: The grant result establishes issuance for the scoped client and subject. A failed attempt, a verification page visit and later resource access support different claims.
+  next_step: Compare approved device-code clients and expected workflows. Investigate unfamiliar grants and verify later resource activity independently.
+  validation: RFC 8628 supplies the protocol boundary. Case attribution to a broker or a downstream token family requires issuer and client evidence.
+
+ransomware-service-manipulation:
+  local_check:
+    relationship: status
+    placement: place-status
+    claim: claim-status
+    source: interface
+    affirmative: Recorded states on one host identify the same service moving from running to stopped in the
+      scoped interval.
+    comparison: Approved maintenance or a crash can yield the same stopped state. A stop request alone leaves
+      completion unresolved.
+    escalation: Tie the transition to an activity identifier or separately corroborated cause. Attribute the
+      operator and broader incident from independent evidence.
+  boundary: Local and remote operator routes issue controls against a running service. Service enumeration can precede the action. Effective stop state is a separate observation.
+  join: Bind host, service name or instance, initiating actor or remote principal and time to the control and status transition. Check which process instance the service used when several share a host.
+  conclusion: A requested stop supports an attempt. A transition supports the stopped-state claim. The reason for the transition and broader ransomware impact need separate evidence.
+  next_step: Compare change windows, health actions and approved maintenance. Investigate related transitions only where actor, service and time correlate.
+  validation: Windows service documentation supports the control and status semantics. The reviewed predicate retains its field scope, with no general ransomware efficacy estimate.
+
+remote-execution-tools:
+  local_check:
+    relationship: registration
+    placement: place-registration
+    claim: claim-registration
+    source: scm
+    affirmative: The service registration result identifies the target host, new service, and effective image
+      configuration.
+    comparison: Approved software deployment can register the same type of service. A remote logon and nearby
+      registration leave caller linkage unresolved.
+    escalation: Join the remote session to the accepted target-side operation. Check activation and execution
+      separately before concluding the target performed the requested work.
+  boundary: New service, existing service and Remote Shell routes use different target-side operations. The target must perform the requested work to establish the modeled objective.
+  join: Correlate target host, remote principal or session, accepted request ID when available, target process instance and resulting operation.
+  conclusion: A network or authentication event supports access. Confirm target-side work separately and retain unmodeled remoting routes as coverage limits.
+  next_step: Compare approved administration paths and management identities. Investigate atypical source-to-target work when the target-side event can be attributed.
+  validation: Platform service and shell documentation support the named routes. A reviewed predicate covers its own operation and evidence family, with other remoting paths outside scope.
+
+renamed-rmm-tools:
+  local_check:
+    relationship: resident-session
+    placement: place-resident-session
+    claim: claim-resident-session
+    source: platform
+    affirmative: A vendor or service audit identifies a new remote support session and ties it to the resident
+      agent and endpoint.
+    comparison: A scheduled support window can produce the same session. A heartbeat or process presence leaves
+      a new session unresolved.
+    escalation: Compare tenant, operator, and support authorization against the exact session. Correlate later
+      resource effects only where separately observed.
+  boundary: A new client or resident agent must establish a support session through the relevant service. Renaming and fresh installation are optional.
+  join: Associate endpoint process or service instance with vendor tenant, device, support-session identifier and observed session start. Treat a relay address as shared context.
+  conclusion: Execution and outbound connectivity support component observations. Confirm the session separately and assess authorization through local records.
+  next_step: Compare approved products, tenants and support windows. Review unknown support-session operators where vendor audit and endpoint identity align.
+  validation: Vendor and technique references describe remote-support semantics. The model leaves tenant-specific collection and case performance unverified.
+
+scheduled-task-job-scheduled-task:
+  local_check:
+    relationship: register
+    placement: place-register
+    claim: claim-register
+    source: platform
+    affirmative: A creation audit and named task definition agree on host, folder, task identity and registration
+      result.
+    comparison: Approved software setup can register a new definition. An existing task update or a trigger change
+      requires a different creation claim.
+    escalation: Require an execution record that links a specific task instance to the action process before
+      attributing a launch.
+  boundary: Either a definition object or XML entry reaches Task Scheduler registration. Triggering or launching a task is a separate operation.
+  join: Correlate host, task path, registration result, actor and the resulting definition. Use the task instance and independent process record to link any later launch.
+  conclusion: Registration evidence supports the committed task definition. Execution and resulting effects need their own records.
+  next_step: Compare software management and expected scheduled changes. Review new or changed definitions that disagree with approved owners or maintenance windows.
+  validation: Microsoft registration documentation supports the boundary. The earlier tier-execution receipt is superseded. Use the current predicate scope and verify present event collection.
+
+ssh-land-and-run:
+  local_check:
+    relationship: script
+    placement: place-script
+    claim: claim-script
+    source: interface
+    affirmative: Runtime evidence associates evaluated input with the staged file identity and the interpreter
+      instance.
+    comparison: Approved deployment can evaluate staged files. An interpreter opening a path without evaluation
+      leaves consumption unresolved.
+    escalation: Use a separate session join to attribute the operation to SSH. Tie any later effect to the process
+      instance or resource event.
+  boundary: The modeled routes start after a file is present and converge on its use as executable input. A direct image launch and interpreter input leave different records.
+  join: Associate host and file identity or a verified path transition with process execution or interpreter read. Attribute the SSH session separately using actor and session records.
+  conclusion: File creation and process launch can explain different parts of the route. Establish consumption before concluding that the staged file ran.
+  next_step: Compare expected staging locations and deployment workflows. Treat missing interpreter input or session linkage as a coverage gap.
+  validation: Linux execution and shell documentation support the two input paths. The proposed join has no measured minimum telemetry bundle.
+
+trusted-binary-dll-sideloading:
+  local_check:
+    relationship: module-map
+    placement: place-module-map
+    claim: claim-module-map
+    source: dll
+    affirmative: An image-load record identifies the module and target process instance on the same host. Preserve
+      the original event identity across forwarding.
+    comparison: A legitimate product can load a module through the same interface. Treat one original image-load
+      event and its forwarded copy as one observation.
+    escalation: Require independent execution or resource evidence attributed to the module before claiming its
+      code or effect. Keep the reviewed mapping predicate and six-case regression scoped to their recorded cases.
+  boundary: Startup import and runtime request converge on normal module mapping for the modeled Windows processes. An existing mapping and other loader families need separate treatment.
+  join: Bind host, process instance and canonical module identity or path to the image-load record. Attribute any later effect through evidence tied to execution from that module.
+  conclusion: A recorded mapping supports presence in a process. Execution, attacker intent and impact remain distinct from the load.
+  next_step: Baseline expected signer and module locations for the executable. Review unexpected mappings using the recorded image identity and application context.
+  validation: Reviewed artifact bindings and a scoped tier regression support their named cases and byte-pinned predicates. They supply no production false-positive estimate.
+
+web-shells:
+  local_check:
+    relationship: worker-read
+    placement: place-worker-read
+    claim: claim-worker-read
+    source: fs
+    affirmative: A successful worker read is joined to the specific web request by propagated activity identity
+      or verified exclusive execution within the recorded interval.
+    comparison: Legitimate file serving can use the same worker. Concurrent requests can share the PID and time
+      window, leaving attribution unresolved.
+    escalation: Separate the request, worker identity, file result, and any later effect. A child-process record
+      supports only the child route and still needs its own file result.
+  boundary: A web worker performs an in-process read or hands work off to a child. The modeled objective is a read of a local resource under the applicable identity.
+  join: Associate request ID or same-worker context with the worker instance, optionally the child, and an independently observed target-file result.
+  conclusion: An HTTP request supports delivery. A worker or child read can support resource access when that request and result are joined. A child event alone leaves the read unresolved.
+  next_step: Compare legitimate diagnostic and file-serving routes. Retain in-process coverage when reviewing detections that rely on a child process.
+  validation: PHP filesystem material and the pinned investigation support the modeled contexts. The Windows child-process binding applies only to its named event and placement.

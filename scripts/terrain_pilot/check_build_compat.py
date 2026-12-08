@@ -1,8 +1,9 @@
-"""Compare two release-style site trees. Usage: check_build_compat.py baseline candidate [inventory.tsv [prior_candidate]]."""
+"""Compare two release-style site trees and optionally verify exact reviewed rule successors."""
+import argparse
 from hashlib import sha256
 from html.parser import HTMLParser
+import json
 from pathlib import Path
-import sys
 
 
 class Page(HTMLParser):
@@ -21,9 +22,9 @@ class Page(HTMLParser):
             self.downloads.add(href)
 
 
-def verify(base, site, inventory=None, previous=None):
+def verify(base, site, inventory=None, previous=None, artifact_successors=None):
     from practitioner_inventory import verify_content
-    verify_content(base, site, inventory, previous)
+    verify_content(base, site, inventory, previous, artifact_successors)
     pages = sorted(base.glob("chokepoints/*/index.html"))
     assert len(pages) == 19
     for path in pages:
@@ -51,4 +52,12 @@ def verify(base, site, inventory=None, previous=None):
 
 
 if __name__ == "__main__":
-    verify(*map(Path,sys.argv[1:]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("baseline", type=Path)
+    parser.add_argument("candidate", type=Path)
+    parser.add_argument("inventory", nargs="?", type=Path)
+    parser.add_argument("previous", nargs="?", type=Path)
+    parser.add_argument("--artifact-successors", type=Path)
+    args = parser.parse_args()
+    successors = json.loads(args.artifact_successors.read_bytes()) if args.artifact_successors else None
+    verify(args.baseline, args.candidate, args.inventory, args.previous, successors)

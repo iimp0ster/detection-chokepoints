@@ -1,191 +1,134 @@
-/* Detection Chokepoints — client-side search & filter
- * Depends on: fuse.min.js loaded before this script
- * Data: window.CHOKEPOINTS_DATA (injected by Jekyll from site.data.chokepoints)
- */
-
-(function () {
+/* Search standard entries and research from the public catalog inventory. */
+(() => {
   'use strict';
 
-  // ── DOM refs ──────────────────────────────────────────────────────────────
-  const searchInput  = document.getElementById('search-input');
-  const grid         = document.getElementById('chokepoints-grid');
-  const noResults    = document.getElementById('no-results');
-  const clearBtn     = document.getElementById('clear-search');
-  const resultCount  = document.getElementById('results-count');
-  const tacticChips  = document.querySelectorAll('[data-filter="tactic"]');
-  const priorityChips= document.querySelectorAll('[data-filter="priority"]');
-  const cards        = Array.from(grid ? grid.querySelectorAll('.chokepoint-card') : []);
+  const grid = document.getElementById('chokepoints-grid');
+  const controls = document.getElementById('catalog-controls');
+  if (!grid || !controls || !window.Fuse) return;
 
-  if (!grid) return; // not on index page
+  const search = document.getElementById('search-input');
+  const count = document.getElementById('results-count');
+  const empty = document.getElementById('no-results');
+  const support = document.getElementById('catalog-research-profiles');
+  const tacticChips = [...controls.querySelectorAll('[data-filter="tactic"]')];
+  const priorityChips = [...controls.querySelectorAll('[data-filter="priority"]')];
 
-  // ── State ─────────────────────────────────────────────────────────────────
-  let activeTactic   = 'all';
-  let activePriority = 'all';
-  let fuseResults    = null; // null = no text query active
+  function catalogCards(section) {
+    return [...section.querySelectorAll('.chokepoint-card')].map(element => ({
+      element,
+      slug: element.querySelector('.card-link').getAttribute('href').split('/').filter(Boolean).at(-1)
+    }));
+  }
 
-  // ── Fuse.js setup ─────────────────────────────────────────────────────────
+  const cards = catalogCards(grid);
+  const researchGroups = [...support.querySelectorAll('[data-catalog-group]')].map(section => ({
+    section, cards: catalogCards(section)
+  }));
   const data = window.CHOKEPOINTS_DATA || [];
+  const catalogBySlug = new Map(data.map(row => [row.slug, row]));
   const fuse = new Fuse(data, {
-    threshold:      0.3,
-    ignoreLocation: true,   // search full field text, not just near position 0
+    threshold: 0.3,
+    ignoreLocation: true,
     minMatchCharLength: 2,
     keys: [
-      { name: 'Name',               weight: 4   },
-      { name: 'MitreIds',           weight: 3   },
-      { name: 'Description',        weight: 2   },
-      { name: 'TheConstant',        weight: 2   },
-      { name: 'Tactics',            weight: 1.5 },
-      { name: '_keywords',          weight: 1.5 }, // techniques, variation notes, invariants, log sources, bypass terms
-      { name: 'Techniques',         weight: 1.2 },
-      { name: 'Variations.Name',    weight: 1.5 },
-      { name: '_prerequisites_text',weight: 0.8 },
+      { name: 'name', weight: 4 },
+      { name: 'mitreIds', weight: 3 },
+      { name: 'description', weight: 2 },
+      { name: 'constant', weight: 2 },
+      { name: 'tactics', weight: 1.5 },
+      { name: 'keywords', weight: 1.5 },
+      { name: 'techniques', weight: 1.2 },
+      { name: 'variationNames', weight: 1.5 },
+      { name: 'prerequisites', weight: 0.8 },
     ],
   });
 
-  // Slug → card map for fast lookups
-  const slugToCard = {};
-  cards.forEach(card => {
-    // Cards have data-* but we need the slug; extract from the card link
-    const link = card.querySelector('.card-link');
-    if (!link) return;
-    const href = link.getAttribute('href') || '';
-    const parts = href.replace(/\/+$/, '').split('/');
-    const slug = parts[parts.length - 1];
-    if (slug) slugToCard[slug] = card;
-  });
+  const params = new URLSearchParams(location.search);
+  function restore(chips, key) {
+    const requested = params.get(key);
+    return chips.some(chip => chip.dataset.value === requested) ? requested : 'all';
+  }
 
-  // ── Helpers ───────────────────────────────────────────────────────────────
-  function updateCount(visible) {
-    const total = cards.length;
-    if (visible === total) {
-      resultCount.textContent = `${total} chokepoint${total !== 1 ? 's' : ''}`;
-    } else {
-      resultCount.textContent = `${visible} of ${total} chokepoint${total !== 1 ? 's' : ''}`;
+  let tactic = restore(tacticChips, 'tactic');
+  let priority = restore(priorityChips, 'priority');
+  search.value = params.get('q') || '';
+
+  function markChips(chips, value) {
+    for (const chip of chips) {
+      const selected = chip.dataset.value === value;
+      chip.classList.toggle('active', selected);
+      chip.setAttribute('aria-pressed', String(selected));
     }
   }
 
-  function normalise(str) {
-    return (str || '').toLowerCase().replace(/\s+/g, '-');
-  }
-
-  function applyFilters() {
-    // Build allowed slug set from fuse results (if search active)
-    let allowedSlugs = null;
-    if (fuseResults !== null) {
-      allowedSlugs = new Set(fuseResults.map(r => r.item._slug));
-    }
-
+  function render() {
+    const query = search.value.trim();
+    const matches = query.length >= 2 ? new Set(fuse.search(query).map(result => result.item.slug)) : null;
     let visible = 0;
-    cards.forEach(card => {
-      const tactic   = normalise(card.dataset.tactic || '');
-      const priority = (card.dataset.priority || '').toUpperCase();
+    for (const {element, slug} of cards) {
+      const tactics = catalogBySlug.get(slug)?.tactics || [element.dataset.tactic || ''];
+      const selected = (tactic === 'all' || tactics.some(name => name.toLowerCase().replace(/\s+/g, '-') === tactic))
+        && (priority === 'all' || element.dataset.priority === priority)
+        && (!matches || matches.has(slug));
+      element.hidden = !selected;
+      if (selected) visible++;
+    }
 
-      // Get slug from card link
-      const link = card.querySelector('.card-link');
-      const href = link ? link.getAttribute('href') || '' : '';
-      const parts = href.replace(/\/+$/, '').split('/');
-      const slug = parts[parts.length - 1];
+    let researchVisible = 0;
+    const summary = [(visible === cards.length ? String(visible) : visible + ' of ' + cards.length) + ' chokepoints'];
+    for (const {section, cards: groupCards} of researchGroups) {
+      let groupVisible = 0;
+      for (const {element, slug} of groupCards) {
+        element.hidden = Boolean(matches && !matches.has(slug));
+        if (!element.hidden) groupVisible++;
+      }
+      section.hidden = groupVisible === 0;
+      researchVisible += groupVisible;
+      if (groupVisible) {
+        const profile = section.dataset.catalogGroup === 'behavioral-research';
+        const singular = profile ? 'behavioral research profile' : 'infrastructure research entry';
+        const plural = profile ? 'behavioral research profiles' : 'infrastructure research entries';
+        summary.push(groupVisible + ' ' + (groupVisible === 1 ? singular : plural));
+      }
+    }
+    support.hidden = researchVisible === 0;
+    empty.hidden = visible + researchVisible > 0;
+    count.textContent = summary.join(' · ');
+    markChips(tacticChips, tactic);
+    markChips(priorityChips, priority);
 
-      const passesSearch   = allowedSlugs === null || allowedSlugs.has(slug);
-      const passesTactic   = activeTactic   === 'all' || tactic   === activeTactic;
-      const passesPriority = activePriority === 'all' || priority === activePriority;
-
-      const show = passesSearch && passesTactic && passesPriority;
-      card.classList.toggle('hidden', !show);
-      if (show) visible++;
-    });
-
-    const hasResults = visible > 0;
-    noResults.hidden = hasResults;
-    updateCount(visible);
-
-    // Sync URL query string
-    const params = new URLSearchParams();
-    if (searchInput.value)   params.set('q', searchInput.value);
-    if (activeTactic   !== 'all') params.set('tactic',   activeTactic);
-    if (activePriority !== 'all') params.set('priority', activePriority);
-    const qs = params.toString();
-    const newUrl = qs ? `${location.pathname}?${qs}` : location.pathname;
-    history.replaceState(null, '', newUrl);
+    const url = new URL(location.href);
+    for (const [key, value] of [['q', query], ['tactic', tactic], ['priority', priority]]) {
+      if (value && value !== 'all') url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    history.replaceState(null, '', url);
   }
 
-  // ── Search ────────────────────────────────────────────────────────────────
-  let debounceTimer;
-  searchInput.addEventListener('input', () => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      const q = searchInput.value.trim();
-      fuseResults = q.length >= 2 ? fuse.search(q) : null;
-      applyFilters();
-    }, 150);
+  let searchTimer;
+  search.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(render, 150);
   });
-
-  // Keyboard shortcut: press "/" to focus search (unless already in an input)
-  document.addEventListener('keydown', e => {
-    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
-      e.preventDefault();
-      searchInput.focus();
-      searchInput.select();
+  for (const chip of tacticChips) chip.addEventListener('click', () => { tactic = chip.dataset.value; render(); });
+  for (const chip of priorityChips) chip.addEventListener('click', () => { priority = chip.dataset.value; render(); });
+  document.getElementById('clear-search').addEventListener('click', () => {
+    search.value = '';
+    tactic = 'all';
+    priority = 'all';
+    render();
+    search.focus();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === '/' && !document.body.classList.contains('menu-open')
+        && !document.activeElement.matches('input, textarea, [contenteditable], select')) {
+      event.preventDefault();
+      search.focus();
+      search.select();
     }
-    if (e.key === 'Escape' && document.activeElement === searchInput) {
-      searchInput.blur();
-    }
+    if (event.key === 'Escape' && document.activeElement === search) search.blur();
   });
 
-  // ── Filter chips ──────────────────────────────────────────────────────────
-  function setActiveChip(chips, value) {
-    chips.forEach(chip => {
-      const isActive = chip.dataset.value === value;
-      chip.classList.toggle('active', isActive);
-      chip.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-    });
-  }
-
-  tacticChips.forEach(chip => {
-    chip.addEventListener('click', () => {
-      activeTactic = chip.dataset.value;
-      setActiveChip(tacticChips, activeTactic);
-      applyFilters();
-    });
-  });
-
-  priorityChips.forEach(chip => {
-    chip.addEventListener('click', () => {
-      activePriority = chip.dataset.value;
-      setActiveChip(priorityChips, activePriority);
-      applyFilters();
-    });
-  });
-
-  // Clear button (no-results state)
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      fuseResults = null;
-      activeTactic = 'all';
-      activePriority = 'all';
-      setActiveChip(tacticChips, 'all');
-      setActiveChip(priorityChips, 'all');
-      applyFilters();
-    });
-  }
-
-  // ── Restore state from URL ────────────────────────────────────────────────
-  (function restoreFromUrl() {
-    const params = new URLSearchParams(location.search);
-    const q = params.get('q') || '';
-    const tactic   = params.get('tactic')   || 'all';
-    const priority = params.get('priority') || 'all';
-
-    if (q) {
-      searchInput.value = q;
-      fuseResults = q.length >= 2 ? fuse.search(q) : null;
-    }
-    activeTactic   = tactic;
-    activePriority = priority;
-    setActiveChip(tacticChips, tactic);
-    setActiveChip(priorityChips, priority);
-    applyFilters();
-  })();
-
+  render();
+  controls.hidden = false;
 })();

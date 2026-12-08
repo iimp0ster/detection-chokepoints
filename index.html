@@ -4,26 +4,23 @@ title: Detection Chokepoints
 description: "Community resource for detection engineering: derive detection strategies from platform boundaries and the evidence available."
 ---
 
-<section class="hero py-16 px-6 text-center overflow-hidden relative">
-  <div class="max-w-2xl mx-auto relative">
-    <h1 class="hero-title mb-2">Detection Chokepoints</h1>
-    <p class="hero-tagline mb-4">Where would you place the detector?</p>
-    <p class="hero-sub">Trace a route to its target, then decide what your telemetry can establish.</p>
+<section class="research-intro">
+  <div class="catalog-width">
+    <h1>Detection Chokepoints</h1>
+    <p class="research-lead">Where should you place the detector?</p>
+    <p>Choose a platform boundary. See what the available telemetry can establish and where a claim needs more evidence.</p>
+    <div class="research-intro-links">
+      <a href="#catalog-heading">Browse the catalog</a>
+      <a href="{{ '/framework/' | relative_url }}">Learn the framework</a>
+    </div>
   </div>
 </section>
 
-<!-- ── Intro + Badge Legend ──────────────────────────────────────── -->
-<section class="max-w-[1100px] mx-auto px-6 pt-8">
-  <p style="color: var(--text-muted); font-size: 0.95rem; max-width: 720px; line-height: 1.7; margin-bottom: 0.5rem;">
-    Each entry starts with an objective and a map of the platform. Follow the required operations, inspect the observation points and check the limits of each detection claim.
-    <a href="{{ '/framework/' | relative_url }}" style="white-space: nowrap;">Learn the framework &rarr;</a>
-    <a href="#chokepoints-grid">Choose a chokepoint to explore its telemetry.</a>
-  </p>
-
-  <details class="badge-legend">
+<section class="catalog-width catalog-heading-row">
+  <h2 id="catalog-heading">Chokepoint catalog</h2>
+  <details class="badge-legend catalog-badge-guide">
     <summary class="badge-legend-toggle">
-      <span class="badge-legend-icon">?</span>
-      Badge guide
+      Detection labels
     </summary>
     <div class="badge-legend-body">
       <div class="badge-legend-row">
@@ -40,7 +37,7 @@ description: "Community resource for detection engineering: derive detection str
       </div>
       <div class="badge-legend-row">
         <span class="det-rule-badge det-badge-preexec">Pre-Exec</span>
-        <span class="badge-legend-desc">Fires before execution. ETW, web proxy, IOK.</span>
+          <span class="badge-legend-desc">Evaluates a signal before the scoped execution boundary</span>
       </div>
       <div class="badge-legend-row">
         <span class="det-rule-badge det-badge-new">New</span>
@@ -54,10 +51,7 @@ description: "Community resource for detection engineering: derive detection str
   </details>
 </section>
 
-<link rel="stylesheet" href="{{ '/assets/css/catalog-research-profile.css' | relative_url }}" />
-{% include catalog-research-profile-card.html %}
-
-<section class="max-w-[1100px] mx-auto px-6 pt-8" aria-label="Search and filter">
+<section class="catalog-width" id="catalog-controls" aria-label="Search and filter" hidden>
   <div class="mb-4">
     <div class="search-box-wrap relative max-w-[640px]">
       <svg class="search-icon absolute left-3.5 top-1/2 -translate-y-1/2" width="18" height="18"
@@ -68,8 +62,8 @@ description: "Community resource for detection engineering: derive detection str
         type="search"
         id="search-input"
         class="search-box w-full rounded-xl text-base py-3 pl-11 pr-12"
-        placeholder="Search chokepoints, techniques, MITRE IDs…"
-        aria-label="Search chokepoints"
+        placeholder="Search by name, behavior or ATT&CK ID"
+        aria-label="Search chokepoints and research"
         autocomplete="off"
         spellcheck="false"
       />
@@ -95,6 +89,10 @@ description: "Community resource for detection engineering: derive detection str
             data-filter="tactic" data-value="execution">Execution</button>
     <button class="filter-chip rounded-full text-[.8125rem] px-3.5 py-1 cursor-pointer"
             data-filter="tactic" data-value="persistence">Persistence</button>
+    <button class="filter-chip rounded-full text-[.8125rem] px-3.5 py-1 cursor-pointer"
+            data-filter="tactic" data-value="discovery">Discovery</button>
+    <button class="filter-chip rounded-full text-[.8125rem] px-3.5 py-1 cursor-pointer"
+            data-filter="tactic" data-value="command-and-control">Command and Control</button>
   </div>
 
   <div class="filter-row flex flex-wrap items-center gap-2 mb-3"
@@ -113,10 +111,24 @@ description: "Community resource for detection engineering: derive detection str
   </div>
 </section>
 
-<section class="results-meta max-w-[1100px] mx-auto px-6 mt-3 text-[.8125rem] min-h-[1.4rem]"
+{% assign standard_catalog = site.data.catalog_search | where: "catalogRole", "chokepoint" | sort: "detectionPriority" %}
+{% assign behavioral_profiles = site.data.catalog_search | where: "catalogRole", "behavioral-research" %}
+{% assign infrastructure_catalog = site.data.catalog_search | where: "catalogRole", "infrastructure-research" %}
+<section class="results-meta catalog-width mt-3 text-[.8125rem]"
          aria-live="polite" aria-atomic="true">
-  <span id="results-count"></span>
+  <span id="results-count">{{ standard_catalog.size }} chokepoints · {{ behavioral_profiles.size }} behavioral research profile{% if behavioral_profiles.size != 1 %}s{% endif %} · {{ infrastructure_catalog.size }} infrastructure research {% if infrastructure_catalog.size == 1 %}entry{% else %}entries{% endif %}</span>
 </section>
+
+<section id="chokepoints-grid" class="catalog-width catalog-grid"
+         aria-labelledby="catalog-heading">
+  {% for record in standard_catalog %}
+  {% assign cp = site.data.chokepoints | where: "_slug", record.slug | first %}
+  {% include chokepoint-card.html cp=cp record=record %}
+  {% endfor %}
+</section>
+
+<link rel="stylesheet" href="{{ '/assets/css/catalog-research-profile.css' | relative_url }}" />
+{% include catalog-research-profile-card.html profiles=behavioral_profiles infrastructure=infrastructure_catalog %}
 
 {% if site.magic_sword_enabled and site.magic_sword_affiliate_url %}
 <section class="max-w-[1100px] mx-auto px-6 mt-6 mb-1">
@@ -128,7 +140,7 @@ description: "Community resource for detection engineering: derive detection str
       <div class="ms-home-card-body">
         <span class="ms-home-card-label">Prevention &middot; Application Control</span>
         <p class="ms-home-card-text">
-          Detection finds RMM/LOLBAS abuse. Application control stops it pre-execution.
+          Review application control as one preventive placement for approved tools.
           <a href="{{ site.magic_sword_affiliate_url }}"
              target="_blank" rel="noopener sponsored"
              class="ms-home-card-link">
@@ -141,29 +153,18 @@ description: "Community resource for detection engineering: derive detection str
 </section>
 {% endif %}
 
-<main id="chokepoints-grid"
-      class="max-w-[1100px] mx-auto px-6 mt-5 mb-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-      aria-label="Chokepoints">
-  {% if site.data.chokepoints %}
-  {% assign sorted = site.data.chokepoints | sort: "DetectionPriority" %}
-  {% for cp in sorted %}
-    {% include chokepoint-card.html cp=cp %}
-  {% endfor %}
-  {% endif %}
-</main>
-
 <div id="no-results" class="no-results max-w-[1100px] mx-auto px-6 my-12 text-center" hidden>
   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
     <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
     <path d="M8 11h6M11 8v6" transform="rotate(45 11 11)"/>
   </svg>
-  <p class="text-[1.1rem] mt-4 mb-5">No chokepoints match your search.</p>
+  <p class="text-[1.1rem] mt-4 mb-5">No catalog or research results match.</p>
   <button id="clear-search" class="btn-outline rounded text-sm px-5 py-2">Clear filters</button>
 </div>
 
 <script>
   // Pass Jekyll data to JS
-  window.CHOKEPOINTS_DATA = {{ site.data.chokepoints | jsonify | replace: '</', '<\/' }};
+  window.CHOKEPOINTS_DATA = {{ site.data.catalog_search | jsonify | replace: '</', '<\/' }};
   window.SITE_BASEURL = "{{ site.baseurl }}";
 </script>
 <script src="{{ '/assets/js/fuse.min.js' | relative_url }}"></script>

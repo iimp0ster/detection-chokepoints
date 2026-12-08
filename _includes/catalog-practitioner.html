@@ -1,5 +1,6 @@
 {% assign entry = include.entry %}
 {% assign scope_notes = site.data.practitioner_scope[entry._slug] %}
+{% assign practice = site.data.catalog_practice[entry._slug] %}
 <section class="cp-section-card" id="catalog-resources"><h2>Practitioner reference</h2>
 <p>These field notes describe specific examples and collection settings. For route requirements and reviewed rule placements, use the <a href="#attack-chokepoints">derivation</a> and <a href="#detection-strategy">Detection Strategy</a>.</p>
 {% if entry.Prerequisites %}<details data-record="prerequisites"><summary>Prerequisites for the documented examples</summary>
@@ -21,7 +22,7 @@
 <h3>Detection field notes</h3>
 {% if entry.NoStandaloneSigmaRationale %}<p>{{ entry.NoStandaloneSigmaRationale | escape }}</p>{% endif %}
 {% if entry.ValidationContract %}<p><a href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ entry.ValidationContract.File | escape }}">Validation contract</a> · {{ entry.ValidationContract.Description | escape }}</p>{% endif %}
-{% for det in entry.Detections %}{% assign key = "detection-" | append: forloop.index %}{% include catalog-rule-notes.html record=det key=key contents=entry._artifact_content path_fields=fields %}{% endfor %}
+{% for det in entry.Detections %}{% assign key = "detection-" | append: forloop.index %}{% include catalog-rule-notes.html record=det key=key contents=entry._artifact_content path_fields=fields noise_assessment=practice.noise_assessment %}{% endfor %}
 {% if entry.RequiredCorrelation %}<details data-record="correlation"><summary>Backend correlation requirements</summary>
 {% for pair in entry.RequiredCorrelation %}{% assign note = pair[1] %}<p>{{ note.Description | escape }}</p><pre class="logic-block"><code>{{ note.BackendQuery | escape }}</code></pre><p>{{ note.HoneypotEvidence | escape }}</p>{% endfor %}</details>{% endif %}
 {% if entry.EarlyDetections.size > 0 %}<h3>Early-detection field notes</h3>

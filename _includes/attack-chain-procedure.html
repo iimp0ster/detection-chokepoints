@@ -13,7 +13,7 @@
     {% if applicability.catalog %}
       {{ applicability.assessment | capitalize | escape }} ·
       <a href="{{ '/chokepoints/' | append: applicability.catalog | append: '/' | relative_url }}#recent-tradecraft-research">Catalog research</a>
-      {% for mapping in applicability.coordinates %}<span>{{ mapping.relationship | escape }} ({{ mapping.placement | escape }})</span>{% unless forloop.last %}, {% endunless %}{% endfor %}.
+      {% for mapping in applicability.coordinates %}<a href="{{ '/chokepoints/' | append: applicability.catalog | append: '/' | relative_url }}#{{ mapping.placement | escape }}">{{ mapping.relationship | escape }} ({{ mapping.placement | escape }})</a>{% unless forloop.last %}, {% endunless %}{% endfor %}.
     {% else %}
       Unassigned.
     {% endif %}

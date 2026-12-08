@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 from jsonschema import ValidationError
@@ -11,6 +12,7 @@ from jsonschema import ValidationError
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts/terrain_pilot"))
 from model import HERE, load_pilots, project
+from practitioner_inventory import artifact_sources
 
 
 def entry(slug):
@@ -18,6 +20,26 @@ def entry(slug):
 
 
 class TerrainPilotTests(unittest.TestCase):
+    def test_artifact_successor_requires_both_reviewed_digests(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            baseline = root / "baseline"
+            candidate = root / "candidate"
+            baseline.mkdir()
+            candidate.mkdir()
+            rule = "rule.yml"
+            (baseline / rule).write_bytes(b"old")
+            (candidate / rule).write_bytes(b"new")
+            digest = lambda content: sha256(content).hexdigest()
+            accepted = {rule: {"baseline_sha256": digest(b"old"), "successor_sha256": digest(b"new")}}
+            self.assertEqual(artifact_sources(rule, baseline, candidate, {}), (b"old", b"old"))
+            self.assertEqual(artifact_sources(rule, baseline, candidate, accepted), (b"old", b"new"))
+            for key in accepted[rule]:
+                with self.subTest(digest=key):
+                    invalid = {rule: {**accepted[rule], key: digest(b"unknown")}}
+                    with self.assertRaises(AssertionError):
+                        artifact_sources(rule, baseline, candidate, invalid)
+
     def test_complete_set_and_scoped_necessity(self):
         models = load_pilots()
         self.assertEqual(set(models), {f.stem for f in (ROOT / "chokepoints").glob("*/*.yml")} | {"container-escape-variations"})
