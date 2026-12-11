@@ -100,27 +100,26 @@ details[open] > summary { margin-bottom: 0.4rem; }
 {% include trend-study-assets.html navigation=true %}
 <noscript><style>.editorial-study :is(.study-series,.study-chart-hint) { display:none; }</style></noscript>
 {% assign hunts = site.data.masq_infra_hunts.meta %}
-<div class="study-layout editorial-study">
+<div class="study-layout editorial-study study-reading-layout">
   <header class="study-opening" id="overview">
     <p class="study-breadcrumb"><a href="{{ '/trends/' | relative_url }}">Trends</a> / Infrastructure and incident research</p>
-    <div class="study-opening-grid">
-      <div>
-        <h1 id="research-brief-title">Software impersonation infrastructure</h1>
-        <p class="study-deck" id="research-brief" data-research-question="findings">A lookalike software page can send a visitor to a download, a clipboard instruction or a credential form. In the reported Armorsteal case, a genuine Chocolatey install ran alongside the staging of a separate unauthorized component.</p>
-        <p class="study-decision"><strong>For defenders</strong> Verify the download’s origin and follow the resulting activity on the endpoint or in identity logs. A familiar brand or valid signature leaves later behavior unresolved.</p>
-      </div>
-      <dl class="study-scope">
-        <div><dt>Infrastructure hunts</dt><dd>{{ hunts.hunt_count }} reviewed hunts · {{ hunts.date_range }}</dd></div>
-        <div><dt>Incident reporting</dt><dd>ThreatLabz’s Armorsteal analysis, September and early October 2026. Huntress’s counterfeit VPN investigation has a separate scope.</dd></div>
-        <div><dt>Historical records</dt><dd>Weekly domain snapshots and an independent IOC pipeline aggregate.</dd></div>
-      </dl>
-    </div>
+    <h1 id="research-brief-title">Software impersonation infrastructure</h1>
+    <p class="study-deck" id="research-brief" data-research-question="findings">Lookalike software pages can lead to a download, a clipboard instruction or a credential form. Armorsteal staged an unauthorized component alongside a genuine Chocolatey install.</p>
+    <p class="study-decision"><strong>For defenders</strong> Verify the download’s origin and follow the resulting activity on the endpoint or in identity logs.</p>
   </header>
   {% include trend-study-navigation.html entries="distribution|Distribution and lures;reported-cases|Reported cases;framework|Software and identity boundaries;detections|Defensive strategy;research-evidence|Evidence and sources" %}
   <article class="mi-page study-article" aria-label="Software impersonation research">
     <section class="study-chapter" id="distribution" aria-labelledby="masq-distribution">
       <h2 id="masq-distribution" data-trend-question="change">What is changing?</h2>
       <p class="study-lead" data-research-question="delivery">The archived hunts describe different uses of lookalike software pages, including installer delivery, submitted instructions and lookalikes with limited delivery evidence. Two of the {{ hunts.hunt_count }} reviewed hunts recorded confirmed delivery artifacts. The reviewed hunt set does not measure a shift in frequency.</p>
+      <details class="study-disclosure study-collection">
+        <summary>Sources and collection scope</summary>
+        <dl class="study-scope">
+          <div><dt>Infrastructure hunts</dt><dd>{{ hunts.hunt_count }} reviewed hunts · {{ hunts.date_range }}</dd></div>
+          <div><dt>Incident reporting</dt><dd>ThreatLabz’s Armorsteal analysis, September and early October 2026. Huntress’s counterfeit VPN investigation has a separate scope.</dd></div>
+          <div><dt>Historical records</dt><dd>Weekly domain snapshots and an independent IOC pipeline aggregate.</dd></div>
+        </dl>
+      </details>
       <h3 data-trend-question="consistency">What remains behaviorally consistent?</h3>
       <p class="study-prose">The lookalikes present a trusted software identity. A page title, favicon and screenshot may all come from the same response and share one evidence origin. Use the observed installer, browser handoff or form receiver to choose the next source. Operator identity requires its own evidence.</p>
 {% if site.data.masq_infra_hunts.infra_patterns.size > 0 %}
@@ -338,6 +337,9 @@ mshta https://download.version-516.com/claude</code></pre>
     <section class="study-chapter" id="reported-cases" aria-labelledby="masq-cases">
       <h2 id="masq-cases" data-trend-question="procedures">Which downstream procedures are documented?</h2>
       <p class="study-lead" data-research-question="downstream">ThreatLabz linked Chocolatey and Microsoft Activation Scripts lookalikes to Armorsteal. In the analyzed Chocolatey path, the genuine installer ran while a separate unauthorized component was staged. This finding applies to the reviewed sample. <a href="https://www.zscaler.com/blogs/security-research/seo-poisoning-campaign-delivers-new-armorsteal-malware">ThreatLabz’s sample analysis</a></p>
+      <h3 id="package-lineage-and-identity">Package lineage and identity continuity</h3>
+      <p class="study-prose">In a separate intrusion, eSentire reported that a Microsoft-signed bootstrap offered as a snipping tool installed a different Store package, Setup Assistant. Compare the requested product, the retrieved bootstrap and the package recorded by the deployment service on that endpoint. <a href="https://www.esentire.com/blog/vinci-rat-lives-in-the-microsoft-store">eSentire’s package investigation</a></p>
+      <p class="study-prose">In a separate impersonated Teams booking case, Huntress reported a successful Microsoft Authentication Broker sign-in and later activity under the same identity session ID. Qualify the tenant, account, client and session in provider-native records. Verify any claimed downstream change at the workload. These two comparisons leave the Armorsteal and WatchGuard case-specific evidence gaps open. <a href="https://www.huntress.com/blog/crafty-microsoft-teams-booking-flow-disguises-device-code-phishing">Huntress’s Teams booking investigation</a></p>
       {% include trend-investigation.html study="masq" part="workbench" compact=true %}
       <h3>A separate route through a credential form</h3>
       <p class="study-prose">In October 2026, Huntress documented a WatchGuard VPN lookalike whose page offered a legitimate installer and used a separate credential collector. The investigation established the visit and page behavior. The investigated user’s submission remained unconfirmed. <a href="https://www.huntress.com/blog/fake-watchguard-vpn-credential-phishing">Huntress’s investigation</a></p>
@@ -612,14 +614,19 @@ page.url:"/init/tracking.php" AND filename:*.exe</code></pre>
       {% assign last_week = history | last %}
       <p class="study-prose">The archive recorded {{ first_week[1].total_domains }} domains in week {{ first_week[0] }} and {{ last_week[1].total_domains }} in week {{ last_week[0] }}. The final snapshot left {{ last_week[1].lure_types.unknown }} domains unclassified by lure type. More collected domains do not establish more successful deliveries.</p>
       <p class="study-chart-hint">Scroll charts horizontally or open the values table.</p>
-      <div class="study-series" tabindex="0" role="region" aria-label="Weekly domain counts chart"><div id="mi-chart-volume"></div></div>
-      <div class="study-series" tabindex="0" role="region" aria-label="Weekly lure classification chart"><div id="mi-chart-lures"></div></div>
-      <p class="study-caption">Masq Infra weekly snapshots. The first plot counts archived domains, and the second stacks counts for the six largest lure classes across the source weeks. The values table includes all lure classes.</p>
+      <figure class="study-series-figure">
+        <figcaption class="study-caption" id="mi-volume-caption">Archived domains per snapshot · weeks {{ first_week[0] }} to {{ last_week[0] }}.</figcaption>
+        <div class="study-series" tabindex="0" role="region" aria-labelledby="mi-volume-caption"><div id="mi-chart-volume"></div></div>
+      </figure>
+      <figure class="study-series-figure">
+        <figcaption class="study-caption" id="mi-lure-caption">Counts for the six largest lure classes · weeks {{ first_week[0] }} to {{ last_week[0] }}. Each snapshot’s total domain count and all lure classes appear in the values table.</figcaption>
+        <div class="study-series" tabindex="0" role="region" aria-labelledby="mi-lure-caption"><div id="mi-chart-lures"></div></div>
+      </figure>
       <details class="study-disclosure study-values">
         <summary>Weekly domain counts and all lure classifications</summary>
         <div class="study-disclosure-body">
           <div class="trend-table-scroll" tabindex="0" role="region" aria-label="Weekly domain counts and lure classifications">
-            <table class="study-data-table">
+            <table class="study-data-table study-weekly-table">
               <thead><tr><th scope="col">Week</th><th scope="col">Domains</th><th scope="col">Lure counts in the export</th></tr></thead>
               <tbody>
               {% for week in history %}
@@ -777,3 +784,5 @@ if (typeof hljs !== 'undefined') {
   });
 }
 </script>
+
+{% include trend-evidence-relationships.html study="masq" %}

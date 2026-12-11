@@ -1,0 +1,373 @@
+[
+  {
+    "id": "share-encrypt",
+    "label": "Writable share · file changes",
+    "basis": "Modeled route",
+    "view": "session",
+    "host": "Destination file server",
+    "anchor": "Authenticated share session",
+    "context": "Client workload · identity unknown in this model",
+    "resource": "Target share and file opens",
+    "limit": "An existing session has effective write rights. Use the destination to test the file-change claim. The linked reports provide case context; native transaction and lab validation remain unavailable.",
+    "relationship": "remote-file-encryption",
+    "rows": [
+      {
+        "id": "transaction",
+        "family": "File service",
+        "label": "Write request and server result",
+        "basis": "Candidate telemetry",
+        "operation": "Match the SMB request and accepted result to the same file open. The request expresses an operation; the response records the server result.",
+        "attribution": "Join the server, authenticated session and file-open identity. A file path or a timestamp alone leaves the writer unresolved.",
+        "outcome": "A successful write can be ordinary synchronization or an identical-content write. Verify the resulting file independently.",
+        "records": [
+          "ak-web-02",
+          "qi-power-01"
+        ]
+      },
+      {
+        "id": "session",
+        "family": "Identity and session",
+        "label": "Session-to-file join",
+        "basis": "Candidate telemetry",
+        "operation": "Check the session and file-open identifiers around the accepted operation.",
+        "attribution": "Scope the join to the server and file object. Consider a concurrent authorized session or a local workload on the server.",
+        "outcome": "Keep any verified change separate from writer attribution when the join is ambiguous.",
+        "records": [
+          "ak-web-02",
+          "qi-power-01"
+        ]
+      },
+      {
+        "id": "integrity",
+        "family": "Independent resource check",
+        "label": "File content and recovery state",
+        "basis": "Required corroboration",
+        "operation": "Compare independent storage readback or recovery state for the same file object and generation. Identify replacements if a path was reused.",
+        "attribution": "The storage result can identify the changed object. Session attribution still requires the operation-to-object join.",
+        "outcome": "Confirm whether the file changed and whether it is encrypted. Per-file verification is unresolved in the linked public accounts.",
+        "records": [
+          "qi-power-01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "local-encrypt",
+    "label": "Local workload · file changes",
+    "basis": "Modeled route",
+    "view": "endpoint",
+    "host": "Affected Windows endpoint",
+    "anchor": "Local workload with write access",
+    "limit": "An existing workload has effective local write rights. This model tests file change and resulting state separately from execution.",
+    "relationship": "local-encryption",
+    "rows": [
+      {
+        "id": "file-operation",
+        "family": "File activity",
+        "label": "File operation by process instance",
+        "basis": "Candidate telemetry",
+        "operation": "Look for a file operation on the affected host. Process startup provides execution evidence.",
+        "attribution": "Join a specific process instance to the affected file object on that host.",
+        "outcome": "Use separate file-state evidence. The accepted Akira Safe Mode comparison leaves an exact file change unresolved.",
+        "records": [
+          "ak-boot-02"
+        ]
+      },
+      {
+        "id": "file-integrity",
+        "family": "Independent resource check",
+        "label": "Before-and-after file state",
+        "basis": "Required corroboration",
+        "operation": "Use an independent file readback, version or recovery observation for the same object.",
+        "attribution": "Correlate the file effect to the initiating process only with a supported object and operation join.",
+        "outcome": "Assess encryption from resulting state. A filename change or product verdict alone leaves content unresolved.",
+        "records": [
+          "ak-boot-02"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "existing-copy",
+    "label": "External destination · existing data copy",
+    "basis": "Modeled route",
+    "view": "session",
+    "host": "Receiving or storage boundary",
+    "anchor": "Scoped transfer",
+    "context": "Workload with a copy",
+    "resource": "External destination",
+    "limit": "A copy can exist before the scoped route begins. The linked FBI advisory describes an operating pattern across investigations.",
+    "relationship": "theft-extortion",
+    "rows": [
+      {
+        "id": "delivery",
+        "family": "Transfer",
+        "label": "Transfer request and result",
+        "basis": "Candidate telemetry",
+        "operation": "A transfer producer can record a request and its result for a scoped data copy.",
+        "attribution": "Correlate the workload, copy and destination within the same transfer. A demand gives context.",
+        "outcome": "Use receiving-side evidence before treating the copy as delivered.",
+        "records": [
+          "ext-srg-01"
+        ]
+      },
+      {
+        "id": "receipt",
+        "family": "Independent resource check",
+        "label": "Destination receipt",
+        "basis": "Required corroboration",
+        "operation": "Inspect receiving or storage evidence for the actual data scope.",
+        "attribution": "Join the receipt to the scoped transfer before attributing it to a workload.",
+        "outcome": "Verify what arrived. The source describes an operating pattern and leaves specific destination receipt unresolved.",
+        "records": [
+          "ext-srg-01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "preparation",
+    "label": "Akira · stopped protection services",
+    "basis": "Reported optional context",
+    "view": "endpoint",
+    "host": "Affected Windows endpoint",
+    "anchor": "Windows Service Control Manager",
+    "limit": "This reported stop is optional preparation for the scoped ransomware objective. Initiating activity and file outcomes have separate evidence.",
+    "relationship": "protection-state",
+    "edge": "state-stop",
+    "rows": [
+      {
+        "id": "service-state",
+        "family": "Service and protection",
+        "label": "SCM 7036 stopped state",
+        "basis": "Responder-reported event",
+        "operation": "Huntress reported Windows Service Control Manager 7036 stopped-state observations for Bitdefender services.",
+        "attribution": "The state record identifies the affected service. The initiating request and principal remain separate.",
+        "outcome": "The record supports stopped service state. Complete protection loss and file encryption remain separate claims.",
+        "directAnnotations": ["ransomware-service-manipulation--ak-post-01"],
+        "records": [
+          "ak-post-01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ak-web-02/remote-file-encryption",
+    "label": "Akira · webcam and network share",
+    "basis": "Responder reconstruction",
+    "view": "session",
+    "host": "Affected Windows file server",
+    "anchor": "SMB session · principal unreported",
+    "context": "Unmanaged Linux webcam · responder-attributed locker execution",
+    "resource": "Network files on destination server",
+    "limit": "S-RM attributed share activity to a webcam. Host boundaries show the scope of the report. Per-file transactions and independent integrity records are unavailable.",
+    "relationship": "remote-file-encryption",
+    "rows": [
+      {
+        "id": "smb",
+        "family": "Network and file service",
+        "label": "Reported SMB relationship",
+        "basis": "Responder attribution",
+        "operation": "S-RM attributed SMB traffic and related encryption activity to the webcam and affected server.",
+        "attribution": "The public account leaves authenticated principal, the file-open identity and receiving process ancestry unresolved.",
+        "outcome": "The responder reported encrypted network files. To verify a transaction or assign a specific writer, investigate the file service and object state.",
+        "records": [
+          "ak-web-02"
+        ]
+      },
+      {
+        "id": "smb-result",
+        "family": "Independent resource check",
+        "label": "Destination file state",
+        "basis": "Required corroboration",
+        "operation": "Obtain comparable file server or storage observations for the affected file object.",
+        "attribution": "Link any verified modification to a scoped accepted operation before attributing it to the session.",
+        "outcome": "No independent per-file integrity trace is available in the report.",
+        "records": [
+          "ak-web-02"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ak-boot-02/local-encryption",
+    "label": "Akira · Safe Mode process execution",
+    "basis": "Reported endpoint procedure",
+    "view": "endpoint",
+    "host": "Affected Windows endpoint · Safe Mode investigation",
+    "anchor": "akira.exe",
+    "children": [
+      {
+        "label": "Child processes",
+        "relation": "Reported spawn relationship",
+        "note": "Individual process identities and count aren't established in the accepted record."
+      }
+    ],
+    "limit": "Huntress reports process creation, child activity and endpoint records. The projection groups the reported relationships without assigning exact event order.",
+    "relationship": "local-encryption",
+    "rows": [
+      {
+        "id": "process",
+        "family": "Process activity",
+        "label": "Akira process start and child activity",
+        "basis": "Responder-reported observation",
+        "operation": "Huntress reports the Akira process starting and spawning child processes.",
+        "attribution": "The report supports the parent-to-child relationship at a grouped level. Individual child instance IDs and counts are unavailable in the accepted record.",
+        "outcome": "Process creation does not verify any file mutation.",
+        "records": [
+          "ak-boot-02"
+        ]
+      },
+      {
+        "id": "errors",
+        "family": "Host observations",
+        "label": "System 26 memory errors",
+        "basis": "Responder-reported event",
+        "operation": "Huntress reports System 26 memory errors in the same interval as the Akira process activity.",
+        "attribution": "The reported timing gives context. It does not assign each error to a child process or establish the cause of a file outcome.",
+        "outcome": "The memory errors leave file-level encryption unresolved.",
+        "records": [
+          "ak-boot-02"
+        ]
+      },
+      {
+        "id": "quarantine",
+        "family": "Endpoint protection",
+        "label": "Defender quarantine",
+        "basis": "Responder-reported event",
+        "operation": "Huntress reports successful quarantine after return to normal boot.",
+        "attribution": "The product record addresses the binary. An independent file check addresses the affected data.",
+        "outcome": "Quarantine establishes removal by the product. Encryption success or failure for the scoped files remains unverified.",
+        "records": [
+          "ak-boot-02"
+        ]
+      },
+      {
+        "id": "affected-files",
+        "family": "Independent resource check",
+        "label": "Affected file state",
+        "basis": "Required corroboration",
+        "operation": "A file-side inventory or readback would verify state for the scoped objects.",
+        "attribution": "Join file activity to the process instance before attributing a verified file change.",
+        "outcome": "The source offers a probable interpretation and leaves per-file outcome open.",
+        "records": [
+          "ak-boot-02"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ak-post-03/local-encryption",
+    "label": "Akira · execution artifacts",
+    "basis": "Responder reconstruction",
+    "view": "endpoint",
+    "host": "Affected Windows endpoint",
+    "anchor": "Akira locker · reconstruction",
+    "limit": "The report reconstructs execution from surviving artifacts. Process lineage and file-level effects remain unresolved.",
+    "relationship": "local-encryption",
+    "rows": [
+      {
+        "id": "registry",
+        "family": "Registry and shell artifacts",
+        "label": "Registry and Shellbag evidence",
+        "basis": "Responder-reported artifacts",
+        "operation": "The registry and Shellbag artifacts supported the responder reconstruction of local activity.",
+        "attribution": "Combine the artifacts with the locker log for execution context. The report does not establish a registry event generated by this process.",
+        "outcome": "The artifacts leave exact file effects unresolved.",
+        "records": [
+          "ak-post-03"
+        ]
+      },
+      {
+        "id": "locker-log",
+        "family": "Application artifacts",
+        "label": "Locker log and target folder",
+        "basis": "Responder-reported artifacts",
+        "operation": "Huntress used a locker log in reconstructing the execution and target folder activity.",
+        "attribution": "The report leaves the exact command line and process parent unresolved.",
+        "outcome": "Correlate the target with independent file effects and restoration inventory.",
+        "records": [
+          "ak-post-03"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ge-hnt-01/remote-execution",
+    "label": "The Gentlemen · managed process launch",
+    "basis": "Reported endpoint procedure",
+    "view": "endpoint",
+    "host": "Destination Windows endpoint",
+    "anchor": "win.exe · SYSTEM",
+    "parent": {
+      "label": "Configuration Manager Client · CcmExec.exe",
+      "relation": "Reported launch through",
+      "note": "Exact parent-process identifiers and initiating distribution unverified."
+    },
+    "limit": "Huntress describes a destination launch through Configuration Manager Client. The upstream distribution mechanism remains unresolved.",
+    "relationship": "remote-execution",
+    "rows": [
+      {
+        "id": "launch",
+        "family": "Process activity",
+        "label": "Destination execution through CcmExec.exe",
+        "basis": "Responder-reported observation",
+        "operation": "Huntress describes execution of win.exe through the Configuration Manager Client under SYSTEM.",
+        "attribution": "SYSTEM identifies the execution context. The initiating operator and upstream delivery mechanism remain unresolved.",
+        "outcome": "Process execution and per-file outcome are independent checks.",
+        "records": [
+          "ge-hnt-01"
+        ]
+      },
+      {
+        "id": "defender",
+        "family": "Endpoint protection",
+        "label": "Defender 1118 failed remediation",
+        "basis": "Responder-reported event",
+        "operation": "Defender detected the encryptor and recorded a remediation failure. This is separate from the distribution mechanism.",
+        "attribution": "Use the product event for outcome of remediation, and corroborate initiator and execution with endpoint and identity evidence.",
+        "outcome": "The source reports encryption. File-by-file integrity records are unavailable in the accepted evidence.",
+        "records": [
+          "ge-hnt-01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "inc-hnt-01/remote-execution",
+    "label": "INC · task registration on destination",
+    "basis": "Reported endpoint procedure",
+    "view": "endpoint",
+    "host": "Destination Windows endpoints",
+    "anchor": "Task Scheduler · registration",
+    "limit": "Huntress described temporary tasks and additional registrations. Destination process evidence pins execution separately.",
+    "relationship": "remote-execution",
+    "rows": [
+      {
+        "id": "register",
+        "family": "Task Scheduler",
+        "label": "Reported task registrations",
+        "basis": "Responder-reported observation",
+        "operation": "Temporary tasks and additional registrations were reported on destination endpoints.",
+        "attribution": "Correlate the scheduler identity with the registration record. The case does not establish the initial access route.",
+        "outcome": "The registration record supports task creation. An action event and destination process are separate.",
+        "directAnnotations": ["scheduled-task-job-scheduled-task--inc-hnt-01"],
+        "records": [
+          "inc-hnt-01"
+        ]
+      },
+      {
+        "id": "action",
+        "family": "Process activity",
+        "label": "Task action and destination process",
+        "basis": "Required corroboration",
+        "operation": "Seek task-action and process-instance evidence at the destination.",
+        "attribution": "Join the task instance and action to the destination process before claiming this registration led to execution.",
+        "outcome": "The reporter describes task-mediated execution. The evidence for each operation remains distinct.",
+        "records": [
+          "inc-hnt-01"
+        ]
+      }
+    ]
+  }
+]

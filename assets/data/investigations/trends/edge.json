@@ -1,0 +1,103 @@
+{
+  "id": "edge",
+  "title": "Edge exploits",
+  "route": "/trends/edge-exploits/",
+  "question": "What does a decoy request establish, and which production result remains unavailable?",
+  "evidenceLayer": "Measured decoy cohort plus source-qualified boundary projection",
+  "measurements": [
+    {
+      "label": "Major-severity decoy alerts",
+      "value": 90966,
+      "unit": "alerts",
+      "scope": "March 14–April 13 and April 19–October 6, 2026"
+    },
+    {
+      "label": "Latest comparable export",
+      "value": 863,
+      "unit": "usable rows",
+      "scope": "September 6–October 6, 2026; October 6 partial"
+    },
+    {
+      "label": "Separate provenance population",
+      "value": 121454,
+      "unit": "events",
+      "scope": "April–August 2026; distinct selection scope"
+    }
+  ],
+  "gaps": [
+    "April 14–18",
+    "August 17–22",
+    "August 28–September 5",
+    "June 10 row cap",
+    "August 23 row cap"
+  ],
+  "sourceFiles": [
+    "_data/edge_exploits.yml",
+    "_data/edge_exploits_provenance.yml",
+    "_data/trend_tradecraft.json"
+  ],
+  "views": [
+    {
+      "id": "decoy-evidence",
+      "label": "Decoy observation and unresolved production effect",
+      "source": "Defused Cyber export windows and row counts",
+      "groups": [
+        {
+          "id": "decoy",
+          "label": "Observed decoy traffic"
+        },
+        {
+          "id": "production",
+          "label": "Unresolved production outcome"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "request",
+          "label": "Inbound request",
+          "kind": "network",
+          "group": "decoy"
+        },
+        {
+          "id": "decoy",
+          "label": "Defused decoy",
+          "kind": "host",
+          "group": "decoy"
+        },
+        {
+          "id": "production",
+          "label": "Production device",
+          "kind": "host",
+          "group": "production"
+        },
+        {
+          "id": "effect",
+          "label": "Affected resource",
+          "kind": "storage",
+          "group": "production"
+        }
+      ],
+      "edges": [
+        {
+          "id": "decoy-request",
+          "from": "request",
+          "to": "decoy",
+          "label": "Recorded attempt",
+          "state": "reported",
+          "operation": "request_observation",
+          "limit": "The decoy record leaves exploit success, actor attribution and production compromise unverified."
+        },
+        {
+          "id": "production-effect",
+          "from": "production",
+          "to": "effect",
+          "label": "Production outcome",
+          "state": "unresolved",
+          "operation": "downstream_effect",
+          "limit": "A device-scoped native operation and independent resource result are unavailable in this cohort."
+        }
+      ]
+    }
+  ],
+  "conclusion": "Prioritize request and native-operation telemetry at real edge devices. Treat the decoy cohort as measured exposure, not evidence of production acceptance or effect."
+}

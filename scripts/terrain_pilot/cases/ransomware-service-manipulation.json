@@ -1,0 +1,56 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "ransomware-service-manipulation",
+  "scope": "Windows Service Control Manager is a specific stopping mechanism. Terminating a process or observing a stopped state without a prior state does not establish the modeled request and transition.",
+  "sources": {
+    "gentlemen": {
+      "label": "Huntress · The Gentlemen ransomware investigation",
+      "url": "https://www.huntress.com/blog/the-gentlemen-ransomware-defense-evasion-ttps",
+      "revision": "2026-05-21",
+      "locator": "Defender-related attacker activity and endpoint investigation"
+    },
+    "scm": {
+      "label": "Microsoft Learn · Service State Transitions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/services/service-status-transitions",
+      "revision": "Win32 documentation",
+      "locator": "Service State Transitions and the transition diagram"
+    }
+  },
+  "cases": [
+    {
+      "id": "gentlemen-scm-attempt",
+      "label": "The Gentlemen · attempted service manipulation",
+      "kind": "reported",
+      "source": "gentlemen",
+      "window": "May 2026 investigation",
+      "platform": "Windows with Microsoft Defender Antivirus; exact operating-system build unavailable",
+      "startingConditions": "The responder describes service-control intent within the endpoint activity it inspected.",
+      "observation": "Huntress documents a service-stop attempt aimed at the endpoint's Defender service. The supplied report evidence identifies intended control of the service and related activity.",
+      "limit": "The cited attempt does not supply a successful SCM request result joined to a prior running and subsequent stopped state for the same service. It does not establish caller authorization, coverage loss or encryption.",
+      "comparison": "An approved servicing window can produce a stopped state for the same service.",
+      "next": "Compare original service state observations and check request result, same-host service identity and approved work.",
+      "mappings": [
+        {
+          "route": "local-control-1",
+          "relationship": "local-control",
+          "operation": "local-control",
+          "placement": "place-local-control",
+          "claim": "claim-local-control",
+          "grade": "context",
+          "finding": "Endpoint activity supplies an attempt lead. Original SCM acceptance and caller binding remain unavailable."
+        }
+      ],
+      "telemetry": [
+        {
+          "source": "scm",
+          "producer": "Windows Service Control Manager",
+          "event": "Service state reported through SERVICE_STATUS",
+          "fields": "dwCurrentState distinguishes running, pending and stopped; retain host, service instance and observation time separately.",
+          "prerequisites": "Collect an authorized native readback or qualified service-state history.",
+          "join": "Match the same service incarnation and host across the relevant interval; attribute the state to a request only with correlated control evidence.",
+          "limit": "One stopped readback does not establish a transition or caller."
+        }
+      ]
+    }
+  ]
+}

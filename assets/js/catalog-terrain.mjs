@@ -59,25 +59,15 @@ export function artifactApplicability(binding, available) {
   return "Required event family unavailable.";
 }
 
-export function terrainInspector(model, edge, perspective, mode, lenses, context) {
-  const {localCheck, checkAnchor, disclosures} = context;
+export function terrainInspector(model, edge, perspective, mode, lenses, context, applied = []) {
+  const {localCheck, checkAnchor, disclosures, caseRecord, caseGrade} = context;
   const p = edge.placement;
   const operation = model.relationships[edge.id].operation;
-  const parts = [element("p", "behavior-kicker", edge.scope), element("h4", "", edge.label)];
+  const parts = [...applied, element("h4", "", edge.label)];
   const source = model.entities[edge.from].label;
   const sink = model.entities[edge.to].label;
-  const requiredRoutes = model.routes.filter(route => route.required.includes(edge.id));
-  const optionalRoutes = model.routes.filter(route => route.optional.includes(edge.id));
-  if (requiredRoutes.length || optionalRoutes.length) {
-    const use = inspectorSection("Route use");
-    if (requiredRoutes.length) {
-      use.append(element("p", "", "Required on " + requiredRoutes.map(route => route.label).join(", ") + "."));
-    }
-    if (optionalRoutes.length) {
-      use.append(element("p", "", "Optional on " + optionalRoutes.map(route => route.label).join(", ") + "."));
-    }
-    parts.push(use);
-  }
+  const usage = context.routeMembership?.get(edge.id);
+  if (usage) parts.push(inspectorSection("Route use", usage.cloneNode(true)));
   if (perspective === "behavior") {
     parts.push(inspectorSection("What happens here?", element("p", "", source + " → " + edge.label + " → " + sink),
       element("p", "", model.objective.text)));
@@ -111,8 +101,15 @@ export function terrainInspector(model, edge, perspective, mode, lenses, context
   validation.dataset.validationStatus = p.validation.status;
   const detector = inspectorSection("Detector placement", element("p", "", model.markerLabels[p.assessment]),
     validation);
-  if (!p.contracts.length) detector.append(element("p", "", "Artifact unassigned. Select an operational profile when a detector is specified."));
-  for (const binding of p.contracts) {
+  const contracts = caseRecord && (!caseGrade || caseGrade === "context") ? [] : p.contracts;
+  if (caseRecord && p.contracts.length && !contracts.length) {
+    detector.append(element("p", "", "No reviewed artifact applies to the case evidence at this selection. Concept view retains the modeled placement."));
+  } else if (!contracts.length) {
+    detector.append(element("p", "", "Artifact unassigned. Select an operational profile when a detector is specified."));
+  } else if (caseRecord) {
+    detector.append(element("p", "", "The reviewed binding describes the modeled predicate. A case-level match requires the original records and supported field semantics."));
+  }
+  for (const binding of contracts) {
     const id = binding.artifact;
     const a = model.artifacts[id];
     const link = element("a", "", a.profile + " · " + a.path.split("/").pop());

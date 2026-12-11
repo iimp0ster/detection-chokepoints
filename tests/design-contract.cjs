@@ -9,6 +9,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const root = path.resolve(process.argv[2] || '_site');
 const reportOnly = process.argv.includes('--report');
+const extended = process.argv.includes('--extended');
 const screensAt = process.argv.indexOf('--screens');
 const screenDir = screensAt < 0 ? null : path.resolve(process.argv[screensAt + 1]);
 const prefix = '/detection-chokepoints/';
@@ -115,6 +116,37 @@ async function checkCatalogSearch(page) {
   assert.ok(await research.getByRole('link', {name: 'View C2 Service Relationship Correlation'}).isVisible());
 }
 
+async function checkComposition(page, base, width) {
+  await page.goto(base);
+  const search = page.locator('#search-input');
+  await search.waitFor();
+  const searchBox = await search.boundingBox();
+  assert.ok(searchBox.y + searchBox.height <= 900, 'catalog search is visible on entry');
+  if (width <= 640) {
+    const tactic = page.getByRole('button', { name: 'Command and Control', exact: true });
+    await tactic.focus();
+    assert.ok(await tactic.evaluate(element => {
+      const bounds = element.getBoundingClientRect();
+      return element === document.activeElement && bounds.height >= 44 &&
+        bounds.x >= 0 && bounds.right <= innerWidth;
+    }), 'mobile filter remains reachable by keyboard');
+  }
+
+  await page.goto(base + 'framework/');
+  const evidence = page.locator('#evidence-availability');
+  const summary = evidence.locator('summary');
+  await summary.press('Enter');
+  assert.equal(await evidence.evaluate(element => element.open), true);
+  assert.ok(await evidence.getByText(/37 deliveries represented 33 originals/).isVisible());
+
+  await page.goto(base + 'chokepoints/c2-service-relationship-correlation/');
+  const labels = page.locator('#documented-variations .variant-chokepoint-map');
+  assert.equal(await labels.count(), 2);
+  for (const label of await labels.allTextContents()) {
+    assert.ok(label.trim().startsWith('Relationship evidence:'), label);
+  }
+}
+
 async function checkKeyboardMenu(page) {
   const trigger = page.getByRole('button', {name: 'Open menu'});
   await trigger.focus();
@@ -156,14 +188,14 @@ async function checkStaticReferences(browser, base) {
       '17 chokepoints · 1 behavioral research profile · 1 infrastructure research entry');
     assert.ok(await page.locator('[data-catalog-group="infrastructure-research"] a').first().isVisible());
     await page.goto(base + 'framework/');
-    await page.getByText('Catalog relationships in text', {exact: true}).click();
+    await page.getByText('Catalog relationships in text', {exact: true}).press('Enter');
     assert.equal(await page.locator('.framework-graph-reference > ul:first-of-type a').count(), 18);
     assert.ok(await page.locator('#framework-infrastructure-research a[href*="c2-service-relationship-correlation"]').isVisible());
     assert.equal(await page.locator('#graph-container').isVisible(), false);
     await page.goto(base + 'chokepoints/trusted-binary-dll-sideloading/');
     assert.ok(await page.locator('[data-assumption-id]').count() > 0);
     await page.goto(base + 'attack-chains/ransomware/');
-    await page.getByText('Text routes and evidence links', {exact: true}).click();
+    await page.getByText('Text routes and evidence links', {exact: true}).press('Enter');
     assert.ok(await page.getByText('Outcome evidence or gap', {exact: true}).first().isVisible());
     await page.goto(base + 'trends/masq-infra/');
     assert.ok(await page.locator('[data-trend-static]').count() > 0);
@@ -183,7 +215,7 @@ async function check() {
   const catalog = fs.readdirSync(path.join(root, 'chokepoints'), {withFileTypes: true})
     .filter(file => file.isDirectory()).map(file => 'chokepoints/' + file.name + '/');
   try {
-    for (const width of [1440, 768, 390]) {
+    for (const width of extended ? [1440, 1024, 768, 390, 320] : [1440, 768, 390]) {
       for (const theme of ['dark', 'light']) {
         const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, reducedMotion: 'reduce' });
         await context.addInitScript(theme => localStorage.setItem('dc-theme', theme), theme);
@@ -207,6 +239,22 @@ async function check() {
           }
           if (!reportOnly && route === 'trends/edge-exploits/' && cachedAssets.has(chartUrl)) {
             assert.ok(reading.chartFamily?.includes('JetBrains Mono'), label + ' canvas chart font');
+          }
+          if (extended && !reportOnly && route === 'trends/masq-infra/') {
+            const chart = page.locator('#mi-chart-lures svg');
+            await chart.waitFor();
+            const chartKey = await chart.evaluate(svg => {
+              const week = [...svg.querySelectorAll('text')].filter(node => /^\d{4}-\d{2}$/.test(node.textContent));
+              const legend = [...svg.querySelectorAll('.mi-series-legend text')];
+              return {
+                weeks: week.length, classes: legend.length,
+                weekBottom: Math.max(...week.map(node => node.getBoundingClientRect().bottom)),
+                legendTop: Math.min(...legend.map(node => node.getBoundingClientRect().top))
+              };
+            });
+            assert.equal(chartKey.weeks, 4, label + ' distinct week labels');
+            assert.equal(chartKey.classes, 6, label + ' distinct lure-class labels');
+            assert.ok(chartKey.legendTop > chartKey.weekBottom, label + ' chart legend clears week labels');
           }
           if (screenDir && representativeScreens.has(label)) await page.screenshot({path:path.join(screenDir,label+'.png'), animations:'disabled'});
           if (name === 'catalog') {
@@ -239,6 +287,7 @@ async function check() {
           await checkCatalogSearch(page);
           if (width <= 900) await checkKeyboardMenu(page);
           if (cachedAssets.has(d3Url)) await checkFrameworkGraph(page, base);
+          if (extended) await checkComposition(page, base, width);
         }
         await context.close();
       }

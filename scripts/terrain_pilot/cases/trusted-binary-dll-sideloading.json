@@ -1,0 +1,66 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "trusted-binary-dll-sideloading",
+  "scope": "Inspect the reported Windows process-to-image mapping. The observation can be common to the startup and runtime alternatives without identifying which loader request occurred.",
+  "sources": {
+    "unit42": {
+      "label": "Unit 42 HazyBeacon investigation",
+      "url": "https://unit42.paloaltonetworks.com/windows-backdoor-for-novel-c2-communication/",
+      "revision": "Published 2025; cluster tracked since late 2024",
+      "locator": "Backdoor Through the Side Door, Figure 2"
+    },
+    "sysmon": {
+      "label": "Microsoft Sysmon event documentation",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "revision": "Sysmon documentation checked 2026-12-08",
+      "locator": "Event ID 7, Image loaded"
+    }
+  },
+  "cases": [
+    {
+      "id": "hazybeacon-module-map",
+      "label": "Unit 42 HazyBeacon module mapping",
+      "kind": "reported",
+      "source": "unit42",
+      "window": "CL-STA-1020, reporting tracks the cluster since late 2024; specific load time unpublished",
+      "platform": "Windows endpoint; Windows service triggered the trusted process",
+      "startingConditions": "The endpoint was compromised. Unit 42 identified the service-triggered process and the replacement library.",
+      "observation": "Unit 42 reports that the Windows executable mscorsvw.exe loaded the replacement mscorsvc.dll. Its source figure identifies the process-to-image relationship.",
+      "limit": "The report does not give an original Sysmon Event 7 or the exact loader request and search decisions. The reported mapping alone does not validate either downloadable predicate.",
+      "comparison": "Normal servicing can map a similarly named vendor library. Compare the observed image identity and software baseline for the same application build.",
+      "next": "Collect the module load and verify process instance, module identity and expected path or signer. Treat loader request and downstream execution as independent questions.",
+      "mappings": [
+        {
+          "route": "imports",
+          "relationship": "module-map",
+          "operation": "map",
+          "placement": "place-module-map",
+          "claim": "claim-module-map",
+          "grade": "reported",
+          "finding": "The report supports the common process-to-image mapping. This highlight does not identify the startup route."
+        },
+        {
+          "route": "dynamic",
+          "relationship": "module-map",
+          "operation": "map",
+          "placement": "place-module-map",
+          "claim": "claim-module-map",
+          "grade": "reported",
+          "finding": "The report supports the common process-to-image mapping. This highlight does not identify a runtime library request."
+        }
+      ],
+      "telemetry": [
+        {
+          "source": "sysmon",
+          "producer": "Microsoft Sysmon",
+          "event": "Event 7 Image loaded",
+          "fields": "Process and module images; image hash; signature information",
+          "prerequisites": "Enable and scope image-load collection. Verify hash policy and the signature fields emitted by the deployed configuration.",
+          "join": "Join host and process instance to the module image and hash. Establish expected module identity from an independent application baseline.",
+          "limit": "Platform-documented candidate telemetry. A map and signature lead do not alone establish malicious execution.",
+          "surface": "sysmon-image"
+        }
+      ]
+    }
+  ]
+}

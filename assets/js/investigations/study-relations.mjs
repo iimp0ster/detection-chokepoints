@@ -1,0 +1,7 @@
+export const studyRelations = {
+  "reported-start":["Reported start","operation","Start"],"store-target":["Store targeting","resource","Targets"],"archive-stage":["Archive staging","operation","Stages"],"identity-result":["Identity decision","identity","Decision"],
+  "host-authentication":["Host authentication","identity","Accepts"],"host-file-write":["Host file write","operation","Stages"],"admission-result":["Admission decision","control","Returns"],"policy-state":["Policy state change","control","Changes"],"host-execution":["Host execution","operation","Starts"],"resource-assessment":["Independent assessment","resource","Assesses"],
+  "management-authentication":["Management authentication","identity","Accepts"],"management-console":["Console request","network","Requests"],"cluster-execution":["Reported host execution","operation","Starts"],"impact-assessment":["Impact assessment","resource","Reports"],
+  "directory-definition":["Policy definition","control","Defines"],"directory-assignment":["Directory assignment","control","Assigns"],"policy-content":["Policy content operation","operation","Stages"],"policy-application":["Client policy processing","control","Applies"],"endpoint-effect":["Endpoint effect","resource","Observes"],
+  "cloud-signin":["Identity acceptance","identity","Accepts"],"directory-operation":["Directory operation","control","Changes"],"workload-operation":["Workload operation","resource","Operates"]
+};

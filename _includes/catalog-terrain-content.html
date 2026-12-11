@@ -5,27 +5,31 @@
 {% assign check_id = include.prefix | append: "local-evidence-check" %}
 {% assign local_check = practice.local_check %}
 {% assign focus_placement = m.relationships[m.focus].placement %}
-<link rel="stylesheet" href="{{ '/assets/css/catalog-practice.css' | relative_url }}" />
-<section class="cp-section-card" id="objective">
-  {% if practice.catalog_role == "infrastructure-research" %}<h2>Research Scope</h2>
-  <p class="catalog-research-purpose">Investigate service relationships and verify which evidence supports each part of the claim.</p>
-  {% else %}<h2>Adversary Objective</h2>{% endif %}
-  <p>{{ m.objective.text | escape }}</p>
-</section>
+{% assign evidence_guidance_slugs = 'remote-execution-tools,clickfix-techniques,c2-service-relationship-correlation,ransomware-service-manipulation' | split: ',' %}
+{% assign evidence_guidance_id = nil %}
+{% if evidence_guidance_slugs contains m.slug %}{% assign evidence_guidance_id = 'catalog-claim-guidance' %}{% endif %}
 {% include catalog-terrain-map.html model=m %}
 <section class="cp-section-card" id="{{ include.prefix }}attack-chokepoints"><h2>{% if practice.classification %}Modeled Communication Routes{% else %}Chokepoint Derivation{% endif %}</h2>
-{% for r in m.routes %}<div class="pilot-route"><h3>{{ r.label | escape }}</h3><p>{{ r.context | escape }}</p><ol>{% for id in r.required %}{% assign e = m.relationships[id] %}<li>{{ m.entities[e.from].label | escape }} → {{ e.bridge | escape }} → {{ m.entities[e.to].label | escape }}</li>{% endfor %}</ol>
+{% for r in m.routes %}<details class="pilot-route catalog-route-detail"><summary>{{ r.label | escape }}</summary><p>{{ r.context | escape }}</p><ol>{% for id in r.required %}{% assign e = m.relationships[id] %}<li>{{ m.entities[e.from].label | escape }} → {{ e.bridge | escape }} → {{ m.entities[e.to].label | escape }}</li>{% endfor %}</ol>
 {% for h in r.handoffs %}<p>{{ h.reason | escape }}</p>{% endfor %}
-{% for id in r.optional %}<p>Optional anchor · {{ m.relationships[id].bridge | escape }}</p>{% endfor %}</div>{% endfor %}
+{% for id in r.optional %}<p>Optional anchor · {{ m.relationships[id].bridge | escape }}</p>{% endfor %}</details>{% endfor %}
 {% for id in m.commonOperations %}<p>Required operation across these routes · {{ m.operations[id].interfaces | escape }}</p>{% endfor %}
 {% for members in m.collectiveCuts %}
   <p><strong>{% if practice.classification %}Modeled route boundaries{% else %}Collective chokepoint{% endif %}.</strong> Each modeled route crosses at least one of these relationships: {{ members | join: " or " | escape }}. Removing any member leaves a modeled route uncovered.</p>
 {% endfor %}
 </section>
-<section class="cp-section-card" id="{{ include.prefix }}variations"><h2>Adversary Tradecraft</h2><p>{{ m.tradecraft[0] | escape }}
-{% assign ref = m.tradecraft[1] %}<a href="{{ m.refs[ref][1] | escape }}">{{ m.refs[ref][0] | escape }}</a></p></section>
-{% include catalog-lens.html model=m slug=m.slug instance=include.lens_instance practice_id=practice_id local_check=local_check check_id=check_id disclosures=catalog_disclosures %}
-<section class="cp-section-card" id="{{ include.prefix }}detection-strategy"><h2>Detection Strategy</h2><p>Select a boundary to see which claim a detector could support and which evidence it would need.</p>
+<section class="cp-section-card" id="{{ include.prefix }}variations">
+  <h2>{% if include.entry.Variations %}Documented Variations{% else %}Tradecraft Context{% endif %}</h2>
+  <p>{{ m.tradecraft[0] | escape }}
+    {% assign ref = m.tradecraft[1] %}<a href="{{ m.refs[ref][1] | escape }}">{{ m.refs[ref][0] | escape }}</a>
+  </p>
+  {% if include.entry.Variations %}{% include catalog-variations.html entry=include.entry practice=practice applied=m.appliedEvidence %}{% endif %}
+  {% if include.observed_content %}<p><a href="#terrain-lens">Inspect the modeled routes in the Terrain Lens</a> · <a href="#validation">View model references</a></p>{% endif %}
+</section>
+{{ include.observed_content }}
+{% include catalog-lens.html model=m slug=m.slug instance=include.lens_instance practice_id=practice_id local_check=local_check check_id=check_id disclosures=catalog_disclosures evidence_guidance_id=evidence_guidance_id %}
+<section class="cp-section-card" id="{{ include.prefix }}detection-strategy"><h2>Detection Strategy</h2>
+{% if evidence_guidance_id %}{% include catalog-claim-guidance.html slug=m.slug %}{% endif %}
 
 {% if practice %}
 <details class="research-field-notes catalog-practice-panel" id="{{ practice_id | escape }}" open>
@@ -80,4 +84,28 @@
 <ul><li><strong>Research</strong> collects a broad baseline and tests hypotheses.</li><li><strong>Hunt</strong> selects relationships for investigation using local context.</li><li><strong>Analyst</strong> prioritizes triage when testing and local tuning support it.</li></ul></section>
 <section class="cp-section-card" id="validation"><h2>Validation and Evidence</h2><p>Platform documentation supports the route model. Operational performance and minimum sufficient telemetry remain unmeasured for these modeled placements.</p><ul>{% for pair in m.refs %}<li><a href="{{ pair[1][1] | escape }}">{{ pair[1][0] | escape }}</a></li>{% endfor %}</ul>
 {% if m.slug == 'container-escape-variations' and include.offline %}<p><a href="https://iimp0ster.github.io/detection-chokepoints/chokepoints/container-escape-variations/#interactive-chokepoint-exercise">Detailed Container Escape exercise</a></p>{% endif %}
-<p><a href="https://github.com/iimp0ster/detection-chokepoints/tree/9cd9c930dcd70b4cf2748d93eb591146bbb0f805">Source catalog at the accepted PR #223 baseline</a></p></section>
+<p><a href="https://github.com/iimp0ster/detection-chokepoints/tree/9cd9c930dcd70b4cf2748d93eb591146bbb0f805">Source catalog at the accepted PR #223 baseline</a></p>
+{% if include.entry %}
+  {% assign entry = include.entry %}
+  <div class="catalog-metadata">
+    <p class="cp-hero-byline">
+      By {{ entry.Author | escape }} &middot; Updated {{ entry.LastUpdated | escape }}
+      &middot; <a href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ entry._source_path | escape }}"
+                  target="_blank" rel="noopener">View source YAML</a>
+    </p>
+    {% unless practice.catalog_role == 'infrastructure-research' %}
+    <details class="catalog-route-detail">
+      <summary>Catalog ratings and ATT&amp;CK associations</summary>
+      <div class="cp-hero-badges">
+        {% for tactic in entry.Tactics %}<span class="badge tactic-badge">{{ tactic | escape }}</span>{% endfor %}
+        {% unless practice.attack_mapping.variant %}
+          {% for mid in entry.MitreIds %}<a class="badge mitre-badge" href="https://attack.mitre.org/techniques/{{ mid | replace: '.', '/' | escape }}/" target="_blank" rel="noopener">{{ mid | escape }}</a>{% endfor %}
+        {% endunless %}
+        <span class="badge diff-badge">Detection difficulty: {{ entry.DetectionDifficulty | escape }}</span>
+        <span class="badge prev-badge">Prevalence: {{ entry.ThreatPrevalence | escape }}</span>
+      </div>
+    </details>
+    {% endunless %}
+  </div>
+{% endif %}
+</section>

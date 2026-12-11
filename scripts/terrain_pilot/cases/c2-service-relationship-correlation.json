@@ -1,0 +1,46 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "c2-service-relationship-correlation",
+  "scope": "Infrastructure Research distinguishes an observed communication relationship from candidate service identity, operator attribution and malicious control. Optional fingerprints support discovery.",
+  "sources": {
+    "silentpush": {
+      "label": "Silent Push CountLoader investigation",
+      "url": "https://www.silentpush.com/blog/countloader/",
+      "revision": "Published 2025-09-18",
+      "locator": "Fingerprint discussion and August 2025 observation window"
+    },
+    "rfc": {
+      "label": "IETF RFC 9110, HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110",
+      "revision": "RFC 9110, 2022-06",
+      "locator": "3.7 Intermediaries; 15 Status Codes"
+    }
+  },
+  "cases": [
+    {
+      "id": "countloader-composite-discovery",
+      "label": "CountLoader composite infrastructure discovery",
+      "kind": "reported",
+      "source": "silentpush",
+      "window": "Publicly described observations through August 2025",
+      "platform": "Public HTTPS service and scan observation",
+      "startingConditions": "Silent Push had scan and sample-derived observations for an already suspected service cluster.",
+      "observation": "The investigators combined distinct response and certificate-derived features to discover additional candidate service endpoints.",
+      "limit": "The discovery fingerprints are optional service traits. This card has no qualified endpoint-to-service transaction or matched client-to-proxy and proxy-to-service observations.",
+      "comparison": "Unrelated or legitimate services can share network attributes. Compare independent evidence of service ownership or use before adding attribution.",
+      "next": "Preserve origin and observation window for scans. Look for the exact scoped transaction in an independent endpoint or proxy observation before associating the service with use or control.",
+      "mappings": [],
+      "telemetry": [
+        {
+          "source": "rfc",
+          "producer": "HTTP endpoint or explicit forwarding proxy, when instrumented",
+          "event": "HTTP transaction visibility",
+          "fields": "Method; response status; producer-local transaction identity where exported",
+          "prerequisites": "Collect telemetry at the relevant endpoint or trusted proxy and know which communication leg is recorded.",
+          "join": "Join distinct client and upstream legs on a verified transaction relation if both exist. Preserve provenance when forwarding one record.",
+          "limit": "The standard establishes protocol semantics, outside any logging schema. A scan response describes the scan exchange only."
+        }
+      ]
+    }
+  ]
+}
