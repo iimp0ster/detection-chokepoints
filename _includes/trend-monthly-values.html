@@ -9,7 +9,7 @@
       <tbody>
       {% for row in include.rows %}
         <tr><th scope="row">{{ row.month | escape }}{% if row.month == include.partial_month %} (partial){% endif %}</th>
-        {% for column in monthly_columns %}{% assign item = column | split: ':' %}<td>{{ row[item[0]] | escape }}</td>{% endfor %}
+        {% for column in monthly_columns %}{% assign item = column | split: ':' %}{% assign key = item[0] %}<td>{{ row[key] | escape }}</td>{% endfor %}
         </tr>
       {% endfor %}
       </tbody>

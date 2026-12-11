@@ -9,7 +9,7 @@
         </tr></thead>
         <tbody>
           {% for row in include.rows %}
-          <tr>{% for column in evidence_columns %}{% assign item = column | split: ":" %}<td>{{ row[item[0]] | default: "—" | escape }}</td>{% endfor %}</tr>
+          <tr>{% for column in evidence_columns %}{% assign item = column | split: ":" %}{% assign key = item[0] %}<td>{{ row[key] | default: "—" | escape }}</td>{% endfor %}</tr>
           {% endfor %}
         </tbody>
       </table>
