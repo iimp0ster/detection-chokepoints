@@ -103,7 +103,7 @@ html[data-theme="light"] .research-investigation{--bg:#f5f7fa;--surface:#fff;--s
   .study-investigation-controls select { max-width: 100%; }
 }
 
-body:has(.research-investigation[data-ready="true"])::after { z-index: 1; }
+body:has(.research-investigation[data-ready="true"], [data-catalog-lens][data-catalog-ready="true"])::after { z-index: 1; }
 .research-investigation[data-ready="true"] { position: relative; z-index: 2; text-shadow: none; }
 .research-investigation .relationship-choice { display: grid; gap: .2rem; text-align: left; }
 .research-investigation .replay-controls > div:first-child { display: grid; gap: .2rem; }
