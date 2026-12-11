@@ -286,8 +286,8 @@ function mount(root) {
     if (!link || !new URL(link.href).pathname.includes("/chokepoints/")) return;
     history.replaceState({...history.state, ransomwareInvestigation:{context:profile.id, observation}}, "");
   });
-  const context = profiles.get(parameters.get("context") || saved?.context);
-  draw(context || profiles.values().next().value, parameters.get("observation") || saved?.observation);
+  const context = profiles.get(saved?.context || parameters.get("context"));
+  draw(context || profiles.values().next().value, saved?.observation || parameters.get("observation"));
   if (context) {
     const supporting = workbench.closest("[data-supporting-investigation]");
     if (supporting) supporting.open = true;
