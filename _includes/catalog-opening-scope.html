@@ -19,4 +19,5 @@
     <p>{{ limit | escape }}</p>
   </div>
 </section>
-<a class="cp-back-pill catalog-primary-action" href="#{{ include.action_anchor | default: 'interactive-chokepoint-exercise' | escape }}">{{ include.action_text | default: 'Inspect evidence' | escape }} &darr;</a>
+{% if terrain.slug == "c2-service-relationship-correlation" %}<a class="cp-back-pill catalog-primary-action" href="#infrastructure-relationships" data-study-reference>Compare infrastructure relationships &darr;</a>
+{% else %}<a class="cp-back-pill catalog-primary-action" href="#{{ include.action_anchor | default: 'interactive-chokepoint-exercise' | escape }}">{{ include.action_text | default: 'Inspect evidence' | escape }} &darr;</a>{% endif %}

@@ -746,6 +746,7 @@ export function mountCatalogLens(root, model) {
   }
   const perspectives = find("[data-catalog-perspective]");
   caseEvidence?.addEventListener("click", () => {
+    state.workspaceMode = "evidence";
     perspectives.value = "telemetry";
     perspectives.dispatchEvent(new Event("change"));
     inspectEvidence();

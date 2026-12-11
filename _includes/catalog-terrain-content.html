@@ -86,7 +86,9 @@
 <p>{{ binding.provider | escape }} {{ binding.prerequisite | escape }}</p><p>Selection · {{ binding.predicate | escape }}</p><p>Required fields · {{ binding.fields | join: ", " | escape }}</p>
 <p>{{ binding.externalCorrelation | escape }}</p>{% for alt in binding.alternativeSurfaces %}<p>{{ m.surfaces[alt].label | escape }} requires translation and verification of predicate semantics.</p>{% endfor %}</details><details><summary>Artifact identity</summary><p>Sigma ID · {{ a.nativeId | escape }}</p><p>Source revision · {{ a.revision | escape }}</p><p>SHA-256 · {{ a.digests | last | escape }}</p></details>
 {% for disclosure in placement_disclosures %}{% if disclosure.artifact == id %}{% include catalog-assumption.html record=disclosure %}{% endif %}{% endfor %}
-{% else %}<p>Artifact unassigned.</p>{% endfor %}</details>{% endfor %}
+{% else %}<p>Artifact unassigned.</p>{% endfor %}
+{% include catalog-playbook-links.html model=m edge=e %}
+</details>{% endfor %}
 {% if m.inventory.size > 0 %}<details id="artifact-inventory"><summary>Catalog rule downloads</summary>
 <p>Placement follows the reviewed predicate for a named relationship. Other catalog files are available for inspection. {{ m.inventoryNote | escape }}</p>
 <ul>{% for item in m.inventory %}<li><a href="https://github.com/iimp0ster/detection-chokepoints/blob/main/{{ item.path | escape }}">{{ item.path | escape }}</a> · <a download href="https://github.com/iimp0ster/detection-chokepoints/raw/main/{{ item.path | escape }}">Download</a> · {% if item.mapped %}Reviewed binding above{% else %}Placement unassigned{% endif %}</li>{% endfor %}</ul></details>{% endif %}</section>

@@ -112,7 +112,7 @@
     </details>
     <p class="ce-sr" role="status" aria-atomic="true" data-catalog-announcement></p>
   </div>
-  {% if model.format == "catalog-lens/terrain-pilot" %}{% include catalog-playbook-links.html model=model %}{% endif %}
+  {% if model.format == "catalog-lens/terrain-pilot" %}{% for edge in model.edges %}{% include catalog-playbook-links.html model=model edge=edge template=true %}{% endfor %}{% endif %}
   {% if model.appliedEvidence %}{% include catalog-applied-evidence.html evidence=model.appliedEvidence projection=model.telemetryProjection %}{% endif %}
   <div data-catalog-fallback>
     {% if model.lessons %}<details><summary>Learn · Questions and explanations</summary>

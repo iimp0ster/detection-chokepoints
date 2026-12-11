@@ -1,24 +1,23 @@
 {% assign model = include.model %}
+{% assign relation = include.edge %}
 {% assign annotations = site.data.catalog_recent_research.pages[model.slug] %}
-{% for relation in model.edges %}
-  {% capture links %}
-    {% for item in annotations %}
-      {% assign study = site.data.attack_chains[item.evidence.study] %}
-      {% if study and item.evidence.edition == study.manifest.current and item.assessment != 'unresolved' %}
-        {% assign matches = item.relationships | where: 'relationship', relation.id | where: 'placement', relation.placement.id | where: 'claim', relation.placement.claimId | where: 'operation', model.relationships[relation.id].operation %}
-        {% if matches.size > 0 %}
-          <li>{{ item.assessment | capitalize | escape }} ·
-            <a href="{{ study.manifest.permalink | append: '#evidence-' | append: item.evidence.id | relative_url }}" data-study-reference>{{ item.title | escape }}</a>.
-            <a href="{{ study.manifest.permalink | append: '#shared-playbook' | relative_url }}" data-study-reference>Shared adversary playbook</a>
-          </li>
-        {% endif %}
+{% capture links %}
+  {% for item in annotations %}
+    {% assign study = site.data.attack_chains[item.evidence.study] %}
+    {% if study and item.evidence.edition == study.manifest.current and item.assessment != 'unresolved' %}
+      {% assign matches = item.relationships | where: 'relationship', relation.id | where: 'placement', relation.placement.id | where: 'claim', relation.placement.claimId | where: 'operation', model.relationships[relation.id].operation %}
+      {% if matches.size > 0 %}
+        <li>{{ item.assessment | capitalize | escape }} ·
+          <a href="{{ study.manifest.permalink | append: '#evidence-' | append: item.evidence.id | relative_url }}" data-study-reference>{{ item.title | escape }}</a>.
+          <a href="{{ study.manifest.permalink | append: '#shared-playbook' | relative_url }}" data-study-reference>Shared adversary playbook</a>
+        </li>
       {% endif %}
-    {% endfor %}
-  {% endcapture %}
-  {% assign source_links = links | strip %}
-  {% if source_links != '' %}
-    <template data-playbook-origin="{{ relation.id | escape }}">
-      <section aria-label="Comparative study source evidence"><h4>From the Attack Chains studies</h4><ul>{{ source_links }}</ul></section>
-    </template>
-  {% endif %}
-{% endfor %}
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign source_links = links | strip %}
+{% if source_links != '' %}
+  {% if include.template %}<template data-playbook-origin="{{ relation.id | escape }}">{% endif %}
+  <section aria-label="Comparative study source evidence"><h4>From the Attack Chains studies</h4><ul>{{ source_links }}</ul></section>
+  {% if include.template %}</template>{% endif %}
+{% endif %}
