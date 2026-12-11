@@ -108,8 +108,8 @@ body:has(.research-investigation[data-ready="true"])::after { z-index: 1; }
 .research-investigation .relationship-choice { display: grid; gap: .2rem; text-align: left; }
 .research-investigation .replay-controls > div:first-child { display: grid; gap: .2rem; }
 
-/* The Lens hover transform forms a stacking context around its compact canvas. */
-[data-catalog-lens]:has(.research-investigation[open][data-ready="true"]) {
+/* The Lens hover transform forms a stacking context around its primary investigation. */
+[data-catalog-lens][data-catalog-ready="true"] {
   position: relative;
   z-index: 2;
 }
