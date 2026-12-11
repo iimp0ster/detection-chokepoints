@@ -302,11 +302,13 @@ function renderComponent(component, graphWidth, mobile, options, renderedNodes, 
   section.dataset.componentStart = component.edges[0].index
   section.append(element('h4', 'behavior-component-title', component.group.heading))
   const body = element('div', 'behavior-component-body')
-  const compact = mobile && lensCompact && !terrainTraversal ? compactLinearPositions(component, graphWidth) : null
+  const sparseReport = component.group.id.startsWith('reported-native:') && component.nodes.length === 2 && component.edges.length === 1
+  const compact = (mobile || sparseReport) && lensCompact && !terrainTraversal
+    ? compactLinearPositions(component, graphWidth) : null
   if (compact) section.classList.add('lens-compact-linear')
   const layout = compact || layeredPositions(component, graphWidth, mobile, tree,
     relationshipTargets && graphWidth < 410, lensCompact, terrainTraversal)
-  if (options.terrainSpacing) {
+  if (options.terrainSpacing && !sparseReport) {
     // Give long relationship labels independent room between the same entity boxes.
     for (const box of layout.positions.values()) box.y = box.y * 1.8 + 48
     layout.height = layout.height * 1.8 + 72

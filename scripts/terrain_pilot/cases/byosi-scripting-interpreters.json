@@ -1,0 +1,46 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "byosi-scripting-interpreters",
+  "scope": "The two CPython routes model script arguments and standard input. Runtime initialization can evaluate separate content without either modeled source interface.",
+  "sources": {
+    "infoguard": {
+      "label": "InfoGuard Labs VIPERTUNNEL investigation",
+      "url": "https://labs.infoguard.ch/posts/slithering_through_the_noise/",
+      "revision": "Published 2026-04-09",
+      "locator": "Introduction and Analysis of the discovered script artifact"
+    },
+    "sysmon": {
+      "label": "Microsoft Sysmon event documentation",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "revision": "Sysmon documentation checked 2026-12-08",
+      "locator": "Event ID 1, Process creation"
+    }
+  },
+  "cases": [
+    {
+      "id": "vipertunnel-python-startup-context",
+      "label": "VIPERTUNNEL Python startup investigation",
+      "kind": "reported",
+      "source": "infoguard",
+      "window": "April 2026 publication, one DragonForce response engagement",
+      "platform": "Windows Python executable and its local library directory",
+      "startingConditions": "Incident responders inspected collected Autoruns data, a scheduled task and the related interpreter directory.",
+      "observation": "InfoGuard found a task configured to launch a Windows Python executable without a supplied script argument. Examination of collected files identified startup-loaded Python code.",
+      "limit": "The task record and sample capability do not establish a specific runtime event or a standard-input or named-script invocation. The modeled alternatives remain unhighlighted.",
+      "comparison": "Approved Python applications also load startup modules. Verify package provenance, launch purpose and expected runtime paths.",
+      "next": "Identify the exact launched process and recorded input mechanism. Collect scoped runtime evidence and an independent outcome if execution or effect matters to the investigation.",
+      "mappings": [],
+      "telemetry": [
+        {
+          "source": "sysmon",
+          "producer": "Microsoft Sysmon",
+          "event": "Event 1 Process creation",
+          "fields": "Image; CommandLine; ProcessGuid; parent process context",
+          "prerequisites": "Enable the process event and retain command-line and instance identity for the target host.",
+          "join": "Join process instance and host to separately qualified runtime or file observations when available.",
+          "limit": "Documented candidate event. The source configuration is not a raw Sysmon event, and an image launch alone does not show what the interpreter evaluated."
+        }
+      ]
+    }
+  ]
+}

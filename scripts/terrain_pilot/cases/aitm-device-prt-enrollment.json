@@ -1,0 +1,52 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "aitm-device-prt-enrollment",
+  "scope": "A tenant device record and PRT use are separate questions. The case illustrates an ability outside the two modeled native sign-in prompt initiators.",
+  "sources": {
+    "elastic": {
+      "label": "Elastic Security Labs Tycoon 2FA analysis",
+      "url": "https://www.elastic.co/security-labs/threat-command/tycoon-2fa-aitm-detection-engineering",
+      "revision": "Published 2026-05-26",
+      "locator": "Device-PRT persistence; Detection nuances, Microsoft; Microsoft persistence detection"
+    },
+    "audit": {
+      "label": "Microsoft Entra audit activity reference",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities",
+      "revision": "Microsoft Learn living reference checked 2026-12-08",
+      "locator": "Device Registration Service, Register device"
+    },
+    "device": {
+      "label": "Microsoft Entra device audit guidance",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/devices/manage-device-identities#audit-logs",
+      "revision": "Microsoft Learn living reference checked 2026-12-08",
+      "locator": "Audit logs, device creation and actor/target fields"
+    }
+  },
+  "cases": [
+    {
+      "id": "tycoon-entra-drs-case",
+      "label": "Elastic Tycoon Entra device registration",
+      "kind": "reported",
+      "source": "elastic",
+      "window": "May 2026 report; case-specific original tenant record not supplied",
+      "platform": "Microsoft Entra Device Registration Service and directory",
+      "startingConditions": "The authors analyze a kit with access to tokens for a targeted Entra tenant. The kit initiates the reported registration, rather than ordinary account setup or an application prompt.",
+      "observation": "Elastic describes the Device Registration Service creating a tenant device object in its kit investigation. It discusses later PRT behavior as a separate decision and notes the visibility limits of token minting.",
+      "limit": "No modeled account setup or app-prompt route is attested by this report. A successful directory event does not itself document token minting, later access, or malicious intent.",
+      "comparison": "Normal device provisioning also creates directory device records. Compare with managed enrollment inventory and approved registration context.",
+      "next": "Verify the tenant, initiator, target device identity, registration result and independently visible object state. Seek separate sign-in or workload evidence when investigating later access.",
+      "mappings": [],
+      "telemetry": [
+        {
+          "source": "audit",
+          "producer": "Microsoft Entra Device Registration Service audit",
+          "event": "Register device activity",
+          "fields": "Initiator; target device; result; occurrence time",
+          "prerequisites": "Collect the proper Entra audit activity with appropriate tenant retention, and verify field coverage from the actual export.",
+          "join": "Join tenant and target registration identifier to directory inventory. Keep sign-in session identity separate unless supported by original records.",
+          "limit": "Platform-documented event family. The source does not provide the original tenant record, and creation does not verify PRT issuance."
+        }
+      ]
+    }
+  ]
+}

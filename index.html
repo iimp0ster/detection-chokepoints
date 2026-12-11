@@ -4,13 +4,15 @@ title: Detection Chokepoints
 description: "Community resource for detection engineering: derive detection strategies from platform boundaries and the evidence available."
 ---
 
-<section class="research-intro">
+<section class="research-intro catalog-opening">
   <div class="catalog-width">
-    <h1>Detection Chokepoints</h1>
-    <p class="research-lead">Where should you place the detector?</p>
-    <p>Choose a platform boundary. See what the available telemetry can establish and where a claim needs more evidence.</p>
+    <div>
+      <h1>Detection Chokepoints</h1>
+      <p class="research-lead">Choose where to detect a behavior.</p>
+      <p>Start with a platform boundary and see what its telemetry can establish.</p>
+    </div>
     <div class="research-intro-links">
-      <a href="#catalog-heading">Browse the catalog</a>
+      <a href="#catalog-heading">Find a chokepoint</a>
       <a href="{{ '/framework/' | relative_url }}">Learn the framework</a>
     </div>
   </div>
@@ -52,7 +54,7 @@ description: "Community resource for detection engineering: derive detection str
 </section>
 
 <section class="catalog-width" id="catalog-controls" aria-label="Search and filter" hidden>
-  <div class="mb-4">
+  <div class="catalog-search-row">
     <div class="search-box-wrap relative max-w-[640px]">
       <svg class="search-icon absolute left-3.5 top-1/2 -translate-y-1/2" width="18" height="18"
            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -72,7 +74,7 @@ description: "Community resource for detection engineering: derive detection str
     </div>
   </div>
 
-  <div class="filter-row flex flex-wrap items-center gap-2 mb-3"
+  <div class="filter-row catalog-filter-row flex flex-wrap items-center gap-2 mb-3"
        role="group" aria-label="Filter by tactic">
     <span class="filter-label text-xs font-semibold uppercase tracking-[.06em] min-w-[4.5rem]">Tactic</span>
     <button class="filter-chip active rounded-full text-[.8125rem] px-3.5 py-1 cursor-pointer"
@@ -95,7 +97,7 @@ description: "Community resource for detection engineering: derive detection str
             data-filter="tactic" data-value="command-and-control">Command and Control</button>
   </div>
 
-  <div class="filter-row flex flex-wrap items-center gap-2 mb-3"
+  <div class="filter-row catalog-filter-row flex flex-wrap items-center gap-2 mb-3"
        role="group" aria-label="Filter by priority">
     <span class="filter-label text-xs font-semibold uppercase tracking-[.06em] min-w-[4.5rem]">Priority</span>
     <button class="filter-chip active rounded-full text-[.8125rem] px-3.5 py-1 cursor-pointer"

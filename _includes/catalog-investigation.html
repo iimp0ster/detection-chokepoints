@@ -1,0 +1,19 @@
+<link rel="stylesheet" href="{{ '/assets/css/research-investigation.css' | relative_url }}">
+<details class="research-investigation" data-catalog-investigation>
+  <summary class="investigation-heading"><strong>Compact relationship view</strong></summary>
+  <div class="catalog-status">
+    <span data-catalog-adoption-provenance></span>
+    <strong data-catalog-adoption-finding></strong>
+  </div>
+  <div class="catalog-composition">
+    <section class="catalog-graph-panel" aria-label="Qualified behavior graph"><div data-catalog-adoption-graph></div></section>
+    <section class="catalog-evidence-panel" aria-label="Candidate telemetry">
+      <h3>Candidate telemetry</h3><div class="catalog-evidence-list" data-catalog-adoption-evidence></div>
+    </section>
+    <aside class="catalog-inspector" data-catalog-adoption-inspector aria-live="polite"></aside>
+  </div>
+  {% assign illustrated = "trusted-binary-dll-sideloading,edr-bypass-techniques,aws-credential-permission-enumeration" | split: "," %}
+  {% if illustrated contains include.slug %}
+    <p><a href="{{ '/assets/img/investigations/' | append: include.slug | append: '.svg' | relative_url }}">Open the relationship illustration</a></p>
+  {% endif %}
+</details>

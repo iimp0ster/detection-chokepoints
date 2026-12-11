@@ -1,32 +1,31 @@
 <link rel="stylesheet" href="{{ '/assets/css/catalog-research-profile.css' | relative_url }}" />
+{% assign terrain = site.data.catalog_terrain_generated[page.exercise_profile] %}
 {% assign exercise_model = site.data.chokepoint_exercises_generated[page.exercise_profile] %}
 {% if exercise_model %}{% assign exercise_anchor = 'interactive-chokepoint-exercise' %}{% endif %}
-<div class="cp-page-wrap catalog-research-profile">
+{% assign profile_sections = content | split: '<!-- catalog-profile-detection -->' %}
+{% assign observation_sections = nil %}
+{% assign detection_sections = content %}
+{% if terrain and profile_sections.size == 2 %}
+  {% assign observation_sections = profile_sections[0] %}
+  {% assign detection_sections = profile_sections[1] %}
+{% endif %}
+<div class="cp-page-wrap catalog-reading catalog-research-profile">
   <header class="cp-hero" id="overview">
     <div class="cp-hero-inner max-w-[1100px] mx-auto px-6">
       <div class="cp-hero-top">
         <a href="{{ '/' | relative_url }}" class="cp-back-pill">&larr; All Chokepoints</a>
         <span class="cp-maturity mat-research">{{ page.profile_maturity | escape }}</span>
-      </div>
-      <h1 class="cp-hero-title">{{ page.title | escape }}</h1>
-      <p class="cp-hero-constant">{{ page.scope_note | escape }}</p>
-      <div class="cp-hero-badges">
-        {% for technique in page.mitre_ids %}
-        <a class="badge mitre-badge" href="https://attack.mitre.org/techniques/{{ technique | replace: '.', '/' | escape }}/">{{ technique | escape }} Escape to Host</a>
-        {% endfor %}
         <span class="badge tactic-badge">Behavioral Research</span>
       </div>
-      <p class="cp-hero-desc">{{ page.threat_summary | escape }}
-        <a href="{{ page.threat_source | escape }}">{{ page.threat_source_label | escape }}</a>
-      </p>
-      <nav class="research-profile-actions" aria-label="Explore this entry">
-        {% if exercise_anchor %}
-        <a class="cp-back-pill" href="#{{ exercise_anchor }}">Start the interactive exercise</a>
-        {% elsif page.explorer_url %}
-        <a class="cp-back-pill" href="{{ page.explorer_url | relative_url }}">Open the Lens Explorer</a>
-        {% endif %}
-        {% if page.research_url %}<a class="cp-back-pill" href="{{ page.research_url | relative_url }}">Read the research study</a>{% endif %}
-      </nav>
+      <h1 class="cp-hero-title">{{ page.title | escape }}</h1>
+      {% if terrain %}
+        {% include catalog-opening-scope.html model=terrain action_anchor=exercise_anchor action_text="Start the interactive exercise" %}
+        <a class="cp-back-pill catalog-secondary-action" href="#digital-terrain">Terrain map &darr;</a>
+      {% elsif page.explorer_url %}
+        <p class="cp-hero-constant">{{ page.scope_note | escape }}</p>
+        <a class="cp-back-pill catalog-primary-action" href="{{ page.explorer_url | relative_url }}">Open the Lens Explorer</a>
+      {% endif %}
+      {% if page.research_url %}<a class="cp-back-pill catalog-primary-action" href="{{ page.research_url | relative_url }}">Read the research study</a>{% endif %}
     </div>
   </header>
 
@@ -37,16 +36,15 @@
   <div class="chokepoint-layout max-w-[1100px] mx-auto px-6 pt-8 pb-20">
 {% include chokepoint-sidebar.html research=true entry=exercises exercise_anchor=exercise_anchor replay_title=exercise_replay_title %}
     <article class="chokepoint-content ac-prose">
-      {% assign terrain = site.data.catalog_terrain_generated[page.exercise_profile] %}
-      {% if terrain %}{% include catalog-terrain-content.html model=terrain prefix="terrain-" lens_instance="terrain-lens" %}{% endif %}
-      {%- assign content_sections = content | split: '<!-- defensive-coverage -->' -%}
+      {% if terrain %}{% include catalog-terrain-content.html model=terrain prefix="terrain-" lens_instance="terrain-lens" observed_content=observation_sections %}{% endif %}
+      {%- assign content_sections = detection_sections | split: '<!-- defensive-coverage -->' -%}
       {%- if content_sections.size == 2 -%}
       {{ content_sections[0] }}
       {%- assign coverage_slug = page.permalink | split: '/' | last -%}
       {%- include defensive-coverage.html slug=coverage_slug -%}
       {{ content_sections[1] }}
       {%- else -%}
-      {{ content }}
+      {{ detection_sections }}
       {%- endif -%}
       {% if exercises %}
       {% include chokepoint-log-samples.html entry=exercises guide=site.data.container_escape_tradecraft rules=site.data.container_escape_sigma.rules %}

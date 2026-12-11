@@ -1,0 +1,161 @@
+{
+  "id": "c2",
+  "title": "C2 Infrastructure Research",
+  "route": "/chokepoints/c2-service-relationship-correlation/",
+  "question": "Which communication leg is observed, and what remains unknown about service role and attribution?",
+  "evidenceLayer": "Modeled HTTP semantics plus separate reported composite discovery",
+  "measurements": [
+    {
+      "label": "Catalog role",
+      "value": "Infrastructure Research",
+      "unit": "not a behavioral chokepoint"
+    },
+    {
+      "label": "Reviewed detector bindings",
+      "value": 0,
+      "unit": "bindings"
+    },
+    {
+      "label": "MED status",
+      "value": "proposed",
+      "unit": "validation unverified"
+    }
+  ],
+  "gaps": [
+    "CountLoader fingerprints are optional traits.",
+    "The reported case has no qualified endpoint transaction or matched proxy legs.",
+    "Service role, maliciousness, attribution and current activity require separate evidence."
+  ],
+  "sourceFiles": [
+    "scripts/terrain_pilot/entries/c2-service-relationship-correlation.json",
+    "scripts/terrain_pilot/cases/c2-service-relationship-correlation.json"
+  ],
+  "views": [
+    {
+      "id": "direct-1",
+      "label": "Direct egress",
+      "source": "RFC 9110 · no case mapping",
+      "groups": [
+        {
+          "id": "endpoint",
+          "label": "Endpoint scope"
+        },
+        {
+          "id": "service",
+          "label": "Remote service scope"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "client",
+          "label": "Endpoint application",
+          "kind": "process",
+          "group": "endpoint"
+        },
+        {
+          "id": "service",
+          "label": "HTTP service",
+          "kind": "network",
+          "group": "service"
+        }
+      ],
+      "edges": [
+        {
+          "id": "direct",
+          "from": "client",
+          "to": "service",
+          "label": "Direct HTTP request",
+          "state": "modeled",
+          "operation": "direct",
+          "limit": "A transaction observation does not establish remote-control semantics, service ownership or attribution."
+        }
+      ]
+    },
+    {
+      "id": "proxy-request-2",
+      "label": "Forward proxy",
+      "source": "RFC 9110 · no case mapping",
+      "groups": [
+        {
+          "id": "endpoint",
+          "label": "Endpoint scope"
+        },
+        {
+          "id": "proxy",
+          "label": "Proxy scope"
+        },
+        {
+          "id": "service",
+          "label": "Remote service scope"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "client",
+          "label": "Endpoint application",
+          "kind": "process",
+          "group": "endpoint"
+        },
+        {
+          "id": "proxy",
+          "label": "Forward proxy",
+          "kind": "boundary",
+          "group": "proxy"
+        },
+        {
+          "id": "service",
+          "label": "HTTP service",
+          "kind": "network",
+          "group": "service"
+        }
+      ],
+      "edges": [
+        {
+          "id": "proxy-request",
+          "from": "client",
+          "to": "proxy",
+          "label": "Client-to-proxy request",
+          "state": "modeled",
+          "operation": "proxy-request",
+          "limit": "This leg establishes only the accepted client transaction at the intermediary."
+        },
+        {
+          "id": "forward",
+          "from": "proxy",
+          "to": "service",
+          "label": "Proxy-to-service request",
+          "state": "modeled",
+          "operation": "forward",
+          "limit": "Join the legs only on a verified transaction relation and preserve original provenance."
+        }
+      ]
+    },
+    {
+      "id": "countloader-composite-discovery",
+      "label": "CountLoader composite discovery",
+      "source": "Silent Push; published September 18, 2025; observations through August 2025",
+      "groups": [
+        {
+          "id": "research",
+          "label": "Reported infrastructure research"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "scan",
+          "label": "Scan and sample-derived observations",
+          "kind": "network",
+          "group": "research"
+        },
+        {
+          "id": "candidates",
+          "label": "Candidate service endpoints",
+          "kind": "cloud",
+          "group": "research"
+        }
+      ],
+      "edges": []
+    }
+  ],
+  "conclusion": "Use infrastructure features for corroboration and discovery. Confirm the exact communication leg, service role and attribution with independent evidence before escalating the claim."
+}

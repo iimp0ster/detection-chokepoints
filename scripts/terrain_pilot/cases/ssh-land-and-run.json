@@ -1,0 +1,57 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "ssh-land-and-run",
+  "scope": "In this Linux model the staged file must become executable input after SSH. SSH activity or submitted shell text alone leaves execution unconfirmed. ESXi is separate terrain.",
+  "sources": {
+    "fortinet": {
+      "label": "FortiGuard Labs · C0XMO Gafgyt variant",
+      "url": "https://www.fortinet.com/blog/threat-research/inside-cross-platform-propagation-of-new-gafgyt-variant-c0xmo",
+      "revision": "2026 report, discovery in March",
+      "locator": "Scanner and worker analysis"
+    },
+    "audit": {
+      "label": "Red Hat · RHEL Audit System Reference",
+      "url": "https://api.access.redhat.com/articles/4409591",
+      "revision": "RHEL Audit System Reference",
+      "locator": "Record Types and Reference Tables for audit fields"
+    }
+  },
+  "cases": [
+    {
+      "id": "fortiguard-gafgyt-linux-sample",
+      "label": "C0XMO · SSH deployment capability in sample",
+      "kind": "sample",
+      "source": "fortinet",
+      "window": "FortiGuard reports March 2026 discovery",
+      "platform": "Cross-platform Gafgyt sample, including Linux targets",
+      "startingConditions": "The report analyzes the sample's distinct credential-based and other network paths.",
+      "observation": "FortiGuard documents a sample branch that can attempt deployment after an SSH login. The analysis identifies capability, with no target-host Linux execution record for a named SSH session in the cited section.",
+      "limit": "The detector cannot infer which file executed, whether the peer host accepted the operation or whether an outcome occurred. Other access paths have different starting conditions.",
+      "comparison": "Approved file transfer followed by maintenance execution can have the same host-side execution shape.",
+      "next": "Use the target original to establish successful execution and file identity, then join to a qualified SSH session.",
+      "mappings": [
+        {
+          "route": "image-1",
+          "relationship": "image",
+          "operation": "image",
+          "placement": "place-image",
+          "claim": "claim-image",
+          "grade": "context",
+          "finding": "The sample supports an SSH deployment lead. Compare a target exec result before asserting the route was traversed."
+        }
+      ],
+      "telemetry": [
+        {
+          "source": "audit",
+          "producer": "Linux kernel Audit with auditd collection",
+          "event": "EXECVE and associated SYSCALL records",
+          "fields": "Audit serial; SYSCALL success, exe, pid, ppid, auid, ses when present.",
+          "prerequisites": "Enable matching audit coverage on the target; preserve original event boundaries and session metadata.",
+          "join": "Join records by audit event identity and then device, boot and session. Corroborate the image identity and staging separately.",
+          "limit": "Arguments or a recorded login alone do not establish successful execution of the same staged file.",
+          "surface": "linux-audit-exec"
+        }
+      ]
+    }
+  ]
+}

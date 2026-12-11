@@ -22,8 +22,8 @@
         "label": "Change files through a share",
         "objective": "Verify encryption of selected files",
         "starting": "An existing share session has effective write rights.",
-        "limitation": "Responder attribution and share access checks leave completed write transactions and file integrity unresolved.",
-        "resourceCheck": "At the file server, match the authenticated share session to its file operations. Compare independent file-integrity evidence before confirming encryption.",
+        "limitation": "This route is modeled. Responders attributed share-side changes, and the proposed native validation has yet to run.",
+        "resourceCheck": "Compare independent file server or storage observations for the same file object and generation. When a path points to a replacement, establish which object replaced the original.",
         "compareWith": "local-encrypt",
         "nodes": [
           {
@@ -64,8 +64,8 @@
               "ak-web-02",
               "qi-power-01"
             ],
-            "observation": "Share and file audit",
-            "result": "Investigators attributed file changes. Transactions were unavailable."
+            "observation": "Native file-service request and accepted result for the authenticated session and specific file open",
+            "result": "The exact accepted result can establish what the server completed on that open. An identical-content write or ordinary synchronization can produce a successful result. The cited responders attributed file changes, with individual transactions unavailable for review."
           },
           {
             "id": "verify-share-encryption",
@@ -79,7 +79,7 @@
               "qi-power-01"
             ],
             "observation": "Independent storage state",
-            "result": "Independent confirmation at the resource remains unavailable."
+            "result": "Use observed content or recovery state to assess encryption. If another authorized session could have written the file, keep the verified change separate from writer attribution. Compare the local-files route if a workload on the file server could account for the change. The cited evidence leaves independent confirmation unresolved."
           }
         ]
       },

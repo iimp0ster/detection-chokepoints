@@ -1,0 +1,66 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "clickfix-techniques",
+  "scope": "Compare prompt delivery, interpreter evaluation and downstream effect. A report about Windows Terminal can support evaluation without establishing whether that interpreter was already running on a named endpoint.",
+  "sources": {
+    "terminal": {
+      "label": "Microsoft Threat Intelligence · TerminalFix",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/08/28/terminalfix-campaign-deploys-reverse-tunnel-through-multistage-intrusion/",
+      "revision": "2026-08-28",
+      "locator": "Introduction and activity overview"
+    },
+    "powershell": {
+      "label": "Microsoft PowerShell logging reference",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging?view=powershell-5.1",
+      "revision": "Windows PowerShell 5.1 documentation",
+      "locator": "Viewing the PowerShell event log entries on Windows"
+    }
+  },
+  "cases": [
+    {
+      "id": "terminalfix-microsoft-2026",
+      "label": "Microsoft TerminalFix campaign",
+      "kind": "reported",
+      "source": "terminal",
+      "window": "2026 campaign reported August 28",
+      "platform": "Windows Terminal or PowerShell on Windows; exact incident builds unavailable",
+      "startingConditions": "The campaign presented a deceptive browser prompt directing the user to a Windows interpreter.",
+      "observation": "Microsoft reports user-submitted input executed through PowerShell in the campaign. The publication connects the interaction and runtime at report level.",
+      "limit": "The cited passage does not identify the process lifetime or original records needed to distinguish launch and existing-session routes. It does not bind this population to the historical ClickGrab archive.",
+      "comparison": "Normal helpdesk activity can generate interactive PowerShell records; compare approved activity and user context.",
+      "next": "Compare source-time interpreter observations with the same device, user, session and resource evidence.",
+      "mappings": [
+        {
+          "route": "launch-1",
+          "relationship": "evaluate",
+          "operation": "evaluate",
+          "placement": "place-evaluate",
+          "claim": "claim-evaluate",
+          "grade": "context",
+          "finding": "Evaluated input is reported at campaign scope. The starting lifetime of a named interpreter is unresolved."
+        },
+        {
+          "route": "existing-2",
+          "relationship": "evaluate",
+          "operation": "evaluate",
+          "placement": "place-evaluate",
+          "claim": "claim-evaluate",
+          "grade": "context",
+          "finding": "The same report informs evaluation, with no separate original proving the already-running route on a specific host."
+        }
+      ],
+      "telemetry": [
+        {
+          "source": "powershell",
+          "producer": "Microsoft-Windows-PowerShell",
+          "event": "Operational event 4104, script block logging",
+          "fields": "Event ID, Computer and event time; script block content only within authorized handling.",
+          "prerequisites": "Use the Windows PowerShell 5.1 channel on an enabled, compatible collector. PowerShell 7 uses different provider details.",
+          "join": "Qualify the interpreter and user session before joining a browser or terminal interaction; correlate the resource effect independently.",
+          "limit": "A processed script block does not independently prove the user pasted it or that a downstream action completed.",
+          "surface": "runtime-evaluation"
+        }
+      ]
+    }
+  ]
+}
