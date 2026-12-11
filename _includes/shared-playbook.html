@@ -61,7 +61,7 @@
     <details class="study-disclosure playbook-route" id="playbook-route-{{ route.id | escape }}"{% if forloop.index <= 2 %} open{% endif %}>
       <summary>{{ route.label | escape }}</summary>
       <div class="study-disclosure-body">
-        <p>{{ route.starting | escape }} {{ route.limitation | escape }}</p>
+        <p><strong>Objective</strong> · {{ route.objective | escape | remove_last: "." }}. {{ route.starting | escape }} {{ route.limitation | escape }}</p>
         <ul>
           {% for edge in route.edges %}
           {% assign from = route.nodes | where: 'id', edge.from | first %}
@@ -72,6 +72,7 @@
           </li>
           {% endfor %}
         </ul>
+        <p><strong>Verify at the resource</strong> · {{ route.resourceCheck | escape }}</p>
         <p><a href="#route-{{ route.id | escape }}" data-study-reference>Read the complete route evidence</a></p>
       </div>
     </details>

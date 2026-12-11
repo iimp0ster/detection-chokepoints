@@ -19,10 +19,20 @@ document.addEventListener("click", event => {
   const url = new URL(link.href);
   if (url.origin === location.origin && url.pathname === location.pathname) {
     // Keep the normal fragment navigation and its history entry.
-    reveal(url.hash,{focus:true});
+    reveal(url.hash);
+    requestAnimationFrame(() => {
+      if (location.hash === url.hash) reveal(url.hash,{focus:true});
+    });
   }
 });
 
-window.addEventListener("hashchange", () => reveal(location.hash));
-window.addEventListener("pageshow", () => reveal(location.hash));
-reveal(location.hash,{focus:/^#(?:place-|playbook-)/.test(location.hash)});
+function restoreReference() {
+  const hash = location.hash;
+  requestAnimationFrame(() => {
+    if (location.hash === hash) reveal(hash,{focus:/^#(?:place-|playbook-)/.test(hash)});
+  });
+}
+
+window.addEventListener("hashchange", restoreReference);
+window.addEventListener("pageshow", restoreReference);
+reveal(location.hash);

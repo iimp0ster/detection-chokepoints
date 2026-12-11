@@ -152,7 +152,9 @@ function mount(root) {
   const groups = new Map();
   const controls = new Map();
   const parameters = new URL(location.href).searchParams;
+  const saved = history.state?.ransomwareInvestigation;
   let profile;
+  let observation;
 
   for (const view of profiles.values()) {
     if (!groups.has(view.group)) {
@@ -216,6 +218,7 @@ function mount(root) {
   }
 
   function applySelection(row, fromBoard = false) {
+    observation = row.id;
     const button = controls.get(row.id);
     for (const [id, control] of controls) control.setAttribute("aria-pressed", String(id === row.id));
     heading.textContent = row.label;
@@ -278,7 +281,17 @@ function mount(root) {
 
   chooser.addEventListener("change", () => draw(profiles.get(chooser.value)));
   workbench.querySelector('a[href="#ttp-overlap-title"]').addEventListener("click", () => openEvidence("#ttp-overlap-title"));
-  draw(profiles.get(parameters.get("context")) || profiles.values().next().value, parameters.get("observation"));
+  inspector.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (!link || !new URL(link.href).pathname.includes("/chokepoints/")) return;
+    history.replaceState({...history.state, ransomwareInvestigation:{context:profile.id, observation}}, "");
+  });
+  const context = profiles.get(parameters.get("context") || saved?.context);
+  draw(context || profiles.values().next().value, parameters.get("observation") || saved?.observation);
+  if (context) {
+    const supporting = workbench.closest("[data-supporting-investigation]");
+    if (supporting) supporting.open = true;
+  }
   mountPresentation(workbench);
   workbench.hidden = false;
 }
