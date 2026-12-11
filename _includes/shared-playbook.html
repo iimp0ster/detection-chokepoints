@@ -81,10 +81,10 @@
   <h2 id="playbook-defend-heading">Where defenders should look</h2>
   <p>{{ include.defense | escape }} Reuse is one signal for choosing what to investigate. Check route necessity, evidence sufficiency and telemetry availability for the specific claim. Coverage, noise and cost are unmeasured here.</p>
   {% capture placements %}
-    {% for catalog in site.data.catalog_recent_research.pages %}
+    {% for catalog in site.data.catalog_recent_research.pages %}{% assign catalog_slug = catalog[0] %}
       {% for item in catalog[1] %}
         {% if item.evidence.study == study and item.evidence.edition == current.id and item.assessment == 'direct' %}
-          {% for mapping in item.relationships %}{% include playbook-catalog-pivot.html item=item slug=catalog[0] mapping=mapping %}{% endfor %}
+          {% for mapping in item.relationships %}{% include playbook-catalog-pivot.html item=item slug=catalog_slug mapping=mapping %}{% endfor %}
         {% endif %}
       {% endfor %}
     {% endfor %}

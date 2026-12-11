@@ -42,11 +42,11 @@
           {% assign cited_routes = route_refs | strip %}
           {% if cited_routes != '' %}<details><summary>Where this record is cited in route comparisons</summary><ul>{{ cited_routes }}</ul></details>{% endif %}
           {% capture pivots %}
-            {% for catalog in site.data.catalog_recent_research.pages %}
+            {% for catalog in site.data.catalog_recent_research.pages %}{% assign catalog_slug = catalog[0] %}
               {% for item in catalog[1] %}
                 {% if item.evidence.study == include.study and item.evidence.edition == current.id and item.evidence.id == record.id %}
                   {% if item.relationships.size > 0 %}
-                    {% for mapping in item.relationships %}{% include playbook-catalog-pivot.html item=item slug=catalog[0] mapping=mapping technique=technique.id record=record %}{% endfor %}
+                    {% for mapping in item.relationships %}{% include playbook-catalog-pivot.html item=item slug=catalog_slug mapping=mapping technique=technique.id record=record %}{% endfor %}
                   {% else %}
                     <li>{{ item.assessment | capitalize | escape }} · {{ item.title | escape }}. No scoped placement is assigned.</li>
                   {% endif %}
