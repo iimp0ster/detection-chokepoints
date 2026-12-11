@@ -6,6 +6,16 @@
   margin-block: .75rem 1rem;
 }
 
+.playbook-matrix-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.playbook-matrix-scroll:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 .playbook-matrix td, .playbook-matrix th {
   padding: .4rem .55rem;
 }

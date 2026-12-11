@@ -19,7 +19,7 @@
   <p><strong>Archived subject-level reuse · {{ historical.id | escape }} edition.</strong>
     {{ matrix.groups.size }} named subjects in this comparison. {{ historical.observationWindow | escape | remove_last: "." }}.
     Reuse helps prioritize what to investigate. Each row counts documented subjects in this corpus. Unknown means the archive does not document membership. The table has no common incident denominator or sequence.</p>
-  <div class="trend-table-scroll" role="region" aria-label="Documented technique overlap by subject" tabindex="0">
+  <div class="playbook-matrix-scroll" role="region" aria-label="Documented technique overlap by subject" tabindex="0">
     <table class="study-data-table playbook-matrix">
       <thead><tr><th scope="col">Technique</th><th scope="col">Documented</th>
         {% for subject in matrix.groups %}<th scope="col">{{ subject.name | escape }}</th>{% endfor %}
