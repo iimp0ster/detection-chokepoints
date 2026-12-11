@@ -2,13 +2,16 @@
 {% assign lesson = site.data.attack_chain_learning[include.study] %}
 
 <section class="study-chapter terrain-study behavior-workbench lens-graph-workbench{% if lesson %} chain-learning{% endif %}" id="terrain-traversal" aria-labelledby="terrain-heading" data-terrain-study="{{ terrain | jsonify | escape }}"{% if lesson %} data-learning="{{ lesson | jsonify | escape }}" data-catalog-root="{{ '/chokepoints/' | relative_url }}"{% endif %}{% if include.study == "ransomware" %} data-chain-investigation="{{ site.data.ransomware_investigation | jsonify | escape }}"{% endif %}>
+  {% if include.playbook %}<h2 id="terrain-heading">Reported cases and route evidence</h2>
+  <details class="study-disclosure" data-supporting-investigation><summary>Investigate a reported case or modeled route</summary>
+  <div class="study-disclosure-body">{% endif %}
   {% if include.study == "ransomware" %}
-  <h2 id="terrain-heading">Investigate the ransomware activity</h2>
+  {% unless include.playbook %}<h2 id="terrain-heading">Investigate the ransomware activity</h2>{% endunless %}
   <div class="chain-investigation" data-investigation hidden>
     <button type="button" class="behavior-canvas-control" data-investigation-expand>Expand workspace</button>
     <div data-investigation-workspace>
     <div class="chain-investigation-controls">
-      <label>Investigation context <select data-investigation-context></select></label>
+      <label>Case or modeled route <select data-investigation-context></select></label>
       <a href="#ttp-overlap-title">Historical TTP comparison</a>
     </div>
     <div class="chain-investigation-scope" data-investigation-scope></div>
@@ -26,9 +29,10 @@
     </dialog>
   </div>
   {% else %}
-  <h2 id="terrain-heading">{% if lesson %}Follow the attack chain{% else %}Terrain traversal{% endif %}</h2>
+  {% unless include.playbook %}<h2 id="terrain-heading">{% if lesson %}Follow the attack chain{% else %}Terrain traversal{% endif %}</h2>{% endunless %}
   {% assign visual_studies = 'infostealers,aitm,hypervisor-compromise,identity-domination' | split: ',' %}
   {% if visual_studies contains include.study %}{% include study-investigation.html study=include.study %}{% endif %}
+  {% if include.playbook %}<details class="study-disclosure"><summary>Study the modeled route graph</summary><div class="study-disclosure-body">{% endif %}
   <div data-terrain-controls hidden>
     {% if lesson %}
     <div class="lesson-modes" role="group" aria-label="Perspective">
@@ -65,7 +69,9 @@
       <p class="sr-only" role="status" data-terrain-status></p>
     </aside>
   </div>
+  {% if include.playbook %}</div></details>{% endif %}
   {% endif %}
+  {% if include.playbook %}</div></details>{% endif %}
   {% unless lesson %}
   {% for route in terrain.routes %}
     {% for edge in route.edges %}

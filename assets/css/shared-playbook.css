@@ -1,0 +1,61 @@
+[data-shared-playbook] [id], .playbook [id], #terrain-traversal {
+  scroll-margin-top: calc(var(--nav-h, 56px) + 3.5rem);
+}
+
+.playbook {
+  margin-block: .75rem 1rem;
+}
+
+.playbook-matrix td, .playbook-matrix th {
+  padding: .4rem .55rem;
+}
+
+.playbook-matrix th[scope="row"] a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  align-items: center;
+  min-height: 44px;
+}
+
+.playbook-matrix td[data-documentation="documented"] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.playbook-matrix td[data-documentation="unknown"] {
+  color: var(--text-muted);
+}
+
+.playbook-sources {
+  margin-block: .4rem;
+}
+
+.playbook-routes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem .75rem;
+}
+
+.playbook-route, .playbook-technique {
+  margin-block: .35rem;
+}
+
+.playbook-route > summary, .playbook-technique > summary {
+  min-height: 44px;
+}
+
+.playbook-placements li, .playbook-technique li {
+  margin-block: .35rem;
+  overflow-wrap: anywhere;
+}
+
+[data-study-investigation] [data-study-heading] {
+  scroll-margin-top: calc(var(--nav-h, 56px) + 3.5rem);
+}
+
+@media (max-width: 750px) {
+  .playbook-routes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

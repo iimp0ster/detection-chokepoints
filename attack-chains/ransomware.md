@@ -28,13 +28,14 @@ permalink: /attack-chains/ransomware/
     <h1>Ransomware attack routes</h1>
     <p class="study-deck">{{ terrain.opening | escape }} <a href="#evidence-{{ terrain.findings.first[1] | escape }}">Read the cited evidence</a>.</p>
   </header>
-  {% include trend-study-navigation.html entries="terrain-traversal|Routes;terrain-findings-heading|Defensive findings;research-history|Research history;compare-editions|Compare editions;current-procedures|Procedures;historical-archive|Archive" %}
+  {% include trend-study-navigation.html entries="shared-playbook|Playbook;playbook-routes|Routes;playbook-defend|Defensive priorities;terrain-traversal|Reported cases;research-history|Research and sources" %}
   <article class="study-article" aria-label="Ransomware research">
-    {% include attack-chain-terrain.html terrain=terrain study="ransomware" %}
-    {% include attack-chain-terrain-findings.html terrain=terrain %}
+    {% include shared-playbook.html series=editions terrain=terrain overlap=overlap corpus=corpus defense="Start with the affected file, service or data scope. Correlate the operation with the workload or session and seek independent proof of the result." %}
+    {% include attack-chain-terrain.html terrain=terrain study="ransomware" playbook=true %}
     <details class="study-disclosure terrain-research">
       <summary>Research history, comparison and sources</summary>
       <div class="study-disclosure-body">
+    {% include attack-chain-terrain-findings.html terrain=terrain %}
     <div class="study-opening-grid">
       <div>
         <h3>Research scope</h3>

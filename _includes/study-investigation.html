@@ -4,13 +4,15 @@
   <button type="button" data-investigation-expand>Expand workspace</button>
   <div data-investigation-workspace data-study-view="balanced">
     <div class="study-investigation-controls">
-      <label>Evidence scope <select data-study-case></select></label>
+      <label>Reported case or model <select data-study-case></select></label>
+      <details><summary>Presentation options</summary>
       <label>Density <select data-study-density><option value="compact">Compact</option><option value="standard">Standard</option></select></label>
       <div role="group" aria-label="Workspace focus" data-study-views>
         <button type="button" data-study-view="balanced" aria-pressed="true">Balanced</button>
         <button type="button" data-study-view="graph" aria-pressed="false">Graph focus</button>
         <button type="button" data-study-view="evidence" aria-pressed="false">Evidence focus</button>
       </div>
+      </details>
     </div>
     <div class="study-investigation-scope" data-study-scope></div>
     <div class="study-investigation-columns">

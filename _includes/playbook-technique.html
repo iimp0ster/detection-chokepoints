@@ -1,0 +1,73 @@
+{% assign technique = include.technique %}
+{% assign current = include.current %}
+<details class="study-disclosure playbook-technique" id="playbook-{{ technique.id | escape }}" name="study-playbook-topics"{% if include.default_open %} open{% endif %}>
+  <summary>{{ technique.name | escape }} · evidence and boundaries</summary>
+  <div class="study-disclosure-body">
+    <p><strong>Documented in the archived comparison</strong>
+    {% for member in include.historical.population %}
+      {% if technique.groups contains member.id %}{{ member.name | escape }}{% unless forloop.last %} {% endunless %}{% endif %}
+    {% endfor %}
+    </p>
+    {% if include.corpus %}
+      {% assign procedures = include.corpus.procedures | where: 'technique', technique.id %}
+      {% if procedures.size > 0 %}
+      <details class="study-disclosure"><summary>Archived procedure references</summary><ul>
+        {% for procedure in procedures %}
+          {% if technique.groups contains procedure.subject %}
+          <li><a href="#procedure-{{ procedure.id | escape }}" data-study-reference>{{ procedure.id | escape }}</a>
+            {% for source in procedure.sources %}· <a href="#campaign-source-{{ source | escape }}" data-study-reference>{{ source | escape }}</a>{% endfor %}
+          </li>
+          {% endif %}
+        {% endfor %}
+      </ul></details>
+      {% endif %}
+    {% endif %}
+    {% capture current_match %}
+      {% for record in current.records %}
+        {% assign exact_match = false %}
+        {% for rel in record.relationships %}{% if rel.techniques contains technique.id %}{% assign exact_match = true %}{% break %}{% endif %}{% endfor %}
+        {% if exact_match %}
+        <li data-playbook-record="{{ record.id | escape }}">
+          <a href="#{{ record.anchor | escape }}" data-study-reference>{{ record.id | escape }} · {{ record.source | escape }}</a> · {{ record.scope | escape }}
+          {% for rel in record.relationships %}
+            {% if rel.techniques contains technique.id %}
+              {% if rel.id %}<span>Relationship <code>{{ rel.id | escape }}</code>.</span>{% endif %}
+              {% if rel.route %}<span>Research route <code>{{ rel.route | escape }}</code>.</span>{% endif %}
+              {% if record.procedure and rel.id %}
+                <span>{{ record.procedure.source | escape }} → {{ record.procedure.bridge | escape }} → {{ record.procedure.sink | escape }}. {{ record.procedure.evidenceLimit | escape }}</span>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {% capture route_refs %}{% for route in include.terrain.routes %}{% for edge in route.edges %}{% if edge.evidence contains record.id %}<li><a href="#playbook-route-{{ route.id | escape }}" data-study-reference>{{ route.label | escape }}</a> · {{ edge.label | escape }} ({{ edge.requirement | escape }} in this view). {{ edge.observation | escape }}</li>{% endif %}{% endfor %}{% endfor %}{% endcapture %}
+          {% assign cited_routes = route_refs | strip %}
+          {% if cited_routes != '' %}<details><summary>Where this record is cited in route comparisons</summary><ul>{{ cited_routes }}</ul></details>{% endif %}
+          {% capture pivots %}
+            {% for catalog in site.data.catalog_recent_research.pages %}
+              {% for item in catalog[1] %}
+                {% if item.evidence.study == include.study and item.evidence.edition == current.id and item.evidence.id == record.id %}
+                  {% if item.relationships.size > 0 %}
+                    {% for mapping in item.relationships %}{% include playbook-catalog-pivot.html item=item slug=catalog[0] mapping=mapping technique=technique.id record=record %}{% endfor %}
+                  {% else %}
+                    <li>{{ item.assessment | capitalize | escape }} · {{ item.title | escape }}. No scoped placement is assigned.</li>
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+          {% endcapture %}
+          {% assign matching_pivots = pivots | strip %}
+          {% if matching_pivots != '' %}<ul>{{ matching_pivots }}</ul>{% endif %}
+        </li>
+        {% endif %}
+      {% endfor %}
+    {% endcapture %}
+    {% assign current_references = current_match | strip %}
+    {% if current_references != '' %}
+      <details class="study-disclosure" open><summary>Related techniques in the current edition</summary>
+        <p>These are separate records from {{ current.title | escape }}. {{ current.observationWindow | escape }}. They do not add to the archive count.</p>
+        <ul>{{ current_references }}</ul>
+      </details>
+    {% else %}
+      <p>The current edition has no observation mapped to this exact technique. The archive entry remains useful as scoped context.</p>
+    {% endif %}
+  </div>
+</details>

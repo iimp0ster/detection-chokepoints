@@ -1,6 +1,9 @@
 {% assign latest = include.series.editions[include.series.manifest.current] %}
 {% assign historical = include.series.editions[include.series.manifest.sequence.first] %}
 {% assign terrain = site.data.attack_chain_terrain[include.series.manifest.study] %}
+{% assign overlap = site.data[page.ttp_data_key] %}
+{% assign use_playbook = false %}
+{% if include.series.manifest.study == "aitm" %}{% assign use_playbook = true %}{% endif %}
 {% if terrain %}
 {% include lens-graph-styles.html %}
 <link rel="stylesheet" href="{{ '/assets/css/attack-chain-terrain.css' | relative_url }}">
@@ -10,13 +13,16 @@
   <h1>{{ include.editorial.title | escape }}</h1>
   <p class="study-deck">{{ terrain.opening | escape }} <a href="#evidence-{{ terrain.findings.first[1] | escape }}">Read the cited evidence</a>.</p>
 </header>
-{% include trend-study-navigation.html entries="terrain-traversal|Routes;terrain-findings-heading|Defensive findings;research-history|Research history;compare-editions|Compare editions;current-procedures|Procedures;historical-archive|Archive" %}
+{% if use_playbook %}{% include trend-study-navigation.html entries="shared-playbook|Playbook;playbook-routes|Routes;playbook-defend|Defensive priorities;terrain-traversal|Reported cases;research-history|Research and sources" %}
+{% else %}{% include trend-study-navigation.html entries="terrain-traversal|Routes;terrain-findings-heading|Defensive findings;research-history|Research history;compare-editions|Compare editions;current-procedures|Procedures;historical-archive|Archive" %}{% endif %}
 <article class="study-article" aria-label="Contemporary research">
-  {% include attack-chain-terrain.html terrain=terrain study=include.series.manifest.study %}
-  {% include attack-chain-terrain-findings.html terrain=terrain %}
+  {% if use_playbook %}{% include shared-playbook.html series=include.series terrain=terrain overlap=overlap defense=include.editorial.defense %}{% endif %}
+  {% include attack-chain-terrain.html terrain=terrain study=include.series.manifest.study playbook=use_playbook %}
+  {% unless use_playbook %}{% include attack-chain-terrain-findings.html terrain=terrain %}{% endunless %}
   <details class="study-disclosure terrain-research">
     <summary>Research history, comparison and sources</summary>
     <div class="study-disclosure-body">
+    {% if use_playbook %}{% include attack-chain-terrain-findings.html terrain=terrain %}{% endif %}
 {% else %}
 <header class="study-opening" id="overview">
   <p class="study-breadcrumb"><a href="{{ '/attack-chains/' | relative_url }}">Attack Chains</a> / {{ include.editorial.title | escape }}</p>
