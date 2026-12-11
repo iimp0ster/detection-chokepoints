@@ -79,6 +79,7 @@ export function mountCatalogLens(root, model) {
   const routeSelect = find("[data-catalog-route]");
   const caseSelect = find("[data-catalog-case]");
   const caseSummary = find("[data-catalog-case-summary]");
+  const caseEvidence = find("[data-catalog-case-evidence]");
   const nativePanel = find("[data-catalog-native]");
   const workspaceGraph = find("[data-workspace-graph]");
   const workspaceMode = find("[data-workspace-mode]");
@@ -487,6 +488,9 @@ export function mountCatalogLens(root, model) {
     updateGraph();
     jump.textContent = "Inspect " + (edge || node).label + " ↓";
     renderInspector(edge, node, matrix);
+    if (caseEvidence) caseEvidence.hidden = !state.caseRecord;
+    const sourceLinks = [...root.querySelectorAll("template[data-playbook-origin]")].find(item => item.dataset.playbookOrigin === edge?.id);
+    if (sourceLinks) inspector.append(sourceLinks.content.cloneNode(true));
     if (evidenceWorkspace()) jump.textContent = "Inspect selected evidence";
     const route = currentRoute()?.id;
     if (workspaceMode) {
@@ -741,6 +745,11 @@ export function mountCatalogLens(root, model) {
     });
   }
   const perspectives = find("[data-catalog-perspective]");
+  caseEvidence?.addEventListener("click", () => {
+    perspectives.value = "telemetry";
+    perspectives.dispatchEvent(new Event("change"));
+    inspectEvidence();
+  });
   perspectives?.addEventListener("change", () => {
     state.perspective = perspectives.value;
     replaceTrace();
@@ -795,7 +804,8 @@ export function mountCatalogLens(root, model) {
   render();
   if (caseSelect) {
     const query = new URLSearchParams(location.search);
-    const id = query.get("case") || query.get("vaCase") || location.hash.match(/^#applied-case-(.+)$/)?.[1];
+    const preferredCase = compact && !location.hash && !location.search ? projectCatalog(model, applied).profile.primaryCase : "";
+    const id = query.get("case") || query.get("vaCase") || location.hash.match(/^#applied-case-(.+)$/)?.[1] || preferredCase;
     if (applied.cases.some(item => item.id === id)) {
       const view = query.get("view");
       if (["behavior", "terrain", "telemetry"].includes(view)) {

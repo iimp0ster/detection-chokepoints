@@ -105,7 +105,8 @@ details[open] > summary { margin-bottom: 0.4rem; }
     <p class="study-breadcrumb"><a href="{{ '/trends/' | relative_url }}">Trends</a> / Infrastructure and incident research</p>
     <h1 id="research-brief-title">Software impersonation infrastructure</h1>
     <p class="study-deck" id="research-brief" data-research-question="findings">Lookalike software pages can lead to a download, a clipboard instruction or a credential form. Armorsteal staged an unauthorized component alongside a genuine Chocolatey install.</p>
-    <p class="study-decision"><strong>For defenders</strong> Verify the download’s origin and follow the resulting activity on the endpoint or in identity logs.</p>
+    <p class="study-prose">{{ hunts.hunt_count }} reviewed infrastructure hunts · {{ hunts.date_range }}. Weekly snapshots, pipeline totals and reported cases have separate populations.</p>
+      <p class="study-decision"><strong>For defenders</strong> Verify the download’s origin and follow the resulting activity on the endpoint or in identity logs.</p>
   </header>
   {% include trend-study-navigation.html entries="distribution|Distribution and lures;reported-cases|Reported cases;framework|Software and identity boundaries;detections|Defensive strategy;research-evidence|Evidence and sources" %}
   <article class="mi-page study-article" aria-label="Software impersonation research">
@@ -340,7 +341,13 @@ mshta https://download.version-516.com/claude</code></pre>
       <h3 id="package-lineage-and-identity">Package lineage and identity continuity</h3>
       <p class="study-prose">In a separate intrusion, eSentire reported that a Microsoft-signed bootstrap offered as a snipping tool installed a different Store package, Setup Assistant. Compare the requested product, the retrieved bootstrap and the package recorded by the deployment service on that endpoint. <a href="https://www.esentire.com/blog/vinci-rat-lives-in-the-microsoft-store">eSentire’s package investigation</a></p>
       <p class="study-prose">In a separate impersonated Teams booking case, Huntress reported a successful Microsoft Authentication Broker sign-in and later activity under the same identity session ID. Qualify the tenant, account, client and session in provider-native records. Verify any claimed downstream change at the workload. These two comparisons leave the Armorsteal and WatchGuard case-specific evidence gaps open. <a href="https://www.huntress.com/blog/crafty-microsoft-teams-booking-flow-disguises-device-code-phishing">Huntress’s Teams booking investigation</a></p>
+      <details class="study-disclosure">
+        <summary>Investigate downstream evidence and relationships</summary>
+        <div class="study-disclosure-body">
+          {% include trend-evidence-relationships.html study="masq" %}
       {% include trend-investigation.html study="masq" part="workbench" compact=true %}
+        </div>
+      </details>
       <h3>A separate route through a credential form</h3>
       <p class="study-prose">In October 2026, Huntress documented a WatchGuard VPN lookalike whose page offered a legitimate installer and used a separate credential collector. The investigation established the visit and page behavior. The investigated user’s submission remained unconfirmed. <a href="https://www.huntress.com/blog/fake-watchguard-vpn-credential-phishing">Huntress’s investigation</a></p>
     </section>
@@ -785,4 +792,4 @@ if (typeof hljs !== 'undefined') {
 }
 </script>
 
-{% include trend-evidence-relationships.html study="masq" %}
+<script type="module" src="{{ '/assets/js/study-reference-links.mjs' | relative_url }}"></script>

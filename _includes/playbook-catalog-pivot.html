@@ -17,7 +17,7 @@
 <li data-playbook-pivot="{{ pivot.assessment | escape }}" data-placement="{{ placement.id | escape }}" data-record="{{ pivot.evidence.id | escape }}">
   <strong>{% if pivot.assessment == 'direct' %}Direct placement for the cited operation{% else %}Contextual reference{% endif %}</strong> ·
   <a href="{{ '/chokepoints/' | append: include.slug | append: '/#' | append: placement.id | relative_url }}" data-study-reference>{{ model.title | escape }} — {{ relation.bridge | escape }}</a>.
-  {% if pivot.assessment == 'direct' %}{{ pivot.significance | escape }}{% else %}This reference does not establish incident coverage.{% endif %}
+  {% if pivot.assessment == 'direct' %}{{ pivot.significance | escape }} {{ placement.correlation | escape }}{% else %}This reference does not establish incident coverage.{% endif %}
   <a href="#evidence-{{ pivot.evidence.id | escape }}" data-study-reference>Cited record {{ pivot.evidence.id | escape }}</a>
 </li>
 {% endif %}

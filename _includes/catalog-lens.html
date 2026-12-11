@@ -10,14 +10,7 @@
     {% if include.local_check %}data-practice-check="{{ include.local_check | jsonify | escape }}" data-practice-anchor="{{ include.check_id | escape }}"{% endif %}
     {% if include.disclosures %}data-assumption-disclosures="{{ include.disclosures | jsonify | escape }}"{% endif %}>
   <div class="behavior-heading">
-    <h2 class="cp-section-heading" id="{{ instance }}-title">Telemetry Lens Explorer</h2>
-    {% if model.edges %}
-    <div class="behavior-modes" role="group" aria-label="Lens Explorer mode" data-lens-modes hidden>
-      <button type="button" data-catalog-mode="explore" aria-pressed="true">Explore</button>
-      <button type="button" data-catalog-mode="learn" aria-pressed="false">Learn</button>
-      <button type="button" data-catalog-mode="strategy" aria-pressed="false">Detection Strategy</button>
-    </div>
-    {% endif %}
+    <h2 class="cp-section-heading" id="{{ instance }}-title">Investigate the boundary</h2>
   </div>
   <p class="behavior-kicker">{% if model.classification == 'conceptual' %}Conceptual telemetry mapping{% else %}Limited evidence{% endif %}</p>
   {% unless model.format == 'catalog-lens/terrain-pilot' %}<p>{{ model.summary | escape }}</p>{% endunless %}
@@ -39,47 +32,21 @@
       </div>
     </div>
     {% if model.format == "catalog-lens/terrain-pilot" %}
-    <label class="behavior-navigation">Perspective
-      <select data-catalog-perspective>
-        <option value="behavior">Behavior</option><option value="terrain">Terrain</option><option value="telemetry">Telemetry</option>
-      </select>
-    </label>
-    <label class="behavior-navigation">Modeled route filter
-      <select data-catalog-route><option value="">All alternatives</option>
-      {% for route in model.terrainRoutes %}<option value="{{ route.id | escape }}">{{ route.label | escape }}</option>{% endfor %}
-      </select>
-    </label>
     <div data-route-traversal aria-live="polite"></div>
     {% if model.appliedEvidence.cases.size > 0 %}
-    <label class="behavior-navigation">Evidence view
-      <select data-catalog-case><option value="">Concept · modeled routes</option>
+    <label class="behavior-navigation">Case or modeled route
+      <select data-catalog-case><option value="">Modeled routes</option>
       {% for case in model.appliedEvidence.cases %}<option value="{{ case.id | escape }}">{{ case.label | escape }}</option>{% endfor %}
       </select>
     </label>
     <div data-catalog-case-summary aria-live="polite"></div>
+    <button type="button" class="behavior-canvas-control" data-catalog-case-evidence hidden>View case evidence</button>
     {% endif %}
     {% endif %}
-    <details class="workspace-sources" data-workspace-source-controls open>
-      <summary>Available telemetry &middot; potential visibility</summary>
-    <fieldset class="ce-lenses">
-      <legend>Available telemetry</legend>
-      <div class="ce-lens-list">
-        {% for source in model.telemetry %}
-        <label class="ce-lens"><input type="checkbox" value="{{ source[0] | escape }}" data-catalog-source />
-          <span>{{ source[1].label | escape }}</span></label>
-        {% endfor %}
-      </div>
-      <p class="ce-lens-note">● Direct source · ◐ Supporting source · ○ Unavailable. These settings model potential visibility.</p>
-      <p class="ce-lens-feedback" data-catalog-source-feedback hidden></p>
-    </fieldset>
-    </details>
     {% if model.format == "catalog-lens/terrain-pilot" %}
     <button type="button" class="behavior-canvas-control replay-open" data-replay-open hidden
       aria-controls="{{ instance }}-replay" aria-expanded="false">Replay in inspector</button>
     <p class="replay-availability" data-replay-availability hidden></p>
-    {% endif %}
-    {% if model.appliedEvidence and model.slug != "c2-service-relationship-correlation" %}
-      {% include catalog-investigation.html slug=model.slug %}
     {% endif %}
     <div class="behavior-layout">
       <div class="behavior-graph">
@@ -106,8 +73,46 @@
         <div class="behavior-inspector-body" data-replay-inspector hidden></div>
       </aside>
     </div>
+    <details class="research-field-notes">
+      <summary>Investigation tools and available sources</summary>
+    <div class="behavior-modes" role="group" aria-label="Lens Explorer mode" data-lens-modes hidden>
+      <button type="button" data-catalog-mode="explore" aria-pressed="true">Explore</button>
+      <button type="button" data-catalog-mode="learn" aria-pressed="false">Learn</button>
+      <button type="button" data-catalog-mode="strategy" aria-pressed="false">Detection Strategy</button>
+    </div>
+{% if model.format == "catalog-lens/terrain-pilot" %}
+    <label class="behavior-navigation">Perspective
+      <select data-catalog-perspective>
+        <option value="behavior">Behavior</option><option value="terrain">Terrain</option><option value="telemetry">Telemetry</option>
+      </select>
+    </label>
+    <label class="behavior-navigation">Modeled route filter
+      <select data-catalog-route><option value="">All alternatives</option>
+      {% for route in model.terrainRoutes %}<option value="{{ route.id | escape }}">{{ route.label | escape }}</option>{% endfor %}
+      </select>
+    </label>
+{% endif %}
+    <details class="workspace-sources" data-workspace-source-controls>
+      <summary>Available telemetry &middot; potential visibility</summary>
+    <fieldset class="ce-lenses">
+      <legend>Available telemetry</legend>
+      <div class="ce-lens-list">
+        {% for source in model.telemetry %}
+        <label class="ce-lens"><input type="checkbox" value="{{ source[0] | escape }}" data-catalog-source />
+          <span>{{ source[1].label | escape }}</span></label>
+        {% endfor %}
+      </div>
+      <p class="ce-lens-note">● Direct source · ◐ Supporting source · ○ Unavailable. These settings model potential visibility.</p>
+      <p class="ce-lens-feedback" data-catalog-source-feedback hidden></p>
+    </fieldset>
+    </details>
+    {% if model.appliedEvidence and model.slug != "c2-service-relationship-correlation" %}
+      {% include catalog-investigation.html slug=model.slug %}
+    {% endif %}
+    </details>
     <p class="ce-sr" role="status" aria-atomic="true" data-catalog-announcement></p>
   </div>
+  {% if model.format == "catalog-lens/terrain-pilot" %}{% include catalog-playbook-links.html model=model %}{% endif %}
   {% if model.appliedEvidence %}{% include catalog-applied-evidence.html evidence=model.appliedEvidence projection=model.telemetryProjection %}{% endif %}
   <div data-catalog-fallback>
     {% if model.lessons %}<details><summary>Learn · Questions and explanations</summary>

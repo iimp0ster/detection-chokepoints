@@ -8,6 +8,14 @@
 {% assign evidence_guidance_slugs = 'remote-execution-tools,clickfix-techniques,c2-service-relationship-correlation,ransomware-service-manipulation' | split: ',' %}
 {% assign evidence_guidance_id = nil %}
 {% if evidence_guidance_slugs contains m.slug %}{% assign evidence_guidance_id = 'catalog-claim-guidance' %}{% endif %}
+<script type="module" src="{{ '/assets/js/study-reference-links.mjs' | relative_url }}"></script>
+{% if practice.catalog_role == "infrastructure-research" %}{% include trend-evidence-relationships.html study="c2" %}{% endif %}
+<p>{{ m.platform | escape }} <a href="#digital-terrain" data-study-reference>Read the Digital Terrain map</a>.</p>
+{% if practice.catalog_role != "infrastructure-research" %}
+{{ include.observed_content }}
+{% include catalog-lens.html model=m slug=m.slug instance=include.lens_instance practice_id=practice_id local_check=local_check check_id=check_id disclosures=catalog_disclosures evidence_guidance_id=evidence_guidance_id %}
+{% endif %}
+<details class="research-field-notes"><summary>Digital Terrain, modeled routes and variations</summary>
 {% include catalog-terrain-map.html model=m %}
 <section class="cp-section-card" id="{{ include.prefix }}attack-chokepoints"><h2>{% if practice.classification %}Modeled Communication Routes{% else %}Chokepoint Derivation{% endif %}</h2>
 {% for r in m.routes %}<details class="pilot-route catalog-route-detail"><summary>{{ r.label | escape }}</summary><p>{{ r.context | escape }}</p><ol>{% for id in r.required %}{% assign e = m.relationships[id] %}<li>{{ m.entities[e.from].label | escape }} → {{ e.bridge | escape }} → {{ m.entities[e.to].label | escape }}</li>{% endfor %}</ol>
@@ -26,13 +34,15 @@
   {% if include.entry.Variations %}{% include catalog-variations.html entry=include.entry practice=practice applied=m.appliedEvidence %}{% endif %}
   {% if include.observed_content %}<p><a href="#terrain-lens">Inspect the modeled routes in the Terrain Lens</a> · <a href="#validation">View model references</a></p>{% endif %}
 </section>
-{{ include.observed_content }}
-{% include catalog-lens.html model=m slug=m.slug instance=include.lens_instance practice_id=practice_id local_check=local_check check_id=check_id disclosures=catalog_disclosures evidence_guidance_id=evidence_guidance_id %}
+</details>
+{% if practice.catalog_role == "infrastructure-research" %}{% include catalog-lens.html model=m slug=m.slug instance=include.lens_instance practice_id=practice_id local_check=local_check check_id=check_id disclosures=catalog_disclosures evidence_guidance_id=evidence_guidance_id %}
+{% endif %}
 <section class="cp-section-card" id="{{ include.prefix }}detection-strategy"><h2>Detection Strategy</h2>
 {% if evidence_guidance_id %}{% include catalog-claim-guidance.html slug=m.slug %}{% endif %}
 
 {% if practice %}
-<details class="research-field-notes catalog-practice-panel" id="{{ practice_id | escape }}" open>
+<p><strong>For defenders</strong> {{ practice.next_step | escape }} {{ practice.conclusion | escape }}</p>
+<details class="research-field-notes catalog-practice-panel" id="{{ practice_id | escape }}">
   <summary>Practitioner assessment</summary>
   <dl class="catalog-practice">
     <dt>Behavioral boundary</dt><dd>{{ practice.boundary | escape }}</dd>
@@ -62,7 +72,7 @@
 </details>
 {% endif %}
 
-{% for e in m.edges %}{% assign p = e.placement %}<details class="research-field-notes" id="{{ p.id | escape }}" data-placement-id="{{ p.id | escape }}" {% if e.id == m.focus %}open{% endif %}>
+{% for e in m.edges %}{% assign p = e.placement %}<details class="research-field-notes" id="{{ p.id | escape }}" data-placement-id="{{ p.id | escape }}">
 <summary>{{ e.label | escape }} · {{ e.candidateStatus | escape }}</summary>
 <p>{{ m.entities[e.from].label | escape }} → {{ e.label | escape }} → {{ m.entities[e.to].label | escape }}</p>
 <p>{{ e.mechanism.component | escape }}. {{ e.scope | escape }}</p><p>Validation · <span data-validation-status="{{ p.validation.status | escape }}">{{ p.validationLabel | escape }}</span>.</p><p><strong>Observation objective.</strong> {{ p.claim | escape }}</p>
@@ -80,6 +90,7 @@
 {% if m.inventory.size > 0 %}<details id="artifact-inventory"><summary>Catalog rule downloads</summary>
 <p>Placement follows the reviewed predicate for a named relationship. Other catalog files are available for inspection. {{ m.inventoryNote | escape }}</p>
 <ul>{% for item in m.inventory %}<li><a href="https://github.com/iimp0ster/detection-chokepoints/blob/main/{{ item.path | escape }}">{{ item.path | escape }}</a> · <a download href="https://github.com/iimp0ster/detection-chokepoints/raw/main/{{ item.path | escape }}">Download</a> · {% if item.mapped %}Reviewed binding above{% else %}Placement unassigned{% endif %}</li>{% endfor %}</ul></details>{% endif %}</section>
+<details class="research-field-notes"><summary>Operational tuning and reference sources</summary>
 <section class="cp-section-card" id="operational-tuning"><h2>Operational Tuning</h2><p>{{ m.tuning | escape }}</p>
 <ul><li><strong>Research</strong> collects a broad baseline and tests hypotheses.</li><li><strong>Hunt</strong> selects relationships for investigation using local context.</li><li><strong>Analyst</strong> prioritizes triage when testing and local tuning support it.</li></ul></section>
 <section class="cp-section-card" id="validation"><h2>Validation and Evidence</h2><p>Platform documentation supports the route model. Operational performance and minimum sufficient telemetry remain unmeasured for these modeled placements.</p><ul>{% for pair in m.refs %}<li><a href="{{ pair[1][1] | escape }}">{{ pair[1][0] | escape }}</a></li>{% endfor %}</ul>
@@ -109,3 +120,4 @@
   </div>
 {% endif %}
 </section>
+</details>

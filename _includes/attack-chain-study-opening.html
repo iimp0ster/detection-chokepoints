@@ -3,7 +3,7 @@
 {% assign terrain = site.data.attack_chain_terrain[include.series.manifest.study] %}
 {% assign overlap = site.data[page.ttp_data_key] %}
 {% assign use_playbook = false %}
-{% if include.series.manifest.study == "aitm" %}{% assign use_playbook = true %}{% endif %}
+{% if terrain and overlap %}{% assign use_playbook = true %}{% endif %}
 {% if terrain %}
 {% include lens-graph-styles.html %}
 <link rel="stylesheet" href="{{ '/assets/css/attack-chain-terrain.css' | relative_url }}">

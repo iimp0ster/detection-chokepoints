@@ -4,10 +4,16 @@
   <summary>{{ technique.name | escape }} · evidence and boundaries</summary>
   <div class="study-disclosure-body">
     <p><strong>Documented in the archived comparison</strong>
+    {% assign member_separator = "" %}
     {% for member in include.historical.population %}
-      {% if technique.groups contains member.id %}{{ member.name | escape }}{% unless forloop.last %} {% endunless %}{% endif %}
+      {% if technique.groups contains member.id %}{{ member_separator }}{{ member.name | escape }}{% assign member_separator = ", " %}{% endif %}
     {% endfor %}
     </p>
+    {% if include.study == "ransomware" and technique.id == "T1490" %}
+      <p>Recovery inhibition can help explain preparation. Neither scoped file-change route requires it. Verify encryption at the affected resource separately.</p>
+    {% elsif include.study == "ransomware" and technique.id == "T1486" %}
+      <p>A local write and a write through a share can reach related file effects. A successful write still needs independent file evidence to establish encryption.</p>
+    {% endif %}
     {% if include.corpus %}
       {% assign procedures = include.corpus.procedures | where: 'technique', technique.id %}
       {% if procedures.size > 0 %}
@@ -55,7 +61,7 @@
             {% endfor %}
           {% endcapture %}
           {% assign matching_pivots = pivots | strip %}
-          {% if matching_pivots != '' %}<ul>{{ matching_pivots }}</ul>{% endif %}
+          {% if matching_pivots != '' %}<ul>{{ matching_pivots }}</ul>{% else %}<span>No reviewed Catalog placement for this technique in the cited record.</span>{% endif %}
         </li>
         {% endif %}
       {% endfor %}
@@ -63,7 +69,7 @@
     {% assign current_references = current_match | strip %}
     {% if current_references != '' %}
       <details class="study-disclosure" open><summary>Related techniques in the current edition</summary>
-        <p>These are separate records from {{ current.title | escape }}. {{ current.observationWindow | escape }}. They do not add to the archive count.</p>
+        <p>These are separate records from {{ current.title | escape }}. {{ current.observationWindow | escape | remove_last: "." }}. Their scope is separate from the archive count.</p>
         <ul>{{ current_references }}</ul>
       </details>
     {% else %}

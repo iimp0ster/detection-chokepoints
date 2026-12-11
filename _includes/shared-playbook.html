@@ -16,9 +16,9 @@
 <script type="module" src="{{ '/assets/js/study-reference-links.mjs' | relative_url }}"></script>
 <section class="study-chapter playbook" id="shared-playbook" aria-labelledby="playbook-heading" data-shared-playbook>
   <h2 id="playbook-heading">Shared adversary playbook</h2>
-  <p><strong>Archived subject-level reuse · <time datetime="{{ historical.publicationDate | escape }}">{{ historical.publicationDate }}</time>.</strong>
-    {{ matrix.groups.size }} named subjects in this comparison. {{ historical.observationWindow | escape }}.
-    Reuse helps prioritize what to investigate. Each row counts documented subjects in this corpus. The rows establish neither incident frequency nor a common sequence.</p>
+  <p><strong>Archived subject-level reuse · {{ historical.id | escape }} edition.</strong>
+    {{ matrix.groups.size }} named subjects in this comparison. {{ historical.observationWindow | escape | remove_last: "." }}.
+    Reuse helps prioritize what to investigate. Each row counts documented subjects in this corpus. Unknown means the archive does not document membership. The table has no common incident denominator or sequence.</p>
   <div class="trend-table-scroll" role="region" aria-label="Documented technique overlap by subject" tabindex="0">
     <table class="study-data-table playbook-matrix">
       <thead><tr><th scope="col">Technique</th><th scope="col">Documented</th>
@@ -68,10 +68,11 @@
           {% assign to = route.nodes | where: 'id', edge.to | first %}
           <li><strong>{% if edge.requirement == 'verification' %}Verify outcome{% else %}{{ edge.requirement | capitalize | escape }}{% endif %}</strong> ·
             {{ from.name | escape }} → {{ edge.label | escape }} → {{ to.name | escape }}. <span>{{ edge.state | capitalize | escape }}.</span>
-            <a href="#route-{{ route.id | escape }}" data-study-reference>Route evidence</a>
+            {% if edge.evidence.first %}<a href="#evidence-{{ edge.evidence.first | escape }}" data-study-reference>Cited record {{ edge.evidence.first | escape }}</a>{% endif %}
           </li>
           {% endfor %}
         </ul>
+        <p><a href="#route-{{ route.id | escape }}" data-study-reference>Read the complete route evidence</a></p>
       </div>
     </details>
     {% endfor %}

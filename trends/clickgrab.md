@@ -136,6 +136,7 @@ details[open] > summary { margin-bottom: 0.4rem; }
     <h1>ClickFix delivery and MaaS</h1>
     <div id="research-brief">
       <p class="study-deck" data-research-question="findings">ClickFix delivery shifted from download-heavy commands toward inline text. Remote methods regained share in a partial July window.</p>
+      <p class="study-prose">ClickGrab recorded {{ archive.meta.total_reports }} nightly reports and {{ archive.meta.total_sites_crawled }} crawled sites from {{ archive.meta.date_range | escape }}. The separate command classification uses ClickFix Hunter data, August 2025 to partial July 2026.</p>
       <p class="study-decision"><strong>For defenders</strong> Trace the user interaction into its interpreter session. Use runtime or installer evidence to verify what followed.</p>
     </div>
   </header>
@@ -419,8 +420,14 @@ iex([Text.Encoding]::UTF8.GetString($b))</code></pre>
       <h3 id="archived-delivery-and-runtime">Archived delivery and endpoint runtime</h3>
       <p class="study-prose">A separate ClickGrab maintainer snapshot found one initial delivery target on 119 of 120 analyzable nights from April 29 to August 26, 2026. Those are recurring crawler observations under a different selection rule. The historical crawl, the snapshot and the incident reports each have their own scope. <a href="https://gist.github.com/MHaggis/8e9afce52acf08663465e83459874cdc/175e2efee3b619b37dc306db46098bf14aa3fa05">ClickGrab maintainer snapshot</a></p>
       <p class="study-prose">A user can submit input to an interpreter that is already running or one opened for the prompt. Look for interpreter evaluation on the endpoint and join it to the user’s session before attributing it to a specific visit. Offensys describes the difference in what each route exposes to process telemetry. Microsoft’s TerminalFix investigation separately reports runtime activity in its own campaign. The historical ClickGrab example still lacks a matching runtime record. <a href="https://offensys.com/blog/detecting-clickfix-move-from-win-r-to-win-x">Offensys route comparison</a> · <a href="https://www.microsoft.com/en-us/security/blog/2026/08/28/terminalfix-campaign-deploys-reverse-tunnel-through-multistage-intrusion/">Microsoft TerminalFix investigation</a></p>
+      <details class="study-disclosure">
+        <summary>Investigate downstream evidence and relationships</summary>
+        <div class="study-disclosure-body">
+          {% include trend-evidence-relationships.html study="clickfix" %}
       {% include trend-case-comparison.html %}
       {% include trend-investigation.html study="clickfix" part="workbench" %}
+        </div>
+      </details>
     </section>
 
     <section class="study-chapter trend-route-framework" aria-labelledby="framework">
@@ -932,4 +939,4 @@ document.querySelectorAll('.cg-infra-toggle').forEach(function(btn) {
 })();
 </script>
 
-{% include trend-evidence-relationships.html study="clickfix" %}
+<script type="module" src="{{ '/assets/js/study-reference-links.mjs' | relative_url }}"></script>

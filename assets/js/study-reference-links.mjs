@@ -25,4 +25,4 @@ document.addEventListener("click", event => {
 
 window.addEventListener("hashchange", () => reveal(location.hash));
 window.addEventListener("pageshow", () => reveal(location.hash));
-reveal(location.hash);
+reveal(location.hash,{focus:/^#(?:place-|playbook-)/.test(location.hash)});
