@@ -1,0 +1,124 @@
+{
+  "canonicalEdition": "2026-12-06-refinement",
+  "cases": [
+    {
+      "id": "vidar-sample",
+      "host": "Windows sample analysis",
+      "view": "endpoint",
+      "entities": [
+        {
+          "id": "loader",
+          "kind": "process",
+          "label": "Loader context",
+          "qualifier": "Sample report",
+          "record": "steal-vidar-01",
+          "host": "Windows sample analysis"
+        },
+        {
+          "id": "vidar",
+          "kind": "process",
+          "label": "Vidar process",
+          "qualifier": "Separate execution",
+          "record": "steal-vidar-01-payload",
+          "host": "Windows sample analysis"
+        },
+        {
+          "id": "stores",
+          "kind": "storage",
+          "label": "Browser stores",
+          "qualifier": "Targeted",
+          "record": "steal-vidar-02",
+          "host": "Windows sample analysis"
+        },
+        {
+          "id": "archive",
+          "kind": "file",
+          "label": "Staged archive",
+          "qualifier": "Reported packaging",
+          "record": "steal-vidar-02-archive",
+          "host": "Windows sample analysis"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "loader",
+          "to": "vidar",
+          "type": "reported-start",
+          "evidence": "steal-vidar-01-payload"
+        },
+        {
+          "from": "vidar",
+          "to": "stores",
+          "type": "store-target",
+          "evidence": "steal-vidar-02"
+        },
+        {
+          "from": "vidar",
+          "to": "archive",
+          "type": "archive-stage",
+          "evidence": "steal-vidar-02-archive"
+        }
+      ],
+      "title": "Vidar · Windows sample",
+      "question": "What does the sample analysis establish?",
+      "limit": "Parent process identity, per-profile plaintext recovery, archive delivery and later account use remain unresolved.",
+      "basis": "Campaign-linked sample analysis",
+      "referenceAnchor": "#route-windows-collection",
+      "graphLabel": "Endpoint research relationships",
+      "rootLabel": "Scoped sample context",
+      "positions": {},
+      "records": [
+        {
+          "id": "steal-vidar-01",
+          "basis": "Campaign-linked sample analysis"
+        },
+        {
+          "id": "steal-vidar-01-payload",
+          "basis": "Campaign-linked sample analysis"
+        },
+        {
+          "id": "steal-vidar-02",
+          "basis": "Campaign-linked sample analysis"
+        },
+        {
+          "id": "steal-vidar-02-archive",
+          "basis": "Campaign-linked sample analysis"
+        },
+        {
+          "id": "steal-vidar-02-transfer",
+          "basis": "Campaign-linked sample analysis"
+        }
+      ]
+    },
+    {
+      "id": "macsync-observation",
+      "host": "macOS responder observation",
+      "view": "endpoint",
+      "entities": [
+        {
+          "id": "local-stage",
+          "kind": "process",
+          "label": "Local shell stage",
+          "qualifier": "Responder observation",
+          "record": "steal-mac-hnt-01",
+          "host": "macOS responder observation"
+        }
+      ],
+      "relationships": [],
+      "title": "MacSync · macOS responder case",
+      "question": "What did responders observe on the endpoint?",
+      "limit": "The initial-stage observation leaves parent identity, later collection and transfer unresolved. The reconstructed sample is a separate scope.",
+      "basis": "Original responder observation",
+      "referenceAnchor": "#route-windows-collection",
+      "graphLabel": "Endpoint research relationships",
+      "rootLabel": "Scoped responder context",
+      "positions": {},
+      "records": [
+        {
+          "id": "steal-mac-hnt-01",
+          "basis": "Original responder observation"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{% assign applied = include.evidence %}
+<details class="research-field-notes catalog-applied-reference" id="applied-evidence" {% if applied.cases.size == 0 %}open{% endif %}>
+  <summary>Applied cases and source references</summary>
+  <p>{{ applied.scope | escape }}</p>
+  {% for case in applied.cases %}
+  {% assign source = applied.sources[case.source] %}
+  <details class="research-field-notes catalog-applied-reference" id="applied-case-{{ case.id | escape }}">
+    <summary>{{ case.label | escape }} · {{ case.kindLabel | escape }}</summary>
+    <p><strong>{{ case.kindLabel | escape }}.</strong> {{ case.observation | escape }}</p>
+    <p>{{ case.platform | escape }} · {{ case.window | escape }}. {{ case.startingConditions | escape }}</p>
+    {% assign src_prefix = source.url | slice: 0 %}
+    <p><a data-applied-source="{{ case.source | escape }}" href="{% if src_prefix == '/' %}{{ source.url | relative_url | escape }}{% else %}{{ source.url | escape }}{% endif %}">{{ source.label | escape }}</a> · {{ source.revision | escape }} · {{ source.locator | escape }}</p>
+    {% if case.investigation %}
+      {% assign point = applied.investigations | where: 'id', case.investigation | first %}
+      <p><strong>Separate investigation.</strong> {{ point.layer | escape }} · {{ point.component | escape }} · {{ point.interface | escape }}. {{ point.actor | escape }} → {{ point.label | escape }} → {{ point.resource | escape }}. {{ point.claim | escape }} {{ point.limit | escape }}</p>
+    {% endif %}
+    {% for link in case.mappings %}
+    <p><a href="#{{ link.placement | escape }}">{{ link.relationship | replace: '-', ' ' | capitalize | escape }}</a> · {{ link.grade | capitalize | escape }}. {{ link.finding | escape }}</p>
+    {% else %}{% unless case.investigation %}<p>No canonical relationship is established for this case.</p>{% endunless %}{% endfor %}
+    {% for item in case.telemetry %}
+      {% assign native_doc = applied.sources[item.source] %}
+      {% assign native_prefix = native_doc.url | slice: 0 %}
+      {% assign native_fields = include.projection.cases[case.id].schemaDetails[item.surface] | default: item.fields %}
+      <p><strong>Candidate telemetry.</strong> {{ item.producer | escape }} · {{ item.event | escape }}. {{ native_fields | escape }} {{ item.prerequisites | escape }} {{ item.join | escape }} {{ item.limit | escape }}
+        <a data-applied-source="{{ item.source | escape }}" href="{% if native_prefix == '/' %}{{ native_doc.url | relative_url | escape }}{% else %}{{ native_doc.url | escape }}{% endif %}">{{ native_doc.label | escape }}</a></p>
+    {% endfor %}
+    <p><strong>Conclusion limit.</strong> {{ case.limit | escape }}</p>
+    {% if case.cutoffs %}
+      <p><strong>Recorded evidence and cutoff.</strong> These decisions replay the referenced evidence.</p>
+      <ul>{% for row in case.cutoffs %}<li>{{ row.at | escape }} · {{ row.decision | escape }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% assign native = include.projection.cases[case.id] %}
+    {% if native.observations.size > 0 %}
+    <details class="catalog-native-reference" data-catalog-native-static="{{ case.id | escape }}">
+      <summary>Telemetry investigation reference</summary>
+      <p>{{ native.scope | escape }}</p>
+      <dl>{% for row in native.observations %}
+        <dt>{{ row.track | escape }} · {{ row.label | escape }} · {{ row.basisLabel | escape }}</dt>
+        <dd>{{ row.detail | escape }}{% if row.reportedTime %} Source time · {{ row.reportedTime | escape }}.{% endif %}{% if row.result %} Reported result · {{ row.result | escape }}.{% endif %}</dd>
+      {% endfor %}</dl>
+      {% for row in native.candidateSchemas %}
+        <p><strong>Candidate schema.</strong> {{ row.producer | escape }} · {{ row.family | escape }}. {{ row.fields | escape }} {{ row.limit | escape }}</p>
+      {% endfor %}
+    </details>
+    {% endif %}
+    <p><strong>Comparison.</strong> {{ case.comparison | escape }}</p>
+    <p><strong>Next observation.</strong> {{ case.next | escape }}</p>
+  </details>
+  {% else %}<p>No qualified case is available for this model.</p>{% endfor %}
+</details>

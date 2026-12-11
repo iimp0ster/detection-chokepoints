@@ -2,6 +2,7 @@
 layout: default
 ---
 
+<link rel="stylesheet" href="{{ '/assets/css/catalog-practice.css' | relative_url }}" />
 <style>
 /* ── Controls vs Constants table ─────────────────────────────────── */
 .controls-table {
@@ -1109,8 +1110,11 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
   </div>
 {% else %}
 {% assign practice = site.data.catalog_practice[cp._slug] %}
+{% assign terrain = site.data.catalog_terrain_generated[page.slug] %}
+{% assign infrastructure = false %}
+{% if practice.catalog_role == "infrastructure-research" %}{% assign infrastructure = true %}{% endif %}
 
-<div class="cp-page-wrap">
+<div class="cp-page-wrap catalog-reading">
 
 <header class="cp-hero" id="overview">
   <div class="cp-hero-inner max-w-[1100px] mx-auto px-6">
@@ -1124,155 +1128,16 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
     </div>
 
     <h1 class="cp-hero-title">{{ cp.Name | escape }}</h1>
-
-    <div class="cp-hero-badges">
-      {% unless practice.catalog_role == "infrastructure-research" %}
-        {% for tactic in cp.Tactics %}
-        <span class="badge tactic-badge">{{ tactic | escape }}</span>
-        {% endfor %}
-      {% endunless %}
-      {% unless practice.attack_mapping.variant %}
-        {% for mid in cp.MitreIds %}
-        <a class="badge mitre-badge"
-           href="https://attack.mitre.org/techniques/{{ mid | replace: '.', '/' | escape }}/"
-           target="_blank" rel="noopener">{{ mid | escape }}</a>
-        {% endfor %}
-      {% endunless %}
-      {% unless practice.classification %}
-      <span class="badge diff-badge">Detection difficulty: {{ cp.DetectionDifficulty | escape }}</span>
-      <span class="badge prev-badge">Prevalence: {{ cp.ThreatPrevalence | escape }}</span>
-      {% endunless %}
-    </div>
-
-
-
-    <p class="cp-hero-byline">
-      By {{ cp.Author | escape }} &middot; Updated {{ cp.LastUpdated | escape }}
-      &middot; <a href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ cp._source_path | escape }}"
-                  target="_blank" rel="noopener">View source YAML</a>
-    </p>
+    {% include catalog-opening-scope.html model=terrain infrastructure=infrastructure %}
   </div>
 </header>
 
 <div class="chokepoint-layout max-w-[1100px] mx-auto px-6 pt-8 pb-20">
-{% include chokepoint-sidebar.html entry=cp exercise_anchor="interactive-chokepoint-exercise" catalog_role=practice.catalog_role %}
+{% include chokepoint-sidebar.html entry=cp exercise_anchor="interactive-chokepoint-exercise" %}
   <article class="chokepoint-content">
 
-  {% assign terrain = site.data.catalog_terrain_generated[page.slug] %}
-  {% include catalog-terrain-content.html model=terrain %}
+  {% include catalog-terrain-content.html model=terrain entry=cp %}
   {% include catalog-practitioner.html entry=cp %}
-  <!-- ── 3. Variations ─────────────────────────────────────────── -->
-  {% if cp.Variations %}
-  <section class="cp-section-card" id="documented-variations">
-    <div class="cp-section-heading-row">
-      <div class="cp-section-icon" aria-hidden="true">
-        <img class="cp-section-pixel" src="{{ '/assets/img/pixel/sec-variations.png' | relative_url }}" alt="" width="22" height="22" />
-      </div>
-      <h2 class="cp-section-heading">
-        Variations
-        <span class="section-sub">{{ cp.Variations | size | escape }} variant{% if cp.Variations.size != 1 %}s{% endif %} tracked</span>
-      </h2>
-    </div>
-    <p class="section-intro mb-4">Source reports document the following implementations. Compare their scope with the routes above.</p>
-
-    <div class="variations-list">
-      {% for v in cp.Variations %}
-      {% assign status_lower = v.Status | downcase %}
-      {% if status_lower contains 'legacy' %}
-        {% assign vstatus_class = 'status-legacy' %}
-      {% elsif status_lower contains 'declining' %}
-        {% assign vstatus_class = 'status-declining' %}
-      {% elsif status_lower contains 'disrupted' %}
-        {% assign vstatus_class = 'status-disrupted' %}
-      {% elsif status_lower contains 'emerging' %}
-        {% assign vstatus_class = 'status-emerging' %}
-      {% else %}
-        {% assign vstatus_class = 'status-active' %}
-      {% endif %}
-      <details class="variant-item">
-        <summary class="variant-header">
-          <span class="variant-name">{{ v.Name | escape }}</span>
-          <span class="variant-date">{{ v.FirstSeen | escape }}</span>
-          {% if practice.classification %}
-          <span class="variant-status">Source-period observation</span>
-          {% else %}<span class="variant-status {{ vstatus_class }}">{{ v.Status | escape }}</span>{% endif %}
-          <span class="variant-chevron">&#9654;</span>
-        </summary>
-        <div class="variant-body">
-          {{ v.Notes | default: v.NotesShort | xml_escape }}
-          {% if practice.attack_mapping.variant == v.VariantId %}
-          {% if practice.attack_mapping.technique %}
-          <p data-variation-technique="{{ v.VariantId | escape }}"><a href="https://attack.mitre.org/techniques/{{ practice.attack_mapping.technique | replace: '.', '/' | escape }}/">{{ practice.attack_mapping.technique | escape }}</a> · {{ practice.attack_mapping.qualification | escape }}</p>
-          {% endif %}
-          {% endif %}
-
-          {% if v.Lure %}
-          <div class="variant-section-label variant-section-label-lure">Lure - what the user sees</div>
-          {% if v.LurePreview %}
-          <div class="variant-lure-preview">
-            <span class="variant-lure-preview-label">Simulated lure</span>
-            <iframe src="{{ v.LurePreview | relative_url }}" sandbox loading="lazy" title="Lure preview for {{ v.Name | escape }}"></iframe>
-          </div>
-          {% endif %}
-          <div class="variant-lure-desc">{{ v.Lure | escape }}</div>
-          {% if v.LureTags %}
-          <div class="variant-lure-tags">
-            {% for tag in v.LureTags %}<span class="lure-tag">{{ tag | escape }}</span>{% endfor %}
-          </div>
-          {% endif %}
-          {% endif %}
-
-          {% if v.Payloads %}
-          <div class="variant-section-label variant-section-label-payload">Clipboard payload (defanged)</div>
-          {% for p in v.Payloads %}
-          {% if v.Payloads.size > 1 %}<div class="cp-section-label">{{ p.Platform }}</div>{% endif %}
-          <pre class="variant-payload"><code>{{ p.Command | xml_escape }}</code></pre>
-          {% if p.Note %}<div class="variant-payload-note">{{ p.Note | xml_escape }}</div>{% endif %}
-          {% endfor %}
-          {% endif %}
-
-          {% if v.Command %}
-          <div class="variant-section-label variant-section-label-command">Command / artifacts</div>
-          {% if v.Command.Context %}
-          <div class="variant-command-context">{{ v.Command.Context | escape }}</div>
-          {% endif %}
-          {% if v.Command.Invocation %}
-          <pre class="variant-payload"><code>{{ v.Command.Invocation | xml_escape }}</code></pre>
-          {% endif %}
-          {% if v.Command.DecodedPayload %}
-          <div class="variant-section-label variant-section-label-command">Decoded encoded-command body</div>
-          <pre class="variant-payload"><code>{{ v.Command.DecodedPayload | xml_escape }}</code></pre>
-          {% endif %}
-          {% if v.Command.Artifacts %}
-          <ul class="variant-artifacts">
-            {% for a in v.Command.Artifacts %}<li>{{ a | escape }}</li>{% endfor %}
-          </ul>
-          {% endif %}
-          {% endif %}
-
-          {% if v.ChokepointMapping %}
-          <div class="variant-chokepoint-map">Same chokepoint: {{ v.ChokepointMapping | escape }}</div>
-          {% endif %}
-
-          {% if v.SourceURL %}
-            {% if v.SourceURL.first %}
-              {% for src in v.SourceURL %}
-              <a class="variant-source-link" href="{{ src | escape }}" target="_blank" rel="noopener">
-                Source: {{ src | split: '/' | slice: 2, 1 | first | escape }} &#8594;</a>
-              {% endfor %}
-            {% else %}
-            <a class="variant-source-link" href="{{ v.SourceURL | escape }}" target="_blank" rel="noopener">
-              Source: {{ v.SourceURL | split: '/' | slice: 2, 1 | first | escape }} &#8594;</a>
-            {% endif %}
-          {% else %}
-          <span class="variant-source-link variant-source-link--missing">Source link needed &#8594;</span>
-          {% endif %}
-        </div>
-      </details>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
 
   {% include defensive-coverage.html slug=page.slug %}
   {% include catalog-recent-research.html slug=page.slug terrain=terrain %}

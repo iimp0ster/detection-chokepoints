@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catalog applied evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "slug",
+    "scope",
+    "sources",
+    "cases"
+  ],
+  "properties": {
+    "format": {
+      "const": "terrain-cases/v1"
+    },
+    "slug": {
+      "$ref": "#/$defs/id"
+    },
+    "scope": {
+      "$ref": "#/$defs/text"
+    },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    },
+    "investigations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/investigation"
+      }
+    },
+    "variantScopes": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["summary"],
+        "properties": {
+          "summary": { "$ref": "#/$defs/text" },
+          "case": { "$ref": "#/$defs/id" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "\\S"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "url",
+        "revision",
+        "locator"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "url": {
+          "$ref": "#/$defs/text"
+        },
+        "revision": {
+          "$ref": "#/$defs/text"
+        },
+        "locator": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "source",
+        "window",
+        "platform",
+        "startingConditions",
+        "observation",
+        "limit",
+        "comparison",
+        "next",
+        "mappings",
+        "telemetry"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "kind": {
+          "enum": [
+            "reported",
+            "sample",
+            "lab",
+            "synthetic",
+            "platform"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "window": {
+          "$ref": "#/$defs/text"
+        },
+        "platform": {
+          "$ref": "#/$defs/text"
+        },
+        "startingConditions": {
+          "$ref": "#/$defs/text"
+        },
+        "observation": {
+          "$ref": "#/$defs/text"
+        },
+        "limit": {
+          "$ref": "#/$defs/text"
+        },
+        "comparison": {
+          "$ref": "#/$defs/text"
+        },
+        "next": {
+          "$ref": "#/$defs/text"
+        },
+        "mappings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mapping"
+          }
+        },
+        "telemetry": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/telemetry"
+          }
+        },
+        "investigation": {
+          "$ref": "#/$defs/id"
+        },
+        "cutoffs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["at", "decision"],
+            "properties": {
+              "at": { "$ref": "#/$defs/text" },
+              "decision": { "$ref": "#/$defs/text" }
+            }
+          }
+        }
+      }
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "route",
+        "relationship",
+        "operation",
+        "placement",
+        "claim",
+        "grade",
+        "finding"
+      ],
+      "properties": {
+        "route": {
+          "$ref": "#/$defs/id"
+        },
+        "relationship": {
+          "$ref": "#/$defs/id"
+        },
+        "operation": {
+          "$ref": "#/$defs/id"
+        },
+        "placement": {
+          "$ref": "#/$defs/id"
+        },
+        "claim": {
+          "$ref": "#/$defs/id"
+        },
+        "grade": {
+          "enum": [
+            "reported",
+            "context",
+            "lab",
+            "synthetic",
+            "documented"
+          ]
+        },
+        "finding": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "producer",
+        "event",
+        "fields",
+        "prerequisites",
+        "join",
+        "limit"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "producer": {
+          "$ref": "#/$defs/text"
+        },
+        "event": {
+          "$ref": "#/$defs/text"
+        },
+        "fields": {
+          "$ref": "#/$defs/text"
+        },
+        "prerequisites": {
+          "$ref": "#/$defs/text"
+        },
+        "join": {
+          "$ref": "#/$defs/text"
+        },
+        "limit": {
+          "$ref": "#/$defs/text"
+        },
+        "surface": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "investigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "layer",
+        "component",
+        "interface",
+        "actor",
+        "resource",
+        "claim",
+        "limit",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "layer": {
+          "$ref": "#/$defs/text"
+        },
+        "component": {
+          "$ref": "#/$defs/text"
+        },
+        "interface": {
+          "$ref": "#/$defs/text"
+        },
+        "actor": {
+          "$ref": "#/$defs/text"
+        },
+        "resource": {
+          "$ref": "#/$defs/text"
+        },
+        "claim": {
+          "$ref": "#/$defs/text"
+        },
+        "limit": {
+          "$ref": "#/$defs/text"
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    }
+  }
+}

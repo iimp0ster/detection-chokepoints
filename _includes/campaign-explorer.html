@@ -12,16 +12,37 @@
   </div>
 
   <details id="ttp-grid-view" class="study-disclosure" data-campaign-overlap>
-    <summary id="ttp-overlap-title"><span id="historical-archive">Historical edition · Complete subject and technique overlap</span></summary>
+    <summary id="ttp-overlap-title"><span id="historical-archive">Historical edition · TTP cards and overlap table</span></summary>
     <div class="study-disclosure-body">
       <p>Historical reuse within the April 2026 corpus. The fixed-chain interpretation and universal coverage claims in the original narrative are superseded.</p>
-      <p>Rows show documented membership for the selected ransomware subjects, reviewed through {{ model.corpusCutoff | escape }}. Unknown means the published comparison does not document that subject for this technique. The filter changes the denominator for the table. Route requirements stay the same.</p>
+      <p>Subject membership reviewed through {{ model.corpusCutoff | escape }}. Filled dots mark documented membership. Hollow dots mark unknown membership in this corpus. The filter changes the comparison denominator.</p>
       <fieldset class="campaign-actors" data-campaign-actors hidden>
         <legend>Compare subjects</legend>
         {% for actor in matrix.groups %}<label><input type="checkbox" value="{{ actor.id | escape }}" checked> {{ actor.name | escape }}</label>{% endfor %}
         <span id="ttp-graph-clear"><button type="button" id="ttp-clear">Reset to all subjects</button></span>
       </fieldset>
       <p role="status" data-campaign-count></p>
+      {% for phase in matrix.phases %}
+        <h4>{{ phase.label | escape }}</h4>
+        <ul class="campaign-ttp-cards" aria-label="{{ phase.label | escape }} techniques">
+          {% for row in phase.techniques %}
+          <li data-ttp-card>
+            <strong>{{ row.name | escape }}</strong>
+            <span class="campaign-ttp-id">{{ row.id | escape }} · <span data-ttp-count>{{ row.groups.size }} of {{ matrix.groups.size }}</span> documented</span>
+            <ul aria-label="Subject membership">
+              {% for actor in matrix.groups %}
+              <li data-ttp-subject="{{ actor.id | escape }}" {% if row.groups contains actor.id %}data-documented="true"{% endif %}>
+                <span aria-hidden="true" style="--subject-color:{{ actor.color | escape }}"></span>
+                {{ actor.name | escape }}{% unless row.groups contains actor.id %} <span class="sr-only">(unknown)</span>{% endunless %}
+              </li>
+              {% endfor %}
+            </ul>
+          </li>
+          {% endfor %}
+        </ul>
+      {% endfor %}
+      <details class="study-disclosure">
+      <summary>Overlap table and procedure references</summary>
       <div class="trend-table-scroll" role="region" aria-label="Published technique overlap" tabindex="0">
         <table class="study-data-table campaign-matrix">
           <thead><tr><th scope="col">Technique</th><th scope="col">Documented subjects</th>{% for actor in matrix.groups %}<th scope="col" data-overlap-subject="{{ actor.id | escape }}">{{ actor.name | escape }}</th>{% endfor %}</tr></thead>
@@ -48,6 +69,7 @@
           </tbody>
         </table>
       </div>
+      </details>
     </div>
   </details>
 

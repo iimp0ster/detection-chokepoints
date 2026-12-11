@@ -1,0 +1,19 @@
+{%- assign scope = include.model.routes | where: "objective", include.model.objective.id -%}
+{%- assign required = "" | split: "," -%}
+{%- assign optional = "" | split: "," -%}
+{%- assign absent = "" | split: "," -%}
+{%- for route in scope -%}
+  {%- if route.required contains include.relationship -%}
+    {%- assign required = required | push: route.label -%}
+  {%- elsif route.optional contains include.relationship -%}
+    {%- assign optional = optional | push: route.label -%}
+  {%- else -%}
+    {%- assign absent = absent | push: route.label -%}
+  {%- endif -%}
+{%- endfor -%}
+<div class="route-membership" data-route-membership="{{ include.relationship | escape }}"{% if scope.size > 1 and required.size == scope.size %} data-route-shared{% endif %}>
+{%- if required.size > 0 %}<p data-route-required>Required on {{ required | join: ", " | escape }}.</p>{% endif -%}
+{%- if optional.size > 0 %}<p data-route-optional>Optional on {{ optional | join: ", " | escape }}.</p>{% endif -%}
+{%- if required.size == 0 and optional.size == 0 %}<p>Contextual relationship. Route membership is unmapped.</p>{% endif -%}
+{%- if absent.size > 0 %}<p data-route-absent>Outside {{ absent | join: ", " | escape }}.</p>{% endif -%}
+</div>

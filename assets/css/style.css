@@ -2880,3 +2880,60 @@ details.framework-section[open] .fw-chevron { transform: rotate(90deg); }
 }
 [data-theme="light"] .ms-chip-icon { opacity: .8; }
 .ms-chip-label { white-space: nowrap; }
+
+/* Core reading surfaces. Typography and tokens come from theme-arcade.css. */
+.research-intro.catalog-opening,
+.research-intro.framework-opening {
+  padding-block: clamp(1rem, 2.25vw, 1.85rem);
+}
+
+.catalog-opening .catalog-width {
+  display: grid;
+  gap: .65rem 1.5rem;
+}
+
+.catalog-opening .research-intro-links,
+.framework-opening .research-intro-links {
+  margin-top: .45rem;
+}
+
+.catalog-search-row { margin-block-end: .65rem; }
+#catalog-controls .search-box-wrap { max-inline-size: min(100%, 48rem); }
+
+main .catalog-heading-row {
+  padding-block: .75rem .45rem;
+  align-items: center;
+}
+
+.catalog-heading-row .catalog-badge-guide:not([open]) { width: auto; }
+.catalog-heading-row .catalog-badge-guide summary { min-height: 44px; }
+.fw-content #file-service-placement { padding-block-start: 1.2rem; }
+.fw-content #file-service-placement h2 { margin-block-end: .65rem; }
+.fw-content #file-service-placement .framework-placement { gap: .7rem; }
+.fw-content #evidence-availability { padding: .55rem .75rem; }
+.fw-content #evidence-availability p + p { margin-top: .65rem; }
+
+@media (min-width: 1000px) {
+  .catalog-opening .catalog-width {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+@media (max-width: 640px) {
+  #catalog-controls .catalog-filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-block: .2rem .35rem;
+    scrollbar-color: var(--border-strong) var(--bg);
+  }
+
+  #catalog-controls .catalog-filter-row > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  #catalog-controls .catalog-filter-row .filter-chip { min-height: 44px; }
+  #catalog-controls .filter-chip:focus-visible { outline-offset: -2px; }
+  .fw-content:has(#file-service-placement) { padding-inline: 1rem; }
+}

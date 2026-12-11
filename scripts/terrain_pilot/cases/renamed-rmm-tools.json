@@ -1,0 +1,57 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "renamed-rmm-tools",
+  "scope": "Distinguish client presence, accepted remote support session, authorization and endpoint effects. Product name and filename alone cannot establish an interactive session.",
+  "sources": {
+    "cisa": {
+      "label": "CISA, NSA and MS-ISAC · AA23-025A",
+      "url": "https://media.defense.gov/2023/Jan/25/2003149873/-1/-1/1/JOINT_CSA_RMM.PDF#page=3",
+      "revision": "2023-01-25 advisory",
+      "locator": "Technical details, campaign and follow-on refund activity"
+    },
+    "connectwise": {
+      "label": "ConnectWise · Session Action Notifications",
+      "url": "https://docs.connectwise.com/ScreenConnect_Documentation/Supported_extensions/Productivity/Session_Action_Notifications",
+      "revision": "ScreenConnect documentation",
+      "locator": "Trigger Settings, Connected and connection type"
+    }
+  },
+  "cases": [
+    {
+      "id": "aa23-025a-portable-rmm",
+      "label": "AA23-025A · portable RMM support sessions",
+      "kind": "reported",
+      "source": "cisa",
+      "window": "Identified October 2022; advisory describes 2022 activity",
+      "platform": "Windows endpoints running ScreenConnect or AnyDesk; exact client builds unavailable",
+      "startingConditions": "Recipients ran newly downloaded portable support clients in the reported campaign.",
+      "observation": "The joint advisory reports use of ScreenConnect and AnyDesk to gain control in the refund scam. It describes newly run portable clients, so creating an installed service is not a prerequisite for this route.",
+      "limit": "The advisory does not supply per-host server audit records, actor identifiers or support tickets. Client custody and per-action resource effect need their own evidence.",
+      "comparison": "Authorized remote support can produce the same session connection event.",
+      "next": "Match an accepted session to the managed endpoint and approved operator identity. Review authorization with the support record before escalation.",
+      "mappings": [
+        {
+          "route": "new-session-1",
+          "relationship": "new-session",
+          "operation": "new-session",
+          "placement": "place-new-session",
+          "claim": "claim-new-session",
+          "grade": "reported",
+          "finding": "The advisory reports newly run portable clients used in remote access. It does not describe a resident managed-agent prerequisite."
+        }
+      ],
+      "telemetry": [
+        {
+          "source": "connectwise",
+          "producer": "ConnectWise ScreenConnect",
+          "event": "Connected session event, Host or Guest connection type",
+          "fields": "Connection event and connection type as documented; retain stable session, instance and endpoint identifiers where supported.",
+          "prerequisites": "Use the organization-controlled instance and confirm event settings and retention for the deployed product.",
+          "join": "Link the original session and endpoint to approved support activity. Keep Host and Guest records within the same session scope.",
+          "limit": "This is a ScreenConnect candidate. It is neither an advisory-provided record nor evidence of a managed action beyond the session.",
+          "surface": "rmm-session-start"
+        }
+      ]
+    }
+  ]
+}

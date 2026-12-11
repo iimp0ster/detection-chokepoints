@@ -1,0 +1,23 @@
+{% assign pivot = include.item %}
+{% assign mapped = include.mapping %}
+{% assign model = site.data.catalog_terrain_generated[include.slug] %}
+{% assign relation = model.relationships[mapped.relationship] %}
+{% assign projected = model.edges | where: 'id', mapped.relationship | first %}
+{% assign placement = projected.placement %}
+{% assign can_link = true %}
+{% if include.technique and pivot.assessment == 'direct' %}
+  {% assign can_link = false %}
+  {% for rel in include.record.relationships %}
+    {% if rel.route == mapped.observation.route and rel.techniques contains include.technique %}{% assign can_link = true %}{% endif %}
+  {% endfor %}
+{% endif %}
+{% if pivot.assessment == 'unresolved' %}
+<li>Unresolved mapping · {{ pivot.title | escape }}. No supported placement.</li>
+{% elsif can_link and projected and relation.operation == mapped.operation and placement.id == mapped.placement and placement.claimId == mapped.claim %}
+<li data-playbook-pivot="{{ pivot.assessment | escape }}" data-placement="{{ placement.id | escape }}" data-record="{{ pivot.evidence.id | escape }}">
+  <strong>{% if pivot.assessment == 'direct' %}Direct placement for the cited operation{% else %}Contextual reference{% endif %}</strong> ·
+  <a href="{{ '/chokepoints/' | append: include.slug | append: '/#' | append: placement.id | relative_url }}" data-study-reference>{{ model.title | escape }} — {{ relation.bridge | escape }}</a>.
+  {% if pivot.assessment == 'direct' %}{{ pivot.significance | escape }} {{ placement.correlation | escape }}{% else %}This reference does not establish incident coverage.{% endif %}
+  <a href="#evidence-{{ pivot.evidence.id | escape }}" data-study-reference>Cited record {{ pivot.evidence.id | escape }}</a>
+</li>
+{% endif %}

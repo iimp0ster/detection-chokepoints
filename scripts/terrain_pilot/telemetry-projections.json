@@ -1,0 +1,452 @@
+{
+  "format": "telemetry-projection/v1",
+  "profiles": {
+    "aitm-device-prt-enrollment": "identity",
+    "aitm-websocket-relay": "network",
+    "aws-credential-permission-enumeration": "cloud",
+    "browser-credential-theft": "endpoint",
+    "byosi-scripting-interpreters": "endpoint",
+    "c2-service-relationship-correlation": "network",
+    "clickfix-techniques": "endpoint",
+    "container-escape-variations": "cloud",
+    "edr-bypass-techniques": "endpoint",
+    "graph-api-recon-burst": "identity",
+    "lsass-credential-dumping": "endpoint",
+    "oauth-device-code-phishing": "identity",
+    "ransomware-service-manipulation": "resource",
+    "remote-execution-tools": "endpoint",
+    "renamed-rmm-tools": "network",
+    "scheduled-task-job-scheduled-task": "endpoint",
+    "ssh-land-and-run": "resource",
+    "trusted-binary-dll-sideloading": "endpoint",
+    "web-shells": "resource"
+  },
+  "cases": [
+    {
+      "slug": "trusted-binary-dll-sideloading",
+      "case": "hazybeacon-module-map",
+      "scope": "One process-to-image relationship in the report. Parent, lifetime key, original module event and loader branch are unpublished.",
+      "entities": [
+        {
+          "id": "trusted-process",
+          "type": "process",
+          "label": "mscorsvw.exe",
+          "scope": "reported-device"
+        },
+        {
+          "id": "loaded-image",
+          "type": "image",
+          "label": "mscorsvc.dll",
+          "scope": "reported-device"
+        }
+      ],
+      "observations": [
+        {
+          "id": "module-observation",
+          "track": "Module",
+          "label": "Replacement image loaded",
+          "basis": "reported",
+          "detail": "Unit 42 Figure 2 supports a process-to-module edge. The two conceptual loader routes share this observation.",
+          "relationship": "module-map",
+          "kind": "mapped-image",
+          "from": "trusted-process",
+          "to": "loaded-image"
+        },
+        {
+          "id": "process-gap",
+          "track": "Process",
+          "label": "Ancestry unavailable",
+          "basis": "unresolved",
+          "detail": "No admitted original process creation record or qualified parent lifetime. Keep this process isolated in the view."
+        },
+        {
+          "id": "runtime-gap",
+          "track": "Outcome",
+          "label": "Subsequent runtime",
+          "basis": "unresolved",
+          "detail": "For this mapped edge, image loading does not independently establish a later operation, successful resource effect or a rule hit."
+        }
+      ],
+      "candidateSchemas": [
+        {
+          "id": "windows-process-start",
+          "source": "sysmon",
+          "producer": "Microsoft Sysmon",
+          "family": "Event 1 · Process creation",
+          "fields": "ProcessGuid, PID and process image; use the same device and version-qualified parent fields.",
+          "limit": "Process-start visibility does not establish a specific module load. The HazyBeacon report supplies no original event for this device."
+        }
+      ],
+      "schemaDetails": {
+        "sysmon-image": "ProcessGuid and Image identify the loading process. ImageLoaded identifies the mapped module. UtcTime is source time. Hashes follows the configured algorithms. Signature fields can be evaluated asynchronously."
+      }
+    },
+    {
+      "slug": "remote-execution-tools",
+      "case": "dfir-graceful-wipe-scm-registration",
+      "scope": "The destination Windows System log is the admitted source scope. This is a service-object event and no process ancestry follows.",
+      "entities": [
+        {
+          "id": "destination",
+          "type": "device",
+          "label": "Windows destination",
+          "scope": "reported-destination"
+        },
+        {
+          "id": "registered-service",
+          "type": "service",
+          "label": "Service registered on destination",
+          "scope": "reported-destination"
+        }
+      ],
+      "observations": [
+        {
+          "id": "installation",
+          "track": "Service registration",
+          "label": "SCM Event 7045 cited by responder",
+          "basis": "reported",
+          "detail": "The source uses a destination service-installation event. Event contents are summarized and no raw record is recreated.",
+          "relationship": "registration",
+          "kind": "registered-service",
+          "from": "destination",
+          "to": "registered-service"
+        },
+        {
+          "id": "caller",
+          "track": "Request attribution",
+          "label": "Initiating caller unresolved",
+          "basis": "unresolved",
+          "detail": "The configured service account is the account under which the service is configured to run. It does not identify the registration requester."
+        },
+        {
+          "id": "state",
+          "track": "Service state",
+          "label": "Activation and effect unresolved",
+          "basis": "unresolved",
+          "detail": "Seek a service-instance state or independent workload/resource result. Nearby activity and the install record do not establish either consequence."
+        }
+      ],
+      "schemaDetails": {
+        "install": "Computer and TimeCreated qualify the destination and source time. Service Name and Service File Name identify the installed configuration. Service Type, Service Start Type and Service Account describe settings."
+      }
+    },
+    {
+      "slug": "aws-credential-permission-enumeration",
+      "case": "sysdig-aws-caller-and-management-requests",
+      "scope": "Caller orientation and later management activity were reported. Account, session and request IDs are unavailable here, and exact per-request responses remain separate.",
+      "entities": [
+        {
+          "id": "principal-context",
+          "type": "principal",
+          "label": "Reported caller context",
+          "scope": "reported-aws-scope"
+        },
+        {
+          "id": "management-context",
+          "type": "principal",
+          "label": "Reported management-request context",
+          "scope": "reported-aws-scope"
+        },
+        {
+          "id": "sts-request",
+          "type": "request",
+          "label": "STS GetCallerIdentity",
+          "scope": "reported-aws-scope"
+        },
+        {
+          "id": "management-requests",
+          "type": "request",
+          "label": "Management discovery requests",
+          "scope": "reported-aws-scope"
+        }
+      ],
+      "observations": [
+        {
+          "id": "orientation",
+          "track": "Caller identity",
+          "label": "STS GetCallerIdentity",
+          "basis": "reported",
+          "detail": "The publisher's May 5 timeline reports an accepted identity lookup. This operation does not assess effective permissions.",
+          "relationship": "orient",
+          "kind": "returned-result",
+          "from": "sts-request",
+          "to": "principal-context",
+          "reportedTime": "May 5, 09:21 UTC (report timeline)",
+          "result": "Caller identity returned"
+        },
+        {
+          "id": "management",
+          "track": "Management request",
+          "label": "Follow-on authenticated requests",
+          "basis": "reported",
+          "detail": "The report lists separate service inventory actions. Individual request IDs and results are not projected.",
+          "relationship": "control-probe",
+          "kind": "submitted-request",
+          "from": "management-context",
+          "to": "management-requests"
+        },
+        {
+          "id": "resource",
+          "track": "Resource effect",
+          "label": "Service resource state unresolved",
+          "basis": "unresolved",
+          "detail": "CloudTrail management selection does not establish an object read, authorization baseline or resource change. Collect the responsible service result and independent readback when effect matters."
+        }
+      ],
+      "schemaDetails": {
+        "management": "eventSource, eventName and userIdentity identify scoped activity. eventTime is the API completion time in UTC. requestID and errorCode are optional. Collector receipt and resource state use separate evidence."
+      }
+    },
+    {
+      "slug": "edr-bypass-techniques",
+      "case": "aukill-sophos-2023",
+      "scope": "Sophos's incident report describes kernel-assisted targeting of endpoint protection. Driver admission, protection state and coverage use independent tracks with no inferred per-host sequence.",
+      "entities": [],
+      "observations": [
+        {
+          "id": "admission",
+          "track": "Driver admission",
+          "label": "Driver use in responder account",
+          "basis": "reported",
+          "detail": "Sophos attributes reported targeting to AuKill with a signed driver. There is no admitted per-host Event 6 load record.",
+          "relationship": "investigation-driver-load"
+        },
+        {
+          "id": "protection",
+          "track": "Protection component",
+          "label": "Product-state evidence missing",
+          "basis": "unresolved",
+          "detail": "Tie an independent service/process state to the product and host. Authorized driver and servicing activity can produce comparable observations."
+        },
+        {
+          "id": "delivery",
+          "track": "Collection health",
+          "label": "Production and receipt need separate checks",
+          "basis": "unresolved",
+          "detail": "Compare a local expected observation and independent receiver state. Missing heartbeat or delayed forwarding leaves the cause unresolved."
+        }
+      ]
+    },
+    {
+      "slug": "edr-bypass-techniques",
+      "case": "edrkillshifter-sophos-2024",
+      "scope": "One reported failed termination attempt and one subsequent protection feature action. Whole-product coverage remains unmeasured.",
+      "entities": [],
+      "observations": [
+        {
+          "id": "attempt",
+          "track": "Protection component",
+          "label": "Failed termination attempt reported",
+          "basis": "reported",
+          "detail": "The responder reports the protected process was not successfully terminated in this case.",
+          "relationship": "investigation-protection-state"
+        },
+        {
+          "id": "feature",
+          "track": "Protection result",
+          "label": "Named feature acted later",
+          "basis": "reported",
+          "detail": "The report describes a CryptoGuard trigger. This is a feature-specific result and supplies no complete coverage assessment."
+        },
+        {
+          "id": "delivery",
+          "track": "Collection health",
+          "label": "Independent health series unavailable",
+          "basis": "unresolved",
+          "detail": "Check local product state and qualified receiver health. One later feature action cannot establish the coverage of unrelated features."
+        }
+      ]
+    },
+    {
+      "slug": "edr-bypass-techniques",
+      "case": "defender-tamper-protection-windows",
+      "scope": "Windows Defender policy documentation describes separate requests, enforcement and readback. The platform example is not an incident.",
+      "entities": [],
+      "observations": [
+        {
+          "id": "request",
+          "track": "Management plane",
+          "label": "Requested or assigned state",
+          "basis": "context",
+          "detail": "Verify target device, setting, policy version and scope. A management assignment alone leaves effective enforcement unresolved.",
+          "relationship": "effective-change"
+        },
+        {
+          "id": "state",
+          "track": "Endpoint effective state",
+          "label": "Qualified same-setting readback",
+          "basis": "context",
+          "detail": "Compare the same setting on the same endpoint before and after application. A documented blocked change is distinct from applied state.",
+          "relationship": "effective-change"
+        }
+      ]
+    },
+    {
+      "slug": "container-escape-variations",
+      "case": "sysdig-docker-delegation",
+      "scope": "The first workload, Docker runtime and second workload have different roles. No existing canonical route covers this three-party lineage.",
+      "entities": [],
+      "observations": [
+        {
+          "id": "requester",
+          "track": "Runtime request",
+          "label": "Originating workload context",
+          "basis": "reported",
+          "detail": "Sysdig describes a request from the original workload. The public projection does not bind an original request ID."
+        },
+        {
+          "id": "reader",
+          "track": "Workload",
+          "label": "Separate workload read host-backed files",
+          "basis": "reported",
+          "detail": "The report assigns the file read to the runtime-created workload and describes output in the runtime logs. Do not attribute this read to the daemon or to the initiating workload."
+        },
+        {
+          "id": "next-join",
+          "track": "Resource",
+          "label": "Original request-to-reader join unresolved",
+          "basis": "unresolved",
+          "detail": "Join the accepted management request to the created workload instance. Preserve original operation and resolved target-object evidence at the host."
+        }
+      ]
+    },
+    {
+      "slug": "container-escape-variations",
+      "case": "authored-host-watch-compare",
+      "scope": "Inert authorized and suspicious-shaped examples share a scoped successful-open predicate. Producer and record boundaries remain authored.",
+      "entities": [],
+      "observations": [
+        {
+          "id": "paired-open",
+          "track": "Authored replay",
+          "label": "Successful open comparison",
+          "basis": "authored",
+          "detail": "Both examples satisfy the open predicate. Their associated path and syscall records represent one original per open. Bytes read, attribution and disclosure remain unresolved.",
+          "cutoffs": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "web-shells",
+      "case": "retained-php-timing",
+      "scope": "Two historical lab observations with published relative cutoff decisions. This is an evidence-availability comparison on the same lab host.",
+      "entities": [],
+      "observations": [
+        {
+          "id": "child",
+          "track": "Original and receipt",
+          "label": "Child-mediated example",
+          "basis": "retained",
+          "detail": "The original read occurred before response receipt and the read observation was available at that cutoff.",
+          "original": "retained-child-observation",
+          "cutoffs": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "control",
+          "track": "Original and receipt",
+          "label": "Authorized control",
+          "basis": "retained",
+          "detail": "The original read occurred before response receipt. Its record arrived after that cutoff and was available by the second comparison.",
+          "original": "retained-control-observation",
+          "cutoffs": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "aitm-device-prt-enrollment",
+      "case": "tycoon-entra-drs-case",
+      "scope": "Directory registration can be reported without an accepted original sign-in, issuance or token-use chain. Compare independent tenant and resource observations.",
+      "entities": [],
+      "observations": [
+        {
+          "id": "directory",
+          "track": "Directory audit",
+          "label": "Device object creation reported",
+          "basis": "reported",
+          "detail": "Elastic reports a Device Registration Service result. The initiation differs from the modeled account and application routes."
+        },
+        {
+          "id": "auth",
+          "track": "Authentication",
+          "label": "Original sign-in join missing",
+          "basis": "unresolved",
+          "detail": "Require matching tenant and authentication/session evidence. The tenant identifier must come from the producer, not only a collection workspace."
+        },
+        {
+          "id": "token",
+          "track": "Workload",
+          "label": "Issuance, use and resource effect unresolved",
+          "basis": "unresolved",
+          "detail": "Confirm issuance and later use separately with their own producer records."
+        }
+      ]
+    },
+    {
+      "slug": "graph-api-recon-burst",
+      "case": "tycoon-graph-operator-requests",
+      "scope": "Request activity is reported at operator-session scope. Identity and workload effect remain separate.",
+      "entities": [],
+      "observations": [
+        {
+          "id": "request",
+          "track": "API request",
+          "label": "Graph request categories reported",
+          "basis": "reported",
+          "detail": "The report groups successful and denied requests. It does not disclose native tenant/user joins and per-resource results."
+        },
+        {
+          "id": "delegation",
+          "track": "Sign-in join",
+          "label": "Delegated caller remains contextual",
+          "basis": "context",
+          "detail": "Qualify the producer tenant and the documented Graph SignInActivityId to sign-in UniqueTokenIdentifier link where populated.",
+          "relationship": "delegated"
+        },
+        {
+          "id": "effect",
+          "track": "Resource",
+          "label": "Resource evidence missing",
+          "basis": "unresolved",
+          "detail": "Status code alone cannot establish what resource data returned or changed."
+        }
+      ]
+    },
+    {
+      "slug": "c2-service-relationship-correlation",
+      "case": "countloader-composite-discovery",
+      "scope": "Infrastructure Research. A service fingerprint is separate from a monitored transaction, control semantics, and attribution.",
+      "entities": [],
+      "observations": [
+        {
+          "id": "service",
+          "track": "Infrastructure discovery",
+          "label": "Composite service observation",
+          "basis": "reported",
+          "detail": "The source reports infrastructure discovery using multiple features. This supports a service lead at its own scope."
+        },
+        {
+          "id": "transaction",
+          "track": "Application exchange",
+          "label": "Matched application transaction unavailable",
+          "basis": "unresolved",
+          "detail": "Prioritize qualified endpoint/proxy and target service identity. A network flow does not determine application meaning or show remote control."
+        },
+        {
+          "id": "outcome",
+          "track": "Attribution",
+          "label": "Control and actor unresolved",
+          "basis": "unresolved",
+          "detail": "Confirm a scoped service transaction and resource behavior independently of fingerprint similarity."
+        }
+      ]
+    }
+  ]
+}

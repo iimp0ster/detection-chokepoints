@@ -1,0 +1,103 @@
+.ill-disclosure {
+  margin-block:.25rem;
+  border-block-start:1px solid var(--viz-outline,var(--border));
+}
+.ill-disclosure > summary { min-block-size:44px; font-size:.86rem; }
+.ill-figure {
+  position:relative;
+  z-index:2;
+  --ill-canvas:var(--viz-enclosure,var(--bg-card));
+  --ill-face:var(--viz-group,var(--bg-input));
+  --ill-shadow:color-mix(in srgb,var(--text) 18%,transparent);
+  --ill-stroke:var(--viz-control-border,var(--border-strong));
+  --ill-accent:var(--graph-lineage,var(--text));
+  max-inline-size:42rem;
+  margin:.12rem auto .55rem;
+  padding:clamp(.65rem,1.6vw,1.15rem);
+  border-radius:15px;
+  background:var(--viz-canvas,var(--bg));
+  box-shadow:inset 0 0 0 1px var(--viz-outline,var(--border));
+}
+.ill-caption { display:grid; gap:.22rem; max-inline-size:60ch; }
+.ill-caption > strong { color:var(--text); font-size:1.02rem; line-height:1.3; }
+.ill-caption > p,.ill-step p { color:var(--text-muted); font-size:.82rem; }
+.ill-provenance,.ill-position { font-size:.73rem; color:var(--viz-accent,var(--title-ink)); }
+.ill-art {
+  display:block;
+  width:100%;
+  max-inline-size:34rem;
+  height:auto;
+  margin:.38rem auto;
+  background:var(--ill-canvas);
+  border-radius:12px;
+  text-shadow:none;
+}
+.ill-art text {
+  font-family:var(--font-mono);
+  fill:var(--text);
+}
+.ill-art .ill-label { font-size:13px; font-weight:700; }
+.ill-art .ill-small { font-size:11.5px; fill:var(--text-muted); }
+[data-ill-replay] .ill-art .ill-small { font-size:12.5px; }
+.ill-art .ill-muted { fill:var(--text-muted); }
+.ill-art .ill-platform { fill:var(--ill-face); stroke:var(--viz-outline); }
+.ill-art .ill-surface { fill:var(--ill-canvas); stroke:var(--viz-outline); }
+.ill-art .ill-wire { fill:none; stroke:var(--ill-accent); stroke-width:1.55; stroke-linejoin:round; stroke-linecap:round; }
+.ill-art .ill-i-shadow { fill:var(--ill-shadow); }
+.ill-art :is(.ill-i-face,.ill-i-bevel,.ill-i-inset,.ill-i-ink,.ill-i-detail,.ill-i-accent-line) {
+  stroke:var(--ill-stroke);
+  stroke-width:1.4;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.ill-art .ill-i-face { fill:var(--ill-face); }
+.ill-art .ill-i-bevel { fill:color-mix(in srgb,var(--ill-accent) 16%,var(--ill-canvas)); }
+.ill-art .ill-i-inset { fill:var(--ill-canvas); }
+.ill-art :is(.ill-i-ink,.ill-i-detail,.ill-i-accent-line) { fill:none; }
+.ill-art .ill-i-accent { fill:var(--ill-accent); }
+.ill-art .ill-i-accent-line { stroke:var(--ill-accent); }
+.ill-art :is([data-tone="operation"],[data-object="process"],[data-object="kernel"]) { --ill-accent:var(--viz-accent); }
+.ill-art :is([data-tone="resource"],[data-object="file"],[data-object="storage"],[data-object="cloud"]) {
+  --ill-accent:var(--graph-resource);
+}
+.ill-art :is([data-tone="identity"],[data-object="identity"],[data-object="network"]) { --ill-accent:var(--graph-identity); }
+.ill-art [data-emphasis] :is(.ill-i-face,.ill-i-accent-line),
+.ill-art [data-emphasis]:is(.ill-object) :is(.ill-i-face,.ill-i-accent-line) { stroke:var(--ill-accent); stroke-width:2; }
+.ill-art [data-emphasis] .ill-wire { stroke:var(--viz-accent); stroke-width:2.15; }
+.ill-controls {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.32rem;
+  border-block-start:1px solid var(--viz-outline);
+  padding-block-start:.5rem;
+}
+.ill-controls button { min-inline-size:44px; min-block-size:44px; }
+.ill-position { margin-inline-start:auto; }
+.ill-step { margin-block-start:.48rem; padding:.45rem .55rem; border-radius:8px; background:var(--viz-surface); }
+.ill-step > strong { color:var(--text); font-size:.86rem; }
+.ill-replay-transport {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:.3rem .65rem;
+}
+.ill-replay-transport p { font-size:.78rem; color:var(--viz-accent,var(--title-ink)); }
+.ill-replay-transport button { min-block-size:44px; }
+.ill-replay-states {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.4rem;
+  margin:.45rem 0 0;
+  font-size:.8rem;
+}
+.ill-replay-states > div { min-width:0; padding:.46rem; border-radius:7px; background:var(--viz-surface); }
+.ill-replay-states dt { font-weight:700; color:var(--text); }
+.ill-replay-states dd { margin:0; color:var(--text-muted); overflow-wrap:break-word; }
+@media(max-width:620px) {
+  .ill-controls button { padding-inline:.42rem; font-size:.8rem; }
+}
+@media(max-width:380px) {
+  .ill-replay-states { grid-template-columns:minmax(0,1fr); }
+}

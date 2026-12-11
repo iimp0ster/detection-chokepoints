@@ -1,0 +1,57 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "graph-api-recon-burst",
+  "scope": "A burst of Graph requests can include discovery, denied calls and unrelated authorized work. The scoped claim requires a directory request and the appropriate permission and result evidence.",
+  "sources": {
+    "elastic": {
+      "label": "Elastic Security Labs Tycoon 2FA analysis",
+      "url": "https://www.elastic.co/security-labs/threat-command/tycoon-2fa-aitm-detection-engineering",
+      "revision": "Published 2026-05-26",
+      "locator": "Microsoft 365 / Entra ID, operator tier and post-compromise Graph API enumeration"
+    },
+    "graph": {
+      "label": "MicrosoftGraphActivityLogs column reference",
+      "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/microsoftgraphactivitylogs",
+      "revision": "Updated 2026-10-27",
+      "locator": "Request, sign-in, scope and response fields"
+    }
+  },
+  "cases": [
+    {
+      "id": "tycoon-graph-operator-requests",
+      "label": "Tycoon operator's reported Graph requests",
+      "kind": "reported",
+      "source": "elastic",
+      "window": "Published May 2026; burst within the report's analyzed operator sessions",
+      "platform": "Microsoft Entra tenant and Microsoft Graph",
+      "startingConditions": "The authors report an operator operating under a compromised user's portal context with relevant token scopes.",
+      "observation": "Elastic describes several Graph reconnaissance categories and both successful and failed requests. It associates observed requests with the same Graph-side session.",
+      "limit": "The case does not retain a request-to-resource-result proof bundle for each enumerated endpoint. A session identifier is not a user object identifier; a status code does not expose the returned objects. An exact project rule hit was not assessed.",
+      "comparison": "Authorized portal work, services and automated inventory can make Graph requests. Compare declared role, scope, client identity and business purpose.",
+      "next": "Separate request targets and recorded outcome. Correlate to the tenant and appropriate user or workload identity and verify resource-side effects independently where relevant.",
+      "mappings": [
+        {
+          "route": "delegated-1",
+          "relationship": "delegated",
+          "operation": "delegated",
+          "placement": "place-delegated",
+          "claim": "claim-delegated",
+          "grade": "context",
+          "finding": "The report describes Graph requests in an operator session associated with compromised-user activity. Original request and sign-in records are needed to prove delegated identity for this edge."
+        }
+      ],
+      "telemetry": [
+        {
+          "source": "graph",
+          "producer": "Microsoft Graph service",
+          "event": "MicrosoftGraphActivityLogs request records",
+          "fields": "RequestId; RequestUri; UserId; Scopes; ServicePrincipalId; ResponseStatusCode; SignInActivityId",
+          "prerequisites": "Enable tenant Graph activity export. Qualify relevant event and field coverage and retain the original producer perspective.",
+          "join": "Use tenant, request identity and supported sign-in correlation. Evaluate whether the operation belongs to a delegated or application permission context.",
+          "limit": "Documented schema and report-scoped evidence. One HTTP status does not disclose returned object identity or show a subsequent use.",
+          "surface": "graph-api-request"
+        }
+      ]
+    }
+  ]
+}

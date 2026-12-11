@@ -1,0 +1,1488 @@
+{
+  "canonicalEdition": "2026-12-06-refinement",
+  "cases": [
+    {
+      "id": "onprem-policy",
+      "host": "PAYLOAD directory and endpoint observations",
+      "view": "compound",
+      "entities": [
+        {
+          "id": "reported-authority",
+          "kind": "principal",
+          "label": "Directory authority",
+          "qualifier": "Reported starting condition",
+          "record": "id-payload-01-privilege",
+          "host": "Authority",
+          "context": "Authority"
+        },
+        {
+          "id": "policy-author",
+          "kind": "principal",
+          "label": "Policy author",
+          "qualifier": "Privileged directory context",
+          "record": "id-payload-02",
+          "host": "Definition",
+          "context": "Definition"
+        },
+        {
+          "id": "gpo-definition",
+          "kind": "control",
+          "label": "GPO definition",
+          "qualifier": "Versioned configuration",
+          "record": "id-payload-02",
+          "host": "Definition",
+          "context": "Definition"
+        },
+        {
+          "id": "link-authority",
+          "kind": "principal",
+          "label": "Directory authority",
+          "qualifier": "Assignment context",
+          "record": "id-payload-02-link",
+          "host": "Assignment",
+          "context": "Assignment"
+        },
+        {
+          "id": "domain-scope",
+          "kind": "scope",
+          "label": "Domain-root scope",
+          "qualifier": "GPO link",
+          "record": "id-payload-02-link",
+          "host": "Assignment",
+          "context": "Assignment"
+        },
+        {
+          "id": "content-context",
+          "kind": "session",
+          "label": "Administrative context",
+          "qualifier": "SYSVOL operation",
+          "record": "id-payload-02-content",
+          "host": "Policy content",
+          "context": "Policy content"
+        },
+        {
+          "id": "policy-content",
+          "kind": "file",
+          "label": "Policy objects",
+          "qualifier": "Staged content",
+          "record": "id-payload-02-content",
+          "host": "Policy content",
+          "context": "Policy content"
+        },
+        {
+          "id": "scoped-version",
+          "kind": "control",
+          "label": "Scoped GPO version",
+          "qualifier": "Client input",
+          "record": "id-payload-02-apply",
+          "host": "Client processing",
+          "context": "Client processing"
+        },
+        {
+          "id": "endpoint-state",
+          "kind": "endpoint",
+          "label": "Endpoint policy state",
+          "qualifier": "Assessed application",
+          "record": "id-payload-02-apply",
+          "host": "Client processing",
+          "context": "Client processing"
+        },
+        {
+          "id": "processed-policy",
+          "kind": "control",
+          "label": "Processed policy",
+          "qualifier": "Client context",
+          "record": "id-payload-02-effect",
+          "host": "Endpoint effect",
+          "context": "Endpoint effect"
+        },
+        {
+          "id": "endpoint-effect",
+          "kind": "result",
+          "label": "Endpoint effect",
+          "qualifier": "Reported outcome",
+          "record": "id-payload-02-effect",
+          "host": "Endpoint effect",
+          "context": "Endpoint effect"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "policy-author",
+          "to": "gpo-definition",
+          "type": "directory-definition",
+          "evidence": "id-payload-02"
+        },
+        {
+          "from": "link-authority",
+          "to": "domain-scope",
+          "type": "directory-assignment",
+          "evidence": "id-payload-02-link"
+        },
+        {
+          "from": "content-context",
+          "to": "policy-content",
+          "type": "policy-content",
+          "evidence": "id-payload-02-content"
+        },
+        {
+          "from": "scoped-version",
+          "to": "endpoint-state",
+          "type": "policy-application",
+          "evidence": "id-payload-02-apply"
+        },
+        {
+          "from": "processed-policy",
+          "to": "endpoint-effect",
+          "type": "endpoint-effect",
+          "evidence": "id-payload-02-effect"
+        }
+      ],
+      "title": "On-premises · Policy definition, scope and endpoint state",
+      "question": "Which policy stages were independently supported?",
+      "limit": "Reported directory authority is a starting condition. Definition, assignment, content, client processing and endpoint effects remain distinct claims. Encryption and environment-wide scope are not established.",
+      "basis": "Responder-attributed incident",
+      "referenceAnchor": "#route-onprem-policy",
+      "graphLabel": "Directory policy and endpoint evidence scopes",
+      "rootLabel": "Separate policy stages",
+      "positions": {
+        "desktop": {
+          "width": 310,
+          "height": 580,
+          "edges": [
+            [
+              {
+                "x": 143,
+                "y": 537
+              },
+              {
+                "x": 167,
+                "y": 537
+              }
+            ],
+            [
+              {
+                "x": 143,
+                "y": 57
+              },
+              {
+                "x": 167,
+                "y": 57
+              }
+            ],
+            [
+              {
+                "x": 143,
+                "y": 153
+              },
+              {
+                "x": 167,
+                "y": 153
+              }
+            ],
+            [
+              {
+                "x": 143,
+                "y": 249
+              },
+              {
+                "x": 167,
+                "y": 249
+              }
+            ],
+            [
+              {
+                "x": 143,
+                "y": 345
+              },
+              {
+                "x": 167,
+                "y": 345
+              }
+            ]
+          ],
+          "boxes": [
+            {
+              "id": "reported-authority",
+              "x": 94,
+              "y": 419,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "policy-author",
+              "x": 21,
+              "y": 515,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "gpo-definition",
+              "x": 167,
+              "y": 515,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "link-authority",
+              "x": 21,
+              "y": 35,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "domain-scope",
+              "x": 167,
+              "y": 35,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "content-context",
+              "x": 21,
+              "y": 131,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "policy-content",
+              "x": 167,
+              "y": 131,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "scoped-version",
+              "x": 21,
+              "y": 227,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "endpoint-state",
+              "x": 167,
+              "y": 227,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "processed-policy",
+              "x": 21,
+              "y": 323,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "endpoint-effect",
+              "x": 167,
+              "y": 323,
+              "width": 122,
+              "height": 44
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Authority",
+              "label": "Authority",
+              "x": 85,
+              "y": 396,
+              "width": 140,
+              "height": 76,
+              "depth": 0
+            },
+            {
+              "id": "host/Definition",
+              "label": "Definition",
+              "x": 12,
+              "y": 492,
+              "width": 286,
+              "height": 76,
+              "depth": 0
+            },
+            {
+              "id": "host/Assignment",
+              "label": "Assignment",
+              "x": 12,
+              "y": 12,
+              "width": 286,
+              "height": 76,
+              "depth": 0
+            },
+            {
+              "id": "host/Policy content",
+              "label": "Policy content",
+              "x": 12,
+              "y": 108,
+              "width": 286,
+              "height": 76,
+              "depth": 0
+            },
+            {
+              "id": "host/Client processing",
+              "label": "Client processing",
+              "x": 12,
+              "y": 204,
+              "width": 286,
+              "height": 76,
+              "depth": 0
+            },
+            {
+              "id": "host/Endpoint effect",
+              "label": "Endpoint effect",
+              "x": 12,
+              "y": 300,
+              "width": 286,
+              "height": 76,
+              "depth": 0
+            }
+          ]
+        },
+        "mobile": {
+          "width": 136,
+          "height": 866,
+          "edges": [
+            [
+              {
+                "x": 68,
+                "y": 169
+              },
+              {
+                "x": 68,
+                "y": 181
+              }
+            ],
+            [
+              {
+                "x": 68,
+                "y": 323
+              },
+              {
+                "x": 68,
+                "y": 335
+              }
+            ],
+            [
+              {
+                "x": 68,
+                "y": 477
+              },
+              {
+                "x": 68,
+                "y": 489
+              }
+            ],
+            [
+              {
+                "x": 68,
+                "y": 631
+              },
+              {
+                "x": 68,
+                "y": 643
+              }
+            ],
+            [
+              {
+                "x": 68,
+                "y": 785
+              },
+              {
+                "x": 68,
+                "y": 797
+              }
+            ]
+          ],
+          "boxes": [
+            {
+              "id": "reported-authority",
+              "x": 14,
+              "y": 27,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "policy-author",
+              "x": 14,
+              "y": 115,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "gpo-definition",
+              "x": 14,
+              "y": 181,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "link-authority",
+              "x": 14,
+              "y": 269,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "domain-scope",
+              "x": 14,
+              "y": 335,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "content-context",
+              "x": 14,
+              "y": 423,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "policy-content",
+              "x": 14,
+              "y": 489,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "scoped-version",
+              "x": 14,
+              "y": 577,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "endpoint-state",
+              "x": 14,
+              "y": 643,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "processed-policy",
+              "x": 14,
+              "y": 731,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "endpoint-effect",
+              "x": 14,
+              "y": 797,
+              "width": 108,
+              "height": 54
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Authority",
+              "label": "Authority",
+              "x": 8,
+              "y": 8,
+              "width": 120,
+              "height": 79,
+              "depth": 0
+            },
+            {
+              "id": "host/Definition",
+              "label": "Definition",
+              "x": 8,
+              "y": 96,
+              "width": 120,
+              "height": 145,
+              "depth": 0
+            },
+            {
+              "id": "host/Assignment",
+              "label": "Assignment",
+              "x": 8,
+              "y": 250,
+              "width": 120,
+              "height": 145,
+              "depth": 0
+            },
+            {
+              "id": "host/Policy content",
+              "label": "Policy content",
+              "x": 8,
+              "y": 404,
+              "width": 120,
+              "height": 145,
+              "depth": 0
+            },
+            {
+              "id": "host/Client processing",
+              "label": "Client processing",
+              "x": 8,
+              "y": 558,
+              "width": 120,
+              "height": 145,
+              "depth": 0
+            },
+            {
+              "id": "host/Endpoint effect",
+              "label": "Endpoint effect",
+              "x": 8,
+              "y": 712,
+              "width": 120,
+              "height": 145,
+              "depth": 0
+            }
+          ]
+        },
+        "compact": {
+          "width": 292,
+          "height": 461,
+          "edges": [
+            [
+              {
+                "x": 135,
+                "y": 424.5
+              },
+              {
+                "x": 157,
+                "y": 424.5
+              }
+            ],
+            [
+              {
+                "x": 135,
+                "y": 49.5
+              },
+              {
+                "x": 157,
+                "y": 49.5
+              }
+            ],
+            [
+              {
+                "x": 135,
+                "y": 124.5
+              },
+              {
+                "x": 157,
+                "y": 124.5
+              }
+            ],
+            [
+              {
+                "x": 135,
+                "y": 199.5
+              },
+              {
+                "x": 157,
+                "y": 199.5
+              }
+            ],
+            [
+              {
+                "x": 135,
+                "y": 274.5
+              },
+              {
+                "x": 157,
+                "y": 274.5
+              }
+            ]
+          ],
+          "density": "compact",
+          "boxes": [
+            {
+              "id": "reported-authority",
+              "x": 88,
+              "y": 332,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "policy-author",
+              "x": 19,
+              "y": 407,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "gpo-definition",
+              "x": 157,
+              "y": 407,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "link-authority",
+              "x": 19,
+              "y": 32,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "domain-scope",
+              "x": 157,
+              "y": 32,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "content-context",
+              "x": 19,
+              "y": 107,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "policy-content",
+              "x": 157,
+              "y": 107,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "scoped-version",
+              "x": 19,
+              "y": 182,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "endpoint-state",
+              "x": 157,
+              "y": 182,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "processed-policy",
+              "x": 19,
+              "y": 257,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "endpoint-effect",
+              "x": 157,
+              "y": 257,
+              "width": 116,
+              "height": 35
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Authority",
+              "label": "Authority",
+              "x": 81,
+              "y": 312,
+              "width": 130,
+              "height": 62,
+              "depth": 0
+            },
+            {
+              "id": "host/Definition",
+              "label": "Definition",
+              "x": 12,
+              "y": 387,
+              "width": 268,
+              "height": 62,
+              "depth": 0
+            },
+            {
+              "id": "host/Assignment",
+              "label": "Assignment",
+              "x": 12,
+              "y": 12,
+              "width": 268,
+              "height": 62,
+              "depth": 0
+            },
+            {
+              "id": "host/Policy content",
+              "label": "Policy content",
+              "x": 12,
+              "y": 87,
+              "width": 268,
+              "height": 62,
+              "depth": 0
+            },
+            {
+              "id": "host/Client processing",
+              "label": "Client processing",
+              "x": 12,
+              "y": 162,
+              "width": 268,
+              "height": 62,
+              "depth": 0
+            },
+            {
+              "id": "host/Endpoint effect",
+              "label": "Endpoint effect",
+              "x": 12,
+              "y": 237,
+              "width": 268,
+              "height": 62,
+              "depth": 0
+            }
+          ]
+        }
+      },
+      "records": [
+        {
+          "id": "id-payload-01-privilege",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "id-payload-02",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "id-payload-02-link",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "id-payload-02-content",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "id-payload-02-apply",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "id-payload-02-effect",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "id-payload-01",
+          "basis": "Responder-attributed incident"
+        }
+      ]
+    },
+    {
+      "id": "cloud-replay",
+      "host": "M365 campaign observations",
+      "view": "compound",
+      "entities": [
+        {
+          "id": "replay-material",
+          "kind": "credential",
+          "label": "Session material",
+          "qualifier": "Publisher attribution",
+          "record": "id-replay-01",
+          "host": "Authentication",
+          "context": "Authentication"
+        },
+        {
+          "id": "cloud-session",
+          "kind": "session",
+          "label": "Cloud session",
+          "qualifier": "Accepted sign-in",
+          "record": "id-replay-01",
+          "host": "Authentication",
+          "context": "Authentication"
+        },
+        {
+          "id": "device-context",
+          "kind": "session",
+          "label": "Authenticated context",
+          "qualifier": "Directory producer",
+          "record": "id-replay-02",
+          "host": "Directory",
+          "context": "Directory"
+        },
+        {
+          "id": "device-object",
+          "kind": "identity",
+          "label": "Device object",
+          "qualifier": "Registered",
+          "record": "id-replay-02",
+          "host": "Directory",
+          "context": "Directory"
+        },
+        {
+          "id": "method-principal",
+          "kind": "principal",
+          "label": "Authenticated principal",
+          "qualifier": "Security-info context",
+          "record": "id-replay-02-mfa",
+          "host": "Directory",
+          "context": "Directory"
+        },
+        {
+          "id": "method-inventory",
+          "kind": "identity",
+          "label": "Method inventory",
+          "qualifier": "Removal observed",
+          "record": "id-replay-02-mfa",
+          "host": "Directory",
+          "context": "Directory"
+        },
+        {
+          "id": "registration-principal",
+          "kind": "principal",
+          "label": "Authenticated principal",
+          "qualifier": "Registration context",
+          "record": "id-replay-02-mfa-add",
+          "host": "Directory",
+          "context": "Directory"
+        },
+        {
+          "id": "new-authenticator",
+          "kind": "identity",
+          "label": "New authenticator",
+          "qualifier": "Added",
+          "record": "id-replay-02-mfa-add",
+          "host": "Directory",
+          "context": "Directory"
+        },
+        {
+          "id": "mailbox-context",
+          "kind": "session",
+          "label": "Mailbox context",
+          "qualifier": "Exchange producer",
+          "record": "id-replay-02-inbox",
+          "host": "Workload",
+          "context": "Workload"
+        },
+        {
+          "id": "mailbox-rule",
+          "kind": "control",
+          "label": "Mailbox rule",
+          "qualifier": "Rule state",
+          "record": "id-replay-02-inbox",
+          "host": "Workload",
+          "context": "Workload"
+        },
+        {
+          "id": "mailbox-session",
+          "kind": "session",
+          "label": "Mailbox session",
+          "qualifier": "Exchange producer",
+          "record": "id-replay-02-send",
+          "host": "Workload",
+          "context": "Workload"
+        },
+        {
+          "id": "outbound-message",
+          "kind": "network",
+          "label": "Outbound message",
+          "qualifier": "Send operation",
+          "record": "id-replay-02-send",
+          "host": "Workload",
+          "context": "Workload"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "replay-material",
+          "to": "cloud-session",
+          "type": "cloud-signin",
+          "evidence": "id-replay-01"
+        },
+        {
+          "from": "device-context",
+          "to": "device-object",
+          "type": "directory-operation",
+          "evidence": "id-replay-02"
+        },
+        {
+          "from": "method-principal",
+          "to": "method-inventory",
+          "type": "directory-operation",
+          "evidence": "id-replay-02-mfa"
+        },
+        {
+          "from": "registration-principal",
+          "to": "new-authenticator",
+          "type": "directory-operation",
+          "evidence": "id-replay-02-mfa-add"
+        },
+        {
+          "from": "mailbox-context",
+          "to": "mailbox-rule",
+          "type": "workload-operation",
+          "evidence": "id-replay-02-inbox"
+        },
+        {
+          "from": "mailbox-session",
+          "to": "outbound-message",
+          "type": "workload-operation",
+          "evidence": "id-replay-02-send"
+        }
+      ],
+      "title": "Cloud · Authentication, directory and workload scopes",
+      "question": "Which cloud operations share a qualified session join?",
+      "limit": "The accepted sign-in, directory changes and Exchange operations are separately reported. No per-session join, PRT issuance, recipient action or financial outcome is established.",
+      "basis": "Publisher campaign and selected case observations",
+      "referenceAnchor": "#route-cloud-replay",
+      "graphLabel": "Cloud identity and workload evidence scopes",
+      "rootLabel": "Separate producer scopes",
+      "positions": {
+        "desktop": {
+          "width": 310,
+          "height": 484,
+          "edges": [
+            [
+              {
+                "x": 143,
+                "y": 217
+              },
+              {
+                "x": 167,
+                "y": 217
+              }
+            ],
+            [
+              {
+                "x": 143,
+                "y": 377
+              },
+              {
+                "x": 167,
+                "y": 377
+              }
+            ],
+            [
+              {
+                "x": 143,
+                "y": 441
+              },
+              {
+                "x": 167,
+                "y": 441
+              }
+            ],
+            [
+              {
+                "x": 143,
+                "y": 313
+              },
+              {
+                "x": 167,
+                "y": 313
+              }
+            ],
+            [
+              {
+                "x": 143,
+                "y": 57
+              },
+              {
+                "x": 167,
+                "y": 57
+              }
+            ],
+            [
+              {
+                "x": 143,
+                "y": 121
+              },
+              {
+                "x": 167,
+                "y": 121
+              }
+            ]
+          ],
+          "boxes": [
+            {
+              "id": "replay-material",
+              "x": 21,
+              "y": 195,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "cloud-session",
+              "x": 167,
+              "y": 195,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "device-context",
+              "x": 21,
+              "y": 355,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "device-object",
+              "x": 167,
+              "y": 355,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "method-principal",
+              "x": 21,
+              "y": 419,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "method-inventory",
+              "x": 167,
+              "y": 419,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "registration-principal",
+              "x": 21,
+              "y": 291,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "new-authenticator",
+              "x": 167,
+              "y": 291,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "mailbox-context",
+              "x": 21,
+              "y": 35,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "mailbox-rule",
+              "x": 167,
+              "y": 35,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "mailbox-session",
+              "x": 21,
+              "y": 99,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "outbound-message",
+              "x": 167,
+              "y": 99,
+              "width": 122,
+              "height": 44
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Authentication",
+              "label": "Authentication",
+              "x": 12,
+              "y": 172,
+              "width": 286,
+              "height": 76,
+              "depth": 0
+            },
+            {
+              "id": "host/Directory",
+              "label": "Directory",
+              "x": 12,
+              "y": 268,
+              "width": 286,
+              "height": 204,
+              "depth": 0
+            },
+            {
+              "id": "host/Workload",
+              "label": "Workload",
+              "x": 12,
+              "y": 12,
+              "width": 286,
+              "height": 140,
+              "depth": 0
+            }
+          ]
+        },
+        "mobile": {
+          "width": 392,
+          "height": 470,
+          "edges": [
+            [
+              {
+                "x": 68,
+                "y": 81
+              },
+              {
+                "x": 68,
+                "y": 93
+              }
+            ],
+            [
+              {
+                "x": 196,
+                "y": 235
+              },
+              {
+                "x": 196,
+                "y": 247
+              }
+            ],
+            [
+              {
+                "x": 324,
+                "y": 235
+              },
+              {
+                "x": 324,
+                "y": 247
+              }
+            ],
+            [
+              {
+                "x": 68,
+                "y": 235
+              },
+              {
+                "x": 68,
+                "y": 247
+              }
+            ],
+            [
+              {
+                "x": 68,
+                "y": 389
+              },
+              {
+                "x": 68,
+                "y": 401
+              }
+            ],
+            [
+              {
+                "x": 196,
+                "y": 389
+              },
+              {
+                "x": 196,
+                "y": 401
+              }
+            ]
+          ],
+          "boxes": [
+            {
+              "id": "replay-material",
+              "x": 14,
+              "y": 27,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "cloud-session",
+              "x": 14,
+              "y": 93,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "device-context",
+              "x": 142,
+              "y": 181,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "device-object",
+              "x": 142,
+              "y": 247,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "method-principal",
+              "x": 270,
+              "y": 181,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "method-inventory",
+              "x": 270,
+              "y": 247,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "registration-principal",
+              "x": 14,
+              "y": 181,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "new-authenticator",
+              "x": 14,
+              "y": 247,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "mailbox-context",
+              "x": 14,
+              "y": 335,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "mailbox-rule",
+              "x": 14,
+              "y": 401,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "mailbox-session",
+              "x": 142,
+              "y": 335,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "outbound-message",
+              "x": 142,
+              "y": 401,
+              "width": 108,
+              "height": 54
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Authentication",
+              "label": "Authentication",
+              "x": 8,
+              "y": 8,
+              "width": 120,
+              "height": 145,
+              "depth": 0
+            },
+            {
+              "id": "host/Directory",
+              "label": "Directory",
+              "x": 8,
+              "y": 162,
+              "width": 376,
+              "height": 145,
+              "depth": 0
+            },
+            {
+              "id": "host/Workload",
+              "label": "Workload",
+              "x": 8,
+              "y": 316,
+              "width": 248,
+              "height": 145,
+              "depth": 0
+            }
+          ]
+        },
+        "compact": {
+          "width": 292,
+          "height": 380,
+          "edges": [
+            [
+              {
+                "x": 135,
+                "y": 172.5
+              },
+              {
+                "x": 157,
+                "y": 172.5
+              }
+            ],
+            [
+              {
+                "x": 135,
+                "y": 295.5
+              },
+              {
+                "x": 157,
+                "y": 295.5
+              }
+            ],
+            [
+              {
+                "x": 135,
+                "y": 343.5
+              },
+              {
+                "x": 157,
+                "y": 343.5
+              }
+            ],
+            [
+              {
+                "x": 135,
+                "y": 247.5
+              },
+              {
+                "x": 157,
+                "y": 247.5
+              }
+            ],
+            [
+              {
+                "x": 135,
+                "y": 49.5
+              },
+              {
+                "x": 157,
+                "y": 49.5
+              }
+            ],
+            [
+              {
+                "x": 135,
+                "y": 97.5
+              },
+              {
+                "x": 157,
+                "y": 97.5
+              }
+            ]
+          ],
+          "density": "compact",
+          "boxes": [
+            {
+              "id": "replay-material",
+              "x": 19,
+              "y": 155,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "cloud-session",
+              "x": 157,
+              "y": 155,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "device-context",
+              "x": 19,
+              "y": 278,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "device-object",
+              "x": 157,
+              "y": 278,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "method-principal",
+              "x": 19,
+              "y": 326,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "method-inventory",
+              "x": 157,
+              "y": 326,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "registration-principal",
+              "x": 19,
+              "y": 230,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "new-authenticator",
+              "x": 157,
+              "y": 230,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "mailbox-context",
+              "x": 19,
+              "y": 32,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "mailbox-rule",
+              "x": 157,
+              "y": 32,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "mailbox-session",
+              "x": 19,
+              "y": 80,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "outbound-message",
+              "x": 157,
+              "y": 80,
+              "width": 116,
+              "height": 35
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Authentication",
+              "label": "Authentication",
+              "x": 12,
+              "y": 135,
+              "width": 268,
+              "height": 62,
+              "depth": 0
+            },
+            {
+              "id": "host/Directory",
+              "label": "Directory",
+              "x": 12,
+              "y": 210,
+              "width": 268,
+              "height": 158,
+              "depth": 0
+            },
+            {
+              "id": "host/Workload",
+              "label": "Workload",
+              "x": 12,
+              "y": 12,
+              "width": 268,
+              "height": 110,
+              "depth": 0
+            }
+          ]
+        }
+      },
+      "records": [
+        {
+          "id": "id-replay-01",
+          "basis": "Publisher campaign observations"
+        },
+        {
+          "id": "id-replay-02",
+          "basis": "Original campaign and selected case observations"
+        },
+        {
+          "id": "id-replay-02-mfa",
+          "basis": "Original campaign and selected case observations"
+        },
+        {
+          "id": "id-replay-02-mfa-add",
+          "basis": "Original campaign and selected case observations"
+        },
+        {
+          "id": "id-replay-02-inbox",
+          "basis": "Original campaign and selected case observations"
+        },
+        {
+          "id": "id-replay-02-send",
+          "basis": "Original campaign and selected case observations"
+        }
+      ]
+    }
+  ]
+}

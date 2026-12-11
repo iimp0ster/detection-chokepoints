@@ -1,8 +1,25 @@
 {% assign record = include.record %}
+{% assign registration_artifact = false %}
+{% assign exact_scope = "" %}
+{% case record.SigmaRule %}
+  {% when 'sigma-rules/remote-execution/analyst.yml' %}{% assign registration_artifact = true %}
+  {% when 'sigma-rules/edr-bypass/hunt.yml', 'sigma-rules/edr-bypass/analyst.yml' %}
+    {% assign exact_scope = "The experimental artifact selects administrative-tool process creation. Driver admission, termination, effective policy and collection health require separate evidence. This rule does not perform the correlation described in the historical notes." %}
+  {% when 'sigma-rules/lsass-credential-dumping/analyst.yml' %}
+    {% assign exact_scope = "The experimental artifact selects scoped LSASS process access. A completed memory read, credential exposure and malicious intent require separate evidence. Use the reviewed observation limits above the historical response notes." %}
+  {% when 'sigma-rules/web-shells/analyst.yml' %}
+    {% assign exact_scope = "The experimental artifact selects certain web-server parent and shell command-line patterns in Windows process creation. It does not test file creation, establish a request-to-file join or apply to the retained Linux PHP-FPM timing case." %}
+{% endcase %}
 <details class="det-rule-item" data-record="{{ include.key }}">
   <summary>{{ record.Layer | default: record.Level | escape }}{% unless record.Layer %} profile{% endunless %}{% assign path = record.SigmaRule | default: record.IokRule %}{% if path %} · {{ path | split: "/" | last | escape }}{% endif %}</summary>
+  {% if exact_scope != "" %}
+  <p data-artifact-scope><strong>Artifact scope.</strong> {{ exact_scope | escape }}</p>
+  <details class="lens-disclosure"><summary>Historical design and response notes</summary>
+  <p>These archived notes describe broader hypotheses and response context. Review the actual predicate and collect independent evidence before applying their conclusions.</p>
+  {% endif %}
   <p>{{ record.Description | escape }}</p>
-  {% if record.LogSources %}<h4>Log sources</h4><ul>{% for src in record.LogSources %}<li>{{ src | escape }}</li>{% endfor %}</ul>{% endif %}
+  {% if registration_artifact %}<p>The historical title and description refer to a broader correlation. The executable rule evaluates a single Windows System installation event. See the <a href="#place-registration">reviewed registration binding</a> for the exact predicate and evidence requirements.</p>{% endif %}
+  {% if record.LogSources %}<h4>{% if registration_artifact %}Sources for follow-up investigation{% else %}Log sources{% endif %}</h4><ul>{% for src in record.LogSources %}<li>{{ src | escape }}</li>{% endfor %}</ul>{% endif %}
   {% if record.Logic %}<h4>Selection logic</h4><pre class="logic-block"><code>{{ record.Logic | escape }}</code></pre>{% endif %}
   {% if record.UseCase %}<h4>Suggested use</h4><p>{{ record.UseCase | escape }}</p>{% endif %}
   {% if record.CorrelationNote %}<h4>Correlation guidance</h4><p>{{ record.CorrelationNote | escape }}</p>{% endif %}
@@ -10,5 +27,6 @@
   {% if include.noise_assessment %}<p>{{ include.noise_assessment | escape }}</p>
   {% elsif record.ExpectedFPRate %}<p>Author's expected noise (qualitative estimate) · {{ record.ExpectedFPRate | escape }}. Measure alert volume and outcomes locally.</p>{% endif %}
   {% include deployment-evidence.html detection=record %}
+  {% if exact_scope != "" %}</details>{% endif %}
   {% for field in include.path_fields %}{% assign rule = record[field] %}{% if rule and rule != "" %}{% include catalog-rule-source.html path=rule contents=include.contents %}{% endif %}{% endfor %}
 </details>

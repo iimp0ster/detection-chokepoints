@@ -128,23 +128,16 @@ details[open] > summary { margin-bottom: 0.4rem; }
 {% assign june = monthly | where: 'month', '2026-06' | first %}
 {% assign july = monthly | where: 'month', '2026-07' | first %}
 
-<div class="study-layout">
+<div class="study-layout study-reading-layout">
   <header class="study-opening" id="overview">
     <nav class="study-breadcrumb" aria-label="Breadcrumb">
       <a href="{{ '/trends/' | relative_url }}">Trends</a><span aria-hidden="true">/</span><span>Delivery research</span>
     </nav>
     <h1>ClickFix delivery and MaaS</h1>
-    <div class="study-opening-grid" id="research-brief">
-      <div>
-        <p class="study-deck" data-research-question="findings">ClickFix delivery shifted from download-heavy commands to more inline text, then back toward remote methods in a partial July window. The same kind of lure can lead to different endpoint behavior.</p>
-        <p class="study-decision"><strong>Defensive implication.</strong> Trace the handoff into the user’s interpreter. Use installer or runtime evidence to confirm what followed. A lure visit and a command with no URL leave later activity unresolved.</p>
-        <p class="study-decision"><a href="#delivery-evolution">See how delivery changed</a> · <a href="#case-comparison">Compare the endpoint cases</a></p>
-      </div>
-      <dl class="study-scope">
-        <div><dt>Classified commands</dt><dd>ClickFix Hunter · August 2025 to July 2026. July is partial.</dd></div>
-        <div><dt>Crawl observations</dt><dd>ClickGrab · {{ archive.meta.date_range | escape }}.</dd></div>
-        <div><dt>Incident reports</dt><dd>eSentire · ErrTraffic published August 2026 and ROMULUS observed November 2026.</dd></div>
-      </dl>
+    <div id="research-brief">
+      <p class="study-deck" data-research-question="findings">ClickFix delivery shifted from download-heavy commands toward inline text. Remote methods regained share in a partial July window.</p>
+      <p class="study-prose">ClickGrab recorded {{ archive.meta.total_reports }} nightly reports and {{ archive.meta.total_sites_crawled }} crawled sites from {{ archive.meta.date_range | escape }}. The separate command classification uses ClickFix Hunter data, August 2025 to partial July 2026.</p>
+      <p class="study-decision"><strong>For defenders</strong> Trace the user interaction into its interpreter session. Use runtime or installer evidence to verify what followed.</p>
     </div>
   </header>
 
@@ -166,6 +159,14 @@ details[open] > summary { margin-bottom: 0.4rem; }
     <section class="study-chapter" id="distribution" aria-labelledby="distribution-title">
       <h2 id="distribution-title" data-trend-question="consistency">What remains behaviorally consistent?</h2>
       <p class="study-lead">Which evidence follows the delivery service, and which evidence follows an affected endpoint?</p>
+      <details class="study-disclosure study-collection">
+        <summary>Sources and collection scope</summary>
+        <dl class="study-scope">
+          <div><dt>Classified commands</dt><dd>ClickFix Hunter · August 2025 to July 2026. July is partial.</dd></div>
+          <div><dt>Crawl observations</dt><dd>ClickGrab · {{ archive.meta.date_range | escape }}.</dd></div>
+          <div><dt>Incident reports</dt><dd>eSentire · ErrTraffic published August 2026 and ROMULUS observed November 2026.</dd></div>
+        </dl>
+      </details>
       <p class="study-prose" data-research-question="delivery">The reported ClickFix routes both require a user-session handoff to an interpreter. Delivery services, hosting and later runtime operations vary. Shared branding or hosting supplies an investigation lead. The reviewed sources leave shared ownership and campaign lineage open.</p>
       <h3 id="staging">Where archived commands point</h3>
       <p class="study-prose">ClickGrab records staging references, including shared CDN and managed-hosting services. Check the requested path and correlate it with the originating process before treating the infrastructure as evidence of execution.</p>
@@ -313,7 +314,7 @@ details[open] > summary { margin-bottom: 0.4rem; }
   <div class="cg-chart-title">Monthly counts for six delivery methods</div>
   <div id="cg-chart-cradles"></div>
 </div>
-  <figcaption>Method counts in the same monthly archive. Compare each method with its monthly population. The archive leaves the cause of a change and detector coverage unresolved.</figcaption>
+  <figcaption>Classified domains per delivery method in the ClickFix Hunter export, August 2025 to partial July 2026. Compare each method with its monthly total in the table. The archive leaves the cause of a change and detector coverage unresolved.</figcaption>
   {% include trend-monthly-values.html rows=monthly partial_month="2026-07" label="Monthly delivery-method counts" columns="n:Total|iwr:IWR|irm:IRM|webclient:WebClient|curl:Curl|msiexec:MSIExec|mshta:MSHTA|vbs:VBS" %}
 </figure><details class="study-disclosure" data-preview-omit="archive">
   <summary>December, March and summer observations</summary>
@@ -345,7 +346,7 @@ details[open] > summary { margin-bottom: 0.4rem; }
   <div class="cg-chart-title">Monthly counts for three command features</div>
   <div id="cg-chart-evasion"></div>
 </div>
-  <figcaption>Command-feature counts in the same monthly archive. Features can overlap. Endpoint records are required to confirm execution or later network activity.</figcaption>
+  <figcaption>Classified domains per command feature in the ClickFix Hunter export, August 2025 to partial July 2026. Features can overlap. Endpoint records are required to confirm execution or later network activity.</figcaption>
   {% include trend-monthly-values.html rows=monthly partial_month="2026-07" label="Monthly command-feature counts" columns="n:Total|no_url:No URL|base64:Base64|hex_xor:Hex-XOR" %}
 </figure><details class="study-disclosure" data-preview-omit="archive">
   <summary>Historical command-pattern observations</summary>
@@ -416,8 +417,17 @@ iex([Text.Encoding]::UTF8.GetString($b))</code></pre>
     <section class="study-chapter" id="reported-cases" aria-labelledby="reported-title">
       <h2 id="reported-title" data-trend-question="procedures">Which downstream procedures are documented?</h2>
       <p class="study-lead" data-research-question="downstream">ROMULUS documents installer and loader activity. ErrTraffic reports a signed-host module load and a later injection target. Verify process ancestry with matching parent and child process instances on the affected host.</p>
+      <h3 id="archived-delivery-and-runtime">Archived delivery and endpoint runtime</h3>
+      <p class="study-prose">A separate ClickGrab maintainer snapshot found one initial delivery target on 119 of 120 analyzable nights from April 29 to August 26, 2026. Those are recurring crawler observations under a different selection rule. The historical crawl, the snapshot and the incident reports each have their own scope. <a href="https://gist.github.com/MHaggis/8e9afce52acf08663465e83459874cdc/175e2efee3b619b37dc306db46098bf14aa3fa05">ClickGrab maintainer snapshot</a></p>
+      <p class="study-prose">A user can submit input to an interpreter that is already running or one opened for the prompt. Look for interpreter evaluation on the endpoint and join it to the user’s session before attributing it to a specific visit. Offensys describes the difference in what each route exposes to process telemetry. Microsoft’s TerminalFix investigation separately reports runtime activity in its own campaign. The historical ClickGrab example still lacks a matching runtime record. <a href="https://offensys.com/blog/detecting-clickfix-move-from-win-r-to-win-x">Offensys route comparison</a> · <a href="https://www.microsoft.com/en-us/security/blog/2026/08/28/terminalfix-campaign-deploys-reverse-tunnel-through-multistage-intrusion/">Microsoft TerminalFix investigation</a></p>
+      <details class="study-disclosure">
+        <summary>Investigate downstream evidence and relationships</summary>
+        <div class="study-disclosure-body">
+          {% include trend-evidence-relationships.html study="clickfix" %}
       {% include trend-case-comparison.html %}
       {% include trend-investigation.html study="clickfix" part="workbench" %}
+        </div>
+      </details>
     </section>
 
     <section class="study-chapter trend-route-framework" aria-labelledby="framework">
@@ -928,3 +938,5 @@ document.querySelectorAll('.cg-infra-toggle').forEach(function(btn) {
   });
 })();
 </script>
+
+<script type="module" src="{{ '/assets/js/study-reference-links.mjs' | relative_url }}"></script>

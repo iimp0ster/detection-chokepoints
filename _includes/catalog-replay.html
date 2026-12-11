@@ -1,0 +1,26 @@
+<section class="catalog-replay" id="{{ include.id }}-replay" aria-label="Replay controls" data-catalog-replay hidden>
+  <header class="replay-heading">
+    <button type="button" class="behavior-canvas-control replay-close" data-replay-close aria-label="Close replay">Close</button>
+    <p class="behavior-kicker" data-replay-description></p>
+  </header>
+  <div class="replay-transport" data-replay-transport hidden>
+    <div class="replay-buttons" role="group" aria-label="Replay playback controls">
+      <button type="button" class="behavior-canvas-control" data-replay-play>Play</button>
+      <button type="button" class="behavior-canvas-control" data-replay-restart>Restart</button>
+      <button type="button" class="behavior-canvas-control" data-replay-previous aria-label="Previous step">Prev</button>
+      <button type="button" class="behavior-canvas-control" data-replay-next aria-label="Next step">Next</button>
+      <select data-replay-speed aria-label="Playback speed">
+        <option value=".5">0.5×</option><option value="1" selected>1×</option>
+        <option value="1.5">1.5×</option><option value="2">2×</option>
+      </select>
+    </div>
+    <label class="replay-scrub">Replay step
+      <input type="range" min="0" max="0" step="1" value="0" data-replay-seek>
+    </label>
+    <p class="ce-selection-status" data-replay-status aria-live="polite" aria-atomic="true"></p>
+    <div class="replay-brief">
+      <p data-replay-finding></p>
+      <p data-replay-limit><strong>Limit.</strong> <span></span></p>
+    </div>
+  </div>
+</section>
