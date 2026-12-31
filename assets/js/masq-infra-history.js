@@ -227,8 +227,10 @@
 
     var SERIES_COLORS = [C.yellow, C.orange, C.purple, C.cyan, C.green, C.pink];
 
-    var W = 760, H = 260;
-    var pad = { top: 20, right: 20, bottom: 40, left: 52 };
+    var legendRows = Math.ceil(lureKeys.length / 2);
+    var legendHeight = legendRows * 18;
+    var W = 760, H = 260 + legendHeight;
+    var pad = { top: 20, right: 20, bottom: 40 + legendHeight, left: 52 };
     var svg = makeSvg(W, H, 'Counts for the six most common archived lure classes by week');
 
     var n      = rows.length;
@@ -297,23 +299,24 @@
       });
     }
 
-    // Legend (two columns if > 3 series)
-    var colBreak = Math.ceil(lureKeys.length / 2);
+    // Keep the two-column legend below the week labels.
+    var legend = svgEl('g', { 'class': 'mi-series-legend' });
     var lx = pad.left + 10;
-    var ly = H - pad.bottom - 4 - (colBreak - 1) * 18;
+    var ly = H - pad.bottom + 33;
     lureKeys.forEach(function (k, i) {
-      var col = i < colBreak ? 0 : 1;
-      var row = i < colBreak ? i : i - colBreak;
+      var col = i < legendRows ? 0 : 1;
+      var row = i < legendRows ? i : i - legendRows;
       var x   = lx + col * 175;
       var y   = ly + row * 18;
-      svg.appendChild(svgEl('line', {
+      legend.appendChild(svgEl('line', {
         x1: x, y1: y + 5, x2: x + 14, y2: y + 5,
         stroke: SERIES_COLORS[i], 'stroke-width': '2',
       }));
-      svg.appendChild(text(x + 18, y + 9, k.replace(/_/g, ' '), {
+      legend.appendChild(text(x + 18, y + 9, k.replace(/_/g, ' '), {
         'text-anchor': 'start', fill: C.label, 'font-size': '10',
       }));
     });
+    svg.appendChild(legend);
 
     el.appendChild(svg);
   }

@@ -282,11 +282,10 @@ svg text { font-family: var(--font-sans); }
 </style>
 
 <!-- ── Hero ── -->
-<section class="research-intro">
+<section class="research-intro framework-opening">
   <div class="catalog-width">
     <h1>Chokepoint Identification Framework</h1>
-    <p class="research-lead">Reason from the platform boundary.</p>
-    <p>Start with the resource the actor needs to affect. Follow the routes that reach it, then choose evidence for the decision you need to make.</p>
+    <p class="research-lead">Choose evidence for the decision you need to make.</p>
     <div class="research-intro-links">
       <a href="#file-service-placement">Compare two placements</a>
       <a href="#placement-method">Derive a strategy</a>
@@ -298,7 +297,7 @@ svg text { font-family: var(--font-sans); }
 
   <section class="fw-section" id="file-service-placement">
     <h2>Start with one decision</h2>
-    <p>For a file-service route, decide whether you need a lead about an accepted write or a finding that ties a durable file change to a principal.</p>
+    <p>For a file-service route, follow the session (source) through the server operation (bridge) to the affected file (sink). Choose which of these decisions the available evidence should support.</p>
     <div class="framework-placement">
       <article>
         <h3>Accepted operation</h3>
@@ -307,11 +306,18 @@ svg text { font-family: var(--font-sans); }
       </article>
       <article>
         <h3>Attributed durable change</h3>
-        <p>Bind the request and result to a session, then verify the resource state independently. Check identity, version and competing writers before assigning cause.</p>
-        <p>A missing join leaves the strongest supported observation available for triage.</p>
+        <p>Bind the accepted operation to the session and to an independently observed version of the same object. If a path points to a replacement file, establish which object replaced it.</p>
+        <p>Keep the strongest supported observation available for triage when identity or a join remains unresolved.</p>
       </article>
     </div>
-    <p class="framework-study-limit"><strong>Authored comparison.</strong> In 11 modeled file-service cases, the native result alone covered its own evidence role. All four modeled roles supported the two attributed durable-change confirmations. Actual producer semantics and operational performance still require qualification.</p>
+    <p class="framework-study-limit"><strong>Minimum Effective Dose depends on the claim.</strong> Identify the original producers and the joined facts the decision requires. A forwarded readback can arrive earlier and make existing evidence available sooner. Multiple copies of that readback still contribute one original observation.</p>
+    <details class="framework-study-limit" id="evidence-availability">
+      <summary>Evidence timing and its limits</summary>
+      <p><strong>Authored file-service comparison.</strong> In the original 11 modeled cases, the native result supported accepted operation within its scope. Attributed durable change required request, result, session and independent state for the two supported cases.</p>
+      <p><strong>Authored delivery comparison.</strong> Eight of those cases yielded 3,840 decisions across claims, evidence subsets and cutoffs. Early attributed-effect confirmations rose from one to two with the relay. At the later cutoff, 37 deliveries represented 33 originals and yielded the same decisions as the primary path alone.</p>
+      <p><strong>Retained native timing.</strong> In two PHP-FPM examples and four cutoff decisions, both reads occurred before the response. One read record arrived after it. This illustrates how an unavailable original limits a decision at its cutoff. The examples provide no general waiting threshold or new native trial.</p>
+      <p>Compare the observer's collection time, original event time and receipt time. Keep newly arrived evidence separate from a previously supported conclusion. <a href="https://learn.microsoft.com/en-us/windows/win32/api/fileapi/ns-fileapi-by_handle_file_information">Windows file identity and replacement</a> describes why the file identifier also needs platform and lifetime scope.</p>
+    </details>
     <p class="framework-study-limit">Adapted from <a href="https://www.zscaler.com/blogs/cybersecurity-best-practices/threat-research-questions">Matt Graeber's threat research methodology</a>. <a href="{{ '/chokepoints/web-shells/' | relative_url }}#interactive-chokepoint-exercise">Explore the separate Web Shells file-access example.</a></p>
   </section>
 

@@ -1,3 +1,69 @@
+.study-layout.attack-chain-study {
+  grid-template-columns: minmax(0, 1fr);
+  gap: .65rem;
+  max-width: 86rem;
+  padding-block-start: clamp(1rem, 2.5vw, 2.1rem);
+}
+
+.attack-chain-study .terrain-opening,
+.attack-chain-index .study-opening {
+  padding-block-end: .85rem;
+}
+
+.attack-chain-study .terrain-opening .study-deck,
+.attack-chain-index .study-deck {
+  max-width: 76ch;
+  margin-block-end: .1rem;
+}
+
+.attack-chain-study .study-nav {
+  position: static;
+  padding: 0;
+  border-block-end: 1px solid var(--border);
+}
+
+.attack-chain-study .study-nav ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.attack-chain-study .study-nav :is(summary, a),
+.attack-chain-index .study-disclosure > summary {
+  min-block-size: 44px;
+  align-content: center;
+}
+
+@media (min-width: 901px) {
+  .attack-chain-study .study-nav summary {
+    float: inline-start;
+    margin-inline-end: 1rem;
+    list-style-position: inside;
+  }
+}
+
+.attack-chain-index {
+  padding-block-start: clamp(1rem, 2.5vw, 2.1rem);
+}
+
+.attack-chain-index .trends-library > h2 {
+  margin-block: .9rem .55rem;
+}
+
+.attack-chain-index .trends-entry {
+  padding-block: .85rem;
+}
+
+.attack-chain-index .trends-entry h3 > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.attack-chain-index .study-disclosure {
+  margin-block: .7rem 0;
+}
+
 .evolution-editions, .evolution-controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));

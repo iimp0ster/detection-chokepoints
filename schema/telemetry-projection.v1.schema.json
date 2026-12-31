@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scoped catalog observation projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "profiles",
+    "cases"
+  ],
+  "properties": {
+    "format": {
+      "const": "telemetry-projection/v1"
+    },
+    "profiles": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "enum": [
+          "endpoint",
+          "cloud",
+          "identity",
+          "network",
+          "resource"
+        ]
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "\\S"
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "case",
+        "scope",
+        "entities",
+        "observations"
+      ],
+      "properties": {
+        "slug": {
+          "$ref": "#/$defs/id"
+        },
+        "case": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/text"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entity"
+          }
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/row"
+          },
+          "minItems": 1
+        },
+        "candidateSchemas": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/candidate" }
+        },
+        "schemaDetails": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "producer", "family", "fields", "limit"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "source": { "$ref": "#/$defs/id" },
+        "producer": { "$ref": "#/$defs/text" },
+        "family": { "$ref": "#/$defs/text" },
+        "fields": { "$ref": "#/$defs/text" },
+        "limit": { "$ref": "#/$defs/text" }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "label",
+        "scope"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "process",
+            "image",
+            "file",
+            "device",
+            "service",
+            "principal",
+            "session",
+            "request",
+            "workload",
+            "resource",
+            "exchange",
+            "producer",
+            "receipt"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "scope": {
+          "$ref": "#/$defs/id"
+        },
+        "identity": {
+          "$ref": "#/$defs/id"
+        },
+        "incarnation": {
+          "$ref": "#/$defs/id"
+        },
+        "lifetime": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "track",
+        "label",
+        "basis",
+        "detail"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "track": {
+          "$ref": "#/$defs/text"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "basis": {
+          "enum": [
+            "reported",
+            "context",
+            "unresolved",
+            "retained",
+            "authored"
+          ]
+        },
+        "detail": {
+          "$ref": "#/$defs/text"
+        },
+        "relationship": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "spawned",
+            "mapped-image",
+            "registered-service",
+            "submitted-request",
+            "returned-result",
+            "observed-state",
+            "delivered-observation"
+          ]
+        },
+        "from": {
+          "$ref": "#/$defs/id"
+        },
+        "to": {
+          "$ref": "#/$defs/id"
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "reportedTime": {
+          "$ref": "#/$defs/text"
+        },
+        "result": {
+          "$ref": "#/$defs/text"
+        },
+        "original": {
+          "$ref": "#/$defs/id"
+        },
+        "cutoffs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

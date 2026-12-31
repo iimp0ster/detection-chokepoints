@@ -15,19 +15,20 @@ permalink: /attack-chains/ransomware/
 {% include lens-graph-styles.html %}
 {% assign terrain = site.data.attack_chain_terrain.ransomware %}
 <link rel="stylesheet" href="{{ '/assets/css/attack-chain-terrain.css' | relative_url }}">
-<script type="module" src="{{ '/assets/js/attack-chain-terrain.mjs' | relative_url }}"></script>
+<link rel="stylesheet" href="{{ '/assets/css/ransomware-investigation.css' | relative_url }}">
+<script type="module" src="{{ '/assets/js/ransomware-investigation.mjs' | relative_url }}"></script>
 <link rel="stylesheet" href="{{ '/assets/css/campaign-routes.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/css/attack-chain-editions.css' | relative_url }}">
 <script type="module" src="{{ '/assets/js/attack-chain-editions.mjs' | relative_url }}"></script>
 <script type="module" src="{{ '/assets/js/campaign-routes.mjs' | relative_url }}"></script>
 
-<div class="study-layout editorial-study campaign-study">
+<div class="study-layout editorial-study campaign-study attack-chain-study">
   <header class="study-opening terrain-opening" id="overview">
     <p class="study-breadcrumb"><a href="{{ '/attack-chains/' | relative_url }}">Attack Chains</a> / Ransomware</p>
     <h1>Ransomware attack routes</h1>
     <p class="study-deck">{{ terrain.opening | escape }} <a href="#evidence-{{ terrain.findings.first[1] | escape }}">Read the cited evidence</a>.</p>
   </header>
-  {% include trend-study-navigation.html entries="terrain-traversal|Terrain traversal;terrain-findings-heading|Defensive findings;research-history|Research history;compare-editions|Edition comparison;current-procedures|Procedure evidence;historical-archive|Historical archive" %}
+  {% include trend-study-navigation.html entries="terrain-traversal|Routes;terrain-findings-heading|Defensive findings;research-history|Research history;compare-editions|Compare editions;current-procedures|Procedures;historical-archive|Archive" %}
   <article class="study-article" aria-label="Ransomware research">
     {% include attack-chain-terrain.html terrain=terrain study="ransomware" %}
     {% include attack-chain-terrain-findings.html terrain=terrain %}
@@ -78,7 +79,7 @@ permalink: /attack-chains/ransomware/
         <tbody>
           <tr><th scope="row">Observed reuse</th><td>Use documented subject counts to decide what to review first. Unknown memberships remain unknown.</td></tr>
           <tr><th scope="row">Required interaction and alternatives</th><td>Compare the named objective and starting conditions. A process-side view of local changes can miss file-server mutations from an existing session.</td></tr>
-          <tr><th scope="row">Visibility and sufficiency</th><td>Correlate file or resource identity to the workload or session. Add readback or destination evidence for a stronger result. The Explorer models potential visibility.</td></tr>
+          <tr><th scope="row">Visibility and sufficiency</th><td>Correlate file or resource identity to the workload or session. Add readback or destination evidence for a stronger result. The workspace labels candidate visibility and reported observations.</td></tr>
           <tr><th scope="row">Detector applicability</th><td>The reviewed service-state candidate applies to a narrow transition predicate. File outcome, recovery, and transfer boundaries have gaps. Follow the canonical placement for its inputs and limits.</td></tr>
           <tr><th scope="row">Validation</th><td>Campaign-level detection performance is unmeasured. Local validation requires representative benign operations and independently confirmed outcomes.</td></tr>
           <tr><th scope="row">Potential impact</th><td>Prioritize verified changes to critical files, recovery resources or protected data. Demand claims and tool observations alone leave impact open.</td></tr>

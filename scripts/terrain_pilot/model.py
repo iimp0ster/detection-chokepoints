@@ -9,9 +9,13 @@ from jsonschema import Draft202012Validator
 import yaml
 
 if __package__:
+    from .cases import load_cases
     from .terrain_map import architecture_map
+    from .telemetry_projection import load_projections
 else:
+    from cases import load_cases
     from terrain_map import architecture_map
+    from telemetry_projection import load_projections
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).parent
@@ -275,10 +279,19 @@ def load_catalog():
     for path in paths:
         data = json.loads(path.read_text("utf8"))
         check(path.stem == data["slug"], "Pilot identity mismatch")
-        models[path.stem] = project(data)
+        model = project(data)
+        applied = load_cases(path.stem, model)
+        if applied:
+            check(not UNSAFE.search(json.dumps(applied, ensure_ascii=False)), "Private applied evidence marker")
+            model["appliedEvidence"] = applied
+        models[path.stem] = model
     for path in (ROOT / "chokepoints").glob("*/*.yml"):
         model = models[path.stem]
         entry = yaml.safe_load(path.read_bytes())
+        variant_scopes = model.get("appliedEvidence", {}).get("variantScopes")
+        if variant_scopes is not None:
+            check(set(variant_scopes) == {item.get("VariantId") for item in entry.get("Variations", [])},
+                  "Incomplete historical variation summaries")
         references = {row.get(field) for key in ["Chokepoints","Detections","EarlyDetections"]
                       for row in entry.get(key,[]) for field in ["SigmaRef","SigmaRule","IokRule"] if row.get(field)}
         # Discovery populates downloads only. A relationship requires a reviewed contract.
@@ -288,6 +301,7 @@ def load_catalog():
             paths.update(directory.glob("*.yml"))
         model["inventory"] = [{"path":item.relative_to(ROOT).as_posix(),"mapped":item.relative_to(ROOT).as_posix() in mapped}
                               for item in sorted(paths) if item.is_file()]
+    load_projections(models)
     return models
 
 

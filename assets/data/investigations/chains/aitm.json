@@ -1,0 +1,579 @@
+{
+  "canonicalEdition": "2026-12-06-refinement",
+  "cases": [
+    {
+      "id": "knight-signin",
+      "host": "Entra identity observations",
+      "view": "compound",
+      "entities": [
+        {
+          "id": "attempt-context",
+          "kind": "session",
+          "label": "Replay",
+          "qualifier": "Context",
+          "record": "aitm-knight-02",
+          "host": "Entra identity observations",
+          "context": "Failed attempts"
+        },
+        {
+          "id": "failure",
+          "kind": "logon",
+          "label": "Failed",
+          "qualifier": "Entra result",
+          "record": "aitm-knight-02",
+          "host": "Entra identity observations",
+          "context": "Failed attempts"
+        },
+        {
+          "id": "later-context",
+          "kind": "logon",
+          "label": "Account",
+          "qualifier": "Context",
+          "record": "aitm-knight-02-signin",
+          "host": "Entra identity observations",
+          "context": "Later sign-in"
+        },
+        {
+          "id": "later-session",
+          "kind": "session",
+          "label": "Accepted",
+          "qualifier": "Entra result",
+          "record": "aitm-knight-02-signin",
+          "host": "Entra identity observations",
+          "context": "Later sign-in"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "attempt-context",
+          "to": "failure",
+          "type": "identity-result",
+          "evidence": "aitm-knight-02"
+        },
+        {
+          "from": "later-context",
+          "to": "later-session",
+          "type": "identity-result",
+          "evidence": "aitm-knight-02-signin"
+        }
+      ],
+      "title": "Knight Office · Identity decisions",
+      "question": "Which identity decisions did responders report?",
+      "limit": "The failed attempts and later successful sign-in are separate observations. There is no published session-to-workload join.",
+      "basis": "Responder-attributed incident",
+      "referenceAnchor": "#route-relay-session",
+      "graphLabel": "Identity decision research relationships",
+      "rootLabel": "Scoped identity context",
+      "positions": {
+        "desktop": {
+          "width": 328,
+          "height": 228,
+          "edges": [
+            [
+              {
+                "x": 152,
+                "y": 80
+              },
+              {
+                "x": 176,
+                "y": 80
+              }
+            ],
+            [
+              {
+                "x": 152,
+                "y": 176
+              },
+              {
+                "x": 176,
+                "y": 176
+              }
+            ]
+          ],
+          "boxes": [
+            {
+              "id": "attempt-context",
+              "x": 30,
+              "y": 58,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "failure",
+              "x": 176,
+              "y": 58,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "later-context",
+              "x": 30,
+              "y": 154,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "later-session",
+              "x": 176,
+              "y": 154,
+              "width": 122,
+              "height": 44
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Entra identity observations",
+              "label": "Entra identity observations",
+              "x": 12,
+              "y": 12,
+              "width": 304,
+              "height": 204,
+              "depth": 0
+            },
+            {
+              "id": "host/Entra identity observations/connection/Failed attempts",
+              "label": "Failed attempts",
+              "x": 21,
+              "y": 35,
+              "width": 286,
+              "height": 76,
+              "depth": 1
+            },
+            {
+              "id": "host/Entra identity observations/connection/Later sign-in",
+              "label": "Later sign-in",
+              "x": 21,
+              "y": 131,
+              "width": 286,
+              "height": 76,
+              "depth": 1
+            }
+          ]
+        },
+        "mobile": {
+          "width": 296,
+          "height": 194,
+          "edges": [
+            [
+              {
+                "x": 78,
+                "y": 104
+              },
+              {
+                "x": 78,
+                "y": 116
+              }
+            ],
+            [
+              {
+                "x": 218,
+                "y": 104
+              },
+              {
+                "x": 218,
+                "y": 116
+              }
+            ]
+          ],
+          "boxes": [
+            {
+              "id": "attempt-context",
+              "x": 24,
+              "y": 50,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "failure",
+              "x": 24,
+              "y": 116,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "later-context",
+              "x": 164,
+              "y": 50,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "later-session",
+              "x": 164,
+              "y": 116,
+              "width": 108,
+              "height": 54
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Entra identity observations",
+              "label": "Entra identity observations",
+              "x": 12,
+              "y": 12,
+              "width": 272,
+              "height": 170,
+              "depth": 0
+            },
+            {
+              "id": "host/Entra identity observations/connection/Failed attempts",
+              "label": "Failed attempts",
+              "x": 18,
+              "y": 31,
+              "width": 120,
+              "height": 145,
+              "depth": 1
+            },
+            {
+              "id": "host/Entra identity observations/connection/Later sign-in",
+              "label": "Later sign-in",
+              "x": 158,
+              "y": 31,
+              "width": 120,
+              "height": 145,
+              "depth": 1
+            }
+          ]
+        },
+        "compact": {
+          "width": 306,
+          "height": 188,
+          "edges": [
+            [
+              {
+                "x": 142,
+                "y": 69.5
+              },
+              {
+                "x": 164,
+                "y": 69.5
+              }
+            ],
+            [
+              {
+                "x": 142,
+                "y": 144.5
+              },
+              {
+                "x": 164,
+                "y": 144.5
+              }
+            ]
+          ],
+          "density": "compact",
+          "boxes": [
+            {
+              "id": "attempt-context",
+              "x": 26,
+              "y": 52,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "failure",
+              "x": 164,
+              "y": 52,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "later-context",
+              "x": 26,
+              "y": 127,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "later-session",
+              "x": 164,
+              "y": 127,
+              "width": 116,
+              "height": 35
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Entra identity observations",
+              "label": "Entra identity observations",
+              "x": 12,
+              "y": 12,
+              "width": 282,
+              "height": 164,
+              "depth": 0
+            },
+            {
+              "id": "host/Entra identity observations/connection/Failed attempts",
+              "label": "Failed attempts",
+              "x": 19,
+              "y": 32,
+              "width": 268,
+              "height": 62,
+              "depth": 1
+            },
+            {
+              "id": "host/Entra identity observations/connection/Later sign-in",
+              "label": "Later sign-in",
+              "x": 19,
+              "y": 107,
+              "width": 268,
+              "height": 62,
+              "depth": 1
+            }
+          ]
+        }
+      },
+      "records": [
+        {
+          "id": "aitm-knight-02",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "aitm-knight-02-signin",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "aitm-knight-01",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "aitm-knight-02-device",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "aitm-knight-02-key",
+          "basis": "Responder-attributed incident"
+        }
+      ]
+    },
+    {
+      "id": "device-campaign",
+      "host": "Campaign and mechanism evidence",
+      "view": "compound",
+      "entities": [
+        {
+          "id": "aggregate",
+          "kind": "logon",
+          "label": "Sign-ins",
+          "qualifier": "Aggregate",
+          "record": "aitm-device-01",
+          "host": "Campaign and mechanism evidence",
+          "context": "Reported aggregate"
+        },
+        {
+          "id": "approval",
+          "kind": "session",
+          "label": "Approval",
+          "qualifier": "Modeled",
+          "record": "aitm-device-01-grant",
+          "host": "Campaign and mechanism evidence",
+          "context": "Modeled steps"
+        },
+        {
+          "id": "issuance",
+          "kind": "session",
+          "label": "Issuance",
+          "qualifier": "Modeled",
+          "record": "aitm-device-01-grant-issuance",
+          "host": "Campaign and mechanism evidence",
+          "context": "Modeled steps"
+        }
+      ],
+      "relationships": [],
+      "title": "Device code · Campaign and model",
+      "question": "Which observations can be linked to an individual grant?",
+      "limit": "The sign-in aggregate does not establish an individual grant approval, token issuance, or protected resource action.",
+      "basis": "Campaign aggregate and mechanism model",
+      "referenceAnchor": "#route-relay-session",
+      "graphLabel": "Identity campaign and mechanism scopes",
+      "rootLabel": "Separate evidence groups",
+      "positions": {
+        "desktop": {
+          "width": 182,
+          "height": 292,
+          "edges": [],
+          "boxes": [
+            {
+              "id": "aggregate",
+              "x": 30,
+              "y": 58,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "approval",
+              "x": 30,
+              "y": 154,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "issuance",
+              "x": 30,
+              "y": 218,
+              "width": 122,
+              "height": 44
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Campaign and mechanism evidence",
+              "label": "Campaign and mechanism evidence",
+              "x": 12,
+              "y": 12,
+              "width": 158,
+              "height": 268,
+              "depth": 0
+            },
+            {
+              "id": "host/Campaign and mechanism evidence/connection/Reported aggregate",
+              "label": "Reported aggregate",
+              "x": 21,
+              "y": 35,
+              "width": 140,
+              "height": 76,
+              "depth": 1
+            },
+            {
+              "id": "host/Campaign and mechanism evidence/connection/Modeled steps",
+              "label": "Modeled steps",
+              "x": 21,
+              "y": 131,
+              "width": 140,
+              "height": 140,
+              "depth": 1
+            }
+          ]
+        },
+        "mobile": {
+          "width": 424,
+          "height": 128,
+          "edges": [],
+          "boxes": [
+            {
+              "id": "aggregate",
+              "x": 24,
+              "y": 50,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "approval",
+              "x": 164,
+              "y": 50,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "issuance",
+              "x": 292,
+              "y": 50,
+              "width": 108,
+              "height": 54
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Campaign and mechanism evidence",
+              "label": "Campaign and mechanism evidence",
+              "x": 12,
+              "y": 12,
+              "width": 400,
+              "height": 104,
+              "depth": 0
+            },
+            {
+              "id": "host/Campaign and mechanism evidence/connection/Reported aggregate",
+              "label": "Reported aggregate",
+              "x": 18,
+              "y": 31,
+              "width": 120,
+              "height": 79,
+              "depth": 1
+            },
+            {
+              "id": "host/Campaign and mechanism evidence/connection/Modeled steps",
+              "label": "Modeled steps",
+              "x": 158,
+              "y": 31,
+              "width": 248,
+              "height": 79,
+              "depth": 1
+            }
+          ]
+        },
+        "compact": {
+          "width": 168,
+          "height": 236,
+          "edges": [],
+          "density": "compact",
+          "boxes": [
+            {
+              "id": "aggregate",
+              "x": 26,
+              "y": 52,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "approval",
+              "x": 26,
+              "y": 127,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "issuance",
+              "x": 26,
+              "y": 175,
+              "width": 116,
+              "height": 35
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Campaign and mechanism evidence",
+              "label": "Campaign and mechanism evidence",
+              "x": 12,
+              "y": 12,
+              "width": 144,
+              "height": 212,
+              "depth": 0
+            },
+            {
+              "id": "host/Campaign and mechanism evidence/connection/Reported aggregate",
+              "label": "Reported aggregate",
+              "x": 19,
+              "y": 32,
+              "width": 130,
+              "height": 62,
+              "depth": 1
+            },
+            {
+              "id": "host/Campaign and mechanism evidence/connection/Modeled steps",
+              "label": "Modeled steps",
+              "x": 19,
+              "y": 107,
+              "width": 130,
+              "height": 110,
+              "depth": 1
+            }
+          ]
+        }
+      },
+      "records": [
+        {
+          "id": "aitm-device-01",
+          "basis": "Publisher campaign observations"
+        },
+        {
+          "id": "aitm-device-01-grant",
+          "basis": "Campaign mechanism model"
+        },
+        {
+          "id": "aitm-device-01-grant-issuance",
+          "basis": "Campaign mechanism model"
+        }
+      ]
+    }
+  ]
+}

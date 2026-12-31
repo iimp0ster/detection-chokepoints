@@ -78,6 +78,10 @@ class AttackChainsIntegrationTest(unittest.TestCase):
                 self.assertLess(page.index('id="overview"'), page.index('id="historical-archive"'))
                 if slug == "ransomware":
                     self.assertEqual(page.count("<tr data-overlap-row"), technique_rows)
+                    self.assertEqual(page.count("<li data-ttp-card"), technique_rows)
+                    self.assertIn("data-investigation-context", page)
+                    self.assertIn("data-investigation-inspector", page)
+                    self.assertIn("Investigation profiles", page)
                     self.assertEqual(page.count(" data-legacy-case-context"), records)
                 else:
                     self.assertEqual(page.count('data-actors="'), technique_rows)

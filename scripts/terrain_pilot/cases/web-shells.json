@@ -1,0 +1,88 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "web-shells",
+  "scope": "The scoped objective is a local file read through a web request. A reported child launch can establish one delegated edge; the request and successful read remain separate.",
+  "sources": {
+    "ms": {
+      "label": "Microsoft Incident Response and Defender, Ghost in the shell",
+      "url": "https://www.microsoft.com/en-us/security/blog/2020/02/04/ghost-in-the-shell-investigating-web-shell-attacks/",
+      "revision": "Published 2020-02-04",
+      "locator": "Opening incident and Figure 1; Detecting and mitigating web shell attacks"
+    },
+    "proc": {
+      "label": "Microsoft Defender XDR DeviceProcessEvents reference",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "revision": "Microsoft Learn living schema, checked 2026-12-08",
+      "locator": "Column names and types for process creation and initiating process"
+    },
+    "retained": {
+      "label": "Framework · retained PHP-FPM timing",
+      "url": "/framework/#file-service-placement",
+      "revision": "Mission 012 approved public-safe summary",
+      "locator": "Start with one decision, Retained native timing"
+    }
+  },
+  "cases": [
+    {
+      "id": "microsoft-iis-web-shell-process-lead",
+      "label": "Microsoft IIS web-shell investigation",
+      "kind": "reported",
+      "source": "ms",
+      "window": "February 2020 publication; incident dates withheld",
+      "platform": "Windows IIS",
+      "startingConditions": "A compromised public-sector web server was running an IIS application pool. The report examines web-shell follow-on process activity.",
+      "observation": "Microsoft published a web-shell incident chain and showed IIS worker process activity as a route for investigating post-compromise child processes.",
+      "limit": "The report and guidance do not supply the request-to-worker and child-to-successful-local-read joins for this model. A child launch alone can be investigated without inferring a file read.",
+      "comparison": "Some application pools may legitimately create child processes. Compare against the documented workload's approved parent and child behavior.",
+      "next": "Check the actual parent and child lifetimes, then use handler activity and a producer-qualified file audit to resolve any claimed request-attributed read.",
+      "mappings": [
+        {
+          "route": "delegated",
+          "relationship": "worker-activity",
+          "operation": "launch",
+          "placement": "place-worker-activity",
+          "claim": "claim-worker-activity",
+          "grade": "context",
+          "finding": "The reported IIS activity motivates the process-creation placement. The source does not attest the exact canonical claim for a particular delegated file read."
+        }
+      ],
+      "telemetry": [
+        {
+          "source": "proc",
+          "producer": "Microsoft Defender for Endpoint",
+          "event": "DeviceProcessEvents process creation",
+          "fields": "DeviceId; ProcessId; ProcessCreationTime; InitiatingProcessId; InitiatingProcessCreationTime",
+          "prerequisites": "Onboard the device and verify the applicable action type and retention.",
+          "join": "Use the device and both process lifetimes. Join a separate runtime activity identifier before attributing the launch to a request.",
+          "limit": "Candidate event family and documented fields. The published alert is not an export of these records and does not establish a read.",
+          "surface": "process"
+        }
+      ]
+    },
+    {
+      "id": "retained-php-timing",
+      "label": "Retained PHP-FPM timing comparison",
+      "kind": "lab",
+      "source": "retained",
+      "window": "Two retained same-guest examples, replayed at two cutoffs",
+      "platform": "Linux PHP-FPM in a bounded historical lab",
+      "startingConditions": "Compare an observed child-mediated example and an authorized control. Receipt timestamps refer to the original projected records and application response.",
+      "observation": "Both scoped reads occurred before response receipt. The child example's read record was available at response receipt. The authorized control's read record arrived later.",
+      "limit": "These decisions establish evidence availability in two examples. They do not establish the original request-to-file join for a new case or a general waiting threshold.",
+      "comparison": "The authorized control demonstrates that delayed evidence can concern a benign operation.",
+      "next": "Measure availability at a declared local cutoff and qualify original producer, process lifetime and request identity before attributing an effect.",
+      "mappings": [],
+      "telemetry": [],
+      "cutoffs": [
+        {
+          "at": "At application response receipt",
+          "decision": "Child example available; authorized control coverage limited."
+        },
+        {
+          "at": "At response receipt plus 1 ms",
+          "decision": "Both original read observations available in the retained comparison."
+        }
+      ]
+    }
+  ]
+}

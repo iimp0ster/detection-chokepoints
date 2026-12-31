@@ -1,0 +1,22 @@
+{% assign terrain = include.model %}
+{% assign limit = terrain.relationships[terrain.focus].placement.limit %}
+{% if terrain.slug == 'remote-execution-tools' %}
+  {% assign limit = 'A destination service installation supports registration. Use separate evidence for the remote caller, activation and effect.' %}
+{% elsif terrain.slug == 'clickfix-techniques' %}
+  {% assign limit = 'A lure documents delivery. Check evaluation in the user’s interpreter session and verify any resource effect separately.' %}
+{% elsif terrain.slug == 'c2-service-relationship-correlation' %}
+  {% assign limit = 'Use service identity to prioritize follow-up. Establish workload use, remote-control role and attribution with evidence specific to each claim.' %}
+{% elsif terrain.appliedEvidence.investigations.size > 0 %}
+  {% assign limit = 'The modeled routes cover effective Defender policy. Investigate driver admission, protection component state, and collection health as distinct questions.' %}
+{% endif %}
+<section class="catalog-opening-scope" id="objective" aria-labelledby="catalog-objective-heading">
+  <div>
+    <h2 id="catalog-objective-heading">{% if include.infrastructure %}Research scope{% else %}Adversary objective{% endif %}</h2>
+    <p>{{ terrain.objective.text | escape }}</p>
+  </div>
+  <div class="catalog-opening-boundary">
+    <h2>Evidence boundary</h2>
+    <p>{{ limit | escape }}</p>
+  </div>
+</section>
+<a class="cp-back-pill catalog-primary-action" href="#{{ include.action_anchor | default: 'interactive-chokepoint-exercise' | escape }}">{{ include.action_text | default: 'Inspect evidence' | escape }} &darr;</a>

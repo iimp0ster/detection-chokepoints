@@ -209,6 +209,7 @@ export function createLensGraph(root, {onSelect, onDraw, arrange, terrainTravers
       }
       if (arrange) arrange(graph);
     },
+    reveal() { revealSelection(); },
     focus(key) {
       if (!graph) return;
       for (const [item, button] of graph.nodes) {
@@ -222,9 +223,11 @@ export function createLensGraph(root, {onSelect, onDraw, arrange, terrainTravers
 }
 
 function updateGraphControl(button, item, active, describe, caption) {
-  const {visibility, mark, label} = describe(item.key);
+  const {visibility, mark, label, caseGrade} = describe(item.key);
   button.dataset.item = item.id;
   button.dataset.visibility = visibility;
+  if (caseGrade) button.dataset.caseGrade = caseGrade;
+  else delete button.dataset.caseGrade;
   button.setAttribute("aria-pressed", String(active));
   if (!button.dataset.evidenceLabel) {
     button.dataset.evidenceLabel = button.getAttribute("aria-label");

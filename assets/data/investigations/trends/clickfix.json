@@ -1,0 +1,165 @@
+{
+  "id": "clickfix",
+  "title": "ClickFix and MaaS",
+  "route": "/trends/clickgrab/",
+  "question": "How did observed delivery features change, and which runtime relationships are independently documented?",
+  "evidenceLayer": "Historical crawl measurements plus separate responder cases",
+  "measurements": [
+    {
+      "label": "Nightly reports",
+      "value": 551,
+      "unit": "reports",
+      "scope": "April 17, 2025–July 16, 2026"
+    },
+    {
+      "label": "Crawled sites",
+      "value": 27269,
+      "unit": "sites",
+      "scope": "same historical collection"
+    },
+    {
+      "label": "Comparable nights",
+      "value": 119,
+      "unit": "of 120 nights",
+      "scope": "April 29–August 26, 2026; separate maintainer snapshot"
+    },
+    {
+      "label": "Partial July sample",
+      "value": 106,
+      "unit": "classified domains",
+      "scope": "directional partial-month sample"
+    }
+  ],
+  "gaps": [
+    "The Custom GPT comparator and responder cases do not create an archive-to-runtime join."
+  ],
+  "sourceFiles": [
+    "_data/clickgrab_trends.yml",
+    "_data/trend_tradecraft.json"
+  ],
+  "views": [
+    {
+      "id": "romulus",
+      "label": "ROMULUS installer and loader boundaries",
+      "source": "eSentire Threat Response Unit; November 2026 incident",
+      "groups": [
+        {
+          "id": "execution",
+          "label": "Shell and installer invocation"
+        },
+        {
+          "id": "outcome",
+          "label": "Downstream evidence limit"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "shell",
+          "label": "cmd.exe",
+          "kind": "process",
+          "group": "execution"
+        },
+        {
+          "id": "helpers",
+          "label": "curl.exe and msiexec.exe",
+          "kind": "process",
+          "group": "execution"
+        },
+        {
+          "id": "warden",
+          "label": "Warden Loader",
+          "kind": "module",
+          "group": "outcome"
+        },
+        {
+          "id": "theft",
+          "label": "Specific data theft",
+          "kind": "storage",
+          "group": "outcome"
+        }
+      ],
+      "edges": [
+        {
+          "id": "ordered-execution",
+          "from": "shell",
+          "to": "helpers",
+          "label": "Ordered execution",
+          "state": "reported",
+          "operation": "ordered_execution",
+          "limit": "The report establishes order. Exact per-process IDs and complete parentage are unavailable."
+        },
+        {
+          "id": "data-theft",
+          "from": "warden",
+          "to": "theft",
+          "label": "Data theft",
+          "state": "unresolved",
+          "operation": "downstream_effect",
+          "limit": "The incident report does not establish which victim records or credentials were stolen."
+        }
+      ]
+    },
+    {
+      "id": "errtraffic",
+      "label": "ErrTraffic module and injection relationships",
+      "source": "eSentire Threat Response Unit; published August 19, 2026",
+      "groups": [
+        {
+          "id": "module",
+          "label": "Execution and module loading"
+        },
+        {
+          "id": "injection",
+          "label": "Remus injection"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "signed",
+          "label": "Microsoft-signed binary",
+          "kind": "process",
+          "group": "module"
+        },
+        {
+          "id": "dll",
+          "label": "Cruciferra DLL",
+          "kind": "module",
+          "group": "module"
+        },
+        {
+          "id": "runtime",
+          "label": "Cruciferra runtime",
+          "kind": "process",
+          "group": "injection"
+        },
+        {
+          "id": "target",
+          "label": "ServiceModelReg.exe",
+          "kind": "process",
+          "group": "injection"
+        }
+      ],
+      "edges": [
+        {
+          "id": "module-load",
+          "from": "signed",
+          "to": "dll",
+          "label": "Module load",
+          "state": "reported",
+          "operation": "module_load",
+          "limit": "The report describes the mapping. Detector applicability remains unverified without provider records and selector fields."
+        },
+        {
+          "id": "injection-target",
+          "from": "runtime",
+          "to": "target",
+          "label": "Injection target",
+          "state": "reported",
+          "operation": "injection_target",
+          "limit": "The report describes injection. Process ancestry needs separate evidence."
+        }
+      ]
+    }
+  ],
+  "conclusion": "Preserve the historical collection, maintainer snapshot and incident reports as separate populations. Use the cases to choose endpoint telemetry, not to infer runtime outcomes for archived domains."
+}
