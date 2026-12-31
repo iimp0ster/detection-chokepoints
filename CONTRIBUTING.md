@@ -20,6 +20,10 @@ Use ClickFix as the presentation reference. Link each variation to source eviden
 
 ---
 
+## Chokepoint Analysis Skill
+
+The [Chokepoint Analysis skill](skills/chokepoint-analysis/SKILL.md) helps map scoped evidence to a Catalog boundary, specify the records and joins for a detection, and state what the evidence supports. Load the whole skill directory so the worked example is available.
+
 ## Types of Contributions
 
 ### 1. New Chokepoint Entry

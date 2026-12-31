@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chokepoint Analysis"
+  short_description: "Map threat terrain to defensible detections"
+  default_prompt: "Use $chokepoint-analysis to map this evidence to a chokepoint, identify the local logs, and show what would confirm the follow-on."
