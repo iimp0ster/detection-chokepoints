@@ -1,0 +1,9 @@
+{
+  "name": "detection-chokepoints",
+  "description": "Map defensive evidence to the Detection Chokepoints Catalog and Attack Chains.",
+  "author": {
+    "name": "Detection Chokepoints"
+  },
+  "repository": "https://github.com/iimp0ster/detection-chokepoints",
+  "version": "0.1.0"
+}

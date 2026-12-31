@@ -22,7 +22,12 @@ Use ClickFix as the presentation reference. Link each variation to source eviden
 
 ## Chokepoint Analysis Skill
 
-The [Chokepoint Analysis skill](skills/chokepoint-analysis/SKILL.md) helps map scoped evidence to a Catalog boundary, specify the records and joins for a detection, and state what the evidence supports. Load the whole skill directory so the worked example is available.
+The [Chokepoint Analysis skill](skills/chokepoint-analysis/SKILL.md) maps an objective, starting conditions and alternate routes, then specifies the evidence needed to make a detection claim. It checks the public Catalog and Attack Chains at the source revision used for each analysis.
+
+- **Codex** — Load the entire `skills/chokepoint-analysis/` directory and invoke `$chokepoint-analysis`.
+- **Claude Code** — From the repository root, run `claude --plugin-dir .` and invoke `/detection-chokepoints:chokepoint-analysis`.
+
+Both clients use the same instructions and references. Keep the public checkout current to pick up Catalog updates.
 
 ## Types of Contributions
 

@@ -85,6 +85,7 @@ exclude:
   - docs/project-knowledge.md
   - .agents/
   - .claude/
+  - .claude-plugin/
   - .cursor/
   - drafts/
   - review/
