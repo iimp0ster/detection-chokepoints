@@ -34,6 +34,11 @@ related_entries:
   <h2 class="cp-section-heading">Attack Chokepoints</h2>
 </div>
 
+<p>{{ page.scope_note | escape }} {{ page.threat_summary | escape }} <a href="{{ page.threat_source | escape }}">{{ page.threat_source_label | escape }}</a></p>
+{% for technique in page.mitre_ids %}
+<p><a href="https://attack.mitre.org/techniques/{{ technique | replace: '.', '/' | escape }}/">{{ technique | escape }} Escape to Host</a></p>
+{% endfor %}
+
 <p class="research-field-notes" id="retired-container-escape-content" data-retired-catalog-link tabindex="-1" hidden>
   That research material moved offline. <a href="#variations">Open the documented variations</a>.
 </p>
@@ -86,6 +91,8 @@ An escape starts in a workload and reaches host data or authority. Identify the 
 </section>
 
 {% include chokepoint-exercise.html profile=page.exercise_profile %}
+
+<!-- catalog-profile-detection -->
 
 <section class="cp-section-card" id="detection-strategy" aria-labelledby="detection" markdown="1">
 <div class="cp-section-heading-row">

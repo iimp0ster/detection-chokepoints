@@ -1,0 +1,87 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "scheduled-task-job-scheduled-task",
+  "scope": "Task definition registration, a trigger firing and action execution are separate observations. A brokered registration may not create a distinct command-line child.",
+  "sources": {
+    "huntress": {
+      "label": "Huntress · Exodus installer and modular RAT",
+      "url": "https://www.huntress.com/blog/exodus-crypto-wallet-installer-rat",
+      "revision": "2026-09-01",
+      "locator": "It comes back every hour"
+    },
+    "gentlemen": {
+      "label": "Huntress · The Gentlemen ransomware",
+      "url": "https://www.huntress.com/blog/the-gentlemen-ransomware-defense-evasion-ttps",
+      "revision": "2026-05-21",
+      "locator": "Scheduled task messages and unsuccessful action"
+    },
+    "win": {
+      "label": "Microsoft Learn · Security event 4698",
+      "url": "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4698",
+      "revision": "Event versions 0 and 1 where supported",
+      "locator": "Event XML and field descriptions"
+    }
+  },
+  "cases": [
+    {
+      "id": "exodus-august-task",
+      "label": "Exodus · task registration and observed runtime",
+      "kind": "reported",
+      "source": "huntress",
+      "window": "One August 2026 detection",
+      "platform": "Windows Task Scheduler; exact host version not supplied",
+      "startingConditions": "Huntress examined endpoint telemetry after the installer ran.",
+      "observation": "Huntress reports a named task registered through the Task Scheduler COM interface and hourly process starts from the scheduler on one investigated endpoint.",
+      "limit": "The COM mechanism does not identify the exact definition submission interface. The report does not publish a corresponding 4698. Duplicate starts remain ambiguous.",
+      "comparison": "Authorized software can register a scheduled task through the same platform facility.",
+      "next": "Preserve the registration and definition as separate originals from each task instance and child execution.",
+      "mappings": [
+        {
+          "route": "xml-1",
+          "relationship": "register",
+          "operation": "register",
+          "placement": "place-register",
+          "claim": "claim-register",
+          "grade": "reported",
+          "finding": "Task registration is reported. This edge is shared; the exact COM method and submitted representation remain unknown."
+        },
+        {
+          "route": "object-2",
+          "relationship": "register",
+          "operation": "register",
+          "placement": "place-register",
+          "claim": "claim-register",
+          "grade": "reported",
+          "finding": "The same shared registration applies. There is no evidence to assert the object-definition branch specifically."
+        }
+      ],
+      "telemetry": [
+        {
+          "source": "win",
+          "producer": "Microsoft-Windows-Security-Auditing",
+          "event": "Security event 4698, task creation",
+          "fields": "TaskName, TaskContent, SubjectUserSid, SubjectLogonId; later event version may add client fields.",
+          "prerequisites": "Collect task-creation auditing on the target and identify the event version; check for updates separately.",
+          "join": "Match the same device, task path and definition lifetime. Join separately to task-run records for execution.",
+          "limit": "Creation confirms neither a subsequent launch nor the exact COM method.",
+          "surface": "windows-security-task-create"
+        }
+      ]
+    },
+    {
+      "id": "gentlemen-task-failure",
+      "label": "The Gentlemen · trigger followed by launch errors",
+      "kind": "reported",
+      "source": "gentlemen",
+      "window": "May 2026 investigation",
+      "platform": "Windows Task Scheduler",
+      "startingConditions": "A task already existed when the published scheduler messages were captured.",
+      "observation": "Huntress presents recurring trigger and failed-launch messages for the same task. Trigger presence and action success differ.",
+      "limit": "The supplied messages do not show the task definition's initial creation request or prove the failing action ran.",
+      "comparison": "An approved task with a missing dependency can fail after its trigger fires.",
+      "next": "Acquire the matching task definition, creation history and action result separately.",
+      "mappings": [],
+      "telemetry": []
+    }
+  ]
+}

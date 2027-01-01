@@ -1,0 +1,57 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "remote-execution-tools",
+  "scope": "The new service route includes an observable configuration step. Its placement only claims destination service registration. Caller, startup and downstream work each need separate support.",
+  "sources": {
+    "dfir": {
+      "label": "The DFIR Report, A Truly Graceful Wipe Out",
+      "url": "https://thedfirreport.com/2023/06/12/a-truly-graceful-wipe-out/#lateral-movement",
+      "revision": "Published 2023-06-12",
+      "locator": "Lateral Movement, original System event example"
+    },
+    "scm": {
+      "label": "Microsoft Windows System event guidance",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/troubleshoot-unexpected-reboots-system-event-logs#review-event-ids-19-41-1001-1074-and-7045-for-the-causes-of-reboot",
+      "revision": "Microsoft Learn updated 2026-02-12; checked 2026-12-08",
+      "locator": "Review Event IDs, 7045 service installation"
+    }
+  },
+  "cases": [
+    {
+      "id": "dfir-graceful-wipe-scm-registration",
+      "label": "The DFIR Report destination service install",
+      "kind": "reported",
+      "source": "dfir",
+      "window": "Single published intrusion, June 2023 report",
+      "platform": "Windows destination hosts with Service Control Manager",
+      "startingConditions": "The intrusion involved lateral movement using a service-backed procedure. The destination retained its System event log.",
+      "observation": "The responders cite SCM Event 7045 in the destination Windows System log as evidence of a newly installed service during the intrusion.",
+      "limit": "The install event cannot distinguish local administration from a remote caller by itself. The reported scheduling activity in the same report has its own native boundary. The card makes no exact Analyst match claim.",
+      "comparison": "An approved local application or management agent may install a service and produce the same event family.",
+      "next": "Confirm the service and image configuration on the destination. Join qualified session/request, service state and downstream resource evidence only for the claims under review.",
+      "mappings": [
+        {
+          "route": "new",
+          "relationship": "registration",
+          "operation": "register",
+          "placement": "place-registration",
+          "claim": "claim-registration",
+          "grade": "reported",
+          "finding": "The source specifically identifies a destination registration event. Later modeled edges describe distinct questions."
+        }
+      ],
+      "telemetry": [
+        {
+          "source": "scm",
+          "producer": "Windows Service Control Manager",
+          "event": "System event 7045, service installation",
+          "fields": "Service name and service image configuration; original host and occurrence time",
+          "prerequisites": "Retain the original System channel and verify the Service Control Manager provider.",
+          "join": "Match destination and the corresponding service instance. Use separate requester or resource-side evidence for attribution.",
+          "limit": "The report cites this event family. The card summarizes that use without reproducing a raw event. The installed service account does not identify the caller.",
+          "surface": "install"
+        }
+      ]
+    }
+  ]
+}

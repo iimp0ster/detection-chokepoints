@@ -267,6 +267,8 @@ def write_collection_stubs(entries):
             "layout": "chokepoint",
             "slug": e["_slug"],
             "title": e.get("Name", e["_slug"]),
+            # Date the catalog edition from its source metadata.
+            "date": f"{e['LastUpdated']} 00:00:00 +0000",
         }
         content = "---\n" + yaml.dump(front, default_flow_style=False) + "---\n"
         with open(stub_path, "w", encoding="utf-8") as fh:

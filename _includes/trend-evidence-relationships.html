@@ -1,0 +1,9 @@
+<link rel="stylesheet" href="{{ '/assets/css/research-investigation.css' | relative_url }}">
+<section class="research-investigation"{% if include.study == "c2" %} id="infrastructure-relationships"{% endif %} data-trend-investigation="{{ include.study | escape }}" aria-label="Evidence relationships">
+  <div data-trend-interactive hidden></div>
+  {% assign drawings = "edge,masq,clickfix,c2" | split: "," %}
+  {% if drawings contains include.study %}
+    <p><a href="{{ '/assets/img/investigations/' | append: include.study | append: '-relationship.svg' | relative_url }}">Open the relationship illustration</a></p>
+  {% endif %}
+</section>
+<script type="module" src="{{ '/assets/js/investigations/trends.mjs' | relative_url }}"></script>

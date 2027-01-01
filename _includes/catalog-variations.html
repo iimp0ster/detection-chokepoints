@@ -1,0 +1,111 @@
+{% assign cp = include.entry %}
+{% assign practice = include.practice %}
+{% if cp.Variations %}
+<div id="documented-variations" class="catalog-documented-variations">
+  <div class="variations-list">
+    {% if include.applied.variantScopes %}<p>Historical source index. These entries cover different mechanisms. Review their scope and supporting evidence in the <a href="#applied-evidence">applied cases</a>.</p>{% endif %}
+    {% for v in cp.Variations %}
+    {% assign status_lower = v.Status | downcase %}
+    {% if status_lower contains 'legacy' %}
+      {% assign vstatus_class = 'status-legacy' %}
+    {% elsif status_lower contains 'declining' %}
+      {% assign vstatus_class = 'status-declining' %}
+    {% elsif status_lower contains 'disrupted' %}
+      {% assign vstatus_class = 'status-disrupted' %}
+    {% elsif status_lower contains 'emerging' %}
+      {% assign vstatus_class = 'status-emerging' %}
+    {% else %}
+      {% assign vstatus_class = 'status-active' %}
+    {% endif %}
+    <details class="variant-item">
+      <summary class="variant-header">
+        <span class="variant-name">{{ v.Name | escape }}</span>
+        <span class="variant-date">{{ v.FirstSeen | escape }}</span>
+        {% if practice.classification %}
+        <span class="variant-status">Source-period observation</span>
+        {% else %}<span class="variant-status {{ vstatus_class }}">{{ v.Status | escape }}</span>{% endif %}
+        <span class="variant-chevron">&#9654;</span>
+      </summary>
+      <div class="variant-body">
+        {% assign variant_scope = include.applied.variantScopes[v.VariantId] %}
+        {% if variant_scope %}
+          <p>{{ variant_scope.summary | escape }}</p>
+          {% if variant_scope.case %}<p><a data-applied-case="{{ variant_scope.case | escape }}" href="#applied-case-{{ variant_scope.case | escape }}">Inspect the source-backed case</a></p>{% endif %}
+        {% else %}
+        {{ v.Notes | default: v.NotesShort | xml_escape }}
+        {% if practice.attack_mapping.variant == v.VariantId %}
+        {% if practice.attack_mapping.technique %}
+        <p data-variation-technique="{{ v.VariantId | escape }}"><a href="https://attack.mitre.org/techniques/{{ practice.attack_mapping.technique | replace: '.', '/' | escape }}/">{{ practice.attack_mapping.technique | escape }}</a> · {{ practice.attack_mapping.qualification | escape }}</p>
+        {% endif %}
+        {% endif %}
+
+        {% if v.Lure %}
+        <div class="variant-section-label variant-section-label-lure">Lure - what the user sees</div>
+        {% if v.LurePreview %}
+        <div class="variant-lure-preview">
+          <span class="variant-lure-preview-label">Simulated lure</span>
+          <iframe src="{{ v.LurePreview | relative_url }}" sandbox loading="lazy" title="Lure preview for {{ v.Name | escape }}"></iframe>
+        </div>
+        {% endif %}
+        <div class="variant-lure-desc">{{ v.Lure | escape }}</div>
+        {% if v.LureTags %}
+        <div class="variant-lure-tags">
+          {% for tag in v.LureTags %}<span class="lure-tag">{{ tag | escape }}</span>{% endfor %}
+        </div>
+        {% endif %}
+        {% endif %}
+
+        {% if v.Payloads %}
+        <div class="variant-section-label variant-section-label-payload">Clipboard payload (defanged)</div>
+        {% for p in v.Payloads %}
+        {% if v.Payloads.size > 1 %}<div class="cp-section-label">{{ p.Platform }}</div>{% endif %}
+        <pre class="variant-payload"><code>{{ p.Command | xml_escape }}</code></pre>
+        {% if p.Note %}<div class="variant-payload-note">{{ p.Note | xml_escape }}</div>{% endif %}
+        {% endfor %}
+        {% endif %}
+
+        {% if v.Command %}
+        <div class="variant-section-label variant-section-label-command">Command / artifacts</div>
+        {% if v.Command.Context %}
+        <div class="variant-command-context">{{ v.Command.Context | escape }}</div>
+        {% endif %}
+        {% if v.Command.Invocation %}
+        <pre class="variant-payload"><code>{{ v.Command.Invocation | xml_escape }}</code></pre>
+        {% endif %}
+        {% if v.Command.DecodedPayload %}
+        <div class="variant-section-label variant-section-label-command">Decoded encoded-command body</div>
+        <pre class="variant-payload"><code>{{ v.Command.DecodedPayload | xml_escape }}</code></pre>
+        {% endif %}
+        {% if v.Command.Artifacts %}
+        <ul class="variant-artifacts">
+          {% for a in v.Command.Artifacts %}<li>{{ a | escape }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% endif %}
+
+        {% if v.ChokepointMapping %}
+        <div class="variant-chokepoint-map">
+          {% if cp._slug == 'c2-service-relationship-correlation' %}Relationship evidence{% else %}Historical catalog mapping{% endif %}: {{ v.ChokepointMapping | escape }}
+        </div>
+        {% endif %}
+        {% endif %}
+
+        {% if v.SourceURL %}
+          {% if v.SourceURL.first %}
+            {% for src in v.SourceURL %}
+            <a class="variant-source-link" href="{{ src | escape }}" target="_blank" rel="noopener">
+              Source: {{ src | split: '/' | slice: 2, 1 | first | escape }} &#8594;</a>
+            {% endfor %}
+          {% else %}
+          <a class="variant-source-link" href="{{ v.SourceURL | escape }}" target="_blank" rel="noopener">
+            Source: {{ v.SourceURL | split: '/' | slice: 2, 1 | first | escape }} &#8594;</a>
+          {% endif %}
+        {% else %}
+        <span class="variant-source-link variant-source-link--missing">Source link needed &#8594;</span>
+        {% endif %}
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}

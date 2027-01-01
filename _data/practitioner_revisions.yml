@@ -42,6 +42,10 @@ clickfix-techniques:
     source: c91eefedb1088ace8d9e10ede3692723cb474fb45da4a7833acfc3cc06e225ba
     text: The automatic clipboard-write example requires a browser that permits clipboard writes in that
       context. Manual copying has different collection requirements.
+  Chokepoints.2.Observable:
+    source: df536bf3670af401bd2b528a4b084798d777b9e29c31857890d2683dd41b4640
+    text: Process creation can show how an interpreter started. When it is already running at submission,
+      inspect evaluation in that interpreter instance and interactive session.
 web-shells:
   Prerequisites.1:
     source: 3d9d5b8bb27d4a5b2d1adac545172992f9bccc2b2b2fabbc00ee887d80437212
@@ -108,3 +112,19 @@ c2-service-relationship-correlation:
     source: 1e927a4a810dd4cfff0ff845984c98e9b3a11fc202cac223da35e72f2380a4df
     text: Analyst investigation workflow. Verify locally mapped producers and join quality. Recorded outcome
       and attribution evidence are separate from service-role corroboration.
+remote-execution-tools:
+  Chokepoints.2.Observable:
+    source: 4357c9f8cf96921950d598f56ccac68d57cc12e0e7df6ecc3aa1ea667384a4db
+    text: Destination Service Control Manager Event 7045 in the Windows System log records service installation.
+      Process creation events may separately record activity by the service host or the remote management endpoint.
+  Detections.3.Description:
+    source: 2c6ed7d02933b6f2de21668a6f9e63b4c632e4947c77e77683200d91052ac3bf
+    text: Select destination service installations that match specified service names or image paths.
+  Detections.3.Logic:
+    source: 992feb50b7c318dd9e3c9e97bcb295bf5313a600817ec58a9ac27b406d03f97d
+    text: Evaluate the Windows System installation event using EventID, ImagePath and ServiceName, including
+      the predicate's exclusion for specified software paths. Correlate caller and outcome evidence externally.
+  Detections.3.UseCase:
+    source: 5bf999e4106b77989a6dab72ca99cbf640eb789f777945e4eb71abba7e265008
+    text: Triage the reported configuration against approved software deployments. Establish the caller,
+      activation and any downstream effect from separate evidence before escalating those claims.

@@ -1,8 +1,38 @@
 {% assign terrain = include.terrain %}
 {% assign lesson = site.data.attack_chain_learning[include.study] %}
 
-<section class="study-chapter terrain-study behavior-workbench lens-graph-workbench{% if lesson %} chain-learning{% endif %}" id="terrain-traversal" aria-labelledby="terrain-heading" data-terrain-study="{{ terrain | jsonify | escape }}"{% if lesson %} data-learning="{{ lesson | jsonify | escape }}" data-catalog-root="{{ '/chokepoints/' | relative_url }}"{% endif %}>
-  <h2 id="terrain-heading">{% if lesson %}Follow the attack chain{% else %}Terrain traversal{% endif %}</h2>
+<section class="study-chapter terrain-study behavior-workbench lens-graph-workbench{% if lesson %} chain-learning{% endif %}" id="terrain-traversal" aria-labelledby="terrain-heading" data-terrain-study="{{ terrain | jsonify | escape }}"{% if lesson %} data-learning="{{ lesson | jsonify | escape }}" data-catalog-root="{{ '/chokepoints/' | relative_url }}"{% endif %}{% if include.study == "ransomware" %} data-chain-investigation="{{ site.data.ransomware_investigation | jsonify | escape }}"{% endif %}>
+  {% if include.playbook %}<h2 id="terrain-heading">Reported cases and route evidence</h2>
+  <details class="study-disclosure" data-supporting-investigation><summary>Investigate a reported case or modeled route</summary>
+  <div class="study-disclosure-body">{% endif %}
+  {% if include.study == "ransomware" %}
+  {% unless include.playbook %}<h2 id="terrain-heading">Investigate the ransomware activity</h2>{% endunless %}
+  <div class="chain-investigation" data-investigation hidden>
+    <button type="button" class="behavior-canvas-control" data-investigation-expand>Expand workspace</button>
+    <div data-investigation-workspace>
+    <div class="chain-investigation-controls">
+      <label>Case or modeled route <select data-investigation-context></select></label>
+      <a href="#ttp-overlap-title">Historical TTP comparison</a>
+    </div>
+    <div class="chain-investigation-scope" data-investigation-scope></div>
+    <div class="chain-investigation-layout">
+      <div class="chain-investigation-canvas" data-investigation-canvas aria-label="Investigation graph"></div>
+      <aside id="ransomware-evidence-inspector" class="chain-investigation-inspector" aria-labelledby="ransomware-inspector-title">
+        <h3 id="ransomware-inspector-title" tabindex="-1"></h3>
+        <div data-investigation-inspector></div>
+      </aside>
+    </div>
+    <p role="status" class="sr-only" data-investigation-status></p>
+    </div>
+    <dialog data-investigation-dialog aria-label="Expanded ransomware investigation">
+      <button type="button" class="behavior-canvas-control" data-investigation-close>Close expanded workspace</button>
+    </dialog>
+  </div>
+  {% else %}
+  {% unless include.playbook %}<h2 id="terrain-heading">{% if lesson %}Follow the attack chain{% else %}Terrain traversal{% endif %}</h2>{% endunless %}
+  {% assign visual_studies = 'infostealers,aitm,hypervisor-compromise,identity-domination' | split: ',' %}
+  {% if visual_studies contains include.study %}{% include study-investigation.html study=include.study %}{% endif %}
+  {% if include.playbook %}<details class="study-disclosure"><summary>Study the modeled route graph</summary><div class="study-disclosure-body">{% endif %}
   <div data-terrain-controls hidden>
     {% if lesson %}
     <div class="lesson-modes" role="group" aria-label="Perspective">
@@ -19,8 +49,10 @@
     <label class="terrain-route-label">Report <select data-terrain-report aria-label="Report"></select></label>
     </div>
     {% endif %}
-    <p class="terrain-route-scope"><strong data-terrain-objective></strong> <span data-terrain-starting></span> <span data-terrain-limit></span></p>
-    <button class="behavior-canvas-control" type="button" data-terrain-compare hidden></button>
+    <div class="terrain-route-context">
+      <p class="terrain-route-scope"><strong data-terrain-objective></strong> <span data-terrain-starting></span> <span data-terrain-limit></span></p>
+      <button class="behavior-canvas-control" type="button" data-terrain-compare hidden></button>
+    </div>
   </div>
   <div class="behavior-layout" data-terrain-canvas hidden>
     <div class="behavior-graph">
@@ -37,6 +69,9 @@
       <p class="sr-only" role="status" data-terrain-status></p>
     </aside>
   </div>
+  {% if include.playbook %}</div></details>{% endif %}
+  {% endif %}
+  {% if include.playbook %}</div></details>{% endif %}
   {% unless lesson %}
   {% for route in terrain.routes %}
     {% for edge in route.edges %}
@@ -67,6 +102,14 @@
         <h4>{{ edge.label | escape }}</h4>
         {% include attack-chain-terrain-edge.html edge=edge from=source to=sink %}
       {% endfor %}
+      {% if include.study == "ransomware" and route.id == "share-encrypt" %}
+        <p>Protocol and file identity references</p>
+        <ul class="terrain-evidence-links">
+          <li><a href="https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/e7046961-3318-4350-be2a-a8d69bb59ce8">Microsoft SMB2 write request</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2/7b80a339-f4d3-4575-8ce2-70a06f24f133">Microsoft SMB2 write response</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/windows/win32/api/fileapi/ns-fileapi-by_handle_file_information">Windows file identity and replacement</a></li>
+        </ul>
+      {% endif %}
     </section>
     {% endfor %}
     {% if lesson.observations.size > 0 %}
@@ -79,6 +122,26 @@
           · {{ item.state | replace: '-', ' ' | capitalize | escape }}. {{ item.limit | escape }}</li>
       {% endfor %}
       </ul>
+    </section>
+    {% endif %}
+    {% if include.study == "ransomware" %}
+    <section>
+      <h3>Investigation profiles</h3>
+      {% for profile in site.data.ransomware_investigation %}
+        <details class="study-disclosure">
+          <summary>{{ profile.label | escape }} · {{ profile.basis | escape }}</summary>
+          <div class="study-disclosure-body">
+          <p>{{ profile.limit | escape }}</p>
+          <ul class="terrain-evidence-links">
+          {% for row in profile.rows %}
+            <li><strong>{{ row.label | escape }}</strong> · {{ row.basis | escape }}. {{ row.operation | escape }} {{ row.attribution | escape }} {{ row.outcome | escape }}
+              {% for ref in row.records %}<a href="#evidence-{{ ref | escape }}">Evidence {{ ref | escape }}</a> {% endfor %}
+            </li>
+          {% endfor %}
+          </ul>
+          </div>
+        </details>
+      {% endfor %}
     </section>
     {% endif %}
     {% capture catalog_mappings %}

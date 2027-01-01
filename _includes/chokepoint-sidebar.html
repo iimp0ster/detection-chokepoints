@@ -1,15 +1,17 @@
   <nav class="chokepoint-sidebar cp-sidebar-nav" id="chokepoint-nav" aria-label="On this page">
     <a href="#overview" class="sidebar-link active" aria-current="location">Overview</a>
+    {% unless include.research %}<a href="#digital-terrain" class="sidebar-link">Terrain</a>{% endunless %}
     {% if include.entry.Chokepoints or include.research %}
-    <a href="#attack-chokepoints" class="sidebar-link">{% if include.catalog_role == "infrastructure-research" %}Communication routes{% else %}Chokepoints{% endif %}</a>
+    <a href="#attack-chokepoints" class="sidebar-link">Routes</a>
     {% endif %}
     {% if include.entry.Variations or include.research %}
     <a href="#variations" class="sidebar-link">Variations</a>
     {% endif %}
     {% if include.exercise_anchor %}
-    <a href="#{{ include.exercise_anchor | escape }}" class="sidebar-link">{{ include.exercise_title | default: "Telemetry Lens Explorer" | escape }}</a>
+    <a href="#{{ include.exercise_anchor | escape }}" class="sidebar-link">{% if include.research %}Exercise{% else %}Lens{% endif %}</a>
     {% endif %}
     <a href="#detection-strategy" class="sidebar-link">Detection</a>
+    {% unless include.research %}<a href="#validation" class="sidebar-link">References</a>{% endunless %}
     {% if include.entry.PreventionSummary or include.entry.PreventionOpportunities or include.research %}
     <a href="#prevention" class="sidebar-link">Prevention</a>
     {% endif %}

@@ -39,6 +39,10 @@
       <footer class="research-references">
         <p>{% if item.reviewStatus == 'research-accepted' %}Research reviewed{% else %}{{ item.reviewStatus | replace: '-', ' ' | capitalize | escape }}{% endif %} · <time datetime="{{ item.reviewDate | escape }}">{{ item.reviewDate | escape }}</time></p>
         {% include catalog-research-citation.html library=library ref=item.evidence locator=item.locator %}
+        {% assign source_study = library[item.evidence.study] %}
+        {% if source_study and item.assessment != "unresolved" and item.evidence.edition == source_study.manifest.current %}
+          <p><a href="{{ source_study.manifest.permalink | append: '#shared-playbook' | relative_url }}" data-study-reference>See the source study’s shared playbook</a></p>
+        {% endif %}
         {% for citation in item.supportingEvidence %}
           {% include catalog-research-citation.html library=library ref=citation.evidence locator=citation.locator %}
         {% endfor %}

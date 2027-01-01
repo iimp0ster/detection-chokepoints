@@ -81,10 +81,21 @@
 .trend-practice dt { font-weight: 700; }
 .trend-practice dd { margin-inline-start: 0; }
 .trend-practice :is(a, dd) { overflow-wrap: anywhere; }
-.trend-investigation .behavior-inspector :is(dd, dt, code) {
+.trend-investigation .behavior-inspector :is([data-trend-inspector], dd, dt, code) {
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
+.trend-investigation .behavior-inspector :not(pre) > code { white-space:normal; }
+.trend-investigation .behavior-inspector [data-trend-practitioner] dl { gap:.75rem; }
+.trend-investigation .behavior-inspector [data-trend-practitioner] dl > div {
+  border-block-start:1px solid var(--border);
+  padding-block-start:.45rem;
+}
+.trend-investigation .behavior-inspector [data-trend-practitioner] dd {
+  margin-block:.2rem 0;
+  line-height:1.5;
+}
+.trend-investigation .behavior-inspector [data-trend-practitioner] summary { align-content:center; min-block-size:44px; }
 @container trend-investigation (max-width: 51rem) {
   .trend-investigation .behavior-layout {
     grid-template-columns: minmax(0, 1fr);

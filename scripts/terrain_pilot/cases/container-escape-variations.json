@@ -1,0 +1,73 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "container-escape-variations",
+  "scope": "The canonical host-data read model covers a directly exposed object or a host service that performs the read. A runtime-created second workload requires its own lineage.",
+  "sources": {
+    "sysdig": {
+      "label": "Sysdig Threat Research Team",
+      "url": "https://www.sysdig.com/blog/agentic-threat-actor-hits-the-orchestration-plane-ai-agent-driven-container-escape",
+      "revision": "Published 2026-06-04",
+      "locator": "Phase 1, Docker runtime job and returned logs"
+    },
+    "engine": {
+      "label": "Docker Engine event documentation",
+      "url": "https://docs.docker.com/reference/cli/docker/system/events/",
+      "revision": "Living Docker Engine reference, checked 2026-12-08",
+      "locator": "Object types and event types, container create and start"
+    },
+    "fixture": {
+      "label": "Container study · synthetic successful open",
+      "url": "/chokepoints/container-escape-variations/#log-watched-open",
+      "revision": "Existing accepted Container exercise",
+      "locator": "Successful open under the protected read watch and authorized-backup comparison"
+    }
+  },
+  "cases": [
+    {
+      "id": "sysdig-docker-delegation",
+      "label": "Sysdig workload-to-host case",
+      "kind": "reported",
+      "source": "sysdig",
+      "window": "2026-05-29 operation",
+      "platform": "Linux with Docker Engine",
+      "startingConditions": "An already compromised application workload had access to Docker management. Docker created a separate workload with access to host-backed objects.",
+      "observation": "Sysdig reports that a runtime-enabled workload read host files and returned data through its logs.",
+      "limit": "The runtime performed the management operation and a second workload performed the reads. Neither the original-workload direct route nor the host-service-reader route expresses that lineage. The subsequent Kubernetes API activity targets a different resource.",
+      "comparison": "Approved maintenance can start workloads with designated mounts. A container start alone does not show that it read a protected host object.",
+      "next": "Join the original workload and accepted management request to the created workload instance, then use host-side evidence for the specific protected-object read.",
+      "mappings": [],
+      "telemetry": [
+        {
+          "source": "engine",
+          "producer": "Docker Engine",
+          "event": "Container lifecycle events",
+          "fields": "Container identity; event action; event time",
+          "prerequisites": "Collect Engine events on the relevant host and retain the event stream across the investigation window.",
+          "join": "Match the created workload identity to its origin and host observation. An Engine event alone does not identify the requesting workload.",
+          "limit": "Documentation describes a lifecycle event family. The report provides selective output, and this card does not substitute that output for an Engine event or a host audit."
+        }
+      ]
+    },
+    {
+      "id": "authored-host-watch-compare",
+      "label": "Authored protected-object open comparison",
+      "kind": "synthetic",
+      "source": "fixture",
+      "window": "At the authored sample evaluation",
+      "platform": "Inert normalized Linux Audit examples",
+      "startingConditions": "The existing exercise includes illustrative path and syscall excerpts with a scoped watch and an authorized comparison.",
+      "observation": "Both illustrative successful opens meet the exercise's watch predicate. Treat syscall and path records from the same audit event as one original.",
+      "limit": "An accepted open alone does not establish bytes read, workload attribution or disclosure. This fixture is separate from the Sysdig reported observations.",
+      "comparison": "An authorized backup meets the same scoped watch predicate.",
+      "next": "Join the actual workload process and target-object identity. Seek separately scoped proof of read or disclosure before escalation.",
+      "mappings": [],
+      "telemetry": [],
+      "cutoffs": [
+        {
+          "at": "At the authored sample boundary",
+          "decision": "Both fixtures meet the documented open predicate; confirmed read and workload attribution remain unresolved."
+        }
+      ]
+    }
+  ]
+}

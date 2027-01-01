@@ -1,0 +1,1232 @@
+{
+  "canonicalEdition": "2026-12-06-refinement",
+  "cases": [
+    {
+      "id": "esxi-host-control",
+      "host": "ESXi host control observations",
+      "view": "compound",
+      "entities": [
+        {
+          "id": "esxi-principal",
+          "kind": "principal",
+          "label": "Privileged identity",
+          "qualifier": "Reported client and credential",
+          "record": "virt-esxi-01",
+          "host": "Host access",
+          "context": "Host access"
+        },
+        {
+          "id": "esxi-session",
+          "kind": "session",
+          "label": "Host session",
+          "qualifier": "Accepted",
+          "record": "virt-esxi-01",
+          "host": "Host access",
+          "context": "Host access"
+        },
+        {
+          "id": "esxi-staged",
+          "kind": "file",
+          "label": "Staged file",
+          "qualifier": "Host file write",
+          "record": "virt-esxi-01-stage",
+          "host": "Host access",
+          "context": "Host access"
+        },
+        {
+          "id": "esxi-denied",
+          "kind": "result",
+          "label": "Denied",
+          "qualifier": "Admission result",
+          "record": "virt-esxi-02",
+          "host": "Host access",
+          "context": "Host access"
+        },
+        {
+          "id": "esxi-admin",
+          "kind": "session",
+          "label": "Administration",
+          "qualifier": "Host context",
+          "record": "virt-esxi-02-policy",
+          "host": "Policy state",
+          "context": "Policy state"
+        },
+        {
+          "id": "esxi-policy",
+          "kind": "control",
+          "label": "Execution policy",
+          "qualifier": "Changed setting",
+          "record": "virt-esxi-02-policy",
+          "host": "Policy state",
+          "context": "Policy state"
+        },
+        {
+          "id": "esxi-execution",
+          "kind": "process",
+          "label": "Host execution",
+          "qualifier": "Later observation",
+          "record": "virt-esxi-02-exec",
+          "host": "Host access",
+          "context": "Host access"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "esxi-principal",
+          "to": "esxi-session",
+          "type": "host-authentication",
+          "evidence": "virt-esxi-01"
+        },
+        {
+          "from": "esxi-session",
+          "to": "esxi-staged",
+          "type": "host-file-write",
+          "evidence": "virt-esxi-01-stage"
+        },
+        {
+          "from": "esxi-staged",
+          "to": "esxi-denied",
+          "type": "admission-result",
+          "evidence": "virt-esxi-02"
+        },
+        {
+          "from": "esxi-admin",
+          "to": "esxi-policy",
+          "type": "policy-state",
+          "evidence": "virt-esxi-02-policy"
+        },
+        {
+          "from": "esxi-staged",
+          "to": "esxi-execution",
+          "type": "host-execution",
+          "evidence": "virt-esxi-02-exec"
+        }
+      ],
+      "title": "ESXi · Host authentication, admission and execution",
+      "question": "Which host-side decisions and observations were independently reported?",
+      "limit": "The denied admission, policy change and later execution are separate observations. No datastore effect or encryption conclusion is joined to the host execution.",
+      "basis": "Responder-attributed incident",
+      "referenceAnchor": "#route-esxi-native",
+      "graphLabel": "ESXi host control relationships",
+      "rootLabel": "Separate host evidence groups",
+      "positions": {
+        "desktop": {
+          "width": 602,
+          "height": 260,
+          "edges": [
+            [
+              {
+                "x": 143,
+                "y": 64.33333333333333
+              },
+              {
+                "x": 167,
+                "y": 64.33333333333333
+              }
+            ],
+            [
+              {
+                "x": 289,
+                "y": 64.33333333333333
+              },
+              {
+                "x": 313,
+                "y": 64.33333333333333
+              }
+            ],
+            [
+              {
+                "x": 435,
+                "y": 57
+              },
+              {
+                "x": 459,
+                "y": 57
+              }
+            ],
+            [
+              {
+                "x": 289,
+                "y": 217
+              },
+              {
+                "x": 313,
+                "y": 217
+              }
+            ],
+            [
+              {
+                "x": 435,
+                "y": 71.66666666666667
+              },
+              {
+                "x": 445,
+                "y": 71.66666666666667
+              },
+              {
+                "x": 445,
+                "y": 121
+              },
+              {
+                "x": 459,
+                "y": 121
+              }
+            ]
+          ],
+          "boxes": [
+            {
+              "id": "esxi-principal",
+              "x": 21,
+              "y": 42.33333333333333,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "esxi-session",
+              "x": 167,
+              "y": 42.33333333333333,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "esxi-staged",
+              "x": 313,
+              "y": 42.33333333333333,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "esxi-denied",
+              "x": 459,
+              "y": 35,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "esxi-execution",
+              "x": 459,
+              "y": 99,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "esxi-admin",
+              "x": 167,
+              "y": 195,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "esxi-policy",
+              "x": 313,
+              "y": 195,
+              "width": 122,
+              "height": 44
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Host access",
+              "label": "Host access",
+              "x": 12,
+              "y": 12,
+              "width": 578,
+              "height": 140,
+              "depth": 0
+            },
+            {
+              "id": "host/Policy state",
+              "label": "Policy state",
+              "x": 158,
+              "y": 172,
+              "width": 286,
+              "height": 76,
+              "depth": 0
+            }
+          ]
+        },
+        "mobile": {
+          "width": 264,
+          "height": 456,
+          "edges": [
+            [
+              {
+                "x": 86,
+                "y": 81
+              },
+              {
+                "x": 86,
+                "y": 93
+              }
+            ],
+            [
+              {
+                "x": 86,
+                "y": 147
+              },
+              {
+                "x": 86,
+                "y": 159
+              }
+            ],
+            [
+              {
+                "x": 68,
+                "y": 213
+              },
+              {
+                "x": 68,
+                "y": 233
+              }
+            ],
+            [
+              {
+                "x": 68,
+                "y": 375
+              },
+              {
+                "x": 68,
+                "y": 387
+              }
+            ],
+            [
+              {
+                "x": 104,
+                "y": 213
+              },
+              {
+                "x": 104,
+                "y": 223
+              },
+              {
+                "x": 196,
+                "y": 223
+              },
+              {
+                "x": 196,
+                "y": 233
+              }
+            ]
+          ],
+          "boxes": [
+            {
+              "id": "esxi-principal",
+              "x": 32,
+              "y": 27,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "esxi-session",
+              "x": 32,
+              "y": 93,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "esxi-staged",
+              "x": 32,
+              "y": 159,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "esxi-denied",
+              "x": 14,
+              "y": 233,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "esxi-execution",
+              "x": 142,
+              "y": 233,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "esxi-admin",
+              "x": 14,
+              "y": 321,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "esxi-policy",
+              "x": 14,
+              "y": 387,
+              "width": 108,
+              "height": 54
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Host access",
+              "label": "Host access",
+              "x": 8,
+              "y": 8,
+              "width": 248,
+              "height": 285,
+              "depth": 0
+            },
+            {
+              "id": "host/Policy state",
+              "label": "Policy state",
+              "x": 8,
+              "y": 302,
+              "width": 120,
+              "height": 145,
+              "depth": 0
+            }
+          ]
+        },
+        "compact": {
+          "width": 568,
+          "height": 209,
+          "edges": [
+            [
+              {
+                "x": 135,
+                "y": 55.333333333333336
+              },
+              {
+                "x": 157,
+                "y": 55.333333333333336
+              }
+            ],
+            [
+              {
+                "x": 273,
+                "y": 55.333333333333336
+              },
+              {
+                "x": 295,
+                "y": 55.333333333333336
+              }
+            ],
+            [
+              {
+                "x": 411,
+                "y": 49.5
+              },
+              {
+                "x": 433,
+                "y": 49.5
+              }
+            ],
+            [
+              {
+                "x": 273,
+                "y": 172.5
+              },
+              {
+                "x": 295,
+                "y": 172.5
+              }
+            ],
+            [
+              {
+                "x": 411,
+                "y": 61.166666666666664
+              },
+              {
+                "x": 421,
+                "y": 61.166666666666664
+              },
+              {
+                "x": 421,
+                "y": 97.5
+              },
+              {
+                "x": 433,
+                "y": 97.5
+              }
+            ]
+          ],
+          "density": "compact",
+          "boxes": [
+            {
+              "id": "esxi-principal",
+              "x": 19,
+              "y": 37.833333333333336,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "esxi-session",
+              "x": 157,
+              "y": 37.833333333333336,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "esxi-staged",
+              "x": 295,
+              "y": 37.833333333333336,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "esxi-denied",
+              "x": 433,
+              "y": 32,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "esxi-execution",
+              "x": 433,
+              "y": 80,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "esxi-admin",
+              "x": 157,
+              "y": 155,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "esxi-policy",
+              "x": 295,
+              "y": 155,
+              "width": 116,
+              "height": 35
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Host access",
+              "label": "Host access",
+              "x": 12,
+              "y": 12,
+              "width": 544,
+              "height": 110,
+              "depth": 0
+            },
+            {
+              "id": "host/Policy state",
+              "label": "Policy state",
+              "x": 150,
+              "y": 135,
+              "width": 268,
+              "height": 62,
+              "depth": 0
+            }
+          ]
+        }
+      },
+      "records": [
+        {
+          "id": "virt-esxi-01",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "virt-esxi-01-stage",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "virt-esxi-02",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "virt-esxi-02-policy",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "virt-esxi-02-exec",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "virt-esxi-01-provenance",
+          "basis": "Responder-attributed incident"
+        }
+      ]
+    },
+    {
+      "id": "esxi-storage",
+      "host": "Separate published storage observation",
+      "view": "compound",
+      "entities": [
+        {
+          "id": "virtual-disk",
+          "kind": "storage",
+          "label": "Virtual disk",
+          "qualifier": "Assessed object",
+          "record": "virt-esxi-effect-01",
+          "host": "Storage assessment",
+          "context": "Storage assessment"
+        },
+        {
+          "id": "changed-region",
+          "kind": "result",
+          "label": "Changed byte region",
+          "qualifier": "Overwrite-like outcome",
+          "record": "virt-esxi-effect-01",
+          "host": "Storage assessment",
+          "context": "Storage assessment"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "virtual-disk",
+          "to": "changed-region",
+          "type": "resource-assessment",
+          "evidence": "virt-esxi-effect-01"
+        }
+      ],
+      "title": "ESXi · Separate storage assessment",
+      "question": "What does the independent storage assessment establish?",
+      "limit": "Approximately the first 2 KB were assessed as changed. Encryption, full recovery state and any join to the earlier ESXi host execution remain unresolved.",
+      "basis": "Separate published DFIR observation; incident overlap possible",
+      "referenceAnchor": "#route-esxi-native",
+      "graphLabel": "Independent storage assessment",
+      "rootLabel": "Separate report scope",
+      "positions": {
+        "desktop": {
+          "width": 310,
+          "height": 100,
+          "edges": [
+            [
+              {
+                "x": 143,
+                "y": 57
+              },
+              {
+                "x": 167,
+                "y": 57
+              }
+            ]
+          ],
+          "boxes": [
+            {
+              "id": "virtual-disk",
+              "x": 21,
+              "y": 35,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "changed-region",
+              "x": 167,
+              "y": 35,
+              "width": 122,
+              "height": 44
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Storage assessment",
+              "label": "Storage assessment",
+              "x": 12,
+              "y": 12,
+              "width": 286,
+              "height": 76,
+              "depth": 0
+            }
+          ]
+        },
+        "mobile": {
+          "width": 136,
+          "height": 162,
+          "edges": [
+            [
+              {
+                "x": 68,
+                "y": 81
+              },
+              {
+                "x": 68,
+                "y": 93
+              }
+            ]
+          ],
+          "boxes": [
+            {
+              "id": "virtual-disk",
+              "x": 14,
+              "y": 27,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "changed-region",
+              "x": 14,
+              "y": 93,
+              "width": 108,
+              "height": 54
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Storage assessment",
+              "label": "Storage assessment",
+              "x": 8,
+              "y": 8,
+              "width": 120,
+              "height": 145,
+              "depth": 0
+            }
+          ]
+        },
+        "compact": {
+          "width": 292,
+          "height": 86,
+          "edges": [
+            [
+              {
+                "x": 135,
+                "y": 49.5
+              },
+              {
+                "x": 157,
+                "y": 49.5
+              }
+            ]
+          ],
+          "density": "compact",
+          "boxes": [
+            {
+              "id": "virtual-disk",
+              "x": 19,
+              "y": 32,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "changed-region",
+              "x": 157,
+              "y": 32,
+              "width": 116,
+              "height": 35
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Storage assessment",
+              "label": "Storage assessment",
+              "x": 12,
+              "y": 12,
+              "width": 268,
+              "height": 62,
+              "depth": 0
+            }
+          ]
+        }
+      },
+      "records": [
+        {
+          "id": "virt-esxi-effect-01",
+          "basis": "Separate published DFIR observation; incident overlap possible"
+        }
+      ]
+    },
+    {
+      "id": "proxmox-management",
+      "host": "Proxmox responder observations",
+      "view": "compound",
+      "entities": [
+        {
+          "id": "proxmox-principal",
+          "kind": "principal",
+          "label": "Management account",
+          "qualifier": "Compromised identity",
+          "record": "virt-proxmox-01-auth",
+          "host": "Management",
+          "context": "Management"
+        },
+        {
+          "id": "proxmox-session",
+          "kind": "session",
+          "label": "Management session",
+          "qualifier": "Accepted",
+          "record": "virt-proxmox-01-auth",
+          "host": "Management",
+          "context": "Management"
+        },
+        {
+          "id": "proxmox-console",
+          "kind": "network",
+          "label": "Console request",
+          "qualifier": "VNC WebSocket",
+          "record": "virt-proxmox-01-console",
+          "host": "Management",
+          "context": "Management"
+        },
+        {
+          "id": "proxmox-control",
+          "kind": "control",
+          "label": "Privileged control",
+          "qualifier": "Reported context",
+          "record": "virt-proxmox-01-exec",
+          "host": "Host execution",
+          "context": "Host execution"
+        },
+        {
+          "id": "proxmox-program",
+          "kind": "process",
+          "label": "Host program",
+          "qualifier": "Cluster execution",
+          "record": "virt-proxmox-01-exec",
+          "host": "Host execution",
+          "context": "Host execution"
+        },
+        {
+          "id": "proxmox-cluster",
+          "kind": "server",
+          "label": "Affected cluster",
+          "qualifier": "Impact scope",
+          "record": "virt-proxmox-01-effect",
+          "host": "Impact assessment",
+          "context": "Impact assessment"
+        },
+        {
+          "id": "proxmox-workloads",
+          "kind": "storage",
+          "label": "Virtual workloads",
+          "qualifier": "Reported impact",
+          "record": "virt-proxmox-01-effect",
+          "host": "Impact assessment",
+          "context": "Impact assessment"
+        }
+      ],
+      "relationships": [
+        {
+          "from": "proxmox-principal",
+          "to": "proxmox-session",
+          "type": "management-authentication",
+          "evidence": "virt-proxmox-01-auth"
+        },
+        {
+          "from": "proxmox-session",
+          "to": "proxmox-console",
+          "type": "management-console",
+          "evidence": "virt-proxmox-01-console"
+        },
+        {
+          "from": "proxmox-control",
+          "to": "proxmox-program",
+          "type": "cluster-execution",
+          "evidence": "virt-proxmox-01-exec"
+        },
+        {
+          "from": "proxmox-cluster",
+          "to": "proxmox-workloads",
+          "type": "impact-assessment",
+          "evidence": "virt-proxmox-01-effect"
+        }
+      ],
+      "title": "Proxmox · Management, execution and impact scopes",
+      "question": "Which management and host observations can be joined?",
+      "limit": "Management authentication supports the console request context. Console-to-host execution and execution-to-workload impact remain unresolved joins.",
+      "basis": "Responder-attributed incident",
+      "referenceAnchor": "#route-proxmox-management",
+      "graphLabel": "Proxmox management and resource scopes",
+      "rootLabel": "Separate investigation scopes",
+      "positions": {
+        "desktop": {
+          "width": 456,
+          "height": 292,
+          "edges": [
+            [
+              {
+                "x": 143,
+                "y": 153
+              },
+              {
+                "x": 167,
+                "y": 153
+              }
+            ],
+            [
+              {
+                "x": 289,
+                "y": 153
+              },
+              {
+                "x": 313,
+                "y": 153
+              }
+            ],
+            [
+              {
+                "x": 216,
+                "y": 249
+              },
+              {
+                "x": 240,
+                "y": 249
+              }
+            ],
+            [
+              {
+                "x": 216,
+                "y": 57
+              },
+              {
+                "x": 240,
+                "y": 57
+              }
+            ]
+          ],
+          "boxes": [
+            {
+              "id": "proxmox-principal",
+              "x": 21,
+              "y": 131,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "proxmox-session",
+              "x": 167,
+              "y": 131,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "proxmox-console",
+              "x": 313,
+              "y": 131,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "proxmox-control",
+              "x": 94,
+              "y": 227,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "proxmox-program",
+              "x": 240,
+              "y": 227,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "proxmox-cluster",
+              "x": 94,
+              "y": 35,
+              "width": 122,
+              "height": 44
+            },
+            {
+              "id": "proxmox-workloads",
+              "x": 240,
+              "y": 35,
+              "width": 122,
+              "height": 44
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Management",
+              "label": "Management",
+              "x": 12,
+              "y": 108,
+              "width": 432,
+              "height": 76,
+              "depth": 0
+            },
+            {
+              "id": "host/Host execution",
+              "label": "Host execution",
+              "x": 85,
+              "y": 204,
+              "width": 286,
+              "height": 76,
+              "depth": 0
+            },
+            {
+              "id": "host/Impact assessment",
+              "label": "Impact assessment",
+              "x": 85,
+              "y": 12,
+              "width": 286,
+              "height": 76,
+              "depth": 0
+            }
+          ]
+        },
+        "mobile": {
+          "width": 136,
+          "height": 536,
+          "edges": [
+            [
+              {
+                "x": 68,
+                "y": 81
+              },
+              {
+                "x": 68,
+                "y": 93
+              }
+            ],
+            [
+              {
+                "x": 68,
+                "y": 147
+              },
+              {
+                "x": 68,
+                "y": 159
+              }
+            ],
+            [
+              {
+                "x": 68,
+                "y": 301
+              },
+              {
+                "x": 68,
+                "y": 313
+              }
+            ],
+            [
+              {
+                "x": 68,
+                "y": 455
+              },
+              {
+                "x": 68,
+                "y": 467
+              }
+            ]
+          ],
+          "boxes": [
+            {
+              "id": "proxmox-principal",
+              "x": 14,
+              "y": 27,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "proxmox-session",
+              "x": 14,
+              "y": 93,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "proxmox-console",
+              "x": 14,
+              "y": 159,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "proxmox-control",
+              "x": 14,
+              "y": 247,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "proxmox-program",
+              "x": 14,
+              "y": 313,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "proxmox-cluster",
+              "x": 14,
+              "y": 401,
+              "width": 108,
+              "height": 54
+            },
+            {
+              "id": "proxmox-workloads",
+              "x": 14,
+              "y": 467,
+              "width": 108,
+              "height": 54
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Management",
+              "label": "Management",
+              "x": 8,
+              "y": 8,
+              "width": 120,
+              "height": 211,
+              "depth": 0
+            },
+            {
+              "id": "host/Host execution",
+              "label": "Host execution",
+              "x": 8,
+              "y": 228,
+              "width": 120,
+              "height": 145,
+              "depth": 0
+            },
+            {
+              "id": "host/Impact assessment",
+              "label": "Impact assessment",
+              "x": 8,
+              "y": 382,
+              "width": 120,
+              "height": 145,
+              "depth": 0
+            }
+          ]
+        },
+        "compact": {
+          "width": 430,
+          "height": 236,
+          "edges": [
+            [
+              {
+                "x": 135,
+                "y": 124.5
+              },
+              {
+                "x": 157,
+                "y": 124.5
+              }
+            ],
+            [
+              {
+                "x": 273,
+                "y": 124.5
+              },
+              {
+                "x": 295,
+                "y": 124.5
+              }
+            ],
+            [
+              {
+                "x": 204,
+                "y": 199.5
+              },
+              {
+                "x": 226,
+                "y": 199.5
+              }
+            ],
+            [
+              {
+                "x": 204,
+                "y": 49.5
+              },
+              {
+                "x": 226,
+                "y": 49.5
+              }
+            ]
+          ],
+          "density": "compact",
+          "boxes": [
+            {
+              "id": "proxmox-principal",
+              "x": 19,
+              "y": 107,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "proxmox-session",
+              "x": 157,
+              "y": 107,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "proxmox-console",
+              "x": 295,
+              "y": 107,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "proxmox-control",
+              "x": 88,
+              "y": 182,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "proxmox-program",
+              "x": 226,
+              "y": 182,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "proxmox-cluster",
+              "x": 88,
+              "y": 32,
+              "width": 116,
+              "height": 35
+            },
+            {
+              "id": "proxmox-workloads",
+              "x": 226,
+              "y": 32,
+              "width": 116,
+              "height": 35
+            }
+          ],
+          "groups": [
+            {
+              "id": "host/Management",
+              "label": "Management",
+              "x": 12,
+              "y": 87,
+              "width": 406,
+              "height": 62,
+              "depth": 0
+            },
+            {
+              "id": "host/Host execution",
+              "label": "Host execution",
+              "x": 81,
+              "y": 162,
+              "width": 268,
+              "height": 62,
+              "depth": 0
+            },
+            {
+              "id": "host/Impact assessment",
+              "label": "Impact assessment",
+              "x": 81,
+              "y": 12,
+              "width": 268,
+              "height": 62,
+              "depth": 0
+            }
+          ]
+        }
+      },
+      "records": [
+        {
+          "id": "virt-proxmox-01-auth",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "virt-proxmox-01-console",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "virt-proxmox-01-exec",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "virt-proxmox-01-effect",
+          "basis": "Responder-attributed incident"
+        },
+        {
+          "id": "virt-proxmox-01",
+          "basis": "Responder-attributed incident"
+        }
+      ]
+    }
+  ]
+}

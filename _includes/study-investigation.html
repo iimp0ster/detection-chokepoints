@@ -1,0 +1,43 @@
+<link rel="stylesheet" href="{{ '/assets/css/research-investigation.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/terrain-illustration.css' | relative_url }}">
+<section class="research-investigation study-investigation" data-study-investigation="{{ include.study | escape }}" aria-label="Research evidence workspace" hidden>
+  <button type="button" data-investigation-expand>Expand workspace</button>
+  <div data-investigation-workspace data-study-view="balanced">
+    <div class="study-investigation-controls">
+      <label>Reported case or model <select data-study-case></select></label>
+      <details><summary>Presentation options</summary>
+      <label>Density <select data-study-density><option value="compact">Compact</option><option value="standard">Standard</option></select></label>
+      <div role="group" aria-label="Workspace focus" data-study-views>
+        <button type="button" data-study-view="balanced" aria-pressed="true">Balanced</button>
+        <button type="button" data-study-view="graph" aria-pressed="false">Graph focus</button>
+        <button type="button" data-study-view="evidence" aria-pressed="false">Evidence focus</button>
+      </div>
+      </details>
+    </div>
+    <div class="study-investigation-scope" data-study-scope></div>
+    <div class="study-investigation-columns">
+      <div class="study-investigation-canvas">
+        <div data-study-graph role="region" aria-label="Scrollable evidence graph" tabindex="0"></div>
+        <details data-study-relationships hidden>
+          <summary>Relationship types and cited evidence</summary>
+          <ul data-study-relationship-list></ul>
+        </details>
+        <div data-study-art></div>
+      </div>
+      <div class="study-investigation-evidence">
+        <details data-study-events><summary>Cited evidence</summary><div data-study-records></div></details>
+        <details data-study-details open>
+          <summary>Evidence inspector</summary>
+          <h3 data-study-heading></h3>
+          <div data-study-inspector></div>
+          <button type="button" data-study-return>Return to evidence selection</button>
+        </details>
+      </div>
+    </div>
+    <p><a href="#research-history" data-study-reference>Open documented route and evidence</a></p>
+  </div>
+  <dialog data-investigation-dialog aria-label="Expanded research evidence workspace">
+    <button type="button" data-investigation-close>Close expanded workspace</button>
+  </dialog>
+</section>
+<script type="module" src="{{ '/assets/js/investigations/chains.mjs' | relative_url }}"></script>

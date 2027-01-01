@@ -1,0 +1,98 @@
+{% assign historical = include.series.editions[include.series.manifest.sequence.first] %}
+{% assign current = include.series.editions[include.series.manifest.current] %}
+{% assign study = include.series.manifest.study %}
+{% assign matrix = include.overlap %}
+{% assign technique_rows = '' | split: ',' %}
+{% for phase in matrix.phases %}{% assign technique_rows = technique_rows | concat: phase.techniques %}{% endfor %}
+{% case study %}
+  {% when 'ransomware' %}{% assign selected = 'T1486,T1059,T1490,T1489' %}
+  {% when 'aitm' %}{% assign selected = 'T1557,T1539,T1078.004' %}
+  {% when 'identity-domination' %}{% assign selected = 'T1078,T1078.004,T1539' %}
+  {% when 'hypervisor-compromise' %}{% assign selected = 'T1078,T1059,T1486' %}
+  {% when 'infostealers' %}{% assign selected = 'T1555.003,T1204,T1059' %}
+{% endcase %}
+{% assign focus = selected | split: ',' %}
+<link rel="stylesheet" href="{{ '/assets/css/shared-playbook.css' | relative_url }}">
+<script type="module" src="{{ '/assets/js/study-reference-links.mjs' | relative_url }}"></script>
+<section class="study-chapter playbook" id="shared-playbook" aria-labelledby="playbook-heading" data-shared-playbook>
+  <h2 id="playbook-heading">Shared adversary playbook</h2>
+  <p><strong>Archived subject-level reuse · {{ historical.id | escape }} edition.</strong>
+    {{ matrix.groups.size }} named subjects in this comparison. {{ historical.observationWindow | escape | remove_last: "." }}.
+    Reuse helps prioritize what to investigate. Each row counts documented subjects in this corpus. Unknown means the archive does not document membership. The table has no common incident denominator or sequence.</p>
+  <div class="playbook-matrix-scroll" role="region" aria-label="Documented technique overlap by subject" tabindex="0">
+    <table class="study-data-table playbook-matrix">
+      <thead><tr><th scope="col">Technique</th><th scope="col">Documented</th>
+        {% for subject in matrix.groups %}<th scope="col">{{ subject.name | escape }}</th>{% endfor %}
+      </tr></thead>
+      <tbody>
+        {% for technique_id in focus %}
+          {% assign technique = technique_rows | where: 'id', technique_id | first %}
+          {% if technique %}
+          <tr data-playbook-technique="{{ technique.id | escape }}">
+            <th scope="row"><a href="#playbook-{{ technique.id | escape }}" data-study-reference>{{ technique.name | escape }} <small>{{ technique.id | escape }}</small></a></th>
+            <td>{{ technique.groups.size }} of {{ matrix.groups.size }}</td>
+            {% for subject in matrix.groups %}
+              {% if technique.groups contains subject.id %}
+                <td data-playbook-member="{{ subject.id | escape }}" data-documentation="documented">Yes</td>
+              {% else %}
+                <td data-playbook-member="{{ subject.id | escape }}" data-documentation="unknown">Unknown</td>
+              {% endif %}
+            {% endfor %}
+          </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="playbook-sources"><a href="#historical-archive" data-study-reference>Full historical matrix and sources</a> ·
+    <a href="{{ historical.datasetUrl | escape }}">Original technique extraction</a></p>
+  {% for technique_id in focus %}
+    {% assign technique = technique_rows | where: 'id', technique_id | first %}
+    {% if technique %}
+      {% include playbook-technique.html technique=technique current=current historical=historical terrain=include.terrain study=study corpus=include.corpus default_open=forloop.first %}
+    {% endif %}
+  {% endfor %}
+</section>
+<section class="study-chapter playbook" id="playbook-routes" aria-labelledby="playbook-routes-heading">
+  <h2 id="playbook-routes-heading">Compare attack routes</h2>
+  <p>Each row carries its own starting conditions and objective. Separate observations describe their own scope. An outcome check requires evidence from the affected resource.</p>
+  <div class="playbook-routes">
+    {% for route in include.terrain.routes %}
+    <details class="study-disclosure playbook-route" id="playbook-route-{{ route.id | escape }}"{% if forloop.index <= 2 %} open{% endif %}>
+      <summary>{{ route.label | escape }}</summary>
+      <div class="study-disclosure-body">
+        <p><strong>Objective</strong> · {{ route.objective | escape | remove_last: "." }}. {{ route.starting | escape }} {{ route.limitation | escape }}</p>
+        <ul>
+          {% for edge in route.edges %}
+          {% assign from = route.nodes | where: 'id', edge.from | first %}
+          {% assign to = route.nodes | where: 'id', edge.to | first %}
+          <li><strong>{% if edge.requirement == 'verification' %}Verify outcome{% else %}{{ edge.requirement | capitalize | escape }}{% endif %}</strong> ·
+            {{ from.name | escape }} → {{ edge.label | escape }} → {{ to.name | escape }}. <span>{{ edge.state | capitalize | escape }}.</span>
+            {% if edge.evidence.first %}<a href="#evidence-{{ edge.evidence.first | escape }}" data-study-reference>Cited record {{ edge.evidence.first | escape }}</a>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        <p><strong>Verify at the resource</strong> · {{ route.resourceCheck | escape }}</p>
+        <p><a href="#route-{{ route.id | escape }}" data-study-reference>Read the complete route evidence</a></p>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+<section class="study-chapter playbook" aria-labelledby="playbook-defend-heading" id="playbook-defend">
+  <h2 id="playbook-defend-heading">Where defenders should look</h2>
+  <p>{{ include.defense | escape }} Reuse is one signal for choosing what to investigate. Check route necessity, evidence sufficiency and telemetry availability for the specific claim. Coverage, noise and cost are unmeasured here.</p>
+  {% capture placements %}
+    {% for catalog in site.data.catalog_recent_research.pages %}{% assign catalog_slug = catalog[0] %}
+      {% for item in catalog[1] %}
+        {% if item.evidence.study == study and item.evidence.edition == current.id and item.assessment == 'direct' %}
+          {% for mapping in item.relationships %}{% include playbook-catalog-pivot.html item=item slug=catalog_slug mapping=mapping %}{% endfor %}
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+  {% endcapture %}
+  {% assign visible_placements = placements | strip %}
+  {% if visible_placements != '' %}<ul class="playbook-placements">{{ visible_placements }}</ul>
+  {% else %}<p>The current edition has no direct Catalog placement in the reviewed mappings. Use the linked route evidence to assess the boundary.</p>{% endif %}
+  <p><a href="#terrain-traversal" data-study-reference>Open reported cases and route evidence</a></p>
+</section>

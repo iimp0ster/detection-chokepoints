@@ -1,0 +1,62 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "oauth-device-code-phishing",
+  "scope": "The device authorization service decides a pending grant. A convincing lure, issuer approval, successful client token issuance and downstream use are different observations.",
+  "sources": {
+    "huntress": {
+      "label": "Huntress SOC Teams booking investigation",
+      "url": "https://www.huntress.com/blog/crafty-microsoft-teams-booking-flow-disguises-device-code-phishing",
+      "revision": "2026 publication, checked 2026-12-08",
+      "locator": "Background and Attacker tradecraft"
+    },
+    "entra": {
+      "label": "Microsoft Entra sign-in logs",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins",
+      "revision": "Microsoft Learn living reference, checked 2026-12-08",
+      "locator": "Sign-in types and activity details"
+    },
+    "rfc": {
+      "label": "IETF RFC 8628",
+      "url": "https://www.rfc-editor.org/rfc/rfc8628",
+      "revision": "RFC 8628, 2019-08",
+      "locator": "Device authorization grant protocol"
+    }
+  },
+  "cases": [
+    {
+      "id": "huntress-teams-booking-device-flow",
+      "label": "Huntress Teams booking device-flow case",
+      "kind": "reported",
+      "source": "huntress",
+      "window": "Single construction-sector incident observed in mid-October 2026",
+      "platform": "Microsoft Entra and a separate device verification browser",
+      "startingConditions": "The target was led to a deceptive booking flow that invoked the genuine provider's device sign-in.",
+      "observation": "Huntress reports that the lure reached the target and initiated a backend device sign-in. The provider's genuine verification prompt opened separately in the target's browser.",
+      "limit": "The report does not provide linked original issuer grant approval, client poll and token issuance records. The described separate-browser path gives context; it does not prove each modeled edge or a resource-side effect.",
+      "comparison": "Approved device sign-ins may also open a trusted provider page. Validate client purpose, expected inventory and the user-initiated business request.",
+      "next": "Qualify the provider sign-in and relying workload records. Preserve available session and correlation identifiers while explicitly tracking where grant or issuance identity is unavailable.",
+      "mappings": [
+        {
+          "route": "separate-2",
+          "relationship": "separate",
+          "operation": "separate",
+          "placement": "place-separate",
+          "claim": "claim-separate",
+          "grade": "context",
+          "finding": "The documented social-engineering flow separates the browser verification step from the initiating client. A prompted or reported verification does not supply the original bound grant decision."
+        }
+      ],
+      "telemetry": [
+        {
+          "source": "entra",
+          "producer": "Microsoft Entra identity provider",
+          "event": "Interactive and non-interactive sign-in activity",
+          "fields": "Sign-in category, app, resource, actor, status and provider-scoped correlation identifiers when supplied",
+          "prerequisites": "Retain appropriate Entra sign-in log categories and verify field availability in the configured export.",
+          "join": "Correlate original events for the same tenant and identity using supported identifier semantics. Check any claiming workload independently.",
+          "limit": "The documented sign-in records provide investigative context and are not substituted for a retained original issuer approval, polling or token issuance record."
+        }
+      ]
+    }
+  ]
+}

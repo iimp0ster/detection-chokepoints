@@ -11,6 +11,7 @@ function mountOverlap(overlap) {
   const actors = find("[data-campaign-actors]");
   const checks = [...actors.querySelectorAll("input")];
   const matrix = [...overlap.querySelectorAll("[data-overlap-row]")];
+  const cards = [...overlap.querySelectorAll("[data-ttp-card]")];
   function tally() {
     const subjects = new Set(checks.filter(box => box.checked).map(box => box.value));
     for (const row of matrix) {
@@ -23,6 +24,13 @@ function mountOverlap(overlap) {
     }
     for (const header of overlap.querySelectorAll("thead [data-overlap-subject]"))
       header.hidden = !subjects.has(header.dataset.overlapSubject);
+    for (const card of cards) {
+      const memberships = [...card.querySelectorAll("[data-ttp-subject]")];
+      const documented = memberships.filter(item => item.dataset.documented === "true");
+      const counts = overlapCounts(subjects, new Set(documented.map(item => item.dataset.ttpSubject)));
+      for (const item of memberships) item.hidden = !subjects.has(item.dataset.ttpSubject);
+      card.querySelector("[data-ttp-count]").textContent = counts.documented + " of " + counts.selected;
+    }
     find("[data-campaign-count]").textContent = subjects.size + " of " + checks.length + " subjects selected.";
   }
 

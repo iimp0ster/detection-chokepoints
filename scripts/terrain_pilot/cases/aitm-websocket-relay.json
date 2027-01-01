@@ -1,0 +1,78 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "aitm-websocket-relay",
+  "scope": "A browser-to-intermediary channel and an upstream identity-provider transaction have distinct producers. A relay architecture is not a joined victim timeline.",
+  "sources": {
+    "elastic": {
+      "label": "Elastic Security Labs Tycoon 2FA analysis",
+      "url": "https://www.elastic.co/security-labs/threat-command/tycoon-2fa-aitm-detection-engineering",
+      "revision": "Published 2026-05-26",
+      "locator": "Two structural variants in current rotation; Kit JavaScript architecture (Google variant); Single-tier kit relay"
+    },
+    "rfc": {
+      "label": "IETF RFC 6455",
+      "url": "https://www.rfc-editor.org/rfc/rfc6455",
+      "revision": "RFC 6455, 2011-12",
+      "locator": "Sections 1.3 and 4, opening handshake"
+    },
+    "proofpoint": {
+      "label": "Proofpoint EvilProxy campaign investigation",
+      "url": "https://www.proofpoint.com/us/blog/email-and-cloud-threats/cloud-account-takeover-campaign-leveraging-evilproxy-targets-top-level",
+      "revision": "Published 2023-08-09",
+      "locator": "What Are We Seeing; Phase 1, EvilProxy in Action"
+    }
+  },
+  "cases": [
+    {
+      "id": "tycoon-websocket-variant",
+      "label": "Elastic Tycoon WebSocket analysis",
+      "kind": "sample",
+      "source": "elastic",
+      "window": "WebSocket variant in active use by May 2026",
+      "platform": "Browser, kit intermediary, Microsoft or Google provider",
+      "startingConditions": "Researchers examined the classic Tycoon kit variant. A separate device-code variant is described in the same report.",
+      "observation": "The analyzed browser client maintained a two-way, client-facing WebSocket channel with the intermediary. The authors separately characterize upstream identity activity from provider records.",
+      "limit": "A browser channel and an upstream provider sign-in do not share an established per-victim identity in this case card. The kit analysis is not a victim WebSocket activity export.",
+      "comparison": "A legitimate web application can maintain a WebSocket session. Use destination trust and separate identity context when deciding whether to investigate.",
+      "next": "Seek both original producers. Establish a stable link between the browser-side session and the provider-side transaction before assigning an upstream activity to that browser.",
+      "mappings": [
+        {
+          "route": "ws-1",
+          "relationship": "ws",
+          "operation": "ws",
+          "placement": "place-ws",
+          "claim": "claim-ws",
+          "grade": "context",
+          "finding": "The kit client implements the WebSocket relationship. The sample does not establish a particular victim or upstream provider transaction."
+        }
+      ],
+      "telemetry": [
+        {
+          "source": "rfc",
+          "producer": "Instrumented browser or web edge, if available",
+          "event": "WebSocket handshake and session family",
+          "fields": "Host; opening handshake outcome; producer-local connection identity; timestamp",
+          "prerequisites": "Collect at a point where the handshake is visible and document encryption and protocol coverage.",
+          "join": "Use the same connection identity within the initiating producer. Require separate scoped identity records to qualify the upstream transaction.",
+          "limit": "RFC describes the protocol, outside any specific logging schema. A connection alone leaves forwarded contents, token issuance and resulting access unresolved.",
+          "surface": "web-edge-ws-session"
+        }
+      ]
+    },
+    {
+      "id": "evilproxy-campaign-http-context",
+      "label": "Proofpoint EvilProxy campaign",
+      "kind": "reported",
+      "source": "proofpoint",
+      "window": "March–June 2023 campaign reporting",
+      "platform": "Browsers and Microsoft 365",
+      "startingConditions": "Reported targeted users were directed toward a branded proxy front end.",
+      "observation": "Proofpoint reports a real reverse-proxy campaign in which the lure ultimately reached a service that acted as a proxy for authentication with the legitimate provider.",
+      "limit": "The report does not supply the particular client-side HTTP authentication transaction and its correlating upstream provider record needed for the canonical claim.",
+      "comparison": "A redirect or an ordinary login alone can look routine. Compare the expected authentication origin and independently collected provider evidence.",
+      "next": "Validate either side individually before correlating them. Do not borrow timing, provider identities or transport specifics from the Tycoon case.",
+      "mappings": [],
+      "telemetry": []
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+import {projectCatalog} from "./investigations/catalog/adapter.mjs";
+import {mountCatalogWorkspace} from "./investigations/catalog/workspace.mjs";
 import {element} from "./behavior-graph.mjs";
 import {createLensGraph, projectTrace} from "./lens-graph.mjs";
 import {describeLens, evidenceMatrix, guideNavigation, investigationPlan, placementFor} from "./lens-evidence.mjs";
@@ -5,6 +7,10 @@ import {inspectorSection, lensDisclosure, replaceLensInspector} from "./lens-ins
 
 import {arrangeTerrainGraph} from "./terrain-graph-layout.mjs";
 import {terrainInspector} from "./catalog-terrain.mjs";
+import {appliedControls, appliedInspector, investigationView, linksFor, relationshipGrade} from "./catalog-applied-evidence.mjs";
+import {canvasEntity, nativeEdges, nativeInspector, renderNative, selectedObservation} from "./catalog-native-telemetry.mjs";
+import {conceptualReplay, reportedReplay, retainedReplay} from "./catalog-replay-model.mjs";
+import {mountCatalogReplay} from "./catalog-replay.mjs";
 
 export function guideLead(matrix, telemetry) {
   const {direct} = investigationPlan(matrix);
@@ -44,6 +50,14 @@ export function mountCatalogLens(root, model) {
   const modeButtons = [...root.querySelectorAll("[data-catalog-mode]")];
   const inspector = find("[data-catalog-inspector]");
   const heading = find("[data-inspector-heading]");
+  const returnToEvidence = find("[data-inspector-return]");
+  returnToEvidence.addEventListener("click", () => {
+    returnToEvidence.hidden = true;
+    const jump = find("[data-native-inspect]");
+    const target = jump?.getClientRects().length ? jump : find("[data-catalog-case]");
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:"center",behavior:"instant"});
+  });
   const jump = find("[data-inspector-jump]");
   const sourceFeedback = find("[data-catalog-source-feedback]");
   const message = find("[data-catalog-announcement]");
@@ -58,48 +72,177 @@ export function mountCatalogLens(root, model) {
   const context = {
     localCheck: root.dataset.practiceCheck ? JSON.parse(root.dataset.practiceCheck) : null,
     checkAnchor: root.dataset.practiceAnchor,
+    routeMembership: new Map([...root.querySelectorAll("[data-catalog-fallback] [data-route-membership]")].map(item => [item.dataset.routeMembership, item])),
     disclosures: root.dataset.assumptionDisclosures ? JSON.parse(root.dataset.assumptionDisclosures) : [],
   };
   const stages = terrainPilot ? model.lessons : defaultStages;
   const routeSelect = find("[data-catalog-route]");
+  const caseSelect = find("[data-catalog-case]");
+  const caseSummary = find("[data-catalog-case-summary]");
+  const caseEvidence = find("[data-catalog-case-evidence]");
+  const nativePanel = find("[data-catalog-native]");
+  const workspaceGraph = find("[data-workspace-graph]");
+  const workspaceMode = find("[data-workspace-mode]");
+  const sourceControls = find("[data-workspace-source-controls]");
+  const routeNote = find("[data-workspace-route-note]");
+  const workspaceButtons = [...root.querySelectorAll("[data-workspace-view]")];
+  const applied = model.appliedEvidence;
+  const compact = find("[data-catalog-investigation]");
+  let compactWorkspace;
   const answers = new Map();
   const focus = edges.get("edge:" + model.focus);
   const objective = model.learning?.goal || "Find an initial lead for “" + focus.label + "” and explain its limit.";
-  const state = {perspective: "behavior", mode: "explore", key: "edge:" + focus.id, stage: 0, lenses: new Set()};
+  const state = {perspective: "behavior", mode: "explore", key: "edge:" + focus.id, stage: 0,
+    lenses: new Set(), caseSources: new Set(), caseRecord: null, investigation: null,
+    observation: null, nativeSchemas: new Set(), workspaceMode: "evidence"};
+  const nativeNodes = new Map();
   function currentRoute() {
     return model.terrainRoutes?.find(r => r.id === routeSelect?.value);
   }
 
+  function projection() {
+    return model.telemetryProjection?.cases[state.caseRecord?.id];
+  }
+
+  function caseWorkspace() {
+    return Boolean(nativePanel && state.caseRecord && state.perspective === "telemetry" && state.mode !== "learn");
+  }
+
+  function evidenceWorkspace() {
+    return caseWorkspace() && state.workspaceMode === "evidence";
+  }
+
+  function reportEdges(route, routeEdges) {
+    return nativeEdges(projection(), new Set(routeEdges.map(edge => edge.id)), route?.id);
+  }
+
   function traceForPerspective() {
+    const previous = nativeNodes.get(state.key);
+    if (previous) state.key = "edge:" + previous.nativeRelationships[0];
+    for (const key of nativeNodes.keys()) nodes.delete(key);
+    nativeNodes.clear();
+    if (state.investigation) {
+      const {nodes: pointNodes, edge} = state.investigation;
+      return projectTrace(pointNodes.map(node => ({...node, name: node.label, key: "node:" + node.id})),
+        [{...edge, key: "edge:" + edge.id}], {[edge.group]: "Separate investigation"});
+    }
     const route = currentRoute();
     const routeEdges = route ? model.edges.filter(e => route.required.includes(e.id) || route.optional.includes(e.id)) : model.edges;
+    const observed = evidenceWorkspace() ? reportEdges(route, routeEdges) : new Map();
+    const displayedEdges = observed.size ? routeEdges.filter(edge => observed.has(edge.id)) : routeEdges;
+    const vertex = [];
+    const groupNames = {...model.groups};
+    for (const [relation, view] of observed) {
+      view.group = "reported-native:" + view.row.track;
+      groupNames[view.group] = "Reported / " + view.row.track;
+      const [left, right] = view.endpoints.map(item => {
+        const id = "observation-" + item.id;
+        const key = "node:" + id;
+        const existing = nativeNodes.get(key);
+        if (existing) {
+          existing.nativeRelationships.push(relation);
+          return id;
+        }
+        const node = {id, key, name: item.label, label: item.label, ...canvasEntity(item.type),
+          detail: "Report-scoped " + item.type + " · " + item.label, nativeRelationships: [relation]};
+        nativeNodes.set(key, node);
+        nodes.set(key, node);
+        vertex.push(node);
+        return id;
+      });
+      view.from = left;
+      view.to = right;
+    }
     return projectTrace(
-      model.nodes.map(node => ({...node, name: node.label, key: "node:" + node.id})),
-      routeEdges.map(edge => ({
-        ...edge, key: "edge:" + edge.id,
-        label: terrainPilot && state.perspective === "terrain" ? edge.mechanism.component + " · " + edge.label : edge.label,
-        placement: terrainPilot
+      [...model.nodes.map(node => ({...node, name: node.label, key: "node:" + node.id})), ...vertex],
+      displayedEdges.map(edge => ({
+        ...edge, ...(observed.has(edge.id) ? {from: observed.get(edge.id).from, to: observed.get(edge.id).to,
+          group:observed.get(edge.id).group, state:"reported", kind: observed.get(edge.id).row.kind} : {}),
+        key: "edge:" + edge.id,
+        label: observed.get(edge.id)?.label || (terrainPilot && state.perspective === "terrain"
+          ? edge.mechanism.component + " · " + edge.label : edge.label),
+        placement: observed.has(edge.id) ? null : terrainPilot
           ? placementFor(edge.placement.assessment === "unverified" ? "unresolved" : "contextual", edge.boundary, edge.placement.assessment === "candidate")
           : placementFor(edge.state, edge.boundary, Boolean(edge.detector))
-      })), model.groups
+      })), groupNames
     );
   }
   const graph = createLensGraph(root, {onSelect: select, onDraw: updateGraph, arrange: terrainPilot ? arrangeTerrainGraph : null});
+
+  const replay = mountCatalogReplay(root, (frame, changed) => {
+    replay.markRows(frame);
+    if (changed) {
+      updateGraph();
+      if (frame?.relationship && !workspaceGraph.hidden) graph.reveal();
+    }
+    if (changed) {
+      root.removeAttribute("data-replay-flash");
+      if (frame?.relationship && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        requestAnimationFrame(() => {
+          if (replay.frame === frame) root.setAttribute("data-replay-flash", "");
+        });
+      }
+    }
+  });
+
+  function inspectEvidence() {
+    replay?.close();
+    returnToEvidence.hidden = false;
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:"start",behavior:"instant"});
+  }
+
+  function syncReplay() {
+    if (!replay) return;
+    let current = null;
+    if (state.mode !== "learn") {
+      const route = currentRoute();
+      const record = state.caseRecord;
+      if (record) current = retainedReplay(record, projection())
+        || reportedReplay(record, projection(), applied.sources, route?.id);
+      else current = conceptualReplay(route, model.edges);
+    }
+    const sources = [...state.lenses].map(id => ({id, label: model.telemetry[id].label}));
+    replay.sync(current, sources, state.caseRecord ? "Case replay unavailable for this selection. Use case evidence, or choose the Concept evidence view for modeled traversal."
+      : "Choose a modeled route to replay its required relationships.");
+  }
+
+  function replaceTrace() {
+    workspaceGraph.hidden = evidenceWorkspace() && !graphEdgesForSelection().size;
+    graph.replace(traceForPerspective());
+  }
 
   function announce(text) {
     message.textContent = text;
   }
 
   function updateGraph() {
-    graph.update(state.key, key => {
+    const explicitRow = projection()?.observations?.find(row => row.id === state.observation);
+    const graphKey = replay?.frame ? (replay.frame.relationship ? "edge:" + replay.frame.relationship : "")
+      : evidenceWorkspace() && explicitRow && !explicitRow.kind ? "" : state.key;
+    graph.update(graphKey, key => {
       const edge = edges.get(key);
-      if (!terrainPilot || state.perspective === "telemetry") return describeLens(edge, state.lenses);
-      return {visibility: "unmapped", mark: "", label: edge?.scope || nodes.get(key)?.label || ""};
+      const grade = relationshipGrade(state.caseRecord, edge?.id, currentRoute()?.id);
+      const description = !terrainPilot || state.perspective === "telemetry"
+        ? describeLens(edge, state.lenses)
+        : {visibility: "unmapped", mark: "", label: edge?.scope || nodes.get(key)?.label || ""};
+      return {...description, caseGrade: grade, label: description.label + (grade
+        ? " · Case evidence: " + grade : "")};
     });
+    if (applied) {
+      const page = root.closest("article,main") || root.parentElement;
+      for (const link of page.querySelectorAll("[data-terrain-rel]")) {
+        const grade = relationshipGrade(state.caseRecord, link.dataset.terrainRel, link.dataset.terrainRoute);
+        if (grade) link.dataset.caseGrade = grade;
+        else delete link.dataset.caseGrade;
+      }
+    }
   }
 
-  function select(key) {
+  function select(key, keepObservation = false) {
+    replay?.close();
     state.key = key;
+    if (!keepObservation && !nodes.has(key)) state.observation = null;
     sourceFeedback.hidden = true;
     render();
     const item = edges.get(key) || nodes.get(key);
@@ -147,7 +290,57 @@ export function mountCatalogLens(root, model) {
       : "Selected entity"),
       element("h4", "", item.label)];
 
+    if (evidenceWorkspace()) {
+      const relation = edge || edges.get("edge:" + node?.nativeRelationships?.[0]);
+      const route = currentRoute();
+      const grade = relationshipGrade(state.caseRecord, relation?.id, route?.id);
+      const row = selectedObservation(projection(), state.observation, relation?.id, route?.id);
+      const content = nativeInspector(state, model, relation, route?.id, () => {
+        sourceFeedback.hidden = true;
+        render();
+      });
+      if (node?.nativeRelationships) content[0].prepend(
+        element("p", "behavior-kicker", "Selected " + node.typeLabel + " / " + node.label));
+      if (relation && !state.investigation) {
+        const heading = row?.relationship ? "Modeled route, evidence requirements and defensive placement"
+          : "Separate modeled context and possible defensive placement";
+        content.push(lensDisclosure("workspace-strategy", heading,
+          ...terrainInspector(model, relation, state.perspective, state.mode, state.lenses,
+            {...context, caseRecord: state.caseRecord, caseGrade: grade})));
+      }
+      if (state.investigation) {
+        content.push(lensDisclosure("workspace-point", "Separate investigation and defensive follow-up",
+          ...appliedInspector(applied, state.caseRecord, relation, route?.id, state.lenses, state.caseSources,
+            state.investigation.point, state.perspective),
+          element("p", "", "Artifact unassigned for this investigation. Seek independent health or state before attributing impairment.")));
+      }
+      const selection = [state.caseRecord.id, state.key, state.observation].join("/");
+      const activeSchema = inspector.contains(document.activeElement) ? document.activeElement.dataset.nativeSchema : null;
+      replaceLensInspector(inspector, selection, ...content);
+      if (activeSchema) [...inspector.querySelectorAll("[data-native-schema]")]
+        .find(input => input.dataset.nativeSchema === activeSchema)?.focus({preventScroll:true});
+      return;
+    }
+
     if (node) {
+      if (node.nativeRelationships) {
+        const related = node.nativeRelationships.map(relation => {
+          const button = element("button", "behavior-canvas-control", edges.get("edge:" + relation).label);
+          button.type = "button";
+          button.addEventListener("click", () => select("edge:" + relation));
+          return button;
+        });
+        replaceLensInspector(inspector, state.key, ...children, element("p", "", node.detail), ...related);
+        return;
+      }
+      if (state.investigation) {
+        const point = state.investigation;
+        const button = element("button", "behavior-canvas-control", "Open the investigation boundary");
+        button.type = "button";
+        button.addEventListener("click", () => select("edge:" + point.edge.id));
+        replaceLensInspector(inspector, state.key, ...children, element("p", "", item.detail), button);
+        return;
+      }
       const route = currentRoute();
       const related = model.edges.filter(rel => (rel.from === node.id || rel.to === node.id)
         && (!route || route.required.includes(rel.id) || route.optional.includes(rel.id)));
@@ -168,8 +361,18 @@ export function mountCatalogLens(root, model) {
     }
 
     if (terrainPilot) {
+      const sections = appliedInspector(applied, state.caseRecord, edge, currentRoute()?.id,
+        state.lenses, state.caseSources, state.investigation?.point, state.perspective);
+      if (state.investigation) {
+        const artifact = inspectorSection("Detector placement", element("p", "",
+          "Artifact unassigned for this investigation. Collect the candidate observation and assess independent health or state before attributing impairment."));
+        replaceLensInspector(inspector, state.key, ...sections, artifact);
+        return;
+      }
+      const grade = relationshipGrade(state.caseRecord, edge.id, currentRoute()?.id);
       replaceLensInspector(inspector, state.key, ...terrainInspector(
-        model, edge, state.perspective, state.mode, state.lenses, context
+        model, edge, state.perspective, state.mode, state.lenses,
+        {...context, caseRecord: state.caseRecord, caseGrade: grade}, sections
       ));
       return;
     }
@@ -272,6 +475,12 @@ export function mountCatalogLens(root, model) {
     judgment.append(choices, result);
   }
 
+  function graphEdgesForSelection() {
+    const route = currentRoute();
+    return reportEdges(route, route ? model.edges.filter(edge =>
+      route.required.includes(edge.id) || route.optional.includes(edge.id)) : model.edges);
+  }
+
   function render() {
     const edge = edges.get(state.key);
     const node = nodes.get(state.key);
@@ -279,6 +488,39 @@ export function mountCatalogLens(root, model) {
     updateGraph();
     jump.textContent = "Inspect " + (edge || node).label + " ↓";
     renderInspector(edge, node, matrix);
+    if (caseEvidence) caseEvidence.hidden = !state.caseRecord;
+    const sourceLinks = [...root.querySelectorAll("template[data-playbook-origin]")].find(item => item.dataset.playbookOrigin === edge?.id);
+    if (sourceLinks) inspector.append(sourceLinks.content.cloneNode(true));
+    if (evidenceWorkspace()) jump.textContent = "Inspect selected evidence";
+    const route = currentRoute()?.id;
+    if (workspaceMode) {
+      const inCase = caseWorkspace();
+      workspaceMode.hidden = !inCase;
+      routeNote.hidden = !inCase || !currentRoute() || evidenceWorkspace() && !graphEdgesForSelection().size;
+      if (!routeNote.hidden) routeNote.textContent = (state.routeNotice ? "Model filter changed to " : "Model filter / ")
+        + currentRoute().label + ". The filter does not identify the incident route.";
+      root.toggleAttribute("data-workspace-evidence", evidenceWorkspace());
+      const hasReportGraph = graphEdgesForSelection().size > 0;
+      workspaceGraph.hidden = evidenceWorkspace() && !hasReportGraph;
+      for (const button of workspaceButtons) button.setAttribute("aria-pressed",
+        String(button.dataset.workspaceView === state.workspaceMode));
+      find("[data-lens-viewport]").setAttribute("aria-label", evidenceWorkspace()
+        ? "Reported relationships canvas" : "Behavioral trace canvas");
+      if (sourceControls.dataset.presentation !== String(inCase)) {
+        sourceControls.dataset.presentation = String(inCase);
+        sourceControls.open = !inCase;
+      }
+    }
+    renderNative(nativePanel, state, model, edge || edges.get("edge:" + node?.nativeRelationships?.[0]), route, chooseObservation, inspectEvidence);
+    syncReplay();
+    syncInvestigation();
+    const deepLink = caseSummary?.querySelector("[data-case-deep-link]");
+    if (deepLink) {
+      deepLink.href = caseHref();
+      if (root.dataset.catalogReady && location.search !== new URL(deepLink.href).search) {
+        history.replaceState(history.state, "", deepLink.href);
+      }
+    }
     guide.hidden = state.mode !== "learn";
     for (const button of modeButtons) button.setAttribute("aria-pressed", String(button.dataset.catalogMode === state.mode));
     if (guide.hidden) return;
@@ -293,6 +535,37 @@ export function mountCatalogLens(root, model) {
     next.textContent = navigation.next === null ? "Explore further" : "Next";
   }
 
+  function syncInvestigation() {
+    if (!compact?.open || !root.dataset.catalogReady) return;
+    if (!compactWorkspace) {
+      compactWorkspace = mountCatalogWorkspace(compact, projectCatalog(model, applied), {onSelect({kind, id}) {
+        const key = kind + ":" + id;
+        if ((kind === "edge" ? edges : nodes).has(key) && key !== state.key) select(key);
+      }});
+      compact.dataset.ready = "true";
+    }
+    const [kind, id] = state.key.split(":");
+    compactWorkspace.sync({caseId:state.caseRecord?.id || "", routeId:currentRoute()?.id || "", selection:{kind,id}});
+  }
+
+  compact?.addEventListener("toggle", syncInvestigation);
+
+  function chooseObservation(row) {
+    replay?.close();
+    state.observation = row.id;
+    const route = currentRoute();
+    const supported = row.bindings.find(link => link.route === route?.id) || row.bindings[0];
+    if (supported && route && supported.route !== route.id) {
+      state.routeNotice = true;
+      routeSelect.value = supported.route;
+      showRoute();
+    }
+    const key = "edge:" + row.relationship;
+    if (edges.has(key)) select(key, true);
+    else render();
+    announce(row.label + ". " + row.basisLabel + ".");
+  }
+
   function followLesson() {
     const id = stages[state.stage].relationship;
     const route = currentRoute();
@@ -304,6 +577,7 @@ export function mountCatalogLens(root, model) {
   }
 
   function setMode(mode) {
+    if (mode === "learn" && state.caseRecord) setCase("");
     state.mode = mode;
     if (terrainPilot && mode === "learn") followLesson();
     render();
@@ -337,14 +611,103 @@ export function mountCatalogLens(root, model) {
       }
       strip.append(element("p", "", "Modeled sequence · " + route.label), sequence);
       for (const id of route.optional) strip.append(element("p", "", "Optional anchor · " + edges.get("edge:" + id).label));
-      state.key = "edge:" + route.required[0];
+      const current = (edges.get(state.key)?.id || nativeNodes.get(state.key)?.nativeRelationships[0]);
+      if (!route.required.includes(current) && !route.optional.includes(current)) {
+        state.key = "edge:" + route.required[0];
+      }
     }
-    graph.replace(traceForPerspective());
+    replaceTrace();
     render();
   }
-  routeSelect?.addEventListener("change", showRoute);
+
+  function caseHref() {
+    const href = new URL(location.href);
+    href.searchParams.set("case", state.caseRecord.id);
+    if (routeSelect.value) href.searchParams.set("route", routeSelect.value);
+    else href.searchParams.delete("route");
+    const relationship = edges.get(state.key)?.id || nativeNodes.get(state.key)?.nativeRelationships[0];
+    const observation = selectedObservation(projection(), state.observation, relationship, currentRoute()?.id);
+    href.searchParams.delete("relationship");
+    href.searchParams.delete("modelRelationship");
+    if (relationship) href.searchParams.set(evidenceWorkspace() && !observation?.relationship
+      ? "modelRelationship" : "relationship", relationship);
+    if (observation) href.searchParams.set("observation", observation.id);
+    else href.searchParams.delete("observation");
+    href.searchParams.set("view", state.perspective);
+    if (state.workspaceMode === "modeled") href.searchParams.set("projection", "modeled");
+    else href.searchParams.delete("projection");
+    href.hash = root.id;
+    return href.pathname + href.search + href.hash;
+  }
+
+  function setCase(id, requested = {}) {
+    replay?.close();
+    const prior = state.investigation;
+    if (prior) {
+      edges.delete("edge:" + prior.edge.id);
+      for (const node of prior.nodes) nodes.delete("node:" + node.id);
+    }
+    state.caseRecord = applied.cases.find(item => item.id === id) || null;
+    state.workspaceMode = requested.mode === "modeled" ? "modeled" : "evidence";
+    state.routeNotice = false;
+    state.observation = requested.observation || null;
+    state.investigation = state.caseRecord ? investigationView(applied, state.caseRecord) : null;
+    const point = state.investigation;
+    caseSelect.value = state.caseRecord?.id || "";
+    routeSelect.disabled = Boolean(point);
+    sourceFeedback.hidden = true;
+    caseSummary.replaceChildren();
+    caseSummary.className = "catalog-applied-summary";
+    if (state.caseRecord && state.mode === "learn") state.mode = "explore";
+    if (point) {
+      edges.set("edge:" + point.edge.id, point.edge);
+      for (const node of point.nodes) nodes.set("node:" + node.id, node);
+      routeSelect.value = "";
+      find("[data-route-traversal]").replaceChildren();
+      state.key = "edge:" + point.edge.id;
+    } else {
+      const preferred = state.caseRecord?.mappings[0];
+      const requestedRoute = model.terrainRoutes.find(route => route.id === requested.route);
+      routeSelect.value = requestedRoute?.id || preferred?.route || "";
+      if (prior || !edges.has(state.key)) state.key = "edge:" + focus.id;
+    }
+    if (state.caseRecord) {
+      caseSummary.append(...appliedControls(state.caseRecord, state.caseSources, render, caseHref()));
+    }
+    showRoute();
+    if (!point) {
+      const route = currentRoute();
+      const available = route ? route.required.concat(route.optional) : model.edges.map(edge => edge.id);
+      const requestedEdge = requested.relationship || state.caseRecord?.mappings[0]?.relationship;
+      if (available.includes(requestedEdge)) select("edge:" + requestedEdge, true);
+    }
+    if (!state.caseRecord) {
+      const href = new URL(location.href);
+      if (href.searchParams.has("case")) {
+        for (const key of ["case", "route", "view", "relationship", "modelRelationship", "observation", "projection"]) href.searchParams.delete(key);
+        history.replaceState(history.state, "", href);
+      }
+      announce("Concept view. Modeled routes.");
+    }
+    else announce(state.caseRecord.label + ". " + state.caseRecord.kindLabel + ".");
+  }
+
+  caseSelect?.addEventListener("change", () => setCase(caseSelect.value));
+  routeSelect?.addEventListener("change", () => {
+    state.routeNotice = false;
+    showRoute();
+  });
   if (terrainPilot) {
     const page = root.closest("article,main") || root.parentElement;
+    page?.addEventListener("click", event => {
+      const link = event.target.closest("a[data-applied-case]");
+      if (!caseSelect || !link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      state.perspective = "terrain";
+      find("[data-catalog-perspective]").value = "terrain";
+      setCase(link.dataset.appliedCase);
+      heading.focus();
+    });
     const map = page?.querySelector("[data-terrain-map]");
     map?.addEventListener("click", event => {
       const link = event.target.closest("a[data-terrain-rel]");
@@ -352,6 +715,7 @@ export function mountCatalogLens(root, model) {
       const key = "edge:" + link.dataset.terrainRel;
       if (!edges.has(key)) return;
       event.preventDefault();
+      if (state.investigation) setCase("");
       routeSelect.value = link.dataset.terrainRoute;
       state.perspective = "terrain";
       find("[data-catalog-perspective]").value = "terrain";
@@ -372,10 +736,24 @@ export function mountCatalogLens(root, model) {
       theme.addEventListener("click", () => setTheme(document.documentElement.dataset.theme !== "dark"));
     }
   }
+  for (const button of workspaceButtons) {
+    button.addEventListener("click", () => {
+      state.workspaceMode = button.dataset.workspaceView;
+      replaceTrace();
+      render();
+      announce(button.textContent + " view.");
+    });
+  }
   const perspectives = find("[data-catalog-perspective]");
+  caseEvidence?.addEventListener("click", () => {
+    state.workspaceMode = "evidence";
+    perspectives.value = "telemetry";
+    perspectives.dispatchEvent(new Event("change"));
+    inspectEvidence();
+  });
   perspectives?.addEventListener("change", () => {
     state.perspective = perspectives.value;
-    graph.replace(traceForPerspective());
+    replaceTrace();
     render();
     announce(perspectives.selectedOptions[0].textContent + " perspective. " + (edges.get(state.key) || nodes.get(state.key)).label);
   });
@@ -385,7 +763,8 @@ export function mountCatalogLens(root, model) {
     input.addEventListener("change", () => {
       if (input.checked) state.lenses.add(input.value);
       else state.lenses.delete(input.value);
-      const edge = edges.get(state.key);
+      const step = replay?.frame;
+      const edge = edges.get(step?.relationship ? "edge:" + step.relationship : state.key);
       const roles = matrixFor(edge).find(row => row.source === input.value)?.roles || [];
       const item = edge || nodes.get(state.key);
       const visibility = describeLens(edge, state.lenses);
@@ -422,11 +801,33 @@ export function mountCatalogLens(root, model) {
     if (target instanceof HTMLDetailsElement) target.open = true;
   });
   find("[data-catalog-ui]").hidden = false;
-  graph.replace(traceForPerspective());
+  replaceTrace();
   render();
+  if (caseSelect) {
+    const query = new URLSearchParams(location.search);
+    const preferredCase = compact && !location.hash && !location.search ? projectCatalog(model, applied).profile.primaryCase : "";
+    const id = query.get("case") || query.get("vaCase") || location.hash.match(/^#applied-case-(.+)$/)?.[1] || preferredCase;
+    if (applied.cases.some(item => item.id === id)) {
+      const view = query.get("view");
+      if (["behavior", "terrain", "telemetry"].includes(view)) {
+        state.perspective = view;
+        perspectives.value = view;
+      }
+      setCase(id, {route: query.get("route") || query.get("vaRoute"), relationship: query.get("relationship") || query.get("modelRelationship") || query.get("vaRelationship"), observation: query.get("observation"),
+        mode: query.get("projection")});
+    } else if (query.has("vaRoute") || query.has("vaRelationship")) {
+      if (model.terrainRoutes.some(route => route.id === query.get("vaRoute"))) {
+        routeSelect.value = query.get("vaRoute");
+        showRoute();
+      }
+      const key = "edge:" + query.get("vaRelationship");
+      if (edges.has(key)) select(key);
+    }
+  }
   find("[data-catalog-fallback]").hidden = true;
   find("[data-lens-modes]").hidden = false;
   root.dataset.catalogReady = "true";
+  syncInvestigation();
 }
 
 if (typeof document !== "undefined") {

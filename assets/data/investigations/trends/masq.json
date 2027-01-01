@@ -1,0 +1,166 @@
+{
+  "id": "masq",
+  "title": "Masquerading infrastructure",
+  "route": "/trends/masq-infra/",
+  "question": "What changed in the archive, and which endpoint or account outcomes require separate evidence?",
+  "evidenceLayer": "Archive snapshots plus distinct report-level downstream cases",
+  "measurements": [
+    {
+      "label": "2026-09",
+      "value": 1124,
+      "unit": "domains",
+      "secondary": "521 unknown lure"
+    },
+    {
+      "label": "2026-10",
+      "value": 1389,
+      "unit": "domains",
+      "secondary": "648 unknown lure"
+    },
+    {
+      "label": "2026-11",
+      "value": 1541,
+      "unit": "domains",
+      "secondary": "712 unknown lure"
+    },
+    {
+      "label": "2026-12",
+      "value": 1569,
+      "unit": "domains",
+      "secondary": "814 unknown lure"
+    }
+  ],
+  "gaps": [
+    "The separate 1,569-record pipeline aggregate uses a 30-day lookback and is not the archived weekly population."
+  ],
+  "sourceFiles": [
+    "_data/masq_infra_history.json",
+    "_data/masq_infra.json",
+    "_data/trend_tradecraft.json"
+  ],
+  "views": [
+    {
+      "id": "armorsteal",
+      "label": "Armorsteal reported installer and task scopes",
+      "source": "Zscaler ThreatLabz; September and early October 2026 observations",
+      "groups": [
+        {
+          "id": "installer",
+          "label": "Installer branch"
+        },
+        {
+          "id": "task",
+          "label": "Scheduled execution"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "installer",
+          "label": "PowerShell installer",
+          "kind": "process",
+          "group": "installer"
+        },
+        {
+          "id": "archive",
+          "label": "Armorsteal archive",
+          "kind": "file",
+          "group": "installer"
+        },
+        {
+          "id": "task",
+          "label": "Scheduled task",
+          "kind": "process",
+          "group": "task"
+        },
+        {
+          "id": "runtime",
+          "label": "Bundled Python runtime",
+          "kind": "process",
+          "group": "task"
+        }
+      ],
+      "edges": [
+        {
+          "id": "artifact-staging",
+          "from": "installer",
+          "to": "archive",
+          "label": "Artifact staging",
+          "state": "reported",
+          "operation": "artifact_staging",
+          "limit": "The source reports staging. Package approval and later execution require separate evidence."
+        },
+        {
+          "id": "scheduled-launch",
+          "from": "task",
+          "to": "runtime",
+          "label": "Scheduled launch",
+          "state": "reported",
+          "operation": "scheduled_launch",
+          "limit": "Task-driven launch is reported. Exact parent-process rows are unpublished."
+        }
+      ]
+    },
+    {
+      "id": "watchguard-lookalike",
+      "label": "WatchGuard visit and unresolved identity outcome",
+      "source": "Huntress counterfeit VPN investigation",
+      "groups": [
+        {
+          "id": "visit",
+          "label": "Reported browser observation"
+        },
+        {
+          "id": "identity",
+          "label": "Independent account outcome"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "browser",
+          "label": "Investigated browser session",
+          "kind": "session",
+          "group": "visit"
+        },
+        {
+          "id": "page",
+          "label": "Lookalike page",
+          "kind": "network",
+          "group": "visit"
+        },
+        {
+          "id": "identity",
+          "label": "Potential account exposure",
+          "kind": "logon",
+          "group": "identity"
+        },
+        {
+          "id": "account",
+          "label": "Account or workload outcome",
+          "kind": "cloud",
+          "group": "identity"
+        }
+      ],
+      "edges": [
+        {
+          "id": "lookalike-visit",
+          "from": "browser",
+          "to": "page",
+          "label": "Lookalike visit",
+          "state": "reported",
+          "operation": "delivery_context",
+          "limit": "The report establishes a visit and page behavior. User submission was unconfirmed."
+        },
+        {
+          "id": "identity-effect",
+          "from": "identity",
+          "to": "account",
+          "label": "Account activity",
+          "state": "unresolved",
+          "operation": "downstream_effect",
+          "limit": "No independently correlated sign-in or workload result is available in the case."
+        }
+      ]
+    }
+  ],
+  "conclusion": "Use archive trends to prioritize collection and reported cases to identify downstream sensors. A lookalike domain does not establish a visit, execution, credential submission or account effect."
+}

@@ -1,0 +1,335 @@
+{
+  "format": "terrain-cases/v1",
+  "slug": "edr-bypass-techniques",
+  "scope": "The canonical routes cover effective Microsoft Defender Antivirus settings on managed Windows endpoints. The four platform layers also show separately scoped Windows investigations. Case summaries, local endpoint state, and collection health support different conclusions.",
+  "sources": {
+    "sophos-aukill": {
+      "label": "Sophos X-Ops AuKill incident reporting",
+      "url": "https://www.sophos.com/en-us/blog/aukill-edr-killer-malware-abuses-process-explorer-driver",
+      "revision": "2023-04-19 original publication",
+      "locator": "Introduction and incident attribution in Technical analysis of AuKill’s evolution"
+    },
+    "sophos-edrkillshifter": {
+      "label": "Sophos X-Ops EDRKillShifter incident reporting",
+      "url": "https://www.sophos.com/en-us/blog/edr-kill-shifter",
+      "revision": "2024-08-14 original publication",
+      "locator": "Opening description of the May 2024 incident"
+    },
+    "microsoft-sysmon": {
+      "label": "Microsoft Sysinternals Sysmon",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon#event-id-6-driver-loaded",
+      "revision": "Sysmon v15.22, 2026-09-10",
+      "locator": "Event ID 6, Event ID 5, and Runs on"
+    },
+    "microsoft-driver-monitoring": {
+      "label": "Microsoft Defender Experts driver monitoring guidance",
+      "url": "https://techcommunity.microsoft.com/blog/microsoft-defender-experts/strategies-to-monitor-and-prevent-vulnerable-driver-attacks/4103985",
+      "revision": "Version 2.0, 2024-04-09",
+      "locator": "Hunting for vulnerable drivers and Figure 4"
+    },
+    "microsoft-code-integrity": {
+      "label": "Microsoft Learn App Control events",
+      "url": "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/event-id-explanations#app-control-block-events-for-executables-dlls-and-drivers",
+      "revision": "Updated 2026-11-17",
+      "locator": "App Control block events for executables, DLLs, and drivers"
+    },
+    "microsoft-tamper-protection": {
+      "label": "Microsoft Learn Defender tamper protection",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-overview#tamper-protection-modes-on-windows-devices",
+      "revision": "Updated 2026-09-09",
+      "locator": "Tamper protection modes on Windows devices"
+    },
+    "microsoft-defender-events": {
+      "label": "Microsoft Learn Defender Antivirus event IDs",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus",
+      "revision": "Updated 2026-12-05",
+      "locator": "Windows Defender Operational log, Event IDs 5007 and 5013"
+    },
+    "microsoft-defender-readback": {
+      "label": "Microsoft Learn Defender Antivirus status readback",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/defender/get-mpcomputerstatus?view=windowsserver2022-ps#examples",
+      "revision": "Defender module Windows Server 2022 reference",
+      "locator": "Example 1, Get the computer status"
+    },
+    "microsoft-protected-services": {
+      "label": "Microsoft Learn protected anti-malware services",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/services/protecting-anti-malware-services-",
+      "revision": "Updated 2022-08-08",
+      "locator": "Introduction and System-protected process"
+    },
+    "microsoft-etw": {
+      "label": "Microsoft Learn Event Tracing for Windows",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/etw/about-event-tracing",
+      "revision": "Updated 2026-07-17",
+      "locator": "Controllers, Providers, and Missing Events"
+    },
+    "microsoft-sensor-health": {
+      "label": "Microsoft Learn Defender for Endpoint device inventory",
+      "url": "https://learn.microsoft.com/en-us/defender-endpoint/device-inventory-field-reference#sensor-health-state-values",
+      "revision": "Updated 2026-06-22",
+      "locator": "Sensor health state values"
+    }
+  },
+  "cases": [
+    {
+      "id": "aukill-sophos-2023",
+      "label": "AuKill · Sophos incident reporting",
+      "kind": "reported",
+      "source": "sophos-aukill",
+      "window": "January–February 2023, across at least three ransomware incidents",
+      "platform": "Windows endpoints. Exact host builds, policy versions and sensor configurations are unreported.",
+      "startingConditions": "Sophos describes actors with existing administrative privileges and endpoint protection processes as the affected resource.",
+      "observation": "Sophos X-Ops reported that attackers used AuKill and an outdated signed driver in attempts to impair endpoint protection processes during ransomware incidents.",
+      "limit": "The report describes kernel-assisted process impairment at report scope. Per-host driver admission, local process or service health, and collection timing records are unavailable. Sensor coverage loss remains unresolved.",
+      "comparison": "An approved driver installation can produce the same driver-load event family. Use the device’s software inventory and maintenance record to establish expected activity.",
+      "next": "Check original driver-load evidence against independent, time-aligned local protection state and confirm expected telemetry at the receiver before escalating a coverage-loss claim.",
+      "mappings": [],
+      "investigation": "driver-load",
+      "telemetry": [
+        {
+          "source": "microsoft-sysmon",
+          "producer": "Microsoft-Windows-Sysmon, Sysmon Operational channel",
+          "event": "Event ID 6 · Driver loaded",
+          "fields": "Device and UTC event time, loaded image identity, configured hashes, and signature information evaluated asynchronously.",
+          "prerequisites": "Sysmon running with DriverLoad captured and the original event retained. The v15.22 documentation lists Windows 11 or later and Windows Server 2019 or later.",
+          "join": "Align device, boot or time bounds, and driver identity across sources. Preserve source event time separately from forwarding and ingestion time.",
+          "limit": "Platform-documented candidate. A load record supports the driver-load observation. Actor attribution, driver use, local protection effect, and collection impact need further evidence."
+        },
+        {
+          "source": "microsoft-code-integrity",
+          "producer": "Microsoft-Windows-CodeIntegrity, CodeIntegrity Operational channel",
+          "event": "App Control audit 3076, enforcement block 3077, and signature detail 3089",
+          "fields": "Affected file identity, policy context and the System Correlation ActivityID for associated signature records.",
+          "prerequisites": "Applicable App Control policy and policy mode, with the native Code Integrity log available for the device.",
+          "join": "Match Code Integrity records by originating device and Correlation ActivityID. A separate driver-load record requires its own device, file, and time correlation.",
+          "limit": "Platform-documented candidate. Audit means the policy would have blocked the file in enforcement mode. Enforcement records a block for the policy evaluation. Neither settles all load attempts."
+        },
+        {
+          "source": "microsoft-driver-monitoring",
+          "producer": "Windows Service Control Manager, System channel",
+          "event": "Event ID 7045 · New service installation",
+          "fields": "Service identity, type and image reference. A kernel service type provides registration context.",
+          "prerequisites": "The originating System event is retained and the service type is known.",
+          "join": "Correlate device, service and driver identities, and source time before associating registration and load evidence.",
+          "limit": "Platform-documented candidate. Registration establishes a lifecycle observation. Loading and use remain separate questions."
+        },
+        {
+          "source": "microsoft-sysmon",
+          "producer": "Microsoft-Windows-Sysmon, Sysmon Operational channel",
+          "event": "Event ID 5 · Process terminated",
+          "fields": "UtcTime, ProcessGuid and ProcessId identify the terminating process instance.",
+          "prerequisites": "Sysmon captures and retains process termination for the relevant instance. Product identity and service role are qualified independently.",
+          "join": "Match device, process instance and source time. Use separate local state observations to determine restart or persistence of the change.",
+          "limit": "Platform-documented candidate. A termination records one process outcome. Its cause and effect on other protection functions remain unresolved."
+        },
+        {
+          "source": "microsoft-sensor-health",
+          "producer": "Microsoft Defender for Endpoint service, device inventory",
+          "event": "Sensor health state for onboarded devices",
+          "fields": "Device entity and reported sensor health state, with the time at which health was observed.",
+          "prerequisites": "An onboarded device and the relevant device entity, with separate local or collection evidence for the window under review.",
+          "join": "Use the stable device identity, expected signal, source-event window and receiver cutoff. Compare local and receiver observations where available.",
+          "limit": "Product-specific platform example. A service-side reporting state can reflect connectivity or maintenance. Local process changes and missing coverage require their own evidence."
+        }
+      ]
+    },
+    {
+      "id": "edrkillshifter-sophos-2024",
+      "label": "EDRKillShifter · reported failed attempt",
+      "kind": "reported",
+      "source": "sophos-edrkillshifter",
+      "window": "May 2024 incident",
+      "platform": "Windows target with Sophos endpoint protection. Exact host build and policy are unreported.",
+      "startingConditions": "The responders describe an attempt against existing Sophos endpoint protection on the target.",
+      "observation": "Sophos X-Ops reported a failed attempt to terminate Sophos protection. The responder also reported that a separate protection feature, CryptoGuard, triggered during the ransomware attempt.",
+      "limit": "The public case summary does not supply host-native admission, service-state, or coverage records. The report’s separate sample analysis cannot fill those gaps.",
+      "comparison": "An approved maintenance restart can change a specific service or process state during a known window.",
+      "next": "Use independent local protection state to assess the affected process or service, then compare expected telemetry for the same device and time window.",
+      "mappings": [],
+      "investigation": "protection-state",
+      "telemetry": [
+        {
+          "source": "microsoft-sysmon",
+          "producer": "Microsoft-Windows-Sysmon, Sysmon Operational channel",
+          "event": "Event ID 5 · Process terminated",
+          "fields": "UtcTime, ProcessGuid and ProcessId identify the terminating process instance.",
+          "prerequisites": "Sysmon captures and retains process termination. The target product process and its function are known.",
+          "join": "Use device identity, process instance and source time. Corroborate with separate product state and restart history.",
+          "limit": "Platform-documented candidate. A process event can establish an observed termination only. The report describes a failed protection-termination attempt."
+        }
+      ]
+    },
+    {
+      "id": "defender-tamper-protection-windows",
+      "label": "Defender tamper protection · documented behavior",
+      "kind": "platform",
+      "source": "microsoft-tamper-protection",
+      "window": "Current Windows behavior at Microsoft’s September 2026 documentation revision",
+      "platform": "Managed Windows endpoint with Microsoft Defender Antivirus and known tamper-protection mode and protected setting scope.",
+      "startingConditions": "An endpoint request or managed policy targets a Defender Antivirus setting covered by the current tamper-protection mode.",
+      "observation": "Microsoft documents that a protected setting change can appear to succeed at the management interface while local tamper protection blocks the change.",
+      "limit": "This is a platform example. The source has no incident record, attributed configuration request, or effective change for either route.",
+      "comparison": "An approved policy rollout can change an eligible setting. The assigned policy version and trusted endpoint readbacks let analysts check the intended result.",
+      "next": "Compare effective before-and-after values for the same endpoint and setting, and attribute any confirmed change with the matching request or policy version.",
+      "mappings": [
+        {
+          "route": "local-change-1",
+          "relationship": "effective-change",
+          "operation": "effective-change",
+          "placement": "place-effective-change",
+          "claim": "claim-effective-change",
+          "grade": "context",
+          "finding": "Read back the setting to determine whether a local request changed effective state. The documentation describes platform behavior only."
+        },
+        {
+          "route": "policy-change-2",
+          "relationship": "effective-change",
+          "operation": "effective-change",
+          "placement": "place-effective-change",
+          "claim": "claim-effective-change",
+          "grade": "context",
+          "finding": "A managed status may show apparent success for a blocked change. Trusted local readback resolves the effective setting question."
+        }
+      ],
+      "telemetry": [
+        {
+          "source": "microsoft-defender-readback",
+          "producer": "Microsoft Defender Antivirus on the endpoint",
+          "event": "Defender status readback",
+          "fields": "Examples include RealTimeProtectionEnabled and IsTamperProtected.",
+          "prerequisites": "An authorized status collection on the same device before and after the relevant request, with the specific setting exposed by that product build.",
+          "join": "Match the endpoint and setting across the two observation times. Use a separate request or policy audit for attribution.",
+          "limit": "Platform-documented candidate. Readback supports the state of the named feature at observation time. Attribution and other protection features require their own evidence.",
+          "surface": "endpoint-setting-state"
+        },
+        {
+          "source": "microsoft-defender-events",
+          "producer": "Microsoft Defender Antivirus, Windows Defender Operational channel",
+          "event": "Event ID 5007 · Configuration changed",
+          "fields": "Old value and new value identify the product-reported configuration change.",
+          "prerequisites": "Relevant Defender Antivirus event retention and the exact setting and device in scope.",
+          "join": "Compare the recorded setting and source time with trusted local readbacks. A separate request audit or policy version can support attribution.",
+          "limit": "Platform-documented candidate. A product-reported configuration change supplies context for the effective setting and says little about wider sensor health."
+        },
+        {
+          "source": "microsoft-defender-events",
+          "producer": "Microsoft Defender Antivirus, Windows Defender Operational channel",
+          "event": "Event ID 5013 · Tamper protection blocked a change",
+          "fields": "The setting identified by the block and the originating device and event time.",
+          "prerequisites": "The relevant setting is protected and the native Defender Antivirus event is available.",
+          "join": "Match the device and setting to the attempt and compare trusted local effective values.",
+          "limit": "Platform-documented candidate. This records a blocked operation and leaves actor attribution, separate attempts, and wider health unresolved."
+        }
+      ]
+    }
+  ],
+  "variantScopes": {
+
+    "byovd-edrkillshifter": {
+      "summary": "Sophos reports a failed attempt to terminate protection in its May 2024 case. One later protection feature acted; overall product coverage was not measured.",
+      "case": "edrkillshifter-sophos-2024"
+    },
+    "byovd-terminator-spyboy": {
+      "summary": "Driver admission and local protection state are separately scoped investigations. A managed driver decision does not establish that protection was impaired."
+    },
+    "byovd-aukill": {
+      "summary": "Sophos reports kernel-assisted targeting of protection processes. Examine driver admission and local component state as distinct observations.",
+      "case": "aukill-sophos-2023"
+    },
+    "byovd-poortry-stonestop": {
+      "summary": "The responder describes protection-component deletion in an attack. A driver-load observation alone cannot establish deletion, cause or lost coverage."
+    },
+    "kernel-callback-removal-edrsandblast": {
+      "summary": "Published tool capability. A claim about instrumentation integrity needs product-specific state and an independent named-function observation."
+    },
+    "ppl-abuse-pplkiller-ppldump": {
+      "summary": "Published tool capability associated with protected processes. The observed protection state and product function are separate claims."
+    },
+    "user-mode-unhooking-ntdll-fresh-copy": {
+      "summary": "Technical demonstration. The named provider and scope of any changed collection remain unverified for an incident."
+    },
+    "direct-and-indirect-syscalls-syswhispers-hell-s-gate-halo-s-gate": {
+      "summary": "Published tool capability involving invocation differences. Sensor output or impairment requires its own evidence for the named product and observation."
+    },
+    "etw-patching-etweventwrite": {
+      "summary": "Technical demonstration in the historical catalog. Check original provider generation and receiver health independently."
+    },
+    "amsi-bypass-amsiscanbuffer-patch": {
+      "summary": "Technical demonstration. A changed result for one runtime scan does not establish effective policy or global product coverage."
+    },
+    "edrsilencer": {
+      "summary": "Published tool capability concerning telemetry delivery. Determine whether the local sensor produced the named observation and whether the receiver accepted it."
+    },
+    "module-stomping-reflective-dll-injection": {
+      "summary": "Execution or image modification can be relevant while leaving protection state unresolved. This is outside the Defender configuration objective."
+    },
+    "safemode-boot-edr-bypass": {
+      "summary": "Sophos reports a boot-mode change in its Snatch investigations. Compare boot and service state on the same device without generalizing across products."
+    },
+    "blacksanta-edr-killer": {
+      "summary": "The historical entry lacks a primary source locator. Its incident mechanism and protection outcome remain unresolved in this review."
+    }
+  },
+  "investigations": [
+    {
+      "id": "defender-policy",
+      "label": "Protection policy and effective setting",
+      "layer": "Management plane",
+      "component": "Defender Antivirus policy management and local enforcement",
+      "interface": "Endpoint setting request or managed policy assignment with local state readback",
+      "actor": "Local requester or authorized policy administrator",
+      "resource": "Named Defender Antivirus protected setting on one device",
+      "claim": "Trusted observations of the same setting before and after the request can establish a change in effective configuration.",
+      "limit": "A setting change leaves wider protection coverage and request attribution unresolved unless independently checked.",
+      "source": "microsoft-tamper-protection"
+    },
+    {
+      "id": "protection-state",
+      "label": "Protection service and process state",
+      "layer": "User mode",
+      "component": "Endpoint protection service or process",
+      "interface": "Local service state and process lifecycle observations",
+      "actor": "Windows service manager, protection product, or separately attributed requester",
+      "resource": "A named service or process instance and its documented product function",
+      "claim": "Product-qualified state observations can establish that the named component stopped, restarted or remained running.",
+      "limit": "Service protection and architecture vary by product. A single process transition leaves the cause and wider protection state unresolved.",
+      "source": "microsoft-protected-services"
+    },
+    {
+      "id": "driver-load",
+      "label": "Driver admission and lifecycle",
+      "layer": "Kernel mode",
+      "component": "Windows driver loader and Code Integrity policy",
+      "interface": "Driver load records and policy evaluation records",
+      "actor": "Windows load and admission mechanisms, with requester attribution from separate evidence",
+      "resource": "Identified driver image and policy evaluation on the endpoint",
+      "claim": "A load record can establish that this image loaded. A matching policy enforcement event can establish a block for its own evaluation.",
+      "limit": "A load may be authorized. Subsequent driver use, engine interference and sensor impairment require separate evidence.",
+      "source": "microsoft-sysmon"
+    },
+    {
+      "id": "instrumentation-state",
+      "label": "Runtime instrumentation and measured coverage",
+      "layer": "Collection plane",
+      "component": "Windows ETW tracing sessions with user- and kernel-mode providers",
+      "interface": "Documented tracing-session statistics and expected provider output, where available",
+      "actor": "ETW provider, session controller and consumer",
+      "resource": "Specific provider, session or expected event family",
+      "claim": "Provider output and session-loss statistics help qualify whether a named source produced and delivered expected events to its local session.",
+      "limit": "Windows ETW describes a platform facility. Product instrumentation can differ, and missing events leave cause and total coverage unresolved.",
+      "source": "microsoft-etw"
+    },
+    {
+      "id": "collection-health",
+      "label": "Delivery and collection health",
+      "layer": "Collection plane",
+      "component": "Endpoint sensor reporting service and downstream collector",
+      "interface": "Product-side health, receiver status, and expected source records",
+      "actor": "Sensor, transport, receiver and collection operator",
+      "resource": "Expected event family and delivery window for one device",
+      "claim": "Independent endpoint and receiver observations can distinguish local event production from late or missing delivery within a defined window.",
+      "limit": "A missing heartbeat alone leaves cause unresolved. Forwarded copies of one original event carry the same underlying observation.",
+      "source": "microsoft-sensor-health"
+    }
+  ]
+}
