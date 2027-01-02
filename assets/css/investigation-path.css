@@ -1,0 +1,94 @@
+.investigation-start {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--bg-card);
+  padding: clamp(.85rem, 2vw, 1.35rem);
+}
+
+.investigation-start,
+.investigation-start [id],
+#rule-coverage {
+  scroll-margin-top: 9rem;
+}
+
+.investigation-question {
+  font-size: 1.08rem;
+  color: var(--text);
+}
+
+.investigation-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  margin: .8rem 0;
+}
+
+.investigation-facts > div {
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  padding: .7rem .85rem;
+  overflow-wrap: anywhere;
+}
+
+.investigation-facts dt {
+  color: var(--text);
+  font-weight: 700;
+  margin-bottom: .25rem;
+}
+
+.investigation-facts dd {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.investigation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  margin: .9rem 0 .2rem;
+}
+
+.investigation-routes {
+  display: grid;
+  gap: .5rem;
+  margin-top: 1rem;
+}
+
+.investigation-route,
+.investigation-disclosure {
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  padding: .6rem .8rem;
+}
+
+.investigation-route[open] {
+  border-inline-start: 3px solid var(--link);
+}
+
+.investigation-route > summary,
+.investigation-disclosure > summary {
+  color: var(--text);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.investigation-route summary:focus-visible,
+.investigation-disclosure summary:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+
+.investigation-route > summary small {
+  display: block;
+  margin-inline-start: 1rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.investigation-route-body {
+  margin-top: .75rem;
+}
+
+@media (max-width: 600px) {
+  .investigation-facts { grid-template-columns: minmax(0, 1fr); }
+}

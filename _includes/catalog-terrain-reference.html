@@ -1,0 +1,18 @@
+{% assign m = include.model %}
+{% assign practice = site.data.catalog_practice[m.slug] %}
+<section class="cp-section-card" id="{{ include.prefix }}attack-chokepoints"><h2>{% if practice.classification %}Modeled Communication Routes{% else %}Chokepoint Derivation{% endif %}</h2>
+{% for r in m.routes %}<div class="pilot-route"><h3>{{ r.label | escape }}</h3><p>{{ r.context | escape }}</p><ol>{% for id in r.required %}{% assign e = m.relationships[id] %}<li>{{ m.entities[e.from].label | escape }} → {{ e.bridge | escape }} → {{ m.entities[e.to].label | escape }}</li>{% endfor %}</ol>
+{% for h in r.handoffs %}<p>{{ h.reason | escape }}</p>{% endfor %}
+{% for id in r.optional %}<p>Optional anchor · {{ m.relationships[id].bridge | escape }}</p>{% endfor %}</div>{% endfor %}
+{% for id in m.commonOperations %}<p>Required operation across these routes · {{ m.operations[id].interfaces | escape }}</p>{% endfor %}
+{% for members in m.collectiveCuts %}
+  <p><strong>{% if practice.classification %}Modeled route boundaries{% else %}Collective chokepoint{% endif %}.</strong> Each modeled route crosses at least one of these relationships: {{ members | join: " or " | escape }}. Removing any member leaves a modeled route uncovered.</p>
+{% endfor %}
+</section>
+<section class="cp-section-card" id="{{ include.prefix }}variations"><h2>Adversary Tradecraft</h2><p>{{ m.tradecraft[0] | escape }}
+{% assign ref = m.tradecraft[1] %}<a href="{{ m.refs[ref][1] | escape }}">{{ m.refs[ref][0] | escape }}</a></p></section>
+<section class="cp-section-card" id="operational-tuning"><h2>Operational Tuning</h2><p>{{ m.tuning | escape }}</p>
+<ul><li><strong>Research</strong> collects a broad baseline and tests hypotheses.</li><li><strong>Hunt</strong> selects relationships for investigation using local context.</li><li><strong>Analyst</strong> prioritizes triage when testing and local tuning support it.</li></ul></section>
+<section class="cp-section-card" id="validation"><h2>Validation and Evidence</h2><p>Platform documentation supports the route model. Operational performance and minimum sufficient telemetry remain unmeasured for these modeled placements.</p><ul>{% for pair in m.refs %}<li><a href="{{ pair[1][1] | escape }}">{{ pair[1][0] | escape }}</a></li>{% endfor %}</ul>
+{% if m.slug == 'container-escape-variations' and include.offline %}<p><a href="https://iimp0ster.github.io/detection-chokepoints/chokepoints/container-escape-variations/#interactive-chokepoint-exercise">Detailed Container Escape exercise</a></p>{% endif %}
+<p><a href="https://github.com/iimp0ster/detection-chokepoints/tree/9cd9c930dcd70b4cf2748d93eb591146bbb0f805">Source catalog at the accepted PR #223 baseline</a></p></section>

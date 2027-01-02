@@ -87,8 +87,8 @@ class ContainerEscapeTradecraftTests(unittest.TestCase):
         nav = re.search(r'<nav [^>]*id="chokepoint-nav"[^>]*>(.*?)</nav>', catalog, re.S)
         self.assertIsNotNone(nav)
         self.assertEqual(re.findall(r'<a href="#([^"]+)"', nav[1]),
-                         ["overview", "attack-chokepoints", "variations", "interactive-chokepoint-exercise", "detection-strategy",
-                          "prevention", "raw-logs", "emulation", "related"])
+                         ["overview", "digital-terrain", "investigation", "terrain-detection-strategy", "variations",
+                          "interactive-chokepoint-exercise", "prevention", "raw-logs", "emulation", "related"])
         blocks = re.findall(r'<pre class="sigma-code[^"]*"[^>]*><code class="language-yaml">(.*?)</code></pre>',
                             catalog, flags=re.DOTALL)
         self.assertEqual(len(blocks), len(self.rules))
