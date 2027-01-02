@@ -1,0 +1,43 @@
+{% assign study_routes = include.terrain.routes %}
+<link rel="stylesheet" href="{{ '/assets/css/investigation-path.css' | relative_url }}" />
+<section class="study-chapter investigation-start" id="chain-investigation" aria-labelledby="chain-investigation-heading" data-chain-investigation>
+  <h2 id="chain-investigation-heading">Routes</h2>
+  <p class="investigation-question">Choose a route. What can you establish from its first record, and what would verify the effect?</p>
+  <div class="investigation-actions">
+    <a href="#terrain-traversal">Full graph</a>
+    <a href="#research-history">Research and sources</a>
+  </div>
+  <div class="investigation-routes">
+    {% for route in study_routes %}
+      {% assign boundary = route.edges | where: "requirement", "required" | first | default: route.edges.first %}
+      {% assign outcome = route.edges | where: "requirement", "verification" | first %}
+      <details class="investigation-route" name="investigation-routes" id="investigate-{{ route.id | escape }}"{% if forloop.first %} open{% endif %}>
+        <summary><span>{{ route.label | escape }}</span><small>{{ boundary.requirement | capitalize | escape }} · {{ boundary.state | capitalize | escape }}</small></summary>
+        <div class="investigation-route-body">
+          <p>{{ route.starting | escape }}</p>
+          <dl class="investigation-facts">
+            <div><dt>First check</dt><dd>{{ boundary.label | escape }}. {{ boundary.observation | escape }}</dd></div>
+            <div><dt>Follow-on check</dt><dd>{{ route.resourceCheck | escape }}</dd></div>
+          </dl>
+          <details class="investigation-disclosure">
+            <summary>Inspect evidence and limits</summary>
+            <p>{{ route.limitation | escape }}</p>
+            {% assign from_node = route.nodes | where: 'id', boundary.from | first %}
+            {% assign to_node = route.nodes | where: 'id', boundary.to | first %}
+            {% include attack-chain-terrain-edge.html edge=boundary from=from_node to=to_node %}
+            {% if outcome and outcome.id != boundary.id %}
+            <h3>Outcome evidence</h3>
+            {% assign from_node = route.nodes | where: 'id', outcome.from | first %}
+            {% assign to_node = route.nodes | where: 'id', outcome.to | first %}
+            {% include attack-chain-terrain-edge.html edge=outcome from=from_node to=to_node %}
+            {% endif %}
+          </details>
+          <div class="investigation-actions">
+            <a href="#route-{{ route.id | escape }}" data-investigation-graph-route="{{ route.id | escape }}">Open this route in Full graph</a>
+          </div>
+        </div>
+      </details>
+    {% endfor %}
+  </div>
+</section>
+<script type="module" src="{{ '/assets/js/attack-chain-investigation.mjs' | relative_url }}"></script>

@@ -67,10 +67,12 @@ class AttackChainsIntegrationTest(unittest.TestCase):
                 self.assertIn(lead, page)
                 edges = [edge for route in terrain[slug]["routes"] for edge in route["edges"]]
                 outcome_checks = sum(edge["requirement"] == "verification" for edge in edges)
-                self.assertEqual(page.count("<dt>Outcome evidence or gap</dt>"), outcome_checks)
-                self.assertEqual(page.count("<dt>Operation evidence or gap</dt>"), len(edges) - outcome_checks)
+                graph = page[page.index('id="terrain-traversal"'):]
+                self.assertEqual(graph.count("<dt>Outcome evidence or gap</dt>"), outcome_checks)
+                self.assertEqual(graph.count("<dt>Operation evidence or gap</dt>"), len(edges) - outcome_checks)
                 for route in terrain[slug]["routes"]:
                     self.assertEqual(page.count(f'id="route-{route["id"]}"'), 1)
+                    self.assertEqual(page.count(f'id="investigate-{route["id"]}"'), 1)
                     self.assertIn(route["resourceCheck"], unescape(page))
                     if "compareWith" in route:
                         self.assertIn(f'href="#route-{route["compareWith"]}"', page)

@@ -27,8 +27,9 @@ permalink: /attack-chains/ransomware/
     <h1>Ransomware attack routes</h1>
     <p class="study-deck">{{ terrain.opening | escape }} <a href="#evidence-{{ terrain.findings.first[1] | escape }}">Read the cited evidence</a>.</p>
   </header>
-  {% include trend-study-navigation.html entries="terrain-traversal|Terrain traversal;terrain-findings-heading|Defensive findings;research-history|Research history;compare-editions|Edition comparison;current-procedures|Procedure evidence;historical-archive|Historical archive" %}
+  {% include trend-study-navigation.html entries="chain-investigation|Routes;terrain-traversal|Full graph;terrain-findings-heading|Defensive findings;research-history|Research history;compare-editions|Edition comparison;current-procedures|Procedure evidence;historical-archive|Historical archive" %}
   <article class="study-article" aria-label="Ransomware research">
+    {% include attack-chain-investigation.html terrain=terrain %}
     {% include attack-chain-terrain.html terrain=terrain study="ransomware" %}
     {% include attack-chain-terrain-findings.html terrain=terrain %}
     <details class="study-disclosure terrain-research">

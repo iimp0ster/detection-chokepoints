@@ -1,0 +1,29 @@
+{% assign m = include.model %}
+{% assign assessment = site.data.catalog_practice[m.slug] %}
+{% assign check = assessment.local_check %}
+{% assign first = m.relationships[m.focus] %}
+<section class="cp-section-card investigation-start" id="investigation" aria-labelledby="investigation-heading">
+  <h2 id="investigation-heading">Investigation</h2>
+  <p class="investigation-question">Which records would let you establish what happened at this boundary?</p>
+  <dl class="investigation-facts">
+    <div><dt>First check</dt><dd>{{ first.bridge | escape }}</dd></div>
+    <div><dt>Evidence to look for</dt><dd>{{ check.affirmative | default: assessment.join | default: first.placement.correlation | escape }}</dd></div>
+  </dl>
+  <details class="investigation-disclosure">
+    <summary>Check what the evidence can support</summary>
+    <dl class="investigation-facts">
+      <div><dt>Supported claim</dt><dd>{{ first.placement.claim | escape }}</dd></div>
+      <div><dt>Claim limit</dt><dd>{{ first.placement.limit | escape }}</dd></div>
+      {% if check.comparison %}<div><dt>Comparison</dt><dd>{{ check.comparison | escape }}</dd></div>{% endif %}
+      {% if check.escalation or assessment.next_step %}
+      <div><dt>Next check</dt><dd>{{ check.escalation | default: assessment.next_step | escape }}</dd></div>
+      {% endif %}
+    </dl>
+    {% assign reading = m.refs[check.source] %}
+    {% if reading %}<p><a href="{{ reading[1] | escape }}">{{ reading[0] | escape }}</a></p>{% endif %}
+  </details>
+  <div class="investigation-actions">
+    <a href="#{{ include.lens_id | escape }}">Choose telemetry in the Lens Explorer</a>
+    <a href="#rule-coverage">Review rule coverage</a>
+  </div>
+</section>

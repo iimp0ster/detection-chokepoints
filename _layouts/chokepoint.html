@@ -1151,16 +1151,16 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
       &middot; <a href="https://github.com/{{ site.github_username }}/{{ site.github_repo }}/blob/main/{{ cp._source_path | escape }}"
                   target="_blank" rel="noopener">View source YAML</a>
     </p>
+    <p><a class="cp-back-pill" href="#investigation">Start the investigation</a></p>
   </div>
 </header>
 
 <div class="chokepoint-layout max-w-[1100px] mx-auto px-6 pt-8 pb-20">
-{% include chokepoint-sidebar.html entry=cp exercise_anchor="interactive-chokepoint-exercise" catalog_role=practice.catalog_role %}
+{% include chokepoint-sidebar.html entry=cp investigation=true detection_anchor="detection-strategy" catalog_role=practice.catalog_role %}
   <article class="chokepoint-content">
 
   {% assign terrain = site.data.catalog_terrain_generated[page.slug] %}
   {% include catalog-terrain-content.html model=terrain %}
-  {% include catalog-practitioner.html entry=cp %}
   <!-- ── 3. Variations ─────────────────────────────────────────── -->
   {% if cp.Variations %}
   <section class="cp-section-card" id="documented-variations">
@@ -1274,6 +1274,8 @@ details.emulation-wrapper[open] .emulation-lang::after { content: ''; }
   </section>
   {% endif %}
 
+  {% include catalog-terrain-reference.html model=terrain %}
+  {% include catalog-practitioner.html entry=cp %}
   {% include defensive-coverage.html slug=page.slug %}
   {% include catalog-recent-research.html slug=page.slug terrain=terrain %}
   {% if cp.PreventionSummary or cp.PreventionOpportunities %}

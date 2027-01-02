@@ -2,7 +2,8 @@
 {% assign lesson = site.data.attack_chain_learning[include.study] %}
 
 <section class="study-chapter terrain-study behavior-workbench lens-graph-workbench{% if lesson %} chain-learning{% endif %}" id="terrain-traversal" aria-labelledby="terrain-heading" data-terrain-study="{{ terrain | jsonify | escape }}"{% if lesson %} data-learning="{{ lesson | jsonify | escape }}" data-catalog-root="{{ '/chokepoints/' | relative_url }}"{% endif %}>
-  <h2 id="terrain-heading">{% if lesson %}Follow the attack chain{% else %}Terrain traversal{% endif %}</h2>
+  <h2 id="terrain-heading">Full graph</h2>
+  <p><a href="#chain-investigation">Return to the investigation routes</a></p>
   <div data-terrain-controls hidden>
     {% if lesson %}
     <div class="lesson-modes" role="group" aria-label="Perspective">

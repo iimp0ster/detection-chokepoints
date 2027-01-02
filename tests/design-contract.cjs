@@ -162,9 +162,18 @@ async function checkStaticReferences(browser, base) {
     assert.equal(await page.locator('#graph-container').isVisible(), false);
     await page.goto(base + 'chokepoints/trusted-binary-dll-sideloading/');
     assert.ok(await page.locator('[data-assumption-id]').count() > 0);
+    const investigation = page.locator('#investigation');
+    await investigation.getByText('Check what the evidence can support', {exact: true}).press('Enter');
+    assert.ok(await investigation.getByText('Claim limit', {exact: true}).isVisible());
     await page.goto(base + 'attack-chains/ransomware/');
-    await page.getByText('Text routes and evidence links', {exact: true}).click();
-    assert.ok(await page.getByText('Outcome evidence or gap', {exact: true}).first().isVisible());
+    const route = page.locator('#chain-investigation .investigation-route[open]');
+    await route.getByText('Inspect evidence and limits', {exact: true}).press('Enter');
+    assert.ok(await route.getByText('Observation surface', {exact: true}).first().isVisible());
+    const fallback = await route.getByRole('link', {name: 'Open this route in Full graph'}).getAttribute('href');
+    assert.equal(await page.locator(fallback).count(), 1);
+    const graph = page.locator('#terrain-traversal');
+    await graph.getByText('Text routes and evidence links', {exact: true}).press('Enter');
+    assert.ok(await graph.getByText('Outcome evidence or gap', {exact: true}).first().isVisible());
     await page.goto(base + 'trends/masq-infra/');
     assert.ok(await page.locator('[data-trend-static]').count() > 0);
   } finally {
@@ -199,6 +208,24 @@ async function check() {
           : surfaces;
         for (const [name, route] of routes) {
           assert.equal((await page.goto(base + route, {waitUntil: 'load'})).status(), 200, route);
+          if (!reportOnly && route.startsWith('chokepoints/')) {
+            const order = await page.locator('#objective, #digital-terrain, #investigation, #rule-coverage')
+              .evaluateAll(elements => elements.map(element => element.id));
+            assert.deepEqual(order, ['objective', 'digital-terrain', 'investigation', 'rule-coverage'], route);
+            assert.ok((await page.locator('#investigation .investigation-facts dd').first().innerText()).trim(), route);
+          }
+          if (!reportOnly && route.startsWith('attack-chains/') && route !== 'attack-chains/') {
+            const intro = page.locator('#chain-investigation');
+            assert.equal(await intro.locator('.investigation-route').count(), 4, route);
+            const alternate = intro.locator('.investigation-route').nth(1);
+            await alternate.locator('summary').first().press('Enter');
+            const graphLink = alternate.getByRole('link', {name: 'Open this route in Full graph'});
+            const routeId = await graphLink.getAttribute('data-investigation-graph-route');
+            await graphLink.press('Enter');
+            const chooser = page.locator('#terrain-traversal [data-terrain-route]');
+            assert.equal(await chooser.inputValue(), routeId, route);
+            assert.ok(await chooser.evaluate(element => document.activeElement === element), route);
+          }
           const reading = await typography(page);
           const label = name + '-' + width + '-' + theme;
           if (!reportOnly) assertTypography(reading, theme, label);

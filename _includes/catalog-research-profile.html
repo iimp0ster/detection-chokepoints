@@ -20,6 +20,7 @@
         <a href="{{ page.threat_source | escape }}">{{ page.threat_source_label | escape }}</a>
       </p>
       <nav class="research-profile-actions" aria-label="Explore this entry">
+        {% if page.exercise_profile %}<a class="cp-back-pill" href="#investigation">Start the investigation</a>{% endif %}
         {% if exercise_anchor %}
         <a class="cp-back-pill" href="#{{ exercise_anchor }}">Start the interactive exercise</a>
         {% elsif page.explorer_url %}
@@ -35,7 +36,7 @@
   {% assign exercise_replay_title = 'Telemetry Replay' %}
   {% endif %}
   <div class="chokepoint-layout max-w-[1100px] mx-auto px-6 pt-8 pb-20">
-{% include chokepoint-sidebar.html research=true entry=exercises exercise_anchor=exercise_anchor replay_title=exercise_replay_title %}
+{% include chokepoint-sidebar.html research=true entry=exercises exercise_anchor=exercise_anchor replay_title=exercise_replay_title investigation=page.exercise_profile detection_anchor="terrain-detection-strategy" %}
     <article class="chokepoint-content ac-prose">
       {% assign terrain = site.data.catalog_terrain_generated[page.exercise_profile] %}
       {% if terrain %}{% include catalog-terrain-content.html model=terrain prefix="terrain-" lens_instance="terrain-lens" %}{% endif %}
@@ -48,6 +49,7 @@
       {%- else -%}
       {{ content }}
       {%- endif -%}
+      {% if terrain %}{% include catalog-terrain-reference.html model=terrain prefix="terrain-" %}{% endif %}
       {% if exercises %}
       {% include chokepoint-log-samples.html entry=exercises guide=site.data.container_escape_tradecraft rules=site.data.container_escape_sigma.rules %}
       {% capture replay_script %}{% include container-escape-replay.py %}{% endcapture %}

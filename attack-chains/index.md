@@ -10,7 +10,7 @@ permalink: /attack-chains/
 <div class="study-layout trends-publication">
   <header class="study-opening">
     <h1>Attack Chains</h1>
-    <p class="study-deck">Compare what changed in reported adversary procedures, which platform interactions persist, and where defenders can verify an outcome.</p>
+    <p class="study-deck">Start with a route and decide which evidence to check first. Follow the result to the affected resource and use the Full graph and source records to compare cases.</p>
   </header>
   <section class="trends-library" aria-labelledby="attack-chain-studies">
     <h2 id="attack-chain-studies">Research studies</h2>
@@ -23,7 +23,8 @@ permalink: /attack-chains/
         <h3><a href="{{ series.manifest.permalink | relative_url }}">{{ entry.title | escape }}</a></h3>
         <p class="trends-entry-source"><a href="{{ series.manifest.permalink | relative_url }}#edition-{{ edition.id | escape }}">{{ edition.title | escape }}</a> · {{ edition.observationWindow | escape }}</p>
         <p>{{ entry.finding | escape }}</p>
-        <p class="study-decision"><strong>Defensive focus</strong> {{ entry.defense | escape }}</p>
+        <p class="study-decision"><strong>First defensive check</strong> {{ entry.defense | escape }}</p>
+        <p><a href="{{ series.manifest.permalink | relative_url }}#chain-investigation">Investigate {{ entry.title | escape }}</a> · <a href="{{ series.manifest.permalink | relative_url }}#terrain-traversal">Full graph</a></p>
         <p class="study-caption">{{ entry.scope | escape }} <a href="{{ series.manifest.permalink | relative_url }}#{{ entry.historyAnchor | escape }}">{{ entry.history | escape }}</a>.</p>
       </article>
       {% endfor %}
